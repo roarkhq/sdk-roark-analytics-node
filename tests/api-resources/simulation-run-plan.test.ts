@@ -45,6 +45,36 @@ describe('resource simulationRunPlan', () => {
       endCallReasons: ['Order has been confirmed by the agent'],
       enrichWithLiveConversation: false,
       executionMode: 'PARALLEL',
+      flowSequences: [
+        {
+          name: 'Book, modify, cancel',
+          steps: [
+            {
+              edgeCase: { id: '182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e', slug: 'x' },
+              id: '182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e',
+              slug: 'x',
+              variables: { accountNumber: '10042' },
+            },
+            {
+              edgeCase: { id: '182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e', slug: 'x' },
+              id: '182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e',
+              slug: 'x',
+              variables: { accountNumber: '10042' },
+            },
+          ],
+          customers: [
+            {
+              personaId: '182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e',
+              label: 'Emma Johnson',
+              variables: { accountNumber: '10042' },
+            },
+          ],
+          id: '182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e',
+          iterationCount: 1,
+          onStepFailure: 'STOP',
+          waitBetweenStepsSeconds: 30,
+        },
+      ],
       flows: [
         {
           edgeCases: 'ALL',
@@ -123,6 +153,36 @@ describe('resource simulationRunPlan', () => {
           endCallReasons: ['endCallReasons'],
           enrichWithLiveConversation: true,
           executionMode: 'PARALLEL',
+          flowSequences: [
+            {
+              name: 'Book, modify, cancel',
+              steps: [
+                {
+                  edgeCase: { id: '182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e', slug: 'x' },
+                  id: '182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e',
+                  slug: 'x',
+                  variables: { accountNumber: '10042' },
+                },
+                {
+                  edgeCase: { id: '182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e', slug: 'x' },
+                  id: '182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e',
+                  slug: 'x',
+                  variables: { accountNumber: '10042' },
+                },
+              ],
+              customers: [
+                {
+                  personaId: '182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e',
+                  label: 'Emma Johnson',
+                  variables: { accountNumber: '10042' },
+                },
+              ],
+              id: '182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e',
+              iterationCount: 1,
+              onStepFailure: 'STOP',
+              waitBetweenStepsSeconds: 30,
+            },
+          ],
           flows: [
             {
               edgeCases: 'ALL',

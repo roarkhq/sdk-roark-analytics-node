@@ -94,6 +94,11 @@ export namespace SimulationJobGetByIDResponse {
     failureOwner: 'ROARK' | 'AGENT' | null;
 
     /**
+     * Where this job sits in a flow sequence. Null for a job outside one.
+     */
+    flowSequence: Data.FlowSequence | null;
+
+    /**
      * Present when the run was invalidated: the call ended before a step its flow
      * requires for a valid run, or a strict flow went off script at a step whose
      * policy invalidates the run. It keeps its transcript and recording, but nothing
@@ -282,6 +287,21 @@ export namespace SimulationJobGetByIDResponse {
        * waited.
        */
       waitStartedAt?: string | null;
+    }
+
+    /**
+     * Where this job sits in a flow sequence. Null for a job outside one.
+     */
+    export interface FlowSequence {
+      flowSequenceRunId: string;
+
+      /**
+       * The step was skipped because an earlier step did not complete. Its status is
+       * CANCELLED and it placed no call.
+       */
+      skipped: boolean;
+
+      step: number;
     }
 
     /**
@@ -661,6 +681,11 @@ export namespace SimulationJobLookupResponse {
     failureOwner: 'ROARK' | 'AGENT' | null;
 
     /**
+     * Where this job sits in a flow sequence. Null for a job outside one.
+     */
+    flowSequence: Data.FlowSequence | null;
+
+    /**
      * Present when the run was invalidated: the call ended before a step its flow
      * requires for a valid run, or a strict flow went off script at a step whose
      * policy invalidates the run. It keeps its transcript and recording, but nothing
@@ -849,6 +874,21 @@ export namespace SimulationJobLookupResponse {
        * waited.
        */
       waitStartedAt?: string | null;
+    }
+
+    /**
+     * Where this job sits in a flow sequence. Null for a job outside one.
+     */
+    export interface FlowSequence {
+      flowSequenceRunId: string;
+
+      /**
+       * The step was skipped because an earlier step did not complete. Its status is
+       * CANCELLED and it placed no call.
+       */
+      skipped: boolean;
+
+      step: number;
     }
 
     /**
