@@ -1133,27 +1133,59 @@ export namespace Bundle {
 
   export namespace AlertConfig {
     export interface AlertThresholdTrigger {
-      aggregation: 'COUNT' | 'RATE_PER_MINUTE' | 'MEAN' | 'SUM';
-
       metric: string;
-
-      operator: 'GT' | 'GTE' | 'LT' | 'LTE';
-
-      thresholdValue: number;
 
       type: 'threshold';
 
-      windowMinutes: number;
+      aggregation?: 'COUNT' | 'RATE_PER_MINUTE' | 'MEAN' | 'SUM';
 
       consecutiveOpen?: number;
 
       consecutiveResolve?: number;
+
+      evaluation?: 'WINDOW' | 'EACH_CALL';
+
+      filters?: Array<AlertThresholdTrigger.Filter>;
 
       grouping?: 'NONE' | 'BY_AGENT';
 
       metricVariant?: string;
 
       minSampleSize?: number;
+
+      operator?: 'GT' | 'GTE' | 'LT' | 'LTE';
+
+      scope?: 'ALL' | 'LIVE' | 'SIMULATED';
+
+      thresholdValue?: number;
+
+      windowMinutes?: number;
+    }
+
+    export namespace AlertThresholdTrigger {
+      export interface Filter {
+        conditions: Array<Filter.Condition>;
+      }
+
+      export namespace Filter {
+        export interface Condition {
+          key: string;
+
+          type: 'AGENT' | 'CALL_SOURCE' | 'CALL_PROPERTY' | 'INTEGRATION';
+
+          operator?:
+            | 'EQUALS'
+            | 'NOT_EQUALS'
+            | 'CONTAINS'
+            | 'STARTS_WITH'
+            | 'GREATER_THAN'
+            | 'LESS_THAN'
+            | 'GREATER_THAN_OR_EQUALS'
+            | 'LESS_THAN_OR_EQUALS';
+
+          value?: string;
+        }
+      }
     }
 
     export interface AlertEventTrigger {
@@ -2760,27 +2792,59 @@ export namespace Bundle {
 
     export namespace AlertConfig {
       export interface AlertThresholdTrigger {
-        aggregation: 'COUNT' | 'RATE_PER_MINUTE' | 'MEAN' | 'SUM';
-
         metric: string;
-
-        operator: 'GT' | 'GTE' | 'LT' | 'LTE';
-
-        thresholdValue: number;
 
         type: 'threshold';
 
-        windowMinutes: number;
+        aggregation?: 'COUNT' | 'RATE_PER_MINUTE' | 'MEAN' | 'SUM';
 
         consecutiveOpen?: number;
 
         consecutiveResolve?: number;
+
+        evaluation?: 'WINDOW' | 'EACH_CALL';
+
+        filters?: Array<AlertThresholdTrigger.Filter>;
 
         grouping?: 'NONE' | 'BY_AGENT';
 
         metricVariant?: string;
 
         minSampleSize?: number;
+
+        operator?: 'GT' | 'GTE' | 'LT' | 'LTE';
+
+        scope?: 'ALL' | 'LIVE' | 'SIMULATED';
+
+        thresholdValue?: number;
+
+        windowMinutes?: number;
+      }
+
+      export namespace AlertThresholdTrigger {
+        export interface Filter {
+          conditions: Array<Filter.Condition>;
+        }
+
+        export namespace Filter {
+          export interface Condition {
+            key: string;
+
+            type: 'AGENT' | 'CALL_SOURCE' | 'CALL_PROPERTY' | 'INTEGRATION';
+
+            operator?:
+              | 'EQUALS'
+              | 'NOT_EQUALS'
+              | 'CONTAINS'
+              | 'STARTS_WITH'
+              | 'GREATER_THAN'
+              | 'LESS_THAN'
+              | 'GREATER_THAN_OR_EQUALS'
+              | 'LESS_THAN_OR_EQUALS';
+
+            value?: string;
+          }
+        }
       }
 
       export interface AlertEventTrigger {
@@ -4558,27 +4622,59 @@ export namespace ConfigApplyParams {
 
   export namespace AlertConfig {
     export interface AlertThresholdTrigger {
-      aggregation: 'COUNT' | 'RATE_PER_MINUTE' | 'MEAN' | 'SUM';
-
       metric: string;
-
-      operator: 'GT' | 'GTE' | 'LT' | 'LTE';
-
-      thresholdValue: number;
 
       type: 'threshold';
 
-      windowMinutes: number;
+      aggregation?: 'COUNT' | 'RATE_PER_MINUTE' | 'MEAN' | 'SUM';
 
       consecutiveOpen?: number;
 
       consecutiveResolve?: number;
+
+      evaluation?: 'WINDOW' | 'EACH_CALL';
+
+      filters?: Array<AlertThresholdTrigger.Filter>;
 
       grouping?: 'NONE' | 'BY_AGENT';
 
       metricVariant?: string;
 
       minSampleSize?: number;
+
+      operator?: 'GT' | 'GTE' | 'LT' | 'LTE';
+
+      scope?: 'ALL' | 'LIVE' | 'SIMULATED';
+
+      thresholdValue?: number;
+
+      windowMinutes?: number;
+    }
+
+    export namespace AlertThresholdTrigger {
+      export interface Filter {
+        conditions: Array<Filter.Condition>;
+      }
+
+      export namespace Filter {
+        export interface Condition {
+          key: string;
+
+          type: 'AGENT' | 'CALL_SOURCE' | 'CALL_PROPERTY' | 'INTEGRATION';
+
+          operator?:
+            | 'EQUALS'
+            | 'NOT_EQUALS'
+            | 'CONTAINS'
+            | 'STARTS_WITH'
+            | 'GREATER_THAN'
+            | 'LESS_THAN'
+            | 'GREATER_THAN_OR_EQUALS'
+            | 'LESS_THAN_OR_EQUALS';
+
+          value?: string;
+        }
+      }
     }
 
     export interface AlertEventTrigger {
@@ -6185,27 +6281,59 @@ export namespace ConfigApplyParams {
 
     export namespace AlertConfig {
       export interface AlertThresholdTrigger {
-        aggregation: 'COUNT' | 'RATE_PER_MINUTE' | 'MEAN' | 'SUM';
-
         metric: string;
-
-        operator: 'GT' | 'GTE' | 'LT' | 'LTE';
-
-        thresholdValue: number;
 
         type: 'threshold';
 
-        windowMinutes: number;
+        aggregation?: 'COUNT' | 'RATE_PER_MINUTE' | 'MEAN' | 'SUM';
 
         consecutiveOpen?: number;
 
         consecutiveResolve?: number;
+
+        evaluation?: 'WINDOW' | 'EACH_CALL';
+
+        filters?: Array<AlertThresholdTrigger.Filter>;
 
         grouping?: 'NONE' | 'BY_AGENT';
 
         metricVariant?: string;
 
         minSampleSize?: number;
+
+        operator?: 'GT' | 'GTE' | 'LT' | 'LTE';
+
+        scope?: 'ALL' | 'LIVE' | 'SIMULATED';
+
+        thresholdValue?: number;
+
+        windowMinutes?: number;
+      }
+
+      export namespace AlertThresholdTrigger {
+        export interface Filter {
+          conditions: Array<Filter.Condition>;
+        }
+
+        export namespace Filter {
+          export interface Condition {
+            key: string;
+
+            type: 'AGENT' | 'CALL_SOURCE' | 'CALL_PROPERTY' | 'INTEGRATION';
+
+            operator?:
+              | 'EQUALS'
+              | 'NOT_EQUALS'
+              | 'CONTAINS'
+              | 'STARTS_WITH'
+              | 'GREATER_THAN'
+              | 'LESS_THAN'
+              | 'GREATER_THAN_OR_EQUALS'
+              | 'LESS_THAN_OR_EQUALS';
+
+            value?: string;
+          }
+        }
       }
 
       export interface AlertEventTrigger {
@@ -7794,27 +7922,59 @@ export namespace ConfigDiffParams {
 
   export namespace AlertConfig {
     export interface AlertThresholdTrigger {
-      aggregation: 'COUNT' | 'RATE_PER_MINUTE' | 'MEAN' | 'SUM';
-
       metric: string;
-
-      operator: 'GT' | 'GTE' | 'LT' | 'LTE';
-
-      thresholdValue: number;
 
       type: 'threshold';
 
-      windowMinutes: number;
+      aggregation?: 'COUNT' | 'RATE_PER_MINUTE' | 'MEAN' | 'SUM';
 
       consecutiveOpen?: number;
 
       consecutiveResolve?: number;
+
+      evaluation?: 'WINDOW' | 'EACH_CALL';
+
+      filters?: Array<AlertThresholdTrigger.Filter>;
 
       grouping?: 'NONE' | 'BY_AGENT';
 
       metricVariant?: string;
 
       minSampleSize?: number;
+
+      operator?: 'GT' | 'GTE' | 'LT' | 'LTE';
+
+      scope?: 'ALL' | 'LIVE' | 'SIMULATED';
+
+      thresholdValue?: number;
+
+      windowMinutes?: number;
+    }
+
+    export namespace AlertThresholdTrigger {
+      export interface Filter {
+        conditions: Array<Filter.Condition>;
+      }
+
+      export namespace Filter {
+        export interface Condition {
+          key: string;
+
+          type: 'AGENT' | 'CALL_SOURCE' | 'CALL_PROPERTY' | 'INTEGRATION';
+
+          operator?:
+            | 'EQUALS'
+            | 'NOT_EQUALS'
+            | 'CONTAINS'
+            | 'STARTS_WITH'
+            | 'GREATER_THAN'
+            | 'LESS_THAN'
+            | 'GREATER_THAN_OR_EQUALS'
+            | 'LESS_THAN_OR_EQUALS';
+
+          value?: string;
+        }
+      }
     }
 
     export interface AlertEventTrigger {
@@ -9421,27 +9581,59 @@ export namespace ConfigDiffParams {
 
     export namespace AlertConfig {
       export interface AlertThresholdTrigger {
-        aggregation: 'COUNT' | 'RATE_PER_MINUTE' | 'MEAN' | 'SUM';
-
         metric: string;
-
-        operator: 'GT' | 'GTE' | 'LT' | 'LTE';
-
-        thresholdValue: number;
 
         type: 'threshold';
 
-        windowMinutes: number;
+        aggregation?: 'COUNT' | 'RATE_PER_MINUTE' | 'MEAN' | 'SUM';
 
         consecutiveOpen?: number;
 
         consecutiveResolve?: number;
+
+        evaluation?: 'WINDOW' | 'EACH_CALL';
+
+        filters?: Array<AlertThresholdTrigger.Filter>;
 
         grouping?: 'NONE' | 'BY_AGENT';
 
         metricVariant?: string;
 
         minSampleSize?: number;
+
+        operator?: 'GT' | 'GTE' | 'LT' | 'LTE';
+
+        scope?: 'ALL' | 'LIVE' | 'SIMULATED';
+
+        thresholdValue?: number;
+
+        windowMinutes?: number;
+      }
+
+      export namespace AlertThresholdTrigger {
+        export interface Filter {
+          conditions: Array<Filter.Condition>;
+        }
+
+        export namespace Filter {
+          export interface Condition {
+            key: string;
+
+            type: 'AGENT' | 'CALL_SOURCE' | 'CALL_PROPERTY' | 'INTEGRATION';
+
+            operator?:
+              | 'EQUALS'
+              | 'NOT_EQUALS'
+              | 'CONTAINS'
+              | 'STARTS_WITH'
+              | 'GREATER_THAN'
+              | 'LESS_THAN'
+              | 'GREATER_THAN_OR_EQUALS'
+              | 'LESS_THAN_OR_EQUALS';
+
+            value?: string;
+          }
+        }
       }
 
       export interface AlertEventTrigger {
