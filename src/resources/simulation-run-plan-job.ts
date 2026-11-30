@@ -615,6 +615,18 @@ export namespace SimulationRunPlanJobGetByIDResponse {
     createdAt: string;
 
     /**
+     * One entry per customer going through a flow sequence in this run. Empty for a
+     * run without sequences.
+     */
+    flowSequenceRuns: Array<Data.FlowSequenceRun>;
+
+    /**
+     * The run's flow sequence runs by status. `stopped` above zero means steps were
+     * skipped, which the `verdict` reports only when the plan has checks.
+     */
+    flowSequenceSummary: Data.FlowSequenceSummary;
+
+    /**
      * Retries waiting out their backoff, soonest first. While this is not empty the
      * run is waiting, not stuck: it settles only once every test case has a final
      * attempt. Empty when nothing is scheduled.
@@ -724,6 +736,107 @@ export namespace SimulationRunPlanJobGetByIDResponse {
     }
 
     /**
+     * One customer going through one flow sequence.
+     */
+    export interface FlowSequenceRun {
+      id: string;
+
+      /**
+       * Who went through it. Both null for a sequence with no customers listed.
+       */
+      customer: FlowSequenceRun.Customer;
+
+      endedAt: string | null;
+
+      /**
+       * The plan's sequence this run came from.
+       */
+      flowSequenceId: string;
+
+      /**
+       * This customer's run of the sequence, from 1.
+       */
+      iteration: number;
+
+      name: string;
+
+      /**
+       * While running: the earliest the next step dials (the previous call end plus the
+       * wait).
+       */
+      nextStepNotBefore: string | null;
+
+      startedAt: string | null;
+
+      /**
+       * `PENDING` until its first step dials, `RUNNING`, `COMPLETED` when every step
+       * ran, `STOPPED` when a step did not complete and the rest were skipped,
+       * `CANCELLED` with the run.
+       */
+      status: 'PENDING' | 'RUNNING' | 'COMPLETED' | 'STOPPED' | 'CANCELLED';
+
+      stepCount: number;
+
+      steps: Array<FlowSequenceRun.Step>;
+
+      stopReason: string | null;
+
+      /**
+       * The step that did not complete, from 1.
+       */
+      stoppedAtStep: number | null;
+    }
+
+    export namespace FlowSequenceRun {
+      /**
+       * Who went through it. Both null for a sequence with no customers listed.
+       */
+      export interface Customer {
+        label: string | null;
+
+        personaId: string | null;
+      }
+
+      export interface Step {
+        outcome: 'WAITING' | 'IN_PROGRESS' | 'COMPLETED' | 'DID_NOT_COMPLETE' | 'SKIPPED';
+
+        /**
+         * The step's latest attempt.
+         */
+        simulationJobId: string;
+
+        step: number;
+      }
+    }
+
+    /**
+     * The run's flow sequence runs by status. `stopped` above zero means steps were
+     * skipped, which the `verdict` reports only when the plan has checks.
+     */
+    export interface FlowSequenceSummary {
+      cancelled: number;
+
+      completed: number;
+
+      pending: number;
+
+      running: number;
+
+      /**
+       * Steps skipped because an earlier step did not complete.
+       */
+      skippedSteps: number;
+
+      /**
+       * Sequence runs that stopped because a step did not complete. Not zero means part
+       * of the run was skipped, whether or not the plan has checks.
+       */
+      stopped: number;
+
+      total: number;
+    }
+
+    /**
      * A retry of a simulation your agent never spoke on, waiting out its backoff
      * before it dials.
      */
@@ -776,6 +889,11 @@ export namespace SimulationRunPlanJobGetByIDResponse {
        * When the simulation job was created
        */
       createdAt: string;
+
+      /**
+       * Where this job sits in a flow sequence. Null for a job outside one.
+       */
+      flowSequence: SimulationJob.FlowSequence | null;
 
       /**
        * Present when the run was invalidated: the call ended before a step its flow
@@ -932,6 +1050,21 @@ export namespace SimulationRunPlanJobGetByIDResponse {
          * environment with noise), `PERSONA` when the persona’s own setting did.
          */
         source: 'ENVIRONMENT' | 'PERSONA';
+      }
+
+      /**
+       * Where this job sits in a flow sequence. Null for a job outside one.
+       */
+      export interface FlowSequence {
+        flowSequenceRunId: string;
+
+        /**
+         * The step was skipped because an earlier step did not complete. Its status is
+         * CANCELLED and it placed no call.
+         */
+        skipped: boolean;
+
+        step: number;
       }
 
       /**

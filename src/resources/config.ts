@@ -635,8 +635,6 @@ export namespace Bundle {
 
     direction: 'INBOUND' | 'OUTBOUND';
 
-    flows: Array<SimulationPlanConfig.Flow>;
-
     kind: 'simulationPlan';
 
     maxDurationSeconds: number;
@@ -656,6 +654,10 @@ export namespace Bundle {
     enrichWithLiveConversation?: boolean;
 
     executionMode?: 'PARALLEL' | 'SEQUENTIAL_SAME_RUN_PLAN' | 'SEQUENTIAL_PROJECT';
+
+    flowSequences?: Array<SimulationPlanConfig.FlowSequence>;
+
+    flows?: Array<SimulationPlanConfig.Flow>;
 
     includeAutomaticMetrics?: boolean;
 
@@ -697,6 +699,46 @@ export namespace Bundle {
       value?: string;
     }
 
+    export interface SimulationPlanMetricConfig {
+      metric: string;
+
+      minPassRate?: number;
+    }
+
+    export interface FlowSequence {
+      name: string;
+
+      steps: Array<FlowSequence.Step>;
+
+      customers?: Array<FlowSequence.Customer>;
+
+      iterations?: number;
+
+      onStepFailure?: 'stop' | 'continue';
+
+      waitBetweenStepsSeconds?: number;
+    }
+
+    export namespace FlowSequence {
+      export interface Step {
+        edgeCase?: string;
+
+        flow?: string;
+
+        system?: string;
+
+        variables?: { [key: string]: string };
+      }
+
+      export interface Customer {
+        persona: string;
+
+        label?: string;
+
+        variables?: { [key: string]: string };
+      }
+    }
+
     export interface Flow {
       edgeCases?: Array<string>;
 
@@ -707,12 +749,6 @@ export namespace Bundle {
       personaOverride?: string;
 
       system?: string;
-    }
-
-    export interface SimulationPlanMetricConfig {
-      metric: string;
-
-      minPassRate?: number;
     }
 
     export interface Notify {
@@ -2294,8 +2330,6 @@ export namespace Bundle {
 
       direction: 'INBOUND' | 'OUTBOUND';
 
-      flows: Array<SimulationPlanConfig.Flow>;
-
       kind: 'simulationPlan';
 
       maxDurationSeconds: number;
@@ -2315,6 +2349,10 @@ export namespace Bundle {
       enrichWithLiveConversation?: boolean;
 
       executionMode?: 'PARALLEL' | 'SEQUENTIAL_SAME_RUN_PLAN' | 'SEQUENTIAL_PROJECT';
+
+      flowSequences?: Array<SimulationPlanConfig.FlowSequence>;
+
+      flows?: Array<SimulationPlanConfig.Flow>;
 
       includeAutomaticMetrics?: boolean;
 
@@ -2356,6 +2394,46 @@ export namespace Bundle {
         value?: string;
       }
 
+      export interface SimulationPlanMetricConfig {
+        metric: string;
+
+        minPassRate?: number;
+      }
+
+      export interface FlowSequence {
+        name: string;
+
+        steps: Array<FlowSequence.Step>;
+
+        customers?: Array<FlowSequence.Customer>;
+
+        iterations?: number;
+
+        onStepFailure?: 'stop' | 'continue';
+
+        waitBetweenStepsSeconds?: number;
+      }
+
+      export namespace FlowSequence {
+        export interface Step {
+          edgeCase?: string;
+
+          flow?: string;
+
+          system?: string;
+
+          variables?: { [key: string]: string };
+        }
+
+        export interface Customer {
+          persona: string;
+
+          label?: string;
+
+          variables?: { [key: string]: string };
+        }
+      }
+
       export interface Flow {
         edgeCases?: Array<string>;
 
@@ -2366,12 +2444,6 @@ export namespace Bundle {
         personaOverride?: string;
 
         system?: string;
-      }
-
-      export interface SimulationPlanMetricConfig {
-        metric: string;
-
-        minPassRate?: number;
       }
 
       export interface Notify {
@@ -4124,8 +4196,6 @@ export namespace ConfigApplyParams {
 
     direction: 'INBOUND' | 'OUTBOUND';
 
-    flows: Array<SimulationPlanConfig.Flow>;
-
     kind: 'simulationPlan';
 
     maxDurationSeconds: number;
@@ -4145,6 +4215,10 @@ export namespace ConfigApplyParams {
     enrichWithLiveConversation?: boolean;
 
     executionMode?: 'PARALLEL' | 'SEQUENTIAL_SAME_RUN_PLAN' | 'SEQUENTIAL_PROJECT';
+
+    flowSequences?: Array<SimulationPlanConfig.FlowSequence>;
+
+    flows?: Array<SimulationPlanConfig.Flow>;
 
     includeAutomaticMetrics?: boolean;
 
@@ -4186,6 +4260,46 @@ export namespace ConfigApplyParams {
       value?: string;
     }
 
+    export interface SimulationPlanMetricConfig {
+      metric: string;
+
+      minPassRate?: number;
+    }
+
+    export interface FlowSequence {
+      name: string;
+
+      steps: Array<FlowSequence.Step>;
+
+      customers?: Array<FlowSequence.Customer>;
+
+      iterations?: number;
+
+      onStepFailure?: 'stop' | 'continue';
+
+      waitBetweenStepsSeconds?: number;
+    }
+
+    export namespace FlowSequence {
+      export interface Step {
+        edgeCase?: string;
+
+        flow?: string;
+
+        system?: string;
+
+        variables?: { [key: string]: string };
+      }
+
+      export interface Customer {
+        persona: string;
+
+        label?: string;
+
+        variables?: { [key: string]: string };
+      }
+    }
+
     export interface Flow {
       edgeCases?: Array<string>;
 
@@ -4196,12 +4310,6 @@ export namespace ConfigApplyParams {
       personaOverride?: string;
 
       system?: string;
-    }
-
-    export interface SimulationPlanMetricConfig {
-      metric: string;
-
-      minPassRate?: number;
     }
 
     export interface Notify {
@@ -5783,8 +5891,6 @@ export namespace ConfigApplyParams {
 
       direction: 'INBOUND' | 'OUTBOUND';
 
-      flows: Array<SimulationPlanConfig.Flow>;
-
       kind: 'simulationPlan';
 
       maxDurationSeconds: number;
@@ -5804,6 +5910,10 @@ export namespace ConfigApplyParams {
       enrichWithLiveConversation?: boolean;
 
       executionMode?: 'PARALLEL' | 'SEQUENTIAL_SAME_RUN_PLAN' | 'SEQUENTIAL_PROJECT';
+
+      flowSequences?: Array<SimulationPlanConfig.FlowSequence>;
+
+      flows?: Array<SimulationPlanConfig.Flow>;
 
       includeAutomaticMetrics?: boolean;
 
@@ -5845,6 +5955,46 @@ export namespace ConfigApplyParams {
         value?: string;
       }
 
+      export interface SimulationPlanMetricConfig {
+        metric: string;
+
+        minPassRate?: number;
+      }
+
+      export interface FlowSequence {
+        name: string;
+
+        steps: Array<FlowSequence.Step>;
+
+        customers?: Array<FlowSequence.Customer>;
+
+        iterations?: number;
+
+        onStepFailure?: 'stop' | 'continue';
+
+        waitBetweenStepsSeconds?: number;
+      }
+
+      export namespace FlowSequence {
+        export interface Step {
+          edgeCase?: string;
+
+          flow?: string;
+
+          system?: string;
+
+          variables?: { [key: string]: string };
+        }
+
+        export interface Customer {
+          persona: string;
+
+          label?: string;
+
+          variables?: { [key: string]: string };
+        }
+      }
+
       export interface Flow {
         edgeCases?: Array<string>;
 
@@ -5855,12 +6005,6 @@ export namespace ConfigApplyParams {
         personaOverride?: string;
 
         system?: string;
-      }
-
-      export interface SimulationPlanMetricConfig {
-        metric: string;
-
-        minPassRate?: number;
       }
 
       export interface Notify {
@@ -7424,8 +7568,6 @@ export namespace ConfigDiffParams {
 
     direction: 'INBOUND' | 'OUTBOUND';
 
-    flows: Array<SimulationPlanConfig.Flow>;
-
     kind: 'simulationPlan';
 
     maxDurationSeconds: number;
@@ -7445,6 +7587,10 @@ export namespace ConfigDiffParams {
     enrichWithLiveConversation?: boolean;
 
     executionMode?: 'PARALLEL' | 'SEQUENTIAL_SAME_RUN_PLAN' | 'SEQUENTIAL_PROJECT';
+
+    flowSequences?: Array<SimulationPlanConfig.FlowSequence>;
+
+    flows?: Array<SimulationPlanConfig.Flow>;
 
     includeAutomaticMetrics?: boolean;
 
@@ -7486,6 +7632,46 @@ export namespace ConfigDiffParams {
       value?: string;
     }
 
+    export interface SimulationPlanMetricConfig {
+      metric: string;
+
+      minPassRate?: number;
+    }
+
+    export interface FlowSequence {
+      name: string;
+
+      steps: Array<FlowSequence.Step>;
+
+      customers?: Array<FlowSequence.Customer>;
+
+      iterations?: number;
+
+      onStepFailure?: 'stop' | 'continue';
+
+      waitBetweenStepsSeconds?: number;
+    }
+
+    export namespace FlowSequence {
+      export interface Step {
+        edgeCase?: string;
+
+        flow?: string;
+
+        system?: string;
+
+        variables?: { [key: string]: string };
+      }
+
+      export interface Customer {
+        persona: string;
+
+        label?: string;
+
+        variables?: { [key: string]: string };
+      }
+    }
+
     export interface Flow {
       edgeCases?: Array<string>;
 
@@ -7496,12 +7682,6 @@ export namespace ConfigDiffParams {
       personaOverride?: string;
 
       system?: string;
-    }
-
-    export interface SimulationPlanMetricConfig {
-      metric: string;
-
-      minPassRate?: number;
     }
 
     export interface Notify {
@@ -9083,8 +9263,6 @@ export namespace ConfigDiffParams {
 
       direction: 'INBOUND' | 'OUTBOUND';
 
-      flows: Array<SimulationPlanConfig.Flow>;
-
       kind: 'simulationPlan';
 
       maxDurationSeconds: number;
@@ -9104,6 +9282,10 @@ export namespace ConfigDiffParams {
       enrichWithLiveConversation?: boolean;
 
       executionMode?: 'PARALLEL' | 'SEQUENTIAL_SAME_RUN_PLAN' | 'SEQUENTIAL_PROJECT';
+
+      flowSequences?: Array<SimulationPlanConfig.FlowSequence>;
+
+      flows?: Array<SimulationPlanConfig.Flow>;
 
       includeAutomaticMetrics?: boolean;
 
@@ -9145,6 +9327,46 @@ export namespace ConfigDiffParams {
         value?: string;
       }
 
+      export interface SimulationPlanMetricConfig {
+        metric: string;
+
+        minPassRate?: number;
+      }
+
+      export interface FlowSequence {
+        name: string;
+
+        steps: Array<FlowSequence.Step>;
+
+        customers?: Array<FlowSequence.Customer>;
+
+        iterations?: number;
+
+        onStepFailure?: 'stop' | 'continue';
+
+        waitBetweenStepsSeconds?: number;
+      }
+
+      export namespace FlowSequence {
+        export interface Step {
+          edgeCase?: string;
+
+          flow?: string;
+
+          system?: string;
+
+          variables?: { [key: string]: string };
+        }
+
+        export interface Customer {
+          persona: string;
+
+          label?: string;
+
+          variables?: { [key: string]: string };
+        }
+      }
+
       export interface Flow {
         edgeCases?: Array<string>;
 
@@ -9155,12 +9377,6 @@ export namespace ConfigDiffParams {
         personaOverride?: string;
 
         system?: string;
-      }
-
-      export interface SimulationPlanMetricConfig {
-        metric: string;
-
-        minPassRate?: number;
       }
 
       export interface Notify {
