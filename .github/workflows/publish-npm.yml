@@ -16,8 +16,12 @@ jobs:
   publish:
     name: publish
     runs-on: ubuntu-latest
+    # `id-token: write` lets npm publish through trusted publishing (OIDC),
+    # which needs no token. The token stays as the fallback until the trusted
+    # publisher is set up on npmjs.com.
     permissions:
       contents: write
+      id-token: write
 
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
@@ -33,6 +37,18 @@ jobs:
       - name: Install dependencies
         run: |
           pnpm install
+
+      # Trusted publishing needs npm 11.5.1 or later.
+      - name: Use an npm that can publish with OIDC
+        run: |
+          set -euo pipefail
+          current=$(npm --version)
+          if node -e 'const [a, b, c] = process.argv[1].split(".").map(Number); process.exit(a > 11 || (a === 11 && (b > 5 || (b === 5 && c >= 1))) ? 0 : 1)' "$current"; then
+            echo "npm $current can publish with OIDC"
+          else
+            npm install -g npm@11.6.2
+            echo "npm $current is too old for OIDC; now $(npm --version)"
+          fi
 
       # Only `@roarkanalytics/sdk`. This used to publish `packages/mcp-server`
       # in the same run and attach its `.mcpb` bundle to the release; the MCP
