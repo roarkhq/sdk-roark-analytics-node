@@ -2,7 +2,11 @@
 
 set -eux
 
-npm config set '//registry.npmjs.org/:_authToken' "$NPM_TOKEN"
+# npm prefers trusted publishing (OIDC) when the workflow can mint an id token,
+# and falls back to this token when it cannot.
+if [ -n "${NPM_TOKEN:-}" ]; then
+  npm config set '//registry.npmjs.org/:_authToken' "$NPM_TOKEN"
+fi
 
 pnpm build
 cd dist
@@ -58,4 +62,6 @@ else
 fi
 
 # Publish with the appropriate tag
-pnpm publish --no-git-checks --tag "$TAG"
+# `npm publish`, not `pnpm publish`: npm is what speaks OIDC to the registry.
+# dist/package.json has no workspace or catalog specifiers for pnpm to rewrite.
+npm publish --access public --tag "$TAG"
