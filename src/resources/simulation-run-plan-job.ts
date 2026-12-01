@@ -743,7 +743,7 @@ export namespace SimulationRunPlanJobGetByIDResponse {
       id: string;
 
       /**
-       * Who went through it. Both null for a sequence with no customers listed.
+       * Who went through it. All null for a sequence with no customers listed.
        */
       customer: FlowSequenceRun.Customer;
 
@@ -796,12 +796,18 @@ export namespace SimulationRunPlanJobGetByIDResponse {
 
     export namespace FlowSequenceRun {
       /**
-       * Who went through it. Both null for a sequence with no customers listed.
+       * Who went through it. All null for a sequence with no customers listed.
        */
       export interface Customer {
         label: string | null;
 
         personaId: string | null;
+
+        /**
+         * The customer's place in the sequence's customer list, from 1. Tells apart two
+         * customers with the same persona.
+         */
+        position: number | null;
       }
 
       export interface Step {
@@ -2698,7 +2704,7 @@ export namespace SimulationRunPlanJobGetResultsResponse {
       id: string;
 
       /**
-       * Who went through it. Both null for a sequence with no customers listed.
+       * Who went through it. All null for a sequence with no customers listed.
        */
       customer: FlowSequenceRun.Customer;
 
@@ -2751,12 +2757,18 @@ export namespace SimulationRunPlanJobGetResultsResponse {
 
     export namespace FlowSequenceRun {
       /**
-       * Who went through it. Both null for a sequence with no customers listed.
+       * Who went through it. All null for a sequence with no customers listed.
        */
       export interface Customer {
         label: string | null;
 
         personaId: string | null;
+
+        /**
+         * The customer's place in the sequence's customer list, from 1. Tells apart two
+         * customers with the same persona.
+         */
+        position: number | null;
       }
 
       export interface Step {
