@@ -138,8 +138,9 @@ export class SimulationRunPlanJob extends APIResource {
    * Everything the run report shows, in one request: the summary and score, the
    * pass/fail verdict, per-metric aggregates, every simulation with its check
    * results, breakdowns by agent and persona, the comparison against the previous
-   * run (or `compareToJobId`), the sweep attribution, and the written debrief with
-   * its executive summary, failure themes and recommendations.
+   * run (or `compareToJobId`), the sweep attribution, how each flow sequence went,
+   * and the written debrief with its executive summary, failure themes and
+   * recommendations.
    *
    * Safe to call while the run is in progress: counts reflect what has landed so
    * far. `verdict` and `sweepAttribution` stay null until the run ends. The debrief
@@ -766,6 +767,9 @@ export namespace SimulationRunPlanJobGetByIDResponse {
        */
       nextStepNotBefore: string | null;
 
+      /**
+       * When its first step started. Null while pending.
+       */
       startedAt: string | null;
 
       /**
@@ -775,6 +779,9 @@ export namespace SimulationRunPlanJobGetByIDResponse {
        */
       status: 'PENDING' | 'RUNNING' | 'COMPLETED' | 'STOPPED' | 'CANCELLED';
 
+      /**
+       * Steps in the sequence, skipped ones included.
+       */
       stepCount: number;
 
       steps: Array<FlowSequenceRun.Step>;
@@ -798,6 +805,12 @@ export namespace SimulationRunPlanJobGetByIDResponse {
       }
 
       export interface Step {
+        /**
+         * `WAITING` for its turn, `IN_PROGRESS`, `COMPLETED` when its conversation
+         * happened (whatever its checks scored), `DID_NOT_COMPLETE` (no answer, busy, the
+         * agent never spoke, the maximum duration, an invalidation, a timeout or a
+         * cancel), `SKIPPED` after an earlier step did not complete under `STOP`.
+         */
         outcome: 'WAITING' | 'IN_PROGRESS' | 'COMPLETED' | 'DID_NOT_COMPLETE' | 'SKIPPED';
 
         /**
@@ -805,6 +818,9 @@ export namespace SimulationRunPlanJobGetByIDResponse {
          */
         simulationJobId: string;
 
+        /**
+         * Position in the sequence, from 1.
+         */
         step: number;
       }
     }
@@ -816,6 +832,9 @@ export namespace SimulationRunPlanJobGetByIDResponse {
     export interface FlowSequenceSummary {
       cancelled: number;
 
+      /**
+       * Sequence runs whose every step ran.
+       */
       completed: number;
 
       pending: number;
@@ -833,6 +852,9 @@ export namespace SimulationRunPlanJobGetByIDResponse {
        */
       stopped: number;
 
+      /**
+       * Sequence runs: one per customer, iteration and agent endpoint.
+       */
       total: number;
     }
 
@@ -2157,6 +2179,18 @@ export namespace SimulationRunPlanJobGetResultsResponse {
     debrief: Data.Debrief | null;
 
     /**
+     * One entry per customer going through a flow sequence in this run. Empty for a
+     * run without sequences.
+     */
+    flowSequenceRuns: Array<Data.FlowSequenceRun>;
+
+    /**
+     * The run's flow sequence runs by status. `stopped` above zero means steps were
+     * skipped, which the `verdict` reports only when the plan has checks.
+     */
+    flowSequenceSummary: Data.FlowSequenceSummary;
+
+    /**
      * Checks first, then other metrics.
      */
     metrics: Array<Data.Metric>;
@@ -2655,6 +2689,128 @@ export namespace SimulationRunPlanJobGetResultsResponse {
           title: string;
         }
       }
+    }
+
+    /**
+     * One customer going through one flow sequence.
+     */
+    export interface FlowSequenceRun {
+      id: string;
+
+      /**
+       * Who went through it. Both null for a sequence with no customers listed.
+       */
+      customer: FlowSequenceRun.Customer;
+
+      endedAt: string | null;
+
+      /**
+       * The plan's sequence this run came from.
+       */
+      flowSequenceId: string;
+
+      /**
+       * This customer's run of the sequence, from 1.
+       */
+      iteration: number;
+
+      name: string;
+
+      /**
+       * While running: the earliest the next step dials (the previous call end plus the
+       * wait).
+       */
+      nextStepNotBefore: string | null;
+
+      /**
+       * When its first step started. Null while pending.
+       */
+      startedAt: string | null;
+
+      /**
+       * `PENDING` until its first step dials, `RUNNING`, `COMPLETED` when every step
+       * ran, `STOPPED` when a step did not complete and the rest were skipped,
+       * `CANCELLED` with the run.
+       */
+      status: 'PENDING' | 'RUNNING' | 'COMPLETED' | 'STOPPED' | 'CANCELLED';
+
+      /**
+       * Steps in the sequence, skipped ones included.
+       */
+      stepCount: number;
+
+      steps: Array<FlowSequenceRun.Step>;
+
+      stopReason: string | null;
+
+      /**
+       * The step that did not complete, from 1.
+       */
+      stoppedAtStep: number | null;
+    }
+
+    export namespace FlowSequenceRun {
+      /**
+       * Who went through it. Both null for a sequence with no customers listed.
+       */
+      export interface Customer {
+        label: string | null;
+
+        personaId: string | null;
+      }
+
+      export interface Step {
+        /**
+         * `WAITING` for its turn, `IN_PROGRESS`, `COMPLETED` when its conversation
+         * happened (whatever its checks scored), `DID_NOT_COMPLETE` (no answer, busy, the
+         * agent never spoke, the maximum duration, an invalidation, a timeout or a
+         * cancel), `SKIPPED` after an earlier step did not complete under `STOP`.
+         */
+        outcome: 'WAITING' | 'IN_PROGRESS' | 'COMPLETED' | 'DID_NOT_COMPLETE' | 'SKIPPED';
+
+        /**
+         * The step's latest attempt.
+         */
+        simulationJobId: string;
+
+        /**
+         * Position in the sequence, from 1.
+         */
+        step: number;
+      }
+    }
+
+    /**
+     * The run's flow sequence runs by status. `stopped` above zero means steps were
+     * skipped, which the `verdict` reports only when the plan has checks.
+     */
+    export interface FlowSequenceSummary {
+      cancelled: number;
+
+      /**
+       * Sequence runs whose every step ran.
+       */
+      completed: number;
+
+      pending: number;
+
+      running: number;
+
+      /**
+       * Steps skipped because an earlier step did not complete.
+       */
+      skippedSteps: number;
+
+      /**
+       * Sequence runs that stopped because a step did not complete. Not zero means part
+       * of the run was skipped, whether or not the plan has checks.
+       */
+      stopped: number;
+
+      /**
+       * Sequence runs: one per customer, iteration and agent endpoint.
+       */
+      total: number;
     }
 
     export interface Metric {
