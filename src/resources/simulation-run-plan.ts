@@ -384,6 +384,9 @@ export namespace SimulationRunPlanCreateResponse {
       export interface FlowSequence {
         id: string;
 
+        /**
+         * Empty when the sequence runs as its first step's persona.
+         */
         customers: Array<FlowSequence.Customer>;
 
         /**
@@ -393,15 +396,25 @@ export namespace SimulationRunPlanCreateResponse {
 
         name: string;
 
+        /**
+         * `STOP` skips the remaining steps when a step does not complete, `CONTINUE` runs
+         * them anyway.
+         */
         onStepFailure: 'STOP' | 'CONTINUE';
 
         steps: Array<FlowSequence.Step>;
 
+        /**
+         * Seconds between one step's call ending and the next step dialling.
+         */
         waitBetweenStepsSeconds: number;
       }
 
       export namespace FlowSequence {
         export interface Customer {
+          /**
+           * Null shows the persona's name.
+           */
           label: string | null;
 
           personaId: string;
@@ -420,6 +433,9 @@ export namespace SimulationRunPlanCreateResponse {
            */
           edgeCase: Step.EdgeCase | null;
 
+          /**
+           * This step's `{{variable}}` values.
+           */
           variables?: { [key: string]: string };
         }
 
@@ -895,6 +911,9 @@ export namespace SimulationRunPlanUpdateResponse {
     export interface FlowSequence {
       id: string;
 
+      /**
+       * Empty when the sequence runs as its first step's persona.
+       */
       customers: Array<FlowSequence.Customer>;
 
       /**
@@ -904,15 +923,25 @@ export namespace SimulationRunPlanUpdateResponse {
 
       name: string;
 
+      /**
+       * `STOP` skips the remaining steps when a step does not complete, `CONTINUE` runs
+       * them anyway.
+       */
       onStepFailure: 'STOP' | 'CONTINUE';
 
       steps: Array<FlowSequence.Step>;
 
+      /**
+       * Seconds between one step's call ending and the next step dialling.
+       */
       waitBetweenStepsSeconds: number;
     }
 
     export namespace FlowSequence {
       export interface Customer {
+        /**
+         * Null shows the persona's name.
+         */
         label: string | null;
 
         personaId: string;
@@ -931,6 +960,9 @@ export namespace SimulationRunPlanUpdateResponse {
          */
         edgeCase: Step.EdgeCase | null;
 
+        /**
+         * This step's `{{variable}}` values.
+         */
         variables?: { [key: string]: string };
       }
 
@@ -1370,6 +1402,9 @@ export namespace SimulationRunPlanListResponse {
     export interface FlowSequence {
       id: string;
 
+      /**
+       * Empty when the sequence runs as its first step's persona.
+       */
       customers: Array<FlowSequence.Customer>;
 
       /**
@@ -1379,15 +1414,25 @@ export namespace SimulationRunPlanListResponse {
 
       name: string;
 
+      /**
+       * `STOP` skips the remaining steps when a step does not complete, `CONTINUE` runs
+       * them anyway.
+       */
       onStepFailure: 'STOP' | 'CONTINUE';
 
       steps: Array<FlowSequence.Step>;
 
+      /**
+       * Seconds between one step's call ending and the next step dialling.
+       */
       waitBetweenStepsSeconds: number;
     }
 
     export namespace FlowSequence {
       export interface Customer {
+        /**
+         * Null shows the persona's name.
+         */
         label: string | null;
 
         personaId: string;
@@ -1406,6 +1451,9 @@ export namespace SimulationRunPlanListResponse {
          */
         edgeCase: Step.EdgeCase | null;
 
+        /**
+         * This step's `{{variable}}` values.
+         */
         variables?: { [key: string]: string };
       }
 
@@ -1873,6 +1921,9 @@ export namespace SimulationRunPlanGetByIDResponse {
     export interface FlowSequence {
       id: string;
 
+      /**
+       * Empty when the sequence runs as its first step's persona.
+       */
       customers: Array<FlowSequence.Customer>;
 
       /**
@@ -1882,15 +1933,25 @@ export namespace SimulationRunPlanGetByIDResponse {
 
       name: string;
 
+      /**
+       * `STOP` skips the remaining steps when a step does not complete, `CONTINUE` runs
+       * them anyway.
+       */
       onStepFailure: 'STOP' | 'CONTINUE';
 
       steps: Array<FlowSequence.Step>;
 
+      /**
+       * Seconds between one step's call ending and the next step dialling.
+       */
       waitBetweenStepsSeconds: number;
     }
 
     export namespace FlowSequence {
       export interface Customer {
+        /**
+         * Null shows the persona's name.
+         */
         label: string | null;
 
         personaId: string;
@@ -1909,6 +1970,9 @@ export namespace SimulationRunPlanGetByIDResponse {
          */
         edgeCase: Step.EdgeCase | null;
 
+        /**
+         * This step's `{{variable}}` values.
+         */
         variables?: { [key: string]: string };
       }
 
@@ -2392,6 +2456,9 @@ export declare namespace SimulationRunPlanCreateParams {
      * another.
      */
     export interface FlowSequence {
+      /**
+       * Shown on the run and in its results.
+       */
       name: string;
 
       /**
@@ -2407,11 +2474,11 @@ export declare namespace SimulationRunPlanCreateParams {
       id?: string;
 
       /**
-       * Who goes through the sequence. Each customer runs every step as their persona,
-       * from one caller number, with their values, and runs of the same customer never
-       * overlap. Different customers run in parallel up to the plan's
-       * `maxConcurrentJobs`. Omitted runs as the first step's persona, one run after
-       * another.
+       * Who goes through the sequence. Each customer runs every step of one iteration as
+       * their persona, from one caller number (a later iteration may use another
+       * number), with their values, and runs of the same customer never overlap.
+       * Different customers run in parallel up to the plan's `maxConcurrentJobs`.
+       * Omitted runs as the first step's persona, one run after another.
        */
       customers?: Array<FlowSequence.Customer>;
 
@@ -2456,7 +2523,8 @@ export declare namespace SimulationRunPlanCreateParams {
         slug?: string;
 
         /**
-         * `{{variable}}` values, by name.
+         * `{{variable}}` values, by name. A customer's value wins over the step's, both
+         * win over the plan's, and values given when the run starts win over all of them.
          */
         variables?: { [key: string]: string };
       }
@@ -2495,7 +2563,8 @@ export declare namespace SimulationRunPlanCreateParams {
         label?: string | null;
 
         /**
-         * `{{variable}}` values, by name.
+         * `{{variable}}` values, by name. A customer's value wins over the step's, both
+         * win over the plan's, and values given when the run starts win over all of them.
          */
         variables?: { [key: string]: string };
       }
@@ -3372,6 +3441,9 @@ export namespace SimulationRunPlanUpdateParams {
    * another.
    */
   export interface FlowSequence {
+    /**
+     * Shown on the run and in its results.
+     */
     name: string;
 
     /**
@@ -3387,11 +3459,11 @@ export namespace SimulationRunPlanUpdateParams {
     id?: string;
 
     /**
-     * Who goes through the sequence. Each customer runs every step as their persona,
-     * from one caller number, with their values, and runs of the same customer never
-     * overlap. Different customers run in parallel up to the plan's
-     * `maxConcurrentJobs`. Omitted runs as the first step's persona, one run after
-     * another.
+     * Who goes through the sequence. Each customer runs every step of one iteration as
+     * their persona, from one caller number (a later iteration may use another
+     * number), with their values, and runs of the same customer never overlap.
+     * Different customers run in parallel up to the plan's `maxConcurrentJobs`.
+     * Omitted runs as the first step's persona, one run after another.
      */
     customers?: Array<FlowSequence.Customer>;
 
@@ -3436,7 +3508,8 @@ export namespace SimulationRunPlanUpdateParams {
       slug?: string;
 
       /**
-       * `{{variable}}` values, by name.
+       * `{{variable}}` values, by name. A customer's value wins over the step's, both
+       * win over the plan's, and values given when the run starts win over all of them.
        */
       variables?: { [key: string]: string };
     }
@@ -3475,7 +3548,8 @@ export namespace SimulationRunPlanUpdateParams {
       label?: string | null;
 
       /**
-       * `{{variable}}` values, by name.
+       * `{{variable}}` values, by name. A customer's value wins over the step's, both
+       * win over the plan's, and values given when the run starts win over all of them.
        */
       variables?: { [key: string]: string };
     }

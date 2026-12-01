@@ -2465,6 +2465,9 @@ export declare namespace SimulationRunParams {
        * another.
        */
       export interface FlowSequence {
+        /**
+         * Shown on the run and in its results.
+         */
         name: string;
 
         /**
@@ -2480,11 +2483,11 @@ export declare namespace SimulationRunParams {
         id?: string;
 
         /**
-         * Who goes through the sequence. Each customer runs every step as their persona,
-         * from one caller number, with their values, and runs of the same customer never
-         * overlap. Different customers run in parallel up to the plan's
-         * `maxConcurrentJobs`. Omitted runs as the first step's persona, one run after
-         * another.
+         * Who goes through the sequence. Each customer runs every step of one iteration as
+         * their persona, from one caller number (a later iteration may use another
+         * number), with their values, and runs of the same customer never overlap.
+         * Different customers run in parallel up to the plan's `maxConcurrentJobs`.
+         * Omitted runs as the first step's persona, one run after another.
          */
         customers?: Array<FlowSequence.Customer>;
 
@@ -2529,7 +2532,8 @@ export declare namespace SimulationRunParams {
           slug?: string;
 
           /**
-           * `{{variable}}` values, by name.
+           * `{{variable}}` values, by name. A customer's value wins over the step's, both
+           * win over the plan's, and values given when the run starts win over all of them.
            */
           variables?: { [key: string]: string };
         }
@@ -2568,7 +2572,8 @@ export declare namespace SimulationRunParams {
           label?: string | null;
 
           /**
-           * `{{variable}}` values, by name.
+           * `{{variable}}` values, by name. A customer's value wins over the step's, both
+           * win over the plan's, and values given when the run starts win over all of them.
            */
           variables?: { [key: string]: string };
         }
