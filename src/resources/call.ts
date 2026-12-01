@@ -1013,6 +1013,100 @@ export namespace CallGetTranscriptResponse {
        * Transcript text for this entry
        */
       text: string;
+
+      /**
+       * Only used for simulations: present only on entries of a simulation call that
+       * followed a strict scripted flow, never on production calls or chats. Set on the
+       * agent entry where your agent went off script (`part: ATTEMPT`) and on the
+       * simulated caller’s reaction to it (`part: REACTION`). A moment with no speech
+       * (the agent silent, keys pressed without a transcript line, the caller staying
+       * silent) gets its own entry with empty `text` and `startOffsetMs` equal to
+       * `endOffsetMs`. Absent on every other entry.
+       */
+      offScript?: Entry.OffScript;
+    }
+
+    export namespace Entry {
+      /**
+       * Only used for simulations: present only on entries of a simulation call that
+       * followed a strict scripted flow, never on production calls or chats. Set on the
+       * agent entry where your agent went off script (`part: ATTEMPT`) and on the
+       * simulated caller’s reaction to it (`part: REACTION`). A moment with no speech
+       * (the agent silent, keys pressed without a transcript line, the caller staying
+       * silent) gets its own entry with empty `text` and `startOffsetMs` equal to
+       * `endOffsetMs`. Absent on every other entry.
+       */
+      export interface OffScript {
+        /**
+         * On the attempt that used up the policy: `HANG_UP` ended the call,
+         * `HANG_UP_INVALIDATE` ended it and invalidated the run, `MOVE_ON` went on to the
+         * next step, `ADAPT` let the caller improvise from there. Null otherwise, and
+         * always null on a `REACTION`.
+         */
+        action: 'HANG_UP' | 'MOVE_ON' | 'ADAPT' | 'HANG_UP_INVALIDATE' | null;
+
+        /**
+         * Which attempt at the step this was, from 1. Null for silence and on a keypad
+         * step that does not repeat.
+         */
+        attempt: number | null;
+
+        /**
+         * On an `ATTEMPT`: `AGENT_SAID` the agent said something else, `AGENT_PRESSED` it
+         * pressed other keys, `SILENCE` it said nothing. Null on a `REACTION`.
+         */
+        cause: 'AGENT_SAID' | 'AGENT_PRESSED' | 'SILENCE' | null;
+
+        /**
+         * How many attempts the off-script policy allows at this step before its action
+         * runs
+         */
+        maxAttempts: number | null;
+
+        /**
+         * When the attempt was judged off script. On a `REACTION`, that of the attempt it
+         * answers.
+         */
+        occurredAt: string;
+
+        /**
+         * `ATTEMPT` on an agent entry: the agent said or pressed something other than what
+         * the step expects, or stayed silent where the step expects a line. `REACTION` on
+         * a caller entry: the simulated caller reacting to that attempt instead of
+         * following the script.
+         */
+        part: 'ATTEMPT' | 'REACTION';
+
+        /**
+         * How the simulated caller reacted: `REPEAT` said its last scripted line again,
+         * `RESPOND` answered in character, `SAY` spoke the policy’s fixed line,
+         * `STAY_SILENT` waited for the agent to try again. On an `ATTEMPT`, null when the
+         * attempt ended the step instead (see `action`).
+         */
+        reaction: 'STAY_SILENT' | 'REPEAT' | 'RESPOND' | 'SAY' | null;
+
+        /**
+         * The flow step the attempt happened at. Null when the run’s flow cannot be read.
+         */
+        step: OffScript.Step | null;
+      }
+
+      export namespace OffScript {
+        /**
+         * The flow step the attempt happened at. Null when the run’s flow cannot be read.
+         */
+        export interface Step {
+          /**
+           * The step’s ID in the customer flow
+           */
+          nodeId: string;
+
+          /**
+           * What the step expected the agent to say or press
+           */
+          text: string | null;
+        }
+      }
     }
 
     /**
