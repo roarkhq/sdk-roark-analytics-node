@@ -1281,9 +1281,10 @@ export namespace CallListMetricsResponse {
       errorMessage?: string;
 
       /**
-       * For CALL-context values of LLM judge metrics that cited where their evidence is:
-       * the transcript spans that decided the value, most decisive first. Omitted
-       * otherwise.
+       * For CALL-context values: the transcript spans the value rests on, most decisive
+       * first. The lines an LLM judge cited, or the turns a timing metric was measured
+       * between (the two turns either side of a pause, each slow reply, the first
+       * words). Omitted when there are none.
        */
       evidenceSpans?: Array<StandardMetricValue.EvidenceSpan>;
 
@@ -1337,7 +1338,7 @@ export namespace CallListMetricsResponse {
         toSegment: EvidenceSpan.ToSegment;
 
         /**
-         * The judge's one-line account of what happens here
+         * One line on what happens in the span
          */
         reason?: string;
       }
@@ -1518,9 +1519,10 @@ export namespace CallListMetricsResponse {
       errorMessage?: string;
 
       /**
-       * For CALL-context values of LLM judge metrics that cited where their evidence is:
-       * the transcript spans that decided the value, most decisive first. Omitted
-       * otherwise.
+       * For CALL-context values: the transcript spans the value rests on, most decisive
+       * first. The lines an LLM judge cited, or the turns a timing metric was measured
+       * between (the two turns either side of a pause, each slow reply, the first
+       * words). Omitted when there are none.
        */
       evidenceSpans?: Array<PropertyVerificationMetricValue.EvidenceSpan>;
 
@@ -1580,7 +1582,7 @@ export namespace CallListMetricsResponse {
         toSegment: EvidenceSpan.ToSegment;
 
         /**
-         * The judge's one-line account of what happens here
+         * One line on what happens in the span
          */
         reason?: string;
       }
