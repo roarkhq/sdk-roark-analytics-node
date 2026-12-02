@@ -138,6 +138,15 @@ export namespace MetricCreateDefinitionResponse {
     gradesShortCalls: boolean;
 
     /**
+     * The range a threshold’s `value` on this metric is sensible in, in the metric’s
+     * own unit (see `unit`). Outside it a threshold passes or fails nearly every call:
+     * `5` on a pause measured in milliseconds is almost always 5 seconds mistyped.
+     * Advisory only: the API does not reject a value outside it. `null` when the
+     * platform has no opinion, which includes every custom metric.
+     */
+    limitRange: LlmJudgeMetricResponse.LimitRange | null;
+
+    /**
      * The rubric this judge applies, as stored. Read it back to confirm which criteria
      * are live after a create or update.
      */
@@ -260,6 +269,25 @@ export namespace MetricCreateDefinitionResponse {
     }
 
     /**
+     * The range a threshold’s `value` on this metric is sensible in, in the metric’s
+     * own unit (see `unit`). Outside it a threshold passes or fails nearly every call:
+     * `5` on a pause measured in milliseconds is almost always 5 seconds mistyped.
+     * Advisory only: the API does not reject a value outside it. `null` when the
+     * platform has no opinion, which includes every custom metric.
+     */
+    export interface LimitRange {
+      /**
+       * Highest sensible limit, or `null` for no upper bound
+       */
+      max: number | null;
+
+      /**
+       * Lowest sensible limit, or `null` for no lower bound
+       */
+      min: number | null;
+    }
+
+    /**
      * Unit information if applicable
      */
     export interface Unit {
@@ -319,6 +347,15 @@ export namespace MetricCreateDefinitionResponse {
      * lines or where your agent never spoke. Such calls skip every metric without it.
      */
     gradesShortCalls: boolean;
+
+    /**
+     * The range a threshold’s `value` on this metric is sensible in, in the metric’s
+     * own unit (see `unit`). Outside it a threshold passes or fails nearly every call:
+     * `5` on a pause measured in milliseconds is almost always 5 seconds mistyped.
+     * Advisory only: the API does not reject a value outside it. `null` when the
+     * platform has no opinion, which includes every custom metric.
+     */
+    limitRange: FormulaMetricResponse.LimitRange | null;
 
     /**
      * Alias of `slug` retained for backwards compatibility. Same value as `slug`.
@@ -454,6 +491,25 @@ export namespace MetricCreateDefinitionResponse {
     }
 
     /**
+     * The range a threshold’s `value` on this metric is sensible in, in the metric’s
+     * own unit (see `unit`). Outside it a threshold passes or fails nearly every call:
+     * `5` on a pause measured in milliseconds is almost always 5 seconds mistyped.
+     * Advisory only: the API does not reject a value outside it. `null` when the
+     * platform has no opinion, which includes every custom metric.
+     */
+    export interface LimitRange {
+      /**
+       * Highest sensible limit, or `null` for no upper bound
+       */
+      max: number | null;
+
+      /**
+       * Lowest sensible limit, or `null` for no lower bound
+       */
+      min: number | null;
+    }
+
+    /**
      * Unit information if applicable
      */
     export interface Unit {
@@ -508,6 +564,15 @@ export namespace MetricCreateDefinitionResponse {
      * lines or where your agent never spoke. Such calls skip every metric without it.
      */
     gradesShortCalls: boolean;
+
+    /**
+     * The range a threshold’s `value` on this metric is sensible in, in the metric’s
+     * own unit (see `unit`). Outside it a threshold passes or fails nearly every call:
+     * `5` on a pause measured in milliseconds is almost always 5 seconds mistyped.
+     * Advisory only: the API does not reject a value outside it. `null` when the
+     * platform has no opinion, which includes every custom metric.
+     */
+    limitRange: PatternMetricResponse.LimitRange | null;
 
     /**
      * Alias of `slug` retained for backwards compatibility. Same value as `slug`.
@@ -628,6 +693,25 @@ export namespace MetricCreateDefinitionResponse {
        * rate
        */
       metricId: string;
+    }
+
+    /**
+     * The range a threshold’s `value` on this metric is sensible in, in the metric’s
+     * own unit (see `unit`). Outside it a threshold passes or fails nearly every call:
+     * `5` on a pause measured in milliseconds is almost always 5 seconds mistyped.
+     * Advisory only: the API does not reject a value outside it. `null` when the
+     * platform has no opinion, which includes every custom metric.
+     */
+    export interface LimitRange {
+      /**
+       * Highest sensible limit, or `null` for no upper bound
+       */
+      max: number | null;
+
+      /**
+       * Lowest sensible limit, or `null` for no lower bound
+       */
+      min: number | null;
     }
 
     /**
@@ -758,6 +842,15 @@ export namespace MetricCreateDefinitionResponse {
      * The request this metric sends.
      */
     httpRequest: HTTPRequestMetricResponse.HTTPRequest | null;
+
+    /**
+     * The range a threshold’s `value` on this metric is sensible in, in the metric’s
+     * own unit (see `unit`). Outside it a threshold passes or fails nearly every call:
+     * `5` on a pause measured in milliseconds is almost always 5 seconds mistyped.
+     * Advisory only: the API does not reject a value outside it. `null` when the
+     * platform has no opinion, which includes every custom metric.
+     */
+    limitRange: HTTPRequestMetricResponse.LimitRange | null;
 
     /**
      * Alias of `slug` retained for backwards compatibility. Same value as `slug`.
@@ -910,6 +1003,25 @@ export namespace MetricCreateDefinitionResponse {
     }
 
     /**
+     * The range a threshold’s `value` on this metric is sensible in, in the metric’s
+     * own unit (see `unit`). Outside it a threshold passes or fails nearly every call:
+     * `5` on a pause measured in milliseconds is almost always 5 seconds mistyped.
+     * Advisory only: the API does not reject a value outside it. `null` when the
+     * platform has no opinion, which includes every custom metric.
+     */
+    export interface LimitRange {
+      /**
+       * Highest sensible limit, or `null` for no upper bound
+       */
+      max: number | null;
+
+      /**
+       * Lowest sensible limit, or `null` for no lower bound
+       */
+      min: number | null;
+    }
+
+    /**
      * Unit information if applicable
      */
     export interface Unit {
@@ -994,6 +1106,15 @@ export namespace MetricListDefinitionsResponse {
      * lines or where your agent never spoke. Such calls skip every metric without it.
      */
     gradesShortCalls: boolean;
+
+    /**
+     * The range a threshold’s `value` on this metric is sensible in, in the metric’s
+     * own unit (see `unit`). Outside it a threshold passes or fails nearly every call:
+     * `5` on a pause measured in milliseconds is almost always 5 seconds mistyped.
+     * Advisory only: the API does not reject a value outside it. `null` when the
+     * platform has no opinion, which includes every custom metric.
+     */
+    limitRange: LlmJudgeMetricResponse.LimitRange | null;
 
     /**
      * The rubric this judge applies, as stored. Read it back to confirm which criteria
@@ -1118,6 +1239,25 @@ export namespace MetricListDefinitionsResponse {
     }
 
     /**
+     * The range a threshold’s `value` on this metric is sensible in, in the metric’s
+     * own unit (see `unit`). Outside it a threshold passes or fails nearly every call:
+     * `5` on a pause measured in milliseconds is almost always 5 seconds mistyped.
+     * Advisory only: the API does not reject a value outside it. `null` when the
+     * platform has no opinion, which includes every custom metric.
+     */
+    export interface LimitRange {
+      /**
+       * Highest sensible limit, or `null` for no upper bound
+       */
+      max: number | null;
+
+      /**
+       * Lowest sensible limit, or `null` for no lower bound
+       */
+      min: number | null;
+    }
+
+    /**
      * Unit information if applicable
      */
     export interface Unit {
@@ -1172,6 +1312,15 @@ export namespace MetricListDefinitionsResponse {
      * lines or where your agent never spoke. Such calls skip every metric without it.
      */
     gradesShortCalls: boolean;
+
+    /**
+     * The range a threshold’s `value` on this metric is sensible in, in the metric’s
+     * own unit (see `unit`). Outside it a threshold passes or fails nearly every call:
+     * `5` on a pause measured in milliseconds is almost always 5 seconds mistyped.
+     * Advisory only: the API does not reject a value outside it. `null` when the
+     * platform has no opinion, which includes every custom metric.
+     */
+    limitRange: ProviderMetricResponse.LimitRange | null;
 
     /**
      * Alias of `slug` retained for backwards compatibility. Same value as `slug`.
@@ -1290,6 +1439,25 @@ export namespace MetricListDefinitionsResponse {
     }
 
     /**
+     * The range a threshold’s `value` on this metric is sensible in, in the metric’s
+     * own unit (see `unit`). Outside it a threshold passes or fails nearly every call:
+     * `5` on a pause measured in milliseconds is almost always 5 seconds mistyped.
+     * Advisory only: the API does not reject a value outside it. `null` when the
+     * platform has no opinion, which includes every custom metric.
+     */
+    export interface LimitRange {
+      /**
+       * Highest sensible limit, or `null` for no upper bound
+       */
+      max: number | null;
+
+      /**
+       * Lowest sensible limit, or `null` for no lower bound
+       */
+      min: number | null;
+    }
+
+    /**
      * Unit information if applicable
      */
     export interface Unit {
@@ -1344,6 +1512,15 @@ export namespace MetricListDefinitionsResponse {
      * lines or where your agent never spoke. Such calls skip every metric without it.
      */
     gradesShortCalls: boolean;
+
+    /**
+     * The range a threshold’s `value` on this metric is sensible in, in the metric’s
+     * own unit (see `unit`). Outside it a threshold passes or fails nearly every call:
+     * `5` on a pause measured in milliseconds is almost always 5 seconds mistyped.
+     * Advisory only: the API does not reject a value outside it. `null` when the
+     * platform has no opinion, which includes every custom metric.
+     */
+    limitRange: ThresholdMetricResponse.LimitRange | null;
 
     /**
      * Alias of `slug` retained for backwards compatibility. Same value as `slug`.
@@ -1467,6 +1644,25 @@ export namespace MetricListDefinitionsResponse {
     }
 
     /**
+     * The range a threshold’s `value` on this metric is sensible in, in the metric’s
+     * own unit (see `unit`). Outside it a threshold passes or fails nearly every call:
+     * `5` on a pause measured in milliseconds is almost always 5 seconds mistyped.
+     * Advisory only: the API does not reject a value outside it. `null` when the
+     * platform has no opinion, which includes every custom metric.
+     */
+    export interface LimitRange {
+      /**
+       * Highest sensible limit, or `null` for no upper bound
+       */
+      max: number | null;
+
+      /**
+       * Lowest sensible limit, or `null` for no lower bound
+       */
+      min: number | null;
+    }
+
+    /**
      * Threshold configuration.
      */
     export interface Threshold {
@@ -1551,6 +1747,15 @@ export namespace MetricListDefinitionsResponse {
      * lines or where your agent never spoke. Such calls skip every metric without it.
      */
     gradesShortCalls: boolean;
+
+    /**
+     * The range a threshold’s `value` on this metric is sensible in, in the metric’s
+     * own unit (see `unit`). Outside it a threshold passes or fails nearly every call:
+     * `5` on a pause measured in milliseconds is almost always 5 seconds mistyped.
+     * Advisory only: the API does not reject a value outside it. `null` when the
+     * platform has no opinion, which includes every custom metric.
+     */
+    limitRange: FormulaMetricResponse.LimitRange | null;
 
     /**
      * Alias of `slug` retained for backwards compatibility. Same value as `slug`.
@@ -1686,6 +1891,25 @@ export namespace MetricListDefinitionsResponse {
     }
 
     /**
+     * The range a threshold’s `value` on this metric is sensible in, in the metric’s
+     * own unit (see `unit`). Outside it a threshold passes or fails nearly every call:
+     * `5` on a pause measured in milliseconds is almost always 5 seconds mistyped.
+     * Advisory only: the API does not reject a value outside it. `null` when the
+     * platform has no opinion, which includes every custom metric.
+     */
+    export interface LimitRange {
+      /**
+       * Highest sensible limit, or `null` for no upper bound
+       */
+      max: number | null;
+
+      /**
+       * Lowest sensible limit, or `null` for no lower bound
+       */
+      min: number | null;
+    }
+
+    /**
      * Unit information if applicable
      */
     export interface Unit {
@@ -1740,6 +1964,15 @@ export namespace MetricListDefinitionsResponse {
      * lines or where your agent never spoke. Such calls skip every metric without it.
      */
     gradesShortCalls: boolean;
+
+    /**
+     * The range a threshold’s `value` on this metric is sensible in, in the metric’s
+     * own unit (see `unit`). Outside it a threshold passes or fails nearly every call:
+     * `5` on a pause measured in milliseconds is almost always 5 seconds mistyped.
+     * Advisory only: the API does not reject a value outside it. `null` when the
+     * platform has no opinion, which includes every custom metric.
+     */
+    limitRange: PatternMetricResponse.LimitRange | null;
 
     /**
      * Alias of `slug` retained for backwards compatibility. Same value as `slug`.
@@ -1860,6 +2093,25 @@ export namespace MetricListDefinitionsResponse {
        * rate
        */
       metricId: string;
+    }
+
+    /**
+     * The range a threshold’s `value` on this metric is sensible in, in the metric’s
+     * own unit (see `unit`). Outside it a threshold passes or fails nearly every call:
+     * `5` on a pause measured in milliseconds is almost always 5 seconds mistyped.
+     * Advisory only: the API does not reject a value outside it. `null` when the
+     * platform has no opinion, which includes every custom metric.
+     */
+    export interface LimitRange {
+      /**
+       * Highest sensible limit, or `null` for no upper bound
+       */
+      max: number | null;
+
+      /**
+       * Lowest sensible limit, or `null` for no lower bound
+       */
+      min: number | null;
     }
 
     /**
@@ -1990,6 +2242,15 @@ export namespace MetricListDefinitionsResponse {
      * The request this metric sends.
      */
     httpRequest: HTTPRequestMetricResponse.HTTPRequest | null;
+
+    /**
+     * The range a threshold’s `value` on this metric is sensible in, in the metric’s
+     * own unit (see `unit`). Outside it a threshold passes or fails nearly every call:
+     * `5` on a pause measured in milliseconds is almost always 5 seconds mistyped.
+     * Advisory only: the API does not reject a value outside it. `null` when the
+     * platform has no opinion, which includes every custom metric.
+     */
+    limitRange: HTTPRequestMetricResponse.LimitRange | null;
 
     /**
      * Alias of `slug` retained for backwards compatibility. Same value as `slug`.
@@ -2142,6 +2403,25 @@ export namespace MetricListDefinitionsResponse {
     }
 
     /**
+     * The range a threshold’s `value` on this metric is sensible in, in the metric’s
+     * own unit (see `unit`). Outside it a threshold passes or fails nearly every call:
+     * `5` on a pause measured in milliseconds is almost always 5 seconds mistyped.
+     * Advisory only: the API does not reject a value outside it. `null` when the
+     * platform has no opinion, which includes every custom metric.
+     */
+    export interface LimitRange {
+      /**
+       * Highest sensible limit, or `null` for no upper bound
+       */
+      max: number | null;
+
+      /**
+       * Lowest sensible limit, or `null` for no lower bound
+       */
+      min: number | null;
+    }
+
+    /**
      * Unit information if applicable
      */
     export interface Unit {
@@ -2230,6 +2510,15 @@ export namespace MetricUpdateDefinitionResponse {
      * lines or where your agent never spoke. Such calls skip every metric without it.
      */
     gradesShortCalls: boolean;
+
+    /**
+     * The range a threshold’s `value` on this metric is sensible in, in the metric’s
+     * own unit (see `unit`). Outside it a threshold passes or fails nearly every call:
+     * `5` on a pause measured in milliseconds is almost always 5 seconds mistyped.
+     * Advisory only: the API does not reject a value outside it. `null` when the
+     * platform has no opinion, which includes every custom metric.
+     */
+    limitRange: LlmJudgeMetricResponse.LimitRange | null;
 
     /**
      * The rubric this judge applies, as stored. Read it back to confirm which criteria
@@ -2354,6 +2643,25 @@ export namespace MetricUpdateDefinitionResponse {
     }
 
     /**
+     * The range a threshold’s `value` on this metric is sensible in, in the metric’s
+     * own unit (see `unit`). Outside it a threshold passes or fails nearly every call:
+     * `5` on a pause measured in milliseconds is almost always 5 seconds mistyped.
+     * Advisory only: the API does not reject a value outside it. `null` when the
+     * platform has no opinion, which includes every custom metric.
+     */
+    export interface LimitRange {
+      /**
+       * Highest sensible limit, or `null` for no upper bound
+       */
+      max: number | null;
+
+      /**
+       * Lowest sensible limit, or `null` for no lower bound
+       */
+      min: number | null;
+    }
+
+    /**
      * Unit information if applicable
      */
     export interface Unit {
@@ -2413,6 +2721,15 @@ export namespace MetricUpdateDefinitionResponse {
      * lines or where your agent never spoke. Such calls skip every metric without it.
      */
     gradesShortCalls: boolean;
+
+    /**
+     * The range a threshold’s `value` on this metric is sensible in, in the metric’s
+     * own unit (see `unit`). Outside it a threshold passes or fails nearly every call:
+     * `5` on a pause measured in milliseconds is almost always 5 seconds mistyped.
+     * Advisory only: the API does not reject a value outside it. `null` when the
+     * platform has no opinion, which includes every custom metric.
+     */
+    limitRange: FormulaMetricResponse.LimitRange | null;
 
     /**
      * Alias of `slug` retained for backwards compatibility. Same value as `slug`.
@@ -2548,6 +2865,25 @@ export namespace MetricUpdateDefinitionResponse {
     }
 
     /**
+     * The range a threshold’s `value` on this metric is sensible in, in the metric’s
+     * own unit (see `unit`). Outside it a threshold passes or fails nearly every call:
+     * `5` on a pause measured in milliseconds is almost always 5 seconds mistyped.
+     * Advisory only: the API does not reject a value outside it. `null` when the
+     * platform has no opinion, which includes every custom metric.
+     */
+    export interface LimitRange {
+      /**
+       * Highest sensible limit, or `null` for no upper bound
+       */
+      max: number | null;
+
+      /**
+       * Lowest sensible limit, or `null` for no lower bound
+       */
+      min: number | null;
+    }
+
+    /**
      * Unit information if applicable
      */
     export interface Unit {
@@ -2602,6 +2938,15 @@ export namespace MetricUpdateDefinitionResponse {
      * lines or where your agent never spoke. Such calls skip every metric without it.
      */
     gradesShortCalls: boolean;
+
+    /**
+     * The range a threshold’s `value` on this metric is sensible in, in the metric’s
+     * own unit (see `unit`). Outside it a threshold passes or fails nearly every call:
+     * `5` on a pause measured in milliseconds is almost always 5 seconds mistyped.
+     * Advisory only: the API does not reject a value outside it. `null` when the
+     * platform has no opinion, which includes every custom metric.
+     */
+    limitRange: PatternMetricResponse.LimitRange | null;
 
     /**
      * Alias of `slug` retained for backwards compatibility. Same value as `slug`.
@@ -2725,6 +3070,25 @@ export namespace MetricUpdateDefinitionResponse {
     }
 
     /**
+     * The range a threshold’s `value` on this metric is sensible in, in the metric’s
+     * own unit (see `unit`). Outside it a threshold passes or fails nearly every call:
+     * `5` on a pause measured in milliseconds is almost always 5 seconds mistyped.
+     * Advisory only: the API does not reject a value outside it. `null` when the
+     * platform has no opinion, which includes every custom metric.
+     */
+    export interface LimitRange {
+      /**
+       * Highest sensible limit, or `null` for no upper bound
+       */
+      max: number | null;
+
+      /**
+       * Lowest sensible limit, or `null` for no lower bound
+       */
+      min: number | null;
+    }
+
+    /**
      * Pattern configuration.
      */
     export interface Pattern {
@@ -2836,6 +3200,15 @@ export namespace MetricUpdateDefinitionResponse {
      * lines or where your agent never spoke. Such calls skip every metric without it.
      */
     gradesShortCalls: boolean;
+
+    /**
+     * The range a threshold’s `value` on this metric is sensible in, in the metric’s
+     * own unit (see `unit`). Outside it a threshold passes or fails nearly every call:
+     * `5` on a pause measured in milliseconds is almost always 5 seconds mistyped.
+     * Advisory only: the API does not reject a value outside it. `null` when the
+     * platform has no opinion, which includes every custom metric.
+     */
+    limitRange: ThresholdMetricResponse.LimitRange | null;
 
     /**
      * Alias of `slug` retained for backwards compatibility. Same value as `slug`.
@@ -2959,6 +3332,25 @@ export namespace MetricUpdateDefinitionResponse {
     }
 
     /**
+     * The range a threshold’s `value` on this metric is sensible in, in the metric’s
+     * own unit (see `unit`). Outside it a threshold passes or fails nearly every call:
+     * `5` on a pause measured in milliseconds is almost always 5 seconds mistyped.
+     * Advisory only: the API does not reject a value outside it. `null` when the
+     * platform has no opinion, which includes every custom metric.
+     */
+    export interface LimitRange {
+      /**
+       * Highest sensible limit, or `null` for no upper bound
+       */
+      max: number | null;
+
+      /**
+       * Lowest sensible limit, or `null` for no lower bound
+       */
+      min: number | null;
+    }
+
+    /**
      * Threshold configuration.
      */
     export interface Threshold {
@@ -3054,6 +3446,15 @@ export namespace MetricUpdateDefinitionResponse {
      * The request this metric sends.
      */
     httpRequest: HTTPRequestMetricResponse.HTTPRequest | null;
+
+    /**
+     * The range a threshold’s `value` on this metric is sensible in, in the metric’s
+     * own unit (see `unit`). Outside it a threshold passes or fails nearly every call:
+     * `5` on a pause measured in milliseconds is almost always 5 seconds mistyped.
+     * Advisory only: the API does not reject a value outside it. `null` when the
+     * platform has no opinion, which includes every custom metric.
+     */
+    limitRange: HTTPRequestMetricResponse.LimitRange | null;
 
     /**
      * Alias of `slug` retained for backwards compatibility. Same value as `slug`.
@@ -3203,6 +3604,25 @@ export namespace MetricUpdateDefinitionResponse {
        * The URL the request is sent to, placeholders included
        */
       url: string;
+    }
+
+    /**
+     * The range a threshold’s `value` on this metric is sensible in, in the metric’s
+     * own unit (see `unit`). Outside it a threshold passes or fails nearly every call:
+     * `5` on a pause measured in milliseconds is almost always 5 seconds mistyped.
+     * Advisory only: the API does not reject a value outside it. `null` when the
+     * platform has no opinion, which includes every custom metric.
+     */
+    export interface LimitRange {
+      /**
+       * Highest sensible limit, or `null` for no upper bound
+       */
+      max: number | null;
+
+      /**
+       * Lowest sensible limit, or `null` for no lower bound
+       */
+      min: number | null;
     }
 
     /**
