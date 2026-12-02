@@ -2185,8 +2185,8 @@ export namespace SimulationRunPlanJobGetResultsResponse {
     debrief: Data.Debrief | null;
 
     /**
-     * One entry per customer going through a flow sequence in this run. Empty for a
-     * run without sequences.
+     * One entry per customer going through a flow sequence in this run, with how each
+     * check went over its steps. Empty for a run without sequences.
      */
     flowSequenceRuns: Array<Data.FlowSequenceRun>;
 
@@ -2698,10 +2698,17 @@ export namespace SimulationRunPlanJobGetResultsResponse {
     }
 
     /**
-     * One customer going through one flow sequence.
+     * One customer going through one flow sequence, with how each check went over its
+     * steps.
      */
     export interface FlowSequenceRun {
       id: string;
+
+      /**
+       * Every check of the run, over this sequence run's steps: each step read off its
+       * latest attempt, a step that does not count left out.
+       */
+      checks: Array<FlowSequenceRun.Check>;
 
       /**
        * Who went through it. All null for a sequence with no customers listed.
@@ -2756,6 +2763,31 @@ export namespace SimulationRunPlanJobGetResultsResponse {
     }
 
     export namespace FlowSequenceRun {
+      /**
+       * How one check of the run went over one sequence run.
+       */
+      export interface Check {
+        /**
+         * The steps the check graded and failed, from 1.
+         */
+        failedSteps: Array<number>;
+
+        metricDefinitionId: string;
+
+        /**
+         * The check’s slug.
+         */
+        metricId: string;
+
+        name: string;
+
+        /**
+         * True when every step the check graded passed it, false when any failed. Null
+         * when it graded no step, e.g. Memory Accuracy, which does not grade a first step.
+         */
+        passed: boolean | null;
+      }
+
       /**
        * Who went through it. All null for a sequence with no customers listed.
        */
