@@ -80,6 +80,15 @@ export namespace SimulationTemplateListResponse {
     description: string;
 
     /**
+     * Whether a run from this template takes `flowSequences`: flows one simulated
+     * customer goes through in order. `REQUIRED` when the template grades across a
+     * sequence (`memory-across-conversations`), so a run needs at least one.
+     * `OPTIONAL` where sequences can sit beside the flows. `null` where they do not
+     * apply.
+     */
+    flowSequences: 'REQUIRED' | 'OPTIONAL' | null;
+
+    /**
      * The flows this template runs, and which of their ways of running it covers.
      *
      * Empty means the template presets only what to measure, and a run has to say what
@@ -98,6 +107,13 @@ export namespace SimulationTemplateListResponse {
      * The metrics this template collects, resolved to this project's definitions.
      */
     metrics: Array<Data.Metric>;
+
+    /**
+     * Whether a run from this template takes `flows`, flows outside a sequence. `NONE`
+     * where every flow has to be a step of a sequence (`memory-across-conversations`),
+     * so a run sends `flowSequences` only.
+     */
+    plainFlows: 'ALLOWED' | 'NONE';
 
     /**
      * Stable identifier. Name this in a run request.
