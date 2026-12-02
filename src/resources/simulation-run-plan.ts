@@ -2880,6 +2880,15 @@ export declare namespace SimulationRunPlanCreateParams {
     executionMode?: 'PARALLEL' | 'SEQUENTIAL_SAME_RUN_PLAN' | 'SEQUENTIAL_PROJECT';
 
     /**
+     * Flow sequences to run: flows one simulated customer goes through in order, in
+     * the same shape a run plan takes them. Only on templates whose `flowSequences` is
+     * not null in GET /v1/simulation/template. Required, with at least one sequence,
+     * on `memory-across-conversations`, whose Memory Accuracy grades each conversation
+     * after the first against the earlier ones. That template takes no `flows`.
+     */
+    flowSequences?: Array<CreateRunPlanFromTemplate.FlowSequence>;
+
+    /**
      * The flows to run, in the same shape a run plan takes them.
      *
      * Required when the template lists no flows of its own: it presets what to
@@ -3033,6 +3042,125 @@ export declare namespace SimulationRunPlanCreateParams {
        * a `BACKGROUND_NOISE` sweep may pin it.
        */
       backgroundNoiseVolume?: number;
+    }
+
+    /**
+     * Flows one simulated customer goes through in order, one conversation after
+     * another.
+     */
+    export interface FlowSequence {
+      /**
+       * Shown on the run and in its results.
+       */
+      name: string;
+
+      /**
+       * The flows, in the order they dial (2 to 10). A step dials only after the
+       * previous step's conversation has ended.
+       */
+      steps: Array<FlowSequence.Step>;
+
+      /**
+       * The sequence's id, as a read returns it. Send it on update to keep the
+       * sequence's identity.
+       */
+      id?: string;
+
+      /**
+       * Who goes through the sequence. Each customer runs every step of one iteration as
+       * their persona, from one caller number (a later iteration may use another
+       * number), with their values, and runs of the same customer never overlap.
+       * Different customers run in parallel up to the plan's `maxConcurrentJobs`.
+       * Omitted runs as the first step's persona, one run after another.
+       */
+      customers?: Array<FlowSequence.Customer>;
+
+      /**
+       * Runs per customer, instead of the plan's `iterationCount`.
+       */
+      iterationCount?: number | null;
+
+      /**
+       * What happens when a step does not complete (no answer, busy, a call that hit its
+       * maximum duration, an `invalidation`, a cancel): `STOP` (default) skips the
+       * remaining steps, `CONTINUE` runs them anyway. A failed check is not a step that
+       * did not complete.
+       */
+      onStepFailure?: 'STOP' | 'CONTINUE';
+
+      /**
+       * Seconds between one step's call ending and the next step dialling (0 to 900,
+       * default 0). The sequence keeps its concurrency slot meanwhile.
+       */
+      waitBetweenStepsSeconds?: number;
+    }
+
+    export namespace FlowSequence {
+      /**
+       * One step of a flow sequence: one conversation, running one flow.
+       */
+      export interface Step {
+        /**
+         * The customer flow this step runs.
+         */
+        id?: string;
+
+        /**
+         * The flow's edge case this step runs. Omitted or null runs the flow's happy path.
+         */
+        edgeCase?: Step.EdgeCase | null;
+
+        /**
+         * The Roark-curated flow this step runs, by its stable slug. Use instead of `id`.
+         */
+        slug?: string;
+
+        /**
+         * `{{variable}}` values, by name. A customer's value wins over the step's, both
+         * win over the plan's, and values given when the run starts win over all of them.
+         */
+        variables?: { [key: string]: string };
+      }
+
+      export namespace Step {
+        /**
+         * The flow's edge case this step runs. Omitted or null runs the flow's happy path.
+         */
+        export interface EdgeCase {
+          /**
+           * The edge case to run.
+           */
+          id?: string;
+
+          /**
+           * The Roark-curated edge case to run, by its stable slug, matched within this
+           * step’s flow.
+           */
+          slug?: string;
+        }
+      }
+
+      /**
+       * One simulated customer of a flow sequence. Every step of their run uses this
+       * persona and these values.
+       */
+      export interface Customer {
+        /**
+         * The persona every step of this customer runs as.
+         */
+        personaId: string;
+
+        /**
+         * A name for this customer in results. Omitted shows the persona's name.
+         */
+        label?: string | null;
+
+        /**
+         * `{{variable}}` values, by name. A customer's value wins over the step's, both
+         * win over the plan's, and values given when the run starts win over all of them.
+         */
+        variables?: { [key: string]: string };
+      }
     }
 
     /**
