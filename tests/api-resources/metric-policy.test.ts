@@ -31,6 +31,7 @@ describe('resource metricPolicy', () => {
           settings: {
             excludedPhrases: ['x'],
             knowledgeBaseDocumentIds: ['182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e'],
+            pronunciation: { listId: '182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e', strictness: 'STRICT' },
             screeningBrief: 'x',
             toolDefinitionIds: ['182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e'],
             verifiedProperties: ['x'],
@@ -91,6 +92,7 @@ describe('resource metricPolicy', () => {
               settings: {
                 excludedPhrases: ['x'],
                 knowledgeBaseDocumentIds: ['182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e'],
+                pronunciation: { listId: '182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e', strictness: 'STRICT' },
                 screeningBrief: 'x',
                 toolDefinitionIds: ['182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e'],
                 verifiedProperties: ['x'],

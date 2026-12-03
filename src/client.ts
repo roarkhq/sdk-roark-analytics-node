@@ -330,16 +330,28 @@ import {
   Metric,
   MetricCreateDefinitionParams,
   MetricCreateDefinitionResponse,
+  MetricCreatePronunciationListParams,
+  MetricCreatePronunciationListResponse,
+  MetricDeletePronunciationListResponse,
+  MetricGetPronunciationListResponse,
   MetricListDefinitionsParams,
   MetricListDefinitionsResponse,
+  MetricListPronunciationListsParams,
+  MetricListPronunciationListsResponse,
+  MetricReplacePronunciationListEntriesParams,
+  MetricReplacePronunciationListEntriesResponse,
   MetricUpdateDefinitionParams,
   MetricUpdateDefinitionResponse,
+  MetricUpdatePronunciationListParams,
+  MetricUpdatePronunciationListResponse,
 } from './resources/metric';
 import {
   MetricCollectionJob,
   MetricCollectionJobCancelResponse,
   MetricCollectionJobCreateParams,
   MetricCollectionJobCreateResponse,
+  MetricCollectionJobEstimateParams,
+  MetricCollectionJobEstimateResponse,
   MetricCollectionJobGetByIDResponse,
   MetricCollectionJobListParams,
   MetricCollectionJobListResponse,
@@ -1454,11 +1466,21 @@ export declare namespace Roark {
   export {
     Metric as Metric,
     type MetricCreateDefinitionResponse as MetricCreateDefinitionResponse,
+    type MetricCreatePronunciationListResponse as MetricCreatePronunciationListResponse,
+    type MetricDeletePronunciationListResponse as MetricDeletePronunciationListResponse,
+    type MetricGetPronunciationListResponse as MetricGetPronunciationListResponse,
     type MetricListDefinitionsResponse as MetricListDefinitionsResponse,
+    type MetricListPronunciationListsResponse as MetricListPronunciationListsResponse,
+    type MetricReplacePronunciationListEntriesResponse as MetricReplacePronunciationListEntriesResponse,
     type MetricUpdateDefinitionResponse as MetricUpdateDefinitionResponse,
+    type MetricUpdatePronunciationListResponse as MetricUpdatePronunciationListResponse,
     type MetricCreateDefinitionParams as MetricCreateDefinitionParams,
+    type MetricCreatePronunciationListParams as MetricCreatePronunciationListParams,
     type MetricListDefinitionsParams as MetricListDefinitionsParams,
+    type MetricListPronunciationListsParams as MetricListPronunciationListsParams,
+    type MetricReplacePronunciationListEntriesParams as MetricReplacePronunciationListEntriesParams,
     type MetricUpdateDefinitionParams as MetricUpdateDefinitionParams,
+    type MetricUpdatePronunciationListParams as MetricUpdatePronunciationListParams,
   };
 
   export {
@@ -1478,9 +1500,11 @@ export declare namespace Roark {
     type MetricCollectionJobCreateResponse as MetricCollectionJobCreateResponse,
     type MetricCollectionJobListResponse as MetricCollectionJobListResponse,
     type MetricCollectionJobCancelResponse as MetricCollectionJobCancelResponse,
+    type MetricCollectionJobEstimateResponse as MetricCollectionJobEstimateResponse,
     type MetricCollectionJobGetByIDResponse as MetricCollectionJobGetByIDResponse,
     type MetricCollectionJobCreateParams as MetricCollectionJobCreateParams,
     type MetricCollectionJobListParams as MetricCollectionJobListParams,
+    type MetricCollectionJobEstimateParams as MetricCollectionJobEstimateParams,
   };
 
   export {

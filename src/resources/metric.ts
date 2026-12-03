@@ -30,6 +30,74 @@ export class Metric extends APIResource {
   }
 
   /**
+   * Creates a pronunciation list for your organization, optionally with its words.
+   * Every project in the organization can use it. Point a pronunciation metric at it
+   * with `settings.pronunciation` on a metric policy or run plan metric. An entry
+   * can list several accepted pronunciations in `pronunciations`, each
+   * `{ "ipa": "..." }`, and the agent passes if it matches any of them. An entry
+   * sent without `pronunciations` (or with an empty array) keeps the pronunciations
+   * its word already has in the list, or gets one suggested for the list language;
+   * the response shows what was filled in, so check it and send your own
+   * `pronunciations` where it is wrong. A word is only scored once it has a
+   * pronunciation.
+   *
+   * @example
+   * ```ts
+   * const response =
+   *   await client.metric.createPronunciationList({
+   *     language: 'en-US',
+   *     name: 'Brand names',
+   *   });
+   * ```
+   */
+  createPronunciationList(
+    body: MetricCreatePronunciationListParams,
+    options?: RequestOptions,
+  ): APIPromise<MetricCreatePronunciationListResponse> {
+    return this._client.post('/v1/metric/pronunciation-lists', { body, ...options });
+  }
+
+  /**
+   * Deletes a list and its words. Refused with 409 `resource_in_use`, naming them,
+   * while a metric policy, run plan or customer flow still scores a pronunciation
+   * metric against it: point those at another list first. Roark's SYSTEM lists can't
+   * be changed (403). A list managed by config as code (`configManaged: true`)
+   * returns 409: change it in the config file that declares it.
+   *
+   * @example
+   * ```ts
+   * const response =
+   *   await client.metric.deletePronunciationList(
+   *     '182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e',
+   *   );
+   * ```
+   */
+  deletePronunciationList(
+    listID: string,
+    options?: RequestOptions,
+  ): APIPromise<MetricDeletePronunciationListResponse> {
+    return this._client.delete(path`/v1/metric/pronunciation-lists/${listID}`, options);
+  }
+
+  /**
+   * Returns one pronunciation list with its words and their accepted pronunciations
+   * in IPA.
+   *
+   * @example
+   * ```ts
+   * const response = await client.metric.getPronunciationList(
+   *   '182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e',
+   * );
+   * ```
+   */
+  getPronunciationList(
+    listID: string,
+    options?: RequestOptions,
+  ): APIPromise<MetricGetPronunciationListResponse> {
+    return this._client.get(path`/v1/metric/pronunciation-lists/${listID}`, options);
+  }
+
+  /**
    * Fetch metric definitions available in the project, including both
    * system-generated and custom metrics. Results are ordered by immutable definition
    * ID; pass `nextCursor` to retrieve the following page.
@@ -47,12 +115,63 @@ export class Metric extends APIResource {
   }
 
   /**
+   * Returns a page of the pronunciation lists this project can use, newest first:
+   * your organization's own (CUSTOM) and the ones Roark provides (SYSTEM). Words are
+   * left out; get a list by id for them.
+   *
+   * @example
+   * ```ts
+   * const response =
+   *   await client.metric.listPronunciationLists();
+   * ```
+   */
+  listPronunciationLists(
+    query: MetricListPronunciationListsParams | null | undefined = {},
+    options?: RequestOptions,
+  ): APIPromise<MetricListPronunciationListsResponse> {
+    return this._client.get('/v1/metric/pronunciation-lists', { query, ...options });
+  }
+
+  /**
+   * Replaces every word in the list with the ones sent, in one step: send the whole
+   * list, not a change. An empty array clears it. Lists belong to the organization,
+   * so this changes scoring for every project that uses the list. An entry can list
+   * several accepted pronunciations in `pronunciations`, each `{ "ipa": "..." }`,
+   * and the agent passes if it matches any of them. An entry sent without
+   * `pronunciations` (or with an empty array) keeps the pronunciations its word
+   * already has in the list, or gets one suggested for the list language; the
+   * response shows what was filled in, so check it and send your own
+   * `pronunciations` where it is wrong. A word is only scored once it has a
+   * pronunciation. Roark's SYSTEM lists can't be changed (403). A list managed by
+   * config as code (`configManaged: true`) returns 409: change it in the config file
+   * that declares it.
+   *
+   * @example
+   * ```ts
+   * const response =
+   *   await client.metric.replacePronunciationListEntries(
+   *     '182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e',
+   *     { entries: [{ word: 'Roark' }] },
+   *   );
+   * ```
+   */
+  replacePronunciationListEntries(
+    listID: string,
+    body: MetricReplacePronunciationListEntriesParams,
+    options?: RequestOptions,
+  ): APIPromise<MetricReplacePronunciationListEntriesResponse> {
+    return this._client.put(path`/v1/metric/pronunciation-lists/${listID}/entries`, { body, ...options });
+  }
+
+  /**
    * Update the editable subset of a custom metric definition, addressed by its UUID
    * or its stable `slug`. Only the supplied fields are changed; omitted fields are
    * left unchanged. Every update creates a new immutable version; the response
    * carries the advanced `versionId`. Immutable fields (scope, outputType, calcType,
    * …) are rejected, and which fields are editable depends on the metric (e.g.
-   * derived metrics only allow `name`). Roark's own metrics are rejected here: this
+   * derived metrics only allow `name`). A threshold also takes a new `operator` and
+   * `thresholdValue`: the threshold keeps its id, and everything that uses it grades
+   * against the new limit from then on. Roark's own metrics are rejected here: this
    * endpoint edits the shared definition, which every workspace sees. To change one
    * for your workspace alone, edit its variant with PUT
    * /v1/metric/definitions/{idOrSlug}/variants/{variantId}, which forks it for you
@@ -70,6 +189,30 @@ export class Metric extends APIResource {
     options?: RequestOptions,
   ): APIPromise<MetricUpdateDefinitionResponse> {
     return this._client.put(path`/v1/metric/definitions/${idOrSlug}`, { body, ...options });
+  }
+
+  /**
+   * Renames a list or changes its description. Omitted fields stay as they are. The
+   * language can't change: make a new list for another language. Words are replaced
+   * with PUT /v1/metric/pronunciation-lists/{listId}/entries. A name another list in
+   * the organization has is a 409. Roark's SYSTEM lists can't be changed (403). A
+   * list managed by config as code (`configManaged: true`) returns 409: change it in
+   * the config file that declares it.
+   *
+   * @example
+   * ```ts
+   * const response =
+   *   await client.metric.updatePronunciationList(
+   *     '182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e',
+   *   );
+   * ```
+   */
+  updatePronunciationList(
+    listID: string,
+    body: MetricUpdatePronunciationListParams | null | undefined = {},
+    options?: RequestOptions,
+  ): APIPromise<MetricUpdatePronunciationListResponse> {
+    return this._client.put(path`/v1/metric/pronunciation-lists/${listID}`, { body, ...options });
   }
 }
 
@@ -1034,6 +1177,198 @@ export namespace MetricCreateDefinitionResponse {
        * Symbol for the unit
        */
       symbol: string | null;
+    }
+  }
+}
+
+export interface MetricCreatePronunciationListResponse {
+  /**
+   * A pronunciation list: the words a pronunciation metric checks the agent says the
+   * way they should sound. Lists belong to the organization, so every project in it
+   * can use them.
+   */
+  data: MetricCreatePronunciationListResponse.Data;
+}
+
+export namespace MetricCreatePronunciationListResponse {
+  /**
+   * A pronunciation list: the words a pronunciation metric checks the agent says the
+   * way they should sound. Lists belong to the organization, so every project in it
+   * can use them.
+   */
+  export interface Data {
+    /**
+     * Pronunciation list ID
+     */
+    id: string;
+
+    /**
+     * Whether this list is managed by config as code. PUT and DELETE on a managed list
+     * return 409: change it in the config file that declares it.
+     */
+    configManaged: boolean;
+
+    /**
+     * Creation timestamp in ISO 8601 format
+     */
+    createdAt: string;
+
+    /**
+     * Optional note on what the list covers
+     */
+    description: string | null;
+
+    /**
+     * The words, in display order, each with its accepted pronunciations in IPA (empty
+     * only for a word nothing could fill in)
+     */
+    entries: Array<Data.Entry>;
+
+    /**
+     * How many words the list has
+     */
+    entryCount: number;
+
+    /**
+     * BCP 47 language tag. One language, and one accent, per list.
+     */
+    language: string;
+
+    /**
+     * Name, unique in the organization
+     */
+    name: string;
+
+    /**
+     * CUSTOM for your organization's own lists. SYSTEM for the read-only lists Roark
+     * provides.
+     */
+    source: 'SYSTEM' | 'CUSTOM';
+
+    /**
+     * Last update timestamp in ISO 8601 format
+     */
+    updatedAt: string;
+  }
+
+  export namespace Data {
+    export interface Entry {
+      pronunciations: Array<Entry.Pronunciation>;
+
+      /**
+       * A word or a phrase as it is spelled in the transcript, such as a brand, a name
+       * or a place name like Coeur d'Alene. A phrase is checked as a whole. Matched
+       * without regard to case, and listed once per list.
+       */
+      word: string;
+    }
+
+    export namespace Entry {
+      export interface Pronunciation {
+        ipa: string;
+      }
+    }
+  }
+}
+
+export interface MetricDeletePronunciationListResponse {
+  data: MetricDeletePronunciationListResponse.Data;
+}
+
+export namespace MetricDeletePronunciationListResponse {
+  export interface Data {
+    id: string;
+
+    deleted: true;
+  }
+}
+
+export interface MetricGetPronunciationListResponse {
+  /**
+   * A pronunciation list: the words a pronunciation metric checks the agent says the
+   * way they should sound. Lists belong to the organization, so every project in it
+   * can use them.
+   */
+  data: MetricGetPronunciationListResponse.Data;
+}
+
+export namespace MetricGetPronunciationListResponse {
+  /**
+   * A pronunciation list: the words a pronunciation metric checks the agent says the
+   * way they should sound. Lists belong to the organization, so every project in it
+   * can use them.
+   */
+  export interface Data {
+    /**
+     * Pronunciation list ID
+     */
+    id: string;
+
+    /**
+     * Whether this list is managed by config as code. PUT and DELETE on a managed list
+     * return 409: change it in the config file that declares it.
+     */
+    configManaged: boolean;
+
+    /**
+     * Creation timestamp in ISO 8601 format
+     */
+    createdAt: string;
+
+    /**
+     * Optional note on what the list covers
+     */
+    description: string | null;
+
+    /**
+     * The words, in display order, each with its accepted pronunciations in IPA (empty
+     * only for a word nothing could fill in)
+     */
+    entries: Array<Data.Entry>;
+
+    /**
+     * How many words the list has
+     */
+    entryCount: number;
+
+    /**
+     * BCP 47 language tag. One language, and one accent, per list.
+     */
+    language: string;
+
+    /**
+     * Name, unique in the organization
+     */
+    name: string;
+
+    /**
+     * CUSTOM for your organization's own lists. SYSTEM for the read-only lists Roark
+     * provides.
+     */
+    source: 'SYSTEM' | 'CUSTOM';
+
+    /**
+     * Last update timestamp in ISO 8601 format
+     */
+    updatedAt: string;
+  }
+
+  export namespace Data {
+    export interface Entry {
+      pronunciations: Array<Entry.Pronunciation>;
+
+      /**
+       * A word or a phrase as it is spelled in the transcript, such as a brand, a name
+       * or a place name like Coeur d'Alene. A phrase is checked as a whole. Matched
+       * without regard to case, and listed once per list.
+       */
+      word: string;
+    }
+
+    export namespace Entry {
+      export interface Pronunciation {
+        ipa: string;
+      }
     }
   }
 }
@@ -2460,6 +2795,177 @@ export namespace MetricListDefinitionsResponse {
   }
 }
 
+/**
+ * A page of your organization's pronunciation lists and Roark's, newest first
+ */
+export interface MetricListPronunciationListsResponse {
+  data: Array<MetricListPronunciationListsResponse.Data>;
+
+  pagination: MetricListPronunciationListsResponse.Pagination;
+}
+
+export namespace MetricListPronunciationListsResponse {
+  /**
+   * A pronunciation list without its words: the words a pronunciation metric checks
+   * the agent says the way they should sound.
+   */
+  export interface Data {
+    /**
+     * Pronunciation list ID
+     */
+    id: string;
+
+    /**
+     * Whether this list is managed by config as code. PUT and DELETE on a managed list
+     * return 409: change it in the config file that declares it.
+     */
+    configManaged: boolean;
+
+    /**
+     * Creation timestamp in ISO 8601 format
+     */
+    createdAt: string;
+
+    /**
+     * Optional note on what the list covers
+     */
+    description: string | null;
+
+    /**
+     * How many words the list has
+     */
+    entryCount: number;
+
+    /**
+     * BCP 47 language tag. One language, and one accent, per list.
+     */
+    language: string;
+
+    /**
+     * Name, unique in the organization
+     */
+    name: string;
+
+    /**
+     * CUSTOM for your organization's own lists. SYSTEM for the read-only lists Roark
+     * provides.
+     */
+    source: 'SYSTEM' | 'CUSTOM';
+
+    /**
+     * Last update timestamp in ISO 8601 format
+     */
+    updatedAt: string;
+  }
+
+  export interface Pagination {
+    /**
+     * Whether there are more items to fetch
+     */
+    hasMore: boolean;
+
+    /**
+     * Cursor for the next page of items
+     */
+    nextCursor: string | null;
+
+    /**
+     * Total number of items
+     */
+    total: number;
+  }
+}
+
+export interface MetricReplacePronunciationListEntriesResponse {
+  /**
+   * A pronunciation list: the words a pronunciation metric checks the agent says the
+   * way they should sound. Lists belong to the organization, so every project in it
+   * can use them.
+   */
+  data: MetricReplacePronunciationListEntriesResponse.Data;
+}
+
+export namespace MetricReplacePronunciationListEntriesResponse {
+  /**
+   * A pronunciation list: the words a pronunciation metric checks the agent says the
+   * way they should sound. Lists belong to the organization, so every project in it
+   * can use them.
+   */
+  export interface Data {
+    /**
+     * Pronunciation list ID
+     */
+    id: string;
+
+    /**
+     * Whether this list is managed by config as code. PUT and DELETE on a managed list
+     * return 409: change it in the config file that declares it.
+     */
+    configManaged: boolean;
+
+    /**
+     * Creation timestamp in ISO 8601 format
+     */
+    createdAt: string;
+
+    /**
+     * Optional note on what the list covers
+     */
+    description: string | null;
+
+    /**
+     * The words, in display order, each with its accepted pronunciations in IPA (empty
+     * only for a word nothing could fill in)
+     */
+    entries: Array<Data.Entry>;
+
+    /**
+     * How many words the list has
+     */
+    entryCount: number;
+
+    /**
+     * BCP 47 language tag. One language, and one accent, per list.
+     */
+    language: string;
+
+    /**
+     * Name, unique in the organization
+     */
+    name: string;
+
+    /**
+     * CUSTOM for your organization's own lists. SYSTEM for the read-only lists Roark
+     * provides.
+     */
+    source: 'SYSTEM' | 'CUSTOM';
+
+    /**
+     * Last update timestamp in ISO 8601 format
+     */
+    updatedAt: string;
+  }
+
+  export namespace Data {
+    export interface Entry {
+      pronunciations: Array<Entry.Pronunciation>;
+
+      /**
+       * A word or a phrase as it is spelled in the transcript, such as a brand, a name
+       * or a place name like Coeur d'Alene. A phrase is checked as a whole. Matched
+       * without regard to case, and listed once per list.
+       */
+      word: string;
+    }
+
+    export namespace Entry {
+      export interface Pronunciation {
+        ipa: string;
+      }
+    }
+  }
+}
+
 export interface MetricUpdateDefinitionResponse {
   /**
    * The updated metric definition. The variant is selected by `calculationType`.
@@ -3670,6 +4176,96 @@ export namespace MetricUpdateDefinitionResponse {
   }
 }
 
+export interface MetricUpdatePronunciationListResponse {
+  /**
+   * A pronunciation list: the words a pronunciation metric checks the agent says the
+   * way they should sound. Lists belong to the organization, so every project in it
+   * can use them.
+   */
+  data: MetricUpdatePronunciationListResponse.Data;
+}
+
+export namespace MetricUpdatePronunciationListResponse {
+  /**
+   * A pronunciation list: the words a pronunciation metric checks the agent says the
+   * way they should sound. Lists belong to the organization, so every project in it
+   * can use them.
+   */
+  export interface Data {
+    /**
+     * Pronunciation list ID
+     */
+    id: string;
+
+    /**
+     * Whether this list is managed by config as code. PUT and DELETE on a managed list
+     * return 409: change it in the config file that declares it.
+     */
+    configManaged: boolean;
+
+    /**
+     * Creation timestamp in ISO 8601 format
+     */
+    createdAt: string;
+
+    /**
+     * Optional note on what the list covers
+     */
+    description: string | null;
+
+    /**
+     * The words, in display order, each with its accepted pronunciations in IPA (empty
+     * only for a word nothing could fill in)
+     */
+    entries: Array<Data.Entry>;
+
+    /**
+     * How many words the list has
+     */
+    entryCount: number;
+
+    /**
+     * BCP 47 language tag. One language, and one accent, per list.
+     */
+    language: string;
+
+    /**
+     * Name, unique in the organization
+     */
+    name: string;
+
+    /**
+     * CUSTOM for your organization's own lists. SYSTEM for the read-only lists Roark
+     * provides.
+     */
+    source: 'SYSTEM' | 'CUSTOM';
+
+    /**
+     * Last update timestamp in ISO 8601 format
+     */
+    updatedAt: string;
+  }
+
+  export namespace Data {
+    export interface Entry {
+      pronunciations: Array<Entry.Pronunciation>;
+
+      /**
+       * A word or a phrase as it is spelled in the transcript, such as a brand, a name
+       * or a place name like Coeur d'Alene. A phrase is checked as a whole. Matched
+       * without regard to case, and listed once per list.
+       */
+      word: string;
+    }
+
+    export namespace Entry {
+      export interface Pronunciation {
+        ipa: string;
+      }
+    }
+  }
+}
+
 export type MetricCreateDefinitionParams =
   | MetricCreateDefinitionParams.PromptMetricInput
   | MetricCreateDefinitionParams.FormulaMetricInput
@@ -4117,10 +4713,112 @@ export declare namespace MetricCreateDefinitionParams {
   }
 }
 
+export interface MetricCreatePronunciationListParams {
+  /**
+   * BCP 47 language tag, such as en-US, en-GB or hi-IN. Fixed once the list exists:
+   * make a separate list per language or accent.
+   */
+  language: string;
+
+  /**
+   * Name, unique in the organization
+   */
+  name: string;
+
+  /**
+   * Optional note on what the list covers
+   */
+  description?: string | null;
+
+  /**
+   * The words and phrases to score, at most 500, in the order to show them. Each can
+   * be listed once (case does not matter).
+   */
+  entries?: Array<MetricCreatePronunciationListParams.Entry>;
+}
+
+export namespace MetricCreatePronunciationListParams {
+  export interface Entry {
+    /**
+     * A word or a phrase as it is spelled in the transcript, such as a brand, a name
+     * or a place name like Coeur d'Alene. A phrase is checked as a whole. Matched
+     * without regard to case, and listed once per list.
+     */
+    word: string;
+
+    /**
+     * How the entry may sound: at most 5 pronunciations, each an object with its
+     * `ipa`, in the International Phonetic Alphabet, without slashes. List more than
+     * one when several pronunciations are acceptable: the agent passes if it matches
+     * any of them. For a phrase, give the IPA of every word with a single space
+     * between words. Omit it, or send an empty array, and Roark fills it in: with the
+     * pronunciations the entry already has in this list, or else with one suggestion
+     * made for the list language, which the response returns so you can check it.
+     * Sent, it replaces the entry's pronunciations. An entry is only scored once it
+     * has a pronunciation.
+     */
+    pronunciations?: Array<Entry.Pronunciation>;
+  }
+
+  export namespace Entry {
+    export interface Pronunciation {
+      ipa: string;
+    }
+  }
+}
+
 export interface MetricListDefinitionsParams {
   after?: string;
 
   limit?: number;
+}
+
+export interface MetricListPronunciationListsParams {
+  after?: string;
+
+  language?: string;
+
+  limit?: number;
+
+  searchText?: string;
+}
+
+export interface MetricReplacePronunciationListEntriesParams {
+  /**
+   * The words and phrases to score, at most 500, in the order to show them. Each can
+   * be listed once (case does not matter).
+   */
+  entries: Array<MetricReplacePronunciationListEntriesParams.Entry>;
+}
+
+export namespace MetricReplacePronunciationListEntriesParams {
+  export interface Entry {
+    /**
+     * A word or a phrase as it is spelled in the transcript, such as a brand, a name
+     * or a place name like Coeur d'Alene. A phrase is checked as a whole. Matched
+     * without regard to case, and listed once per list.
+     */
+    word: string;
+
+    /**
+     * How the entry may sound: at most 5 pronunciations, each an object with its
+     * `ipa`, in the International Phonetic Alphabet, without slashes. List more than
+     * one when several pronunciations are acceptable: the agent passes if it matches
+     * any of them. For a phrase, give the IPA of every word with a single space
+     * between words. Omit it, or send an empty array, and Roark fills it in: with the
+     * pronunciations the entry already has in this list, or else with one suggestion
+     * made for the list language, which the response returns so you can check it.
+     * Sent, it replaces the entry's pronunciations. An entry is only scored once it
+     * has a pronunciation.
+     */
+    pronunciations?: Array<Entry.Pronunciation>;
+  }
+
+  export namespace Entry {
+    export interface Pronunciation {
+      ipa: string;
+    }
+  }
 }
 
 export interface MetricUpdateDefinitionParams {
@@ -4197,6 +4895,22 @@ export interface MetricUpdateDefinitionParams {
    */
   name?: string;
 
+  /**
+   * New comparison (THRESHOLD only). Changes the threshold everywhere it is used:
+   * every collector, run plan, flow and alert on it grades against the new rule from
+   * now on. Values already recorded stay as they are. A threshold name that was
+   * generated from its rule is rewritten; a name you gave it is kept. Refused with
+   * 403 for a Roark threshold or one managed in config as code, and 409 when another
+   * threshold in the project already has the new rule.
+   */
+  operator?:
+    | 'GREATER_THAN'
+    | 'GREATER_THAN_OR_EQUALS'
+    | 'LESS_THAN'
+    | 'LESS_THAN_OR_EQUALS'
+    | 'EQUALS'
+    | 'NOT_EQUALS';
+
   organizationId?: unknown;
 
   outputType?: unknown;
@@ -4240,6 +4954,12 @@ export interface MetricUpdateDefinitionParams {
   supportedContexts?: Array<'CALL' | 'SEGMENT' | 'TURN'>;
 
   supportsMultipleVariants?: unknown;
+
+  /**
+   * New limit (THRESHOLD only), in the source metric's storage unit, as in
+   * `threshold.thresholdValue`. Omit `operator` to keep the current comparison.
+   */
+  thresholdValue?: string;
 
   /**
    * Replacement set of scoped tool-definition ids (only for metrics whose tool
@@ -4348,13 +5068,35 @@ export namespace MetricUpdateDefinitionParams {
   }
 }
 
+export interface MetricUpdatePronunciationListParams {
+  /**
+   * New description. Omit to keep it, or send null to clear it.
+   */
+  description?: string | null;
+
+  /**
+   * New name. Omit to keep it.
+   */
+  name?: string;
+}
+
 export declare namespace Metric {
   export {
     type MetricCreateDefinitionResponse as MetricCreateDefinitionResponse,
+    type MetricCreatePronunciationListResponse as MetricCreatePronunciationListResponse,
+    type MetricDeletePronunciationListResponse as MetricDeletePronunciationListResponse,
+    type MetricGetPronunciationListResponse as MetricGetPronunciationListResponse,
     type MetricListDefinitionsResponse as MetricListDefinitionsResponse,
+    type MetricListPronunciationListsResponse as MetricListPronunciationListsResponse,
+    type MetricReplacePronunciationListEntriesResponse as MetricReplacePronunciationListEntriesResponse,
     type MetricUpdateDefinitionResponse as MetricUpdateDefinitionResponse,
+    type MetricUpdatePronunciationListResponse as MetricUpdatePronunciationListResponse,
     type MetricCreateDefinitionParams as MetricCreateDefinitionParams,
+    type MetricCreatePronunciationListParams as MetricCreatePronunciationListParams,
     type MetricListDefinitionsParams as MetricListDefinitionsParams,
+    type MetricListPronunciationListsParams as MetricListPronunciationListsParams,
+    type MetricReplacePronunciationListEntriesParams as MetricReplacePronunciationListEntriesParams,
     type MetricUpdateDefinitionParams as MetricUpdateDefinitionParams,
+    type MetricUpdatePronunciationListParams as MetricUpdatePronunciationListParams,
   };
 }

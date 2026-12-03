@@ -57,6 +57,48 @@ describe('resource metric', () => {
     });
   });
 
+  test('createPronunciationList: only required params', async () => {
+    const responsePromise = client.metric.createPronunciationList({ language: 'en-US', name: 'Brand names' });
+    const rawResponse = await responsePromise.asResponse();
+    expect(rawResponse).toBeInstanceOf(Response);
+    const response = await responsePromise;
+    expect(response).not.toBeInstanceOf(Response);
+    const dataAndResponse = await responsePromise.withResponse();
+    expect(dataAndResponse.data).toBe(response);
+    expect(dataAndResponse.response).toBe(rawResponse);
+  });
+
+  test('createPronunciationList: required and optional params', async () => {
+    const response = await client.metric.createPronunciationList({
+      language: 'en-US',
+      name: 'Brand names',
+      description: 'x',
+      entries: [{ word: 'Roark', pronunciations: [{ ipa: 'ɹɔːɹk' }] }],
+    });
+  });
+
+  test('deletePronunciationList', async () => {
+    const responsePromise = client.metric.deletePronunciationList('182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e');
+    const rawResponse = await responsePromise.asResponse();
+    expect(rawResponse).toBeInstanceOf(Response);
+    const response = await responsePromise;
+    expect(response).not.toBeInstanceOf(Response);
+    const dataAndResponse = await responsePromise.withResponse();
+    expect(dataAndResponse.data).toBe(response);
+    expect(dataAndResponse.response).toBe(rawResponse);
+  });
+
+  test('getPronunciationList', async () => {
+    const responsePromise = client.metric.getPronunciationList('182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e');
+    const rawResponse = await responsePromise.asResponse();
+    expect(rawResponse).toBeInstanceOf(Response);
+    const response = await responsePromise;
+    expect(response).not.toBeInstanceOf(Response);
+    const dataAndResponse = await responsePromise.withResponse();
+    expect(dataAndResponse.data).toBe(response);
+    expect(dataAndResponse.response).toBe(rawResponse);
+  });
+
   test('listDefinitions', async () => {
     const responsePromise = client.metric.listDefinitions();
     const rawResponse = await responsePromise.asResponse();
@@ -73,6 +115,53 @@ describe('resource metric', () => {
     await expect(
       client.metric.listDefinitions({ after: 'after', limit: 1 }, { path: '/_stainless_unknown_path' }),
     ).rejects.toThrow(Roark.NotFoundError);
+  });
+
+  test('listPronunciationLists', async () => {
+    const responsePromise = client.metric.listPronunciationLists();
+    const rawResponse = await responsePromise.asResponse();
+    expect(rawResponse).toBeInstanceOf(Response);
+    const response = await responsePromise;
+    expect(response).not.toBeInstanceOf(Response);
+    const dataAndResponse = await responsePromise.withResponse();
+    expect(dataAndResponse.data).toBe(response);
+    expect(dataAndResponse.response).toBe(rawResponse);
+  });
+
+  test('listPronunciationLists: request options and params are passed correctly', async () => {
+    // ensure the request options are being passed correctly by passing an invalid HTTP method in order to cause an error
+    await expect(
+      client.metric.listPronunciationLists(
+        {
+          after: 'after',
+          language: 'xx',
+          limit: 1,
+          searchText: 'x',
+        },
+        { path: '/_stainless_unknown_path' },
+      ),
+    ).rejects.toThrow(Roark.NotFoundError);
+  });
+
+  test('replacePronunciationListEntries: only required params', async () => {
+    const responsePromise = client.metric.replacePronunciationListEntries(
+      '182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e',
+      { entries: [{ word: 'Roark' }] },
+    );
+    const rawResponse = await responsePromise.asResponse();
+    expect(rawResponse).toBeInstanceOf(Response);
+    const response = await responsePromise;
+    expect(response).not.toBeInstanceOf(Response);
+    const dataAndResponse = await responsePromise.withResponse();
+    expect(dataAndResponse.data).toBe(response);
+    expect(dataAndResponse.response).toBe(rawResponse);
+  });
+
+  test('replacePronunciationListEntries: required and optional params', async () => {
+    const response = await client.metric.replacePronunciationListEntries(
+      '182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e',
+      { entries: [{ word: 'Roark', pronunciations: [{ ipa: 'ɹɔːɹk' }] }] },
+    );
   });
 
   test('updateDefinition', async () => {
@@ -113,6 +202,7 @@ describe('resource metric', () => {
           maxClassifications: 1,
           metricId: 'metricId',
           name: 'x',
+          operator: 'LESS_THAN_OR_EQUALS',
           organizationId: 'organizationId',
           outputType: 'outputType',
           participantRole: 'participantRole',
@@ -140,7 +230,33 @@ describe('resource metric', () => {
           ],
           supportedContexts: ['CALL'],
           supportsMultipleVariants: 'supportsMultipleVariants',
+          thresholdValue: '8000',
           toolDefinitionIds: ['182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e'],
+        },
+        { path: '/_stainless_unknown_path' },
+      ),
+    ).rejects.toThrow(Roark.NotFoundError);
+  });
+
+  test('updatePronunciationList', async () => {
+    const responsePromise = client.metric.updatePronunciationList('182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e');
+    const rawResponse = await responsePromise.asResponse();
+    expect(rawResponse).toBeInstanceOf(Response);
+    const response = await responsePromise;
+    expect(response).not.toBeInstanceOf(Response);
+    const dataAndResponse = await responsePromise.withResponse();
+    expect(dataAndResponse.data).toBe(response);
+    expect(dataAndResponse.response).toBe(rawResponse);
+  });
+
+  test('updatePronunciationList: request options and params are passed correctly', async () => {
+    // ensure the request options are being passed correctly by passing an invalid HTTP method in order to cause an error
+    await expect(
+      client.metric.updatePronunciationList(
+        '182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e',
+        {
+          description: 'x',
+          name: 'x',
         },
         { path: '/_stainless_unknown_path' },
       ),

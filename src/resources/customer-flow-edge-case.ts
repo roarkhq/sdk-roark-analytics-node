@@ -376,7 +376,8 @@ export namespace CustomerFlowEdgeCaseUpdateResponse {
         | 'HK'
         | 'TR'
         | 'PT'
-        | 'IL';
+        | 'IL'
+        | 'VN';
 
       /**
        * How old the caller sounds and behaves. Only ages the persona's accent has a
@@ -497,7 +498,10 @@ export namespace CustomerFlowEdgeCaseUpdateResponse {
         | 'PT'
         | 'HE'
         | 'GU'
-        | 'MR';
+        | 'MR'
+        | 'TA'
+        | 'TE'
+        | 'VI';
 
       /**
        * How reliable the persona's memory is
@@ -560,6 +564,9 @@ export namespace CustomerFlowEdgeCaseUpdateResponse {
         | 'HE'
         | 'GU'
         | 'MR'
+        | 'TA'
+        | 'TE'
+        | 'VI'
       >;
 
       /**
@@ -871,7 +878,8 @@ export namespace CustomerFlowEdgeCaseUpdateResponse {
         | 'HK'
         | 'TR'
         | 'PT'
-        | 'IL';
+        | 'IL'
+        | 'VN';
 
       /**
        * How old the caller sounds and behaves. Only ages the persona's accent has a
@@ -992,7 +1000,10 @@ export namespace CustomerFlowEdgeCaseUpdateResponse {
         | 'PT'
         | 'HE'
         | 'GU'
-        | 'MR';
+        | 'MR'
+        | 'TA'
+        | 'TE'
+        | 'VI';
 
       /**
        * How reliable the persona's memory is
@@ -1055,6 +1066,9 @@ export namespace CustomerFlowEdgeCaseUpdateResponse {
         | 'HE'
         | 'GU'
         | 'MR'
+        | 'TA'
+        | 'TE'
+        | 'VI'
       >;
 
       /**
@@ -1127,7 +1141,8 @@ export namespace CustomerFlowEdgeCaseUpdateResponse {
         | 'HK'
         | 'TR'
         | 'PT'
-        | 'IL';
+        | 'IL'
+        | 'VN';
 
       /**
        * How old the caller sounds and behaves. Only ages the persona's accent has a
@@ -1248,7 +1263,10 @@ export namespace CustomerFlowEdgeCaseUpdateResponse {
         | 'PT'
         | 'HE'
         | 'GU'
-        | 'MR';
+        | 'MR'
+        | 'TA'
+        | 'TE'
+        | 'VI';
 
       /**
        * How reliable the persona's memory is
@@ -1311,6 +1329,9 @@ export namespace CustomerFlowEdgeCaseUpdateResponse {
         | 'HE'
         | 'GU'
         | 'MR'
+        | 'TA'
+        | 'TE'
+        | 'VI'
       >;
 
       /**
@@ -1602,7 +1623,8 @@ export namespace CustomerFlowEdgeCaseUpdateResponse {
         | 'HK'
         | 'TR'
         | 'PT'
-        | 'IL';
+        | 'IL'
+        | 'VN';
 
       /**
        * How old the caller sounds and behaves. Only ages the persona's accent has a
@@ -1723,7 +1745,10 @@ export namespace CustomerFlowEdgeCaseUpdateResponse {
         | 'PT'
         | 'HE'
         | 'GU'
-        | 'MR';
+        | 'MR'
+        | 'TA'
+        | 'TE'
+        | 'VI';
 
       /**
        * How reliable the persona's memory is
@@ -1786,6 +1811,9 @@ export namespace CustomerFlowEdgeCaseUpdateResponse {
         | 'HE'
         | 'GU'
         | 'MR'
+        | 'TA'
+        | 'TE'
+        | 'VI'
       >;
 
       /**
@@ -2096,7 +2124,8 @@ export namespace CustomerFlowEdgeCaseAddResponse {
         | 'HK'
         | 'TR'
         | 'PT'
-        | 'IL';
+        | 'IL'
+        | 'VN';
 
       /**
        * How old the caller sounds and behaves. Only ages the persona's accent has a
@@ -2217,7 +2246,10 @@ export namespace CustomerFlowEdgeCaseAddResponse {
         | 'PT'
         | 'HE'
         | 'GU'
-        | 'MR';
+        | 'MR'
+        | 'TA'
+        | 'TE'
+        | 'VI';
 
       /**
        * How reliable the persona's memory is
@@ -2280,6 +2312,9 @@ export namespace CustomerFlowEdgeCaseAddResponse {
         | 'HE'
         | 'GU'
         | 'MR'
+        | 'TA'
+        | 'TE'
+        | 'VI'
       >;
 
       /**
@@ -2591,7 +2626,8 @@ export namespace CustomerFlowEdgeCaseAddResponse {
         | 'HK'
         | 'TR'
         | 'PT'
-        | 'IL';
+        | 'IL'
+        | 'VN';
 
       /**
        * How old the caller sounds and behaves. Only ages the persona's accent has a
@@ -2712,7 +2748,10 @@ export namespace CustomerFlowEdgeCaseAddResponse {
         | 'PT'
         | 'HE'
         | 'GU'
-        | 'MR';
+        | 'MR'
+        | 'TA'
+        | 'TE'
+        | 'VI';
 
       /**
        * How reliable the persona's memory is
@@ -2775,6 +2814,9 @@ export namespace CustomerFlowEdgeCaseAddResponse {
         | 'HE'
         | 'GU'
         | 'MR'
+        | 'TA'
+        | 'TE'
+        | 'VI'
       >;
 
       /**
@@ -2847,7 +2889,8 @@ export namespace CustomerFlowEdgeCaseAddResponse {
         | 'HK'
         | 'TR'
         | 'PT'
-        | 'IL';
+        | 'IL'
+        | 'VN';
 
       /**
        * How old the caller sounds and behaves. Only ages the persona's accent has a
@@ -2968,7 +3011,10 @@ export namespace CustomerFlowEdgeCaseAddResponse {
         | 'PT'
         | 'HE'
         | 'GU'
-        | 'MR';
+        | 'MR'
+        | 'TA'
+        | 'TE'
+        | 'VI';
 
       /**
        * How reliable the persona's memory is
@@ -3031,6 +3077,9 @@ export namespace CustomerFlowEdgeCaseAddResponse {
         | 'HE'
         | 'GU'
         | 'MR'
+        | 'TA'
+        | 'TE'
+        | 'VI'
       >;
 
       /**
@@ -3322,7 +3371,8 @@ export namespace CustomerFlowEdgeCaseAddResponse {
         | 'HK'
         | 'TR'
         | 'PT'
-        | 'IL';
+        | 'IL'
+        | 'VN';
 
       /**
        * How old the caller sounds and behaves. Only ages the persona's accent has a
@@ -3443,7 +3493,10 @@ export namespace CustomerFlowEdgeCaseAddResponse {
         | 'PT'
         | 'HE'
         | 'GU'
-        | 'MR';
+        | 'MR'
+        | 'TA'
+        | 'TE'
+        | 'VI';
 
       /**
        * How reliable the persona's memory is
@@ -3506,6 +3559,9 @@ export namespace CustomerFlowEdgeCaseAddResponse {
         | 'HE'
         | 'GU'
         | 'MR'
+        | 'TA'
+        | 'TE'
+        | 'VI'
       >;
 
       /**
@@ -3816,7 +3872,8 @@ export namespace CustomerFlowEdgeCasePromoteResponse {
         | 'HK'
         | 'TR'
         | 'PT'
-        | 'IL';
+        | 'IL'
+        | 'VN';
 
       /**
        * How old the caller sounds and behaves. Only ages the persona's accent has a
@@ -3937,7 +3994,10 @@ export namespace CustomerFlowEdgeCasePromoteResponse {
         | 'PT'
         | 'HE'
         | 'GU'
-        | 'MR';
+        | 'MR'
+        | 'TA'
+        | 'TE'
+        | 'VI';
 
       /**
        * How reliable the persona's memory is
@@ -4000,6 +4060,9 @@ export namespace CustomerFlowEdgeCasePromoteResponse {
         | 'HE'
         | 'GU'
         | 'MR'
+        | 'TA'
+        | 'TE'
+        | 'VI'
       >;
 
       /**
@@ -4311,7 +4374,8 @@ export namespace CustomerFlowEdgeCasePromoteResponse {
         | 'HK'
         | 'TR'
         | 'PT'
-        | 'IL';
+        | 'IL'
+        | 'VN';
 
       /**
        * How old the caller sounds and behaves. Only ages the persona's accent has a
@@ -4432,7 +4496,10 @@ export namespace CustomerFlowEdgeCasePromoteResponse {
         | 'PT'
         | 'HE'
         | 'GU'
-        | 'MR';
+        | 'MR'
+        | 'TA'
+        | 'TE'
+        | 'VI';
 
       /**
        * How reliable the persona's memory is
@@ -4495,6 +4562,9 @@ export namespace CustomerFlowEdgeCasePromoteResponse {
         | 'HE'
         | 'GU'
         | 'MR'
+        | 'TA'
+        | 'TE'
+        | 'VI'
       >;
 
       /**
@@ -4567,7 +4637,8 @@ export namespace CustomerFlowEdgeCasePromoteResponse {
         | 'HK'
         | 'TR'
         | 'PT'
-        | 'IL';
+        | 'IL'
+        | 'VN';
 
       /**
        * How old the caller sounds and behaves. Only ages the persona's accent has a
@@ -4688,7 +4759,10 @@ export namespace CustomerFlowEdgeCasePromoteResponse {
         | 'PT'
         | 'HE'
         | 'GU'
-        | 'MR';
+        | 'MR'
+        | 'TA'
+        | 'TE'
+        | 'VI';
 
       /**
        * How reliable the persona's memory is
@@ -4751,6 +4825,9 @@ export namespace CustomerFlowEdgeCasePromoteResponse {
         | 'HE'
         | 'GU'
         | 'MR'
+        | 'TA'
+        | 'TE'
+        | 'VI'
       >;
 
       /**
@@ -5042,7 +5119,8 @@ export namespace CustomerFlowEdgeCasePromoteResponse {
         | 'HK'
         | 'TR'
         | 'PT'
-        | 'IL';
+        | 'IL'
+        | 'VN';
 
       /**
        * How old the caller sounds and behaves. Only ages the persona's accent has a
@@ -5163,7 +5241,10 @@ export namespace CustomerFlowEdgeCasePromoteResponse {
         | 'PT'
         | 'HE'
         | 'GU'
-        | 'MR';
+        | 'MR'
+        | 'TA'
+        | 'TE'
+        | 'VI';
 
       /**
        * How reliable the persona's memory is
@@ -5226,6 +5307,9 @@ export namespace CustomerFlowEdgeCasePromoteResponse {
         | 'HE'
         | 'GU'
         | 'MR'
+        | 'TA'
+        | 'TE'
+        | 'VI'
       >;
 
       /**

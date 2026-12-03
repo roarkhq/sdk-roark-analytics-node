@@ -28,6 +28,7 @@ describe('resource metricCollectionJob', () => {
           chatIds: ['182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e'],
           metrics: [{ id: '182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e' }],
           policyId: '182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e',
+          sourceValues: 'STORED',
         },
         { path: '/_stainless_unknown_path' },
       ),
@@ -68,6 +69,33 @@ describe('resource metricCollectionJob', () => {
     const dataAndResponse = await responsePromise.withResponse();
     expect(dataAndResponse.data).toBe(response);
     expect(dataAndResponse.response).toBe(rawResponse);
+  });
+
+  test('estimate', async () => {
+    const responsePromise = client.metricCollectionJob.estimate();
+    const rawResponse = await responsePromise.asResponse();
+    expect(rawResponse).toBeInstanceOf(Response);
+    const response = await responsePromise;
+    expect(response).not.toBeInstanceOf(Response);
+    const dataAndResponse = await responsePromise.withResponse();
+    expect(dataAndResponse.data).toBe(response);
+    expect(dataAndResponse.response).toBe(rawResponse);
+  });
+
+  test('estimate: request options and params are passed correctly', async () => {
+    // ensure the request options are being passed correctly by passing an invalid HTTP method in order to cause an error
+    await expect(
+      client.metricCollectionJob.estimate(
+        {
+          callIds: ['182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e'],
+          chatIds: ['182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e'],
+          metrics: [{ id: '182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e' }],
+          policyId: '182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e',
+          sourceValues: 'STORED',
+        },
+        { path: '/_stainless_unknown_path' },
+      ),
+    ).rejects.toThrow(Roark.NotFoundError);
   });
 
   test('getByID', async () => {

@@ -148,12 +148,16 @@ export namespace MetricPolicyCreateResponse {
       export interface Condition {
         /**
          * Key to match against. For AGENT: the agent ID. For CALL_SOURCE: the source name.
-         * For CALL_PROPERTY: the property key.
+         * For CALL_PROPERTY: the property key. For CALL_DIRECTION: INBOUND or OUTBOUND.
+         * For CALL_ENDED_STATUS: the ended status, such as CUSTOMER_ENDED_CALL or
+         * VOICE_MAIL_REACHED. Not used for CALL_DURATION (send an empty string).
          */
         conditionKey: string;
 
         /**
-         * Comparison operator. Required for CALL_PROPERTY conditions.
+         * Comparison operator. Required for CALL_PROPERTY and CALL_DURATION conditions.
+         * CALL_DURATION takes GREATER_THAN, LESS_THAN, GREATER_THAN_OR_EQUALS or
+         * LESS_THAN_OR_EQUALS.
          */
         conditionOperator:
           | 'EQUALS'
@@ -168,12 +172,25 @@ export namespace MetricPolicyCreateResponse {
 
         /**
          * Type of condition: AGENT (match by agent ID), CALL_SOURCE (match by source e.g.
-         * VAPI, RETELL), CALL_PROPERTY (match by call property key/value)
+         * VAPI, RETELL), CALL_PROPERTY (match by call property key/value), INTEGRATION
+         * (match by integration ID), CALL_DURATION (match by how long the call lasted),
+         * CALL_DIRECTION (match INBOUND or OUTBOUND calls), CALL_ENDED_STATUS (match by
+         * how the call ended). CALL_DURATION, CALL_DIRECTION and CALL_ENDED_STATUS apply
+         * to call policies only.
          */
-        conditionType: 'AGENT' | 'CALL_SOURCE' | 'CALL_PROPERTY' | 'INTEGRATION';
+        conditionType:
+          | 'AGENT'
+          | 'CALL_SOURCE'
+          | 'CALL_PROPERTY'
+          | 'INTEGRATION'
+          | 'CALL_DURATION'
+          | 'CALL_DIRECTION'
+          | 'CALL_ENDED_STATUS';
 
         /**
-         * Value to compare against. Required for CALL_PROPERTY conditions.
+         * Value to compare against. Required for CALL_PROPERTY and CALL_DURATION
+         * conditions. For CALL_DURATION, the call length in milliseconds, such as "120000"
+         * for 2 minutes.
          */
         conditionValue: string | null;
       }
@@ -187,8 +204,9 @@ export namespace MetricPolicyCreateResponse {
        * one depends on the metric: verifiedProperties for Property Verification,
        * excludedPhrases for voice consistency, voicemailScript for voicemail,
        * screeningBrief for call screening, toolDefinitionIds for tool invocation,
-       * knowledgeBaseDocumentIds for knowledge grounding. A field the metric doesn't
-       * take is rejected with a 400.
+       * knowledgeBaseDocumentIds for knowledge grounding, pronunciation for
+       * pronunciation metrics (required for them). A field the metric doesn't take is
+       * rejected with a 400.
        */
       settings: Metric.Settings | null;
     }
@@ -199,8 +217,9 @@ export namespace MetricPolicyCreateResponse {
        * one depends on the metric: verifiedProperties for Property Verification,
        * excludedPhrases for voice consistency, voicemailScript for voicemail,
        * screeningBrief for call screening, toolDefinitionIds for tool invocation,
-       * knowledgeBaseDocumentIds for knowledge grounding. A field the metric doesn't
-       * take is rejected with a 400.
+       * knowledgeBaseDocumentIds for knowledge grounding, pronunciation for
+       * pronunciation metrics (required for them). A field the metric doesn't take is
+       * rejected with a 400.
        */
       export interface Settings {
         /**
@@ -214,6 +233,8 @@ export namespace MetricPolicyCreateResponse {
          * priority order. Empty or omitted uses every knowledge base in the project.
          */
         knowledgeBaseDocumentIds?: Array<string>;
+
+        pronunciation?: Settings.Pronunciation;
 
         /**
          * Call screening metrics: what the agent should say when a screener asks who is
@@ -240,6 +261,22 @@ export namespace MetricPolicyCreateResponse {
          * Voicemail metrics: the message the agent is expected to leave on voicemail.
          */
         voicemailScript?: string;
+      }
+
+      export namespace Settings {
+        export interface Pronunciation {
+          /**
+           * The pronunciation list to score the agent against: one of yours, or one of
+           * Roark's.
+           */
+          listId: string;
+
+          /**
+           * How close the spoken pronunciation has to be to one of the list's
+           * pronunciations: STRICT, NORMAL (the default) or LENIENT.
+           */
+          strictness: 'STRICT' | 'NORMAL' | 'LENIENT';
+        }
       }
     }
   }
@@ -307,12 +344,16 @@ export namespace MetricPolicyUpdateResponse {
       export interface Condition {
         /**
          * Key to match against. For AGENT: the agent ID. For CALL_SOURCE: the source name.
-         * For CALL_PROPERTY: the property key.
+         * For CALL_PROPERTY: the property key. For CALL_DIRECTION: INBOUND or OUTBOUND.
+         * For CALL_ENDED_STATUS: the ended status, such as CUSTOMER_ENDED_CALL or
+         * VOICE_MAIL_REACHED. Not used for CALL_DURATION (send an empty string).
          */
         conditionKey: string;
 
         /**
-         * Comparison operator. Required for CALL_PROPERTY conditions.
+         * Comparison operator. Required for CALL_PROPERTY and CALL_DURATION conditions.
+         * CALL_DURATION takes GREATER_THAN, LESS_THAN, GREATER_THAN_OR_EQUALS or
+         * LESS_THAN_OR_EQUALS.
          */
         conditionOperator:
           | 'EQUALS'
@@ -327,12 +368,25 @@ export namespace MetricPolicyUpdateResponse {
 
         /**
          * Type of condition: AGENT (match by agent ID), CALL_SOURCE (match by source e.g.
-         * VAPI, RETELL), CALL_PROPERTY (match by call property key/value)
+         * VAPI, RETELL), CALL_PROPERTY (match by call property key/value), INTEGRATION
+         * (match by integration ID), CALL_DURATION (match by how long the call lasted),
+         * CALL_DIRECTION (match INBOUND or OUTBOUND calls), CALL_ENDED_STATUS (match by
+         * how the call ended). CALL_DURATION, CALL_DIRECTION and CALL_ENDED_STATUS apply
+         * to call policies only.
          */
-        conditionType: 'AGENT' | 'CALL_SOURCE' | 'CALL_PROPERTY' | 'INTEGRATION';
+        conditionType:
+          | 'AGENT'
+          | 'CALL_SOURCE'
+          | 'CALL_PROPERTY'
+          | 'INTEGRATION'
+          | 'CALL_DURATION'
+          | 'CALL_DIRECTION'
+          | 'CALL_ENDED_STATUS';
 
         /**
-         * Value to compare against. Required for CALL_PROPERTY conditions.
+         * Value to compare against. Required for CALL_PROPERTY and CALL_DURATION
+         * conditions. For CALL_DURATION, the call length in milliseconds, such as "120000"
+         * for 2 minutes.
          */
         conditionValue: string | null;
       }
@@ -346,8 +400,9 @@ export namespace MetricPolicyUpdateResponse {
        * one depends on the metric: verifiedProperties for Property Verification,
        * excludedPhrases for voice consistency, voicemailScript for voicemail,
        * screeningBrief for call screening, toolDefinitionIds for tool invocation,
-       * knowledgeBaseDocumentIds for knowledge grounding. A field the metric doesn't
-       * take is rejected with a 400.
+       * knowledgeBaseDocumentIds for knowledge grounding, pronunciation for
+       * pronunciation metrics (required for them). A field the metric doesn't take is
+       * rejected with a 400.
        */
       settings: Metric.Settings | null;
     }
@@ -358,8 +413,9 @@ export namespace MetricPolicyUpdateResponse {
        * one depends on the metric: verifiedProperties for Property Verification,
        * excludedPhrases for voice consistency, voicemailScript for voicemail,
        * screeningBrief for call screening, toolDefinitionIds for tool invocation,
-       * knowledgeBaseDocumentIds for knowledge grounding. A field the metric doesn't
-       * take is rejected with a 400.
+       * knowledgeBaseDocumentIds for knowledge grounding, pronunciation for
+       * pronunciation metrics (required for them). A field the metric doesn't take is
+       * rejected with a 400.
        */
       export interface Settings {
         /**
@@ -373,6 +429,8 @@ export namespace MetricPolicyUpdateResponse {
          * priority order. Empty or omitted uses every knowledge base in the project.
          */
         knowledgeBaseDocumentIds?: Array<string>;
+
+        pronunciation?: Settings.Pronunciation;
 
         /**
          * Call screening metrics: what the agent should say when a screener asks who is
@@ -399,6 +457,22 @@ export namespace MetricPolicyUpdateResponse {
          * Voicemail metrics: the message the agent is expected to leave on voicemail.
          */
         voicemailScript?: string;
+      }
+
+      export namespace Settings {
+        export interface Pronunciation {
+          /**
+           * The pronunciation list to score the agent against: one of yours, or one of
+           * Roark's.
+           */
+          listId: string;
+
+          /**
+           * How close the spoken pronunciation has to be to one of the list's
+           * pronunciations: STRICT, NORMAL (the default) or LENIENT.
+           */
+          strictness: 'STRICT' | 'NORMAL' | 'LENIENT';
+        }
       }
     }
   }
@@ -468,12 +542,16 @@ export namespace MetricPolicyListResponse {
       export interface Condition {
         /**
          * Key to match against. For AGENT: the agent ID. For CALL_SOURCE: the source name.
-         * For CALL_PROPERTY: the property key.
+         * For CALL_PROPERTY: the property key. For CALL_DIRECTION: INBOUND or OUTBOUND.
+         * For CALL_ENDED_STATUS: the ended status, such as CUSTOMER_ENDED_CALL or
+         * VOICE_MAIL_REACHED. Not used for CALL_DURATION (send an empty string).
          */
         conditionKey: string;
 
         /**
-         * Comparison operator. Required for CALL_PROPERTY conditions.
+         * Comparison operator. Required for CALL_PROPERTY and CALL_DURATION conditions.
+         * CALL_DURATION takes GREATER_THAN, LESS_THAN, GREATER_THAN_OR_EQUALS or
+         * LESS_THAN_OR_EQUALS.
          */
         conditionOperator:
           | 'EQUALS'
@@ -488,12 +566,25 @@ export namespace MetricPolicyListResponse {
 
         /**
          * Type of condition: AGENT (match by agent ID), CALL_SOURCE (match by source e.g.
-         * VAPI, RETELL), CALL_PROPERTY (match by call property key/value)
+         * VAPI, RETELL), CALL_PROPERTY (match by call property key/value), INTEGRATION
+         * (match by integration ID), CALL_DURATION (match by how long the call lasted),
+         * CALL_DIRECTION (match INBOUND or OUTBOUND calls), CALL_ENDED_STATUS (match by
+         * how the call ended). CALL_DURATION, CALL_DIRECTION and CALL_ENDED_STATUS apply
+         * to call policies only.
          */
-        conditionType: 'AGENT' | 'CALL_SOURCE' | 'CALL_PROPERTY' | 'INTEGRATION';
+        conditionType:
+          | 'AGENT'
+          | 'CALL_SOURCE'
+          | 'CALL_PROPERTY'
+          | 'INTEGRATION'
+          | 'CALL_DURATION'
+          | 'CALL_DIRECTION'
+          | 'CALL_ENDED_STATUS';
 
         /**
-         * Value to compare against. Required for CALL_PROPERTY conditions.
+         * Value to compare against. Required for CALL_PROPERTY and CALL_DURATION
+         * conditions. For CALL_DURATION, the call length in milliseconds, such as "120000"
+         * for 2 minutes.
          */
         conditionValue: string | null;
       }
@@ -507,8 +598,9 @@ export namespace MetricPolicyListResponse {
        * one depends on the metric: verifiedProperties for Property Verification,
        * excludedPhrases for voice consistency, voicemailScript for voicemail,
        * screeningBrief for call screening, toolDefinitionIds for tool invocation,
-       * knowledgeBaseDocumentIds for knowledge grounding. A field the metric doesn't
-       * take is rejected with a 400.
+       * knowledgeBaseDocumentIds for knowledge grounding, pronunciation for
+       * pronunciation metrics (required for them). A field the metric doesn't take is
+       * rejected with a 400.
        */
       settings: Metric.Settings | null;
     }
@@ -519,8 +611,9 @@ export namespace MetricPolicyListResponse {
        * one depends on the metric: verifiedProperties for Property Verification,
        * excludedPhrases for voice consistency, voicemailScript for voicemail,
        * screeningBrief for call screening, toolDefinitionIds for tool invocation,
-       * knowledgeBaseDocumentIds for knowledge grounding. A field the metric doesn't
-       * take is rejected with a 400.
+       * knowledgeBaseDocumentIds for knowledge grounding, pronunciation for
+       * pronunciation metrics (required for them). A field the metric doesn't take is
+       * rejected with a 400.
        */
       export interface Settings {
         /**
@@ -534,6 +627,8 @@ export namespace MetricPolicyListResponse {
          * priority order. Empty or omitted uses every knowledge base in the project.
          */
         knowledgeBaseDocumentIds?: Array<string>;
+
+        pronunciation?: Settings.Pronunciation;
 
         /**
          * Call screening metrics: what the agent should say when a screener asks who is
@@ -560,6 +655,22 @@ export namespace MetricPolicyListResponse {
          * Voicemail metrics: the message the agent is expected to leave on voicemail.
          */
         voicemailScript?: string;
+      }
+
+      export namespace Settings {
+        export interface Pronunciation {
+          /**
+           * The pronunciation list to score the agent against: one of yours, or one of
+           * Roark's.
+           */
+          listId: string;
+
+          /**
+           * How close the spoken pronunciation has to be to one of the list's
+           * pronunciations: STRICT, NORMAL (the default) or LENIENT.
+           */
+          strictness: 'STRICT' | 'NORMAL' | 'LENIENT';
+        }
       }
     }
   }
@@ -657,12 +768,16 @@ export namespace MetricPolicyGetByIDResponse {
       export interface Condition {
         /**
          * Key to match against. For AGENT: the agent ID. For CALL_SOURCE: the source name.
-         * For CALL_PROPERTY: the property key.
+         * For CALL_PROPERTY: the property key. For CALL_DIRECTION: INBOUND or OUTBOUND.
+         * For CALL_ENDED_STATUS: the ended status, such as CUSTOMER_ENDED_CALL or
+         * VOICE_MAIL_REACHED. Not used for CALL_DURATION (send an empty string).
          */
         conditionKey: string;
 
         /**
-         * Comparison operator. Required for CALL_PROPERTY conditions.
+         * Comparison operator. Required for CALL_PROPERTY and CALL_DURATION conditions.
+         * CALL_DURATION takes GREATER_THAN, LESS_THAN, GREATER_THAN_OR_EQUALS or
+         * LESS_THAN_OR_EQUALS.
          */
         conditionOperator:
           | 'EQUALS'
@@ -677,12 +792,25 @@ export namespace MetricPolicyGetByIDResponse {
 
         /**
          * Type of condition: AGENT (match by agent ID), CALL_SOURCE (match by source e.g.
-         * VAPI, RETELL), CALL_PROPERTY (match by call property key/value)
+         * VAPI, RETELL), CALL_PROPERTY (match by call property key/value), INTEGRATION
+         * (match by integration ID), CALL_DURATION (match by how long the call lasted),
+         * CALL_DIRECTION (match INBOUND or OUTBOUND calls), CALL_ENDED_STATUS (match by
+         * how the call ended). CALL_DURATION, CALL_DIRECTION and CALL_ENDED_STATUS apply
+         * to call policies only.
          */
-        conditionType: 'AGENT' | 'CALL_SOURCE' | 'CALL_PROPERTY' | 'INTEGRATION';
+        conditionType:
+          | 'AGENT'
+          | 'CALL_SOURCE'
+          | 'CALL_PROPERTY'
+          | 'INTEGRATION'
+          | 'CALL_DURATION'
+          | 'CALL_DIRECTION'
+          | 'CALL_ENDED_STATUS';
 
         /**
-         * Value to compare against. Required for CALL_PROPERTY conditions.
+         * Value to compare against. Required for CALL_PROPERTY and CALL_DURATION
+         * conditions. For CALL_DURATION, the call length in milliseconds, such as "120000"
+         * for 2 minutes.
          */
         conditionValue: string | null;
       }
@@ -696,8 +824,9 @@ export namespace MetricPolicyGetByIDResponse {
        * one depends on the metric: verifiedProperties for Property Verification,
        * excludedPhrases for voice consistency, voicemailScript for voicemail,
        * screeningBrief for call screening, toolDefinitionIds for tool invocation,
-       * knowledgeBaseDocumentIds for knowledge grounding. A field the metric doesn't
-       * take is rejected with a 400.
+       * knowledgeBaseDocumentIds for knowledge grounding, pronunciation for
+       * pronunciation metrics (required for them). A field the metric doesn't take is
+       * rejected with a 400.
        */
       settings: Metric.Settings | null;
     }
@@ -708,8 +837,9 @@ export namespace MetricPolicyGetByIDResponse {
        * one depends on the metric: verifiedProperties for Property Verification,
        * excludedPhrases for voice consistency, voicemailScript for voicemail,
        * screeningBrief for call screening, toolDefinitionIds for tool invocation,
-       * knowledgeBaseDocumentIds for knowledge grounding. A field the metric doesn't
-       * take is rejected with a 400.
+       * knowledgeBaseDocumentIds for knowledge grounding, pronunciation for
+       * pronunciation metrics (required for them). A field the metric doesn't take is
+       * rejected with a 400.
        */
       export interface Settings {
         /**
@@ -723,6 +853,8 @@ export namespace MetricPolicyGetByIDResponse {
          * priority order. Empty or omitted uses every knowledge base in the project.
          */
         knowledgeBaseDocumentIds?: Array<string>;
+
+        pronunciation?: Settings.Pronunciation;
 
         /**
          * Call screening metrics: what the agent should say when a screener asks who is
@@ -749,6 +881,22 @@ export namespace MetricPolicyGetByIDResponse {
          * Voicemail metrics: the message the agent is expected to leave on voicemail.
          */
         voicemailScript?: string;
+      }
+
+      export namespace Settings {
+        export interface Pronunciation {
+          /**
+           * The pronunciation list to score the agent against: one of yours, or one of
+           * Roark's.
+           */
+          listId: string;
+
+          /**
+           * How close the spoken pronunciation has to be to one of the list's
+           * pronunciations: STRICT, NORMAL (the default) or LENIENT.
+           */
+          strictness: 'STRICT' | 'NORMAL' | 'LENIENT';
+        }
       }
     }
   }
@@ -796,8 +944,9 @@ export namespace MetricPolicyCreateParams {
      * one depends on the metric: verifiedProperties for Property Verification,
      * excludedPhrases for voice consistency, voicemailScript for voicemail,
      * screeningBrief for call screening, toolDefinitionIds for tool invocation,
-     * knowledgeBaseDocumentIds for knowledge grounding. A field the metric doesn't
-     * take is rejected with a 400.
+     * knowledgeBaseDocumentIds for knowledge grounding, pronunciation for
+     * pronunciation metrics (required for them). A field the metric doesn't take is
+     * rejected with a 400.
      */
     settings?: Metric.Settings | null;
   }
@@ -808,8 +957,9 @@ export namespace MetricPolicyCreateParams {
      * one depends on the metric: verifiedProperties for Property Verification,
      * excludedPhrases for voice consistency, voicemailScript for voicemail,
      * screeningBrief for call screening, toolDefinitionIds for tool invocation,
-     * knowledgeBaseDocumentIds for knowledge grounding. A field the metric doesn't
-     * take is rejected with a 400.
+     * knowledgeBaseDocumentIds for knowledge grounding, pronunciation for
+     * pronunciation metrics (required for them). A field the metric doesn't take is
+     * rejected with a 400.
      */
     export interface Settings {
       /**
@@ -823,6 +973,8 @@ export namespace MetricPolicyCreateParams {
        * priority order. Empty or omitted uses every knowledge base in the project.
        */
       knowledgeBaseDocumentIds?: Array<string>;
+
+      pronunciation?: Settings.Pronunciation;
 
       /**
        * Call screening metrics: what the agent should say when a screener asks who is
@@ -850,6 +1002,22 @@ export namespace MetricPolicyCreateParams {
        */
       voicemailScript?: string;
     }
+
+    export namespace Settings {
+      export interface Pronunciation {
+        /**
+         * The pronunciation list to score the agent against: one of yours, or one of
+         * Roark's.
+         */
+        listId: string;
+
+        /**
+         * How close the spoken pronunciation has to be to one of the list's
+         * pronunciations: STRICT, NORMAL (the default) or LENIENT.
+         */
+        strictness: 'STRICT' | 'NORMAL' | 'LENIENT';
+      }
+    }
   }
 
   export interface Condition {
@@ -860,18 +1028,33 @@ export namespace MetricPolicyCreateParams {
     export interface Condition {
       /**
        * Key to match against. For AGENT: the agent ID. For CALL_SOURCE: the source name.
-       * For CALL_PROPERTY: the property key.
+       * For CALL_PROPERTY: the property key. For CALL_DIRECTION: INBOUND or OUTBOUND.
+       * For CALL_ENDED_STATUS: the ended status, such as CUSTOMER_ENDED_CALL or
+       * VOICE_MAIL_REACHED. Not used for CALL_DURATION (send an empty string).
        */
       conditionKey: string;
 
       /**
        * Type of condition: AGENT (match by agent ID), CALL_SOURCE (match by source e.g.
-       * VAPI, RETELL), CALL_PROPERTY (match by call property key/value)
+       * VAPI, RETELL), CALL_PROPERTY (match by call property key/value), INTEGRATION
+       * (match by integration ID), CALL_DURATION (match by how long the call lasted),
+       * CALL_DIRECTION (match INBOUND or OUTBOUND calls), CALL_ENDED_STATUS (match by
+       * how the call ended). CALL_DURATION, CALL_DIRECTION and CALL_ENDED_STATUS apply
+       * to call policies only.
        */
-      conditionType: 'AGENT' | 'CALL_SOURCE' | 'CALL_PROPERTY' | 'INTEGRATION';
+      conditionType:
+        | 'AGENT'
+        | 'CALL_SOURCE'
+        | 'CALL_PROPERTY'
+        | 'INTEGRATION'
+        | 'CALL_DURATION'
+        | 'CALL_DIRECTION'
+        | 'CALL_ENDED_STATUS';
 
       /**
-       * Comparison operator. Required for CALL_PROPERTY conditions.
+       * Comparison operator. Required for CALL_PROPERTY and CALL_DURATION conditions.
+       * CALL_DURATION takes GREATER_THAN, LESS_THAN, GREATER_THAN_OR_EQUALS or
+       * LESS_THAN_OR_EQUALS.
        */
       conditionOperator?:
         | 'EQUALS'
@@ -885,7 +1068,9 @@ export namespace MetricPolicyCreateParams {
         | null;
 
       /**
-       * Value to compare against. Required for CALL_PROPERTY conditions.
+       * Value to compare against. Required for CALL_PROPERTY and CALL_DURATION
+       * conditions. For CALL_DURATION, the call length in milliseconds, such as "120000"
+       * for 2 minutes.
        */
       conditionValue?: string | null;
     }
@@ -926,18 +1111,33 @@ export namespace MetricPolicyUpdateParams {
     export interface Condition {
       /**
        * Key to match against. For AGENT: the agent ID. For CALL_SOURCE: the source name.
-       * For CALL_PROPERTY: the property key.
+       * For CALL_PROPERTY: the property key. For CALL_DIRECTION: INBOUND or OUTBOUND.
+       * For CALL_ENDED_STATUS: the ended status, such as CUSTOMER_ENDED_CALL or
+       * VOICE_MAIL_REACHED. Not used for CALL_DURATION (send an empty string).
        */
       conditionKey: string;
 
       /**
        * Type of condition: AGENT (match by agent ID), CALL_SOURCE (match by source e.g.
-       * VAPI, RETELL), CALL_PROPERTY (match by call property key/value)
+       * VAPI, RETELL), CALL_PROPERTY (match by call property key/value), INTEGRATION
+       * (match by integration ID), CALL_DURATION (match by how long the call lasted),
+       * CALL_DIRECTION (match INBOUND or OUTBOUND calls), CALL_ENDED_STATUS (match by
+       * how the call ended). CALL_DURATION, CALL_DIRECTION and CALL_ENDED_STATUS apply
+       * to call policies only.
        */
-      conditionType: 'AGENT' | 'CALL_SOURCE' | 'CALL_PROPERTY' | 'INTEGRATION';
+      conditionType:
+        | 'AGENT'
+        | 'CALL_SOURCE'
+        | 'CALL_PROPERTY'
+        | 'INTEGRATION'
+        | 'CALL_DURATION'
+        | 'CALL_DIRECTION'
+        | 'CALL_ENDED_STATUS';
 
       /**
-       * Comparison operator. Required for CALL_PROPERTY conditions.
+       * Comparison operator. Required for CALL_PROPERTY and CALL_DURATION conditions.
+       * CALL_DURATION takes GREATER_THAN, LESS_THAN, GREATER_THAN_OR_EQUALS or
+       * LESS_THAN_OR_EQUALS.
        */
       conditionOperator?:
         | 'EQUALS'
@@ -951,7 +1151,9 @@ export namespace MetricPolicyUpdateParams {
         | null;
 
       /**
-       * Value to compare against. Required for CALL_PROPERTY conditions.
+       * Value to compare against. Required for CALL_PROPERTY and CALL_DURATION
+       * conditions. For CALL_DURATION, the call length in milliseconds, such as "120000"
+       * for 2 minutes.
        */
       conditionValue?: string | null;
     }
@@ -968,8 +1170,9 @@ export namespace MetricPolicyUpdateParams {
      * one depends on the metric: verifiedProperties for Property Verification,
      * excludedPhrases for voice consistency, voicemailScript for voicemail,
      * screeningBrief for call screening, toolDefinitionIds for tool invocation,
-     * knowledgeBaseDocumentIds for knowledge grounding. A field the metric doesn't
-     * take is rejected with a 400.
+     * knowledgeBaseDocumentIds for knowledge grounding, pronunciation for
+     * pronunciation metrics (required for them). A field the metric doesn't take is
+     * rejected with a 400.
      */
     settings?: Metric.Settings | null;
   }
@@ -980,8 +1183,9 @@ export namespace MetricPolicyUpdateParams {
      * one depends on the metric: verifiedProperties for Property Verification,
      * excludedPhrases for voice consistency, voicemailScript for voicemail,
      * screeningBrief for call screening, toolDefinitionIds for tool invocation,
-     * knowledgeBaseDocumentIds for knowledge grounding. A field the metric doesn't
-     * take is rejected with a 400.
+     * knowledgeBaseDocumentIds for knowledge grounding, pronunciation for
+     * pronunciation metrics (required for them). A field the metric doesn't take is
+     * rejected with a 400.
      */
     export interface Settings {
       /**
@@ -995,6 +1199,8 @@ export namespace MetricPolicyUpdateParams {
        * priority order. Empty or omitted uses every knowledge base in the project.
        */
       knowledgeBaseDocumentIds?: Array<string>;
+
+      pronunciation?: Settings.Pronunciation;
 
       /**
        * Call screening metrics: what the agent should say when a screener asks who is
@@ -1021,6 +1227,22 @@ export namespace MetricPolicyUpdateParams {
        * Voicemail metrics: the message the agent is expected to leave on voicemail.
        */
       voicemailScript?: string;
+    }
+
+    export namespace Settings {
+      export interface Pronunciation {
+        /**
+         * The pronunciation list to score the agent against: one of yours, or one of
+         * Roark's.
+         */
+        listId: string;
+
+        /**
+         * How close the spoken pronunciation has to be to one of the list's
+         * pronunciations: STRICT, NORMAL (the default) or LENIENT.
+         */
+        strictness: 'STRICT' | 'NORMAL' | 'LENIENT';
+      }
     }
   }
 }
