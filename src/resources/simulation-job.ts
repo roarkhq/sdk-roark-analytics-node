@@ -372,7 +372,8 @@ export namespace SimulationJobGetByIDResponse {
         | 'HK'
         | 'TR'
         | 'PT'
-        | 'IL';
+        | 'IL'
+        | 'VN';
 
       /**
        * How old the caller sounds and behaves. Only ages the persona's accent has a
@@ -493,7 +494,10 @@ export namespace SimulationJobGetByIDResponse {
         | 'PT'
         | 'HE'
         | 'GU'
-        | 'MR';
+        | 'MR'
+        | 'TA'
+        | 'TE'
+        | 'VI';
 
       /**
        * How reliable the persona's memory is
@@ -556,6 +560,9 @@ export namespace SimulationJobGetByIDResponse {
         | 'HE'
         | 'GU'
         | 'MR'
+        | 'TA'
+        | 'TE'
+        | 'VI'
       >;
 
       /**
@@ -959,7 +966,8 @@ export namespace SimulationJobLookupResponse {
         | 'HK'
         | 'TR'
         | 'PT'
-        | 'IL';
+        | 'IL'
+        | 'VN';
 
       /**
        * How old the caller sounds and behaves. Only ages the persona's accent has a
@@ -1080,7 +1088,10 @@ export namespace SimulationJobLookupResponse {
         | 'PT'
         | 'HE'
         | 'GU'
-        | 'MR';
+        | 'MR'
+        | 'TA'
+        | 'TE'
+        | 'VI';
 
       /**
        * How reliable the persona's memory is
@@ -1143,6 +1154,9 @@ export namespace SimulationJobLookupResponse {
         | 'HE'
         | 'GU'
         | 'MR'
+        | 'TA'
+        | 'TE'
+        | 'VI'
       >;
 
       /**

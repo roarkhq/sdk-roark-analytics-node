@@ -487,6 +487,13 @@ export namespace SimulationRunPlanCreateResponse {
         overrides?: Array<Flow.Override>;
 
         /**
+         * Alias of `personaOverrideId`, accepted for compatibility. Use
+         * `personaOverrideId` for new integrations. Sending both with different values is
+         * rejected.
+         */
+        personaId?: string | null;
+
+        /**
          * Runs everything this attachment resolves as that persona instead of its own.
          */
         personaOverrideId?: string | null;
@@ -510,6 +517,13 @@ export namespace SimulationRunPlanCreateResponse {
            * The edge case to run.
            */
           id?: string;
+
+          /**
+           * Alias of `personaOverrideId`, accepted for compatibility. Use
+           * `personaOverrideId` for new integrations. Sending both with different values is
+           * rejected.
+           */
+          personaId?: string | null;
 
           /**
            * Run this one as that persona instead of its own.
@@ -569,6 +583,38 @@ export namespace SimulationRunPlanCreateResponse {
          * `null` means the 80% default.
          */
         minPassRate: number | null;
+
+        /**
+         * Per-metric settings on a plan. A field the metric does not take is rejected with
+         * a 400.
+         */
+        settings: Metric.Settings | null;
+      }
+
+      export namespace Metric {
+        /**
+         * Per-metric settings on a plan. A field the metric does not take is rejected with
+         * a 400.
+         */
+        export interface Settings {
+          pronunciation?: Settings.Pronunciation;
+        }
+
+        export namespace Settings {
+          export interface Pronunciation {
+            /**
+             * The pronunciation list to score the agent against: one of yours, or one of
+             * Roark's.
+             */
+            listId: string;
+
+            /**
+             * How close the spoken pronunciation has to be to one of the list's
+             * pronunciations: STRICT, NORMAL (the default) or LENIENT.
+             */
+            strictness: 'STRICT' | 'NORMAL' | 'LENIENT';
+          }
+        }
       }
 
       /**
@@ -1014,6 +1060,13 @@ export namespace SimulationRunPlanUpdateResponse {
       overrides?: Array<Flow.Override>;
 
       /**
+       * Alias of `personaOverrideId`, accepted for compatibility. Use
+       * `personaOverrideId` for new integrations. Sending both with different values is
+       * rejected.
+       */
+      personaId?: string | null;
+
+      /**
        * Runs everything this attachment resolves as that persona instead of its own.
        */
       personaOverrideId?: string | null;
@@ -1037,6 +1090,13 @@ export namespace SimulationRunPlanUpdateResponse {
          * The edge case to run.
          */
         id?: string;
+
+        /**
+         * Alias of `personaOverrideId`, accepted for compatibility. Use
+         * `personaOverrideId` for new integrations. Sending both with different values is
+         * rejected.
+         */
+        personaId?: string | null;
 
         /**
          * Run this one as that persona instead of its own.
@@ -1096,6 +1156,38 @@ export namespace SimulationRunPlanUpdateResponse {
        * `null` means the 80% default.
        */
       minPassRate: number | null;
+
+      /**
+       * Per-metric settings on a plan. A field the metric does not take is rejected with
+       * a 400.
+       */
+      settings: Metric.Settings | null;
+    }
+
+    export namespace Metric {
+      /**
+       * Per-metric settings on a plan. A field the metric does not take is rejected with
+       * a 400.
+       */
+      export interface Settings {
+        pronunciation?: Settings.Pronunciation;
+      }
+
+      export namespace Settings {
+        export interface Pronunciation {
+          /**
+           * The pronunciation list to score the agent against: one of yours, or one of
+           * Roark's.
+           */
+          listId: string;
+
+          /**
+           * How close the spoken pronunciation has to be to one of the list's
+           * pronunciations: STRICT, NORMAL (the default) or LENIENT.
+           */
+          strictness: 'STRICT' | 'NORMAL' | 'LENIENT';
+        }
+      }
     }
 
     /**
@@ -1505,6 +1597,13 @@ export namespace SimulationRunPlanListResponse {
       overrides?: Array<Flow.Override>;
 
       /**
+       * Alias of `personaOverrideId`, accepted for compatibility. Use
+       * `personaOverrideId` for new integrations. Sending both with different values is
+       * rejected.
+       */
+      personaId?: string | null;
+
+      /**
        * Runs everything this attachment resolves as that persona instead of its own.
        */
       personaOverrideId?: string | null;
@@ -1528,6 +1627,13 @@ export namespace SimulationRunPlanListResponse {
          * The edge case to run.
          */
         id?: string;
+
+        /**
+         * Alias of `personaOverrideId`, accepted for compatibility. Use
+         * `personaOverrideId` for new integrations. Sending both with different values is
+         * rejected.
+         */
+        personaId?: string | null;
 
         /**
          * Run this one as that persona instead of its own.
@@ -1587,6 +1693,38 @@ export namespace SimulationRunPlanListResponse {
        * `null` means the 80% default.
        */
       minPassRate: number | null;
+
+      /**
+       * Per-metric settings on a plan. A field the metric does not take is rejected with
+       * a 400.
+       */
+      settings: Metric.Settings | null;
+    }
+
+    export namespace Metric {
+      /**
+       * Per-metric settings on a plan. A field the metric does not take is rejected with
+       * a 400.
+       */
+      export interface Settings {
+        pronunciation?: Settings.Pronunciation;
+      }
+
+      export namespace Settings {
+        export interface Pronunciation {
+          /**
+           * The pronunciation list to score the agent against: one of yours, or one of
+           * Roark's.
+           */
+          listId: string;
+
+          /**
+           * How close the spoken pronunciation has to be to one of the list's
+           * pronunciations: STRICT, NORMAL (the default) or LENIENT.
+           */
+          strictness: 'STRICT' | 'NORMAL' | 'LENIENT';
+        }
+      }
     }
 
     /**
@@ -2024,6 +2162,13 @@ export namespace SimulationRunPlanGetByIDResponse {
       overrides?: Array<Flow.Override>;
 
       /**
+       * Alias of `personaOverrideId`, accepted for compatibility. Use
+       * `personaOverrideId` for new integrations. Sending both with different values is
+       * rejected.
+       */
+      personaId?: string | null;
+
+      /**
        * Runs everything this attachment resolves as that persona instead of its own.
        */
       personaOverrideId?: string | null;
@@ -2047,6 +2192,13 @@ export namespace SimulationRunPlanGetByIDResponse {
          * The edge case to run.
          */
         id?: string;
+
+        /**
+         * Alias of `personaOverrideId`, accepted for compatibility. Use
+         * `personaOverrideId` for new integrations. Sending both with different values is
+         * rejected.
+         */
+        personaId?: string | null;
 
         /**
          * Run this one as that persona instead of its own.
@@ -2106,6 +2258,38 @@ export namespace SimulationRunPlanGetByIDResponse {
        * `null` means the 80% default.
        */
       minPassRate: number | null;
+
+      /**
+       * Per-metric settings on a plan. A field the metric does not take is rejected with
+       * a 400.
+       */
+      settings: Metric.Settings | null;
+    }
+
+    export namespace Metric {
+      /**
+       * Per-metric settings on a plan. A field the metric does not take is rejected with
+       * a 400.
+       */
+      export interface Settings {
+        pronunciation?: Settings.Pronunciation;
+      }
+
+      export namespace Settings {
+        export interface Pronunciation {
+          /**
+           * The pronunciation list to score the agent against: one of yours, or one of
+           * Roark's.
+           */
+          listId: string;
+
+          /**
+           * How close the spoken pronunciation has to be to one of the list's
+           * pronunciations: STRICT, NORMAL (the default) or LENIENT.
+           */
+          strictness: 'STRICT' | 'NORMAL' | 'LENIENT';
+        }
+      }
     }
 
     /**
@@ -2608,6 +2792,13 @@ export declare namespace SimulationRunPlanCreateParams {
       overrides?: Array<Flow.Override>;
 
       /**
+       * Alias of `personaOverrideId`, accepted for compatibility. Use
+       * `personaOverrideId` for new integrations. Sending both with different values is
+       * rejected.
+       */
+      personaId?: string | null;
+
+      /**
        * Runs everything this attachment resolves as that persona instead of its own.
        */
       personaOverrideId?: string | null;
@@ -2631,6 +2822,13 @@ export declare namespace SimulationRunPlanCreateParams {
          * The edge case to run.
          */
         id?: string;
+
+        /**
+         * Alias of `personaOverrideId`, accepted for compatibility. Use
+         * `personaOverrideId` for new integrations. Sending both with different values is
+         * rejected.
+         */
+        personaId?: string | null;
 
         /**
          * Run this one as that persona instead of its own.
@@ -2711,10 +2909,42 @@ export declare namespace SimulationRunPlanCreateParams {
       minPassRate?: number | null;
 
       /**
+       * Per-metric settings on a plan. A field the metric does not take is rejected with
+       * a 400.
+       */
+      settings?: Metric.Settings | null;
+
+      /**
        * Stable metric slug (e.g. `customer_satisfaction`). Provide either this or `id`,
        * not both.
        */
       slug?: string;
+    }
+
+    export namespace Metric {
+      /**
+       * Per-metric settings on a plan. A field the metric does not take is rejected with
+       * a 400.
+       */
+      export interface Settings {
+        pronunciation?: Settings.Pronunciation;
+      }
+
+      export namespace Settings {
+        export interface Pronunciation {
+          /**
+           * The pronunciation list to score the agent against: one of yours, or one of
+           * Roark's.
+           */
+          listId: string;
+
+          /**
+           * How close the spoken pronunciation has to be to one of the list's
+           * pronunciations: STRICT, NORMAL (the default) or LENIENT.
+           */
+          strictness: 'STRICT' | 'NORMAL' | 'LENIENT';
+        }
+      }
     }
 
     /**
@@ -3016,10 +3246,42 @@ export declare namespace SimulationRunPlanCreateParams {
       minPassRate?: number | null;
 
       /**
+       * Per-metric settings on a plan. A field the metric does not take is rejected with
+       * a 400.
+       */
+      settings?: AdditionalMetric.Settings | null;
+
+      /**
        * Stable metric slug (e.g. `customer_satisfaction`). Provide either this or `id`,
        * not both.
        */
       slug?: string;
+    }
+
+    export namespace AdditionalMetric {
+      /**
+       * Per-metric settings on a plan. A field the metric does not take is rejected with
+       * a 400.
+       */
+      export interface Settings {
+        pronunciation?: Settings.Pronunciation;
+      }
+
+      export namespace Settings {
+        export interface Pronunciation {
+          /**
+           * The pronunciation list to score the agent against: one of yours, or one of
+           * Roark's.
+           */
+          listId: string;
+
+          /**
+           * How close the spoken pronunciation has to be to one of the list's
+           * pronunciations: STRICT, NORMAL (the default) or LENIENT.
+           */
+          strictness: 'STRICT' | 'NORMAL' | 'LENIENT';
+        }
+      }
     }
 
     /**
@@ -3201,6 +3463,13 @@ export declare namespace SimulationRunPlanCreateParams {
       overrides?: Array<Flow.Override>;
 
       /**
+       * Alias of `personaOverrideId`, accepted for compatibility. Use
+       * `personaOverrideId` for new integrations. Sending both with different values is
+       * rejected.
+       */
+      personaId?: string | null;
+
+      /**
        * Runs everything this attachment resolves as that persona instead of its own.
        */
       personaOverrideId?: string | null;
@@ -3224,6 +3493,13 @@ export declare namespace SimulationRunPlanCreateParams {
          * The edge case to run.
          */
         id?: string;
+
+        /**
+         * Alias of `personaOverrideId`, accepted for compatibility. Use
+         * `personaOverrideId` for new integrations. Sending both with different values is
+         * rejected.
+         */
+        personaId?: string | null;
 
         /**
          * Run this one as that persona instead of its own.
@@ -3721,6 +3997,13 @@ export namespace SimulationRunPlanUpdateParams {
     overrides?: Array<Flow.Override>;
 
     /**
+     * Alias of `personaOverrideId`, accepted for compatibility. Use
+     * `personaOverrideId` for new integrations. Sending both with different values is
+     * rejected.
+     */
+    personaId?: string | null;
+
+    /**
      * Runs everything this attachment resolves as that persona instead of its own.
      */
     personaOverrideId?: string | null;
@@ -3744,6 +4027,13 @@ export namespace SimulationRunPlanUpdateParams {
        * The edge case to run.
        */
       id?: string;
+
+      /**
+       * Alias of `personaOverrideId`, accepted for compatibility. Use
+       * `personaOverrideId` for new integrations. Sending both with different values is
+       * rejected.
+       */
+      personaId?: string | null;
 
       /**
        * Run this one as that persona instead of its own.
@@ -3824,10 +4114,42 @@ export namespace SimulationRunPlanUpdateParams {
     minPassRate?: number | null;
 
     /**
+     * Per-metric settings on a plan. A field the metric does not take is rejected with
+     * a 400.
+     */
+    settings?: Metric.Settings | null;
+
+    /**
      * Stable metric slug (e.g. `customer_satisfaction`). Provide either this or `id`,
      * not both.
      */
     slug?: string;
+  }
+
+  export namespace Metric {
+    /**
+     * Per-metric settings on a plan. A field the metric does not take is rejected with
+     * a 400.
+     */
+    export interface Settings {
+      pronunciation?: Settings.Pronunciation;
+    }
+
+    export namespace Settings {
+      export interface Pronunciation {
+        /**
+         * The pronunciation list to score the agent against: one of yours, or one of
+         * Roark's.
+         */
+        listId: string;
+
+        /**
+         * How close the spoken pronunciation has to be to one of the list's
+         * pronunciations: STRICT, NORMAL (the default) or LENIENT.
+         */
+        strictness: 'STRICT' | 'NORMAL' | 'LENIENT';
+      }
+    }
   }
 
   /**

@@ -153,14 +153,26 @@ Methods:
 Types:
 
 - <code><a href="./src/resources/metric.ts">MetricCreateDefinitionResponse</a></code>
+- <code><a href="./src/resources/metric.ts">MetricCreatePronunciationListResponse</a></code>
+- <code><a href="./src/resources/metric.ts">MetricDeletePronunciationListResponse</a></code>
+- <code><a href="./src/resources/metric.ts">MetricGetPronunciationListResponse</a></code>
 - <code><a href="./src/resources/metric.ts">MetricListDefinitionsResponse</a></code>
+- <code><a href="./src/resources/metric.ts">MetricListPronunciationListsResponse</a></code>
+- <code><a href="./src/resources/metric.ts">MetricReplacePronunciationListEntriesResponse</a></code>
 - <code><a href="./src/resources/metric.ts">MetricUpdateDefinitionResponse</a></code>
+- <code><a href="./src/resources/metric.ts">MetricUpdatePronunciationListResponse</a></code>
 
 Methods:
 
 - <code title="post /v1/metric/definitions">client.metric.<a href="./src/resources/metric.ts">createDefinition</a>({ ...params }) -> MetricCreateDefinitionResponse</code>
+- <code title="post /v1/metric/pronunciation-lists">client.metric.<a href="./src/resources/metric.ts">createPronunciationList</a>({ ...params }) -> MetricCreatePronunciationListResponse</code>
+- <code title="delete /v1/metric/pronunciation-lists/{listId}">client.metric.<a href="./src/resources/metric.ts">deletePronunciationList</a>(listID) -> MetricDeletePronunciationListResponse</code>
+- <code title="get /v1/metric/pronunciation-lists/{listId}">client.metric.<a href="./src/resources/metric.ts">getPronunciationList</a>(listID) -> MetricGetPronunciationListResponse</code>
 - <code title="get /v1/metric/definitions">client.metric.<a href="./src/resources/metric.ts">listDefinitions</a>({ ...params }) -> MetricListDefinitionsResponse</code>
+- <code title="get /v1/metric/pronunciation-lists">client.metric.<a href="./src/resources/metric.ts">listPronunciationLists</a>({ ...params }) -> MetricListPronunciationListsResponse</code>
+- <code title="put /v1/metric/pronunciation-lists/{listId}/entries">client.metric.<a href="./src/resources/metric.ts">replacePronunciationListEntries</a>(listID, { ...params }) -> MetricReplacePronunciationListEntriesResponse</code>
 - <code title="put /v1/metric/definitions/{idOrSlug}">client.metric.<a href="./src/resources/metric.ts">updateDefinition</a>(idOrSlug, { ...params }) -> MetricUpdateDefinitionResponse</code>
+- <code title="put /v1/metric/pronunciation-lists/{listId}">client.metric.<a href="./src/resources/metric.ts">updatePronunciationList</a>(listID, { ...params }) -> MetricUpdatePronunciationListResponse</code>
 
 # MetricPolicy
 
@@ -187,6 +199,7 @@ Types:
 - <code><a href="./src/resources/metric-collection-job.ts">MetricCollectionJobCreateResponse</a></code>
 - <code><a href="./src/resources/metric-collection-job.ts">MetricCollectionJobListResponse</a></code>
 - <code><a href="./src/resources/metric-collection-job.ts">MetricCollectionJobCancelResponse</a></code>
+- <code><a href="./src/resources/metric-collection-job.ts">MetricCollectionJobEstimateResponse</a></code>
 - <code><a href="./src/resources/metric-collection-job.ts">MetricCollectionJobGetByIDResponse</a></code>
 
 Methods:
@@ -194,6 +207,7 @@ Methods:
 - <code title="post /v1/metric/collection-jobs">client.metricCollectionJob.<a href="./src/resources/metric-collection-job.ts">create</a>({ ...params }) -> MetricCollectionJobCreateResponse</code>
 - <code title="get /v1/metric/collection-jobs">client.metricCollectionJob.<a href="./src/resources/metric-collection-job.ts">list</a>({ ...params }) -> MetricCollectionJobListResponse</code>
 - <code title="post /v1/metric/collection-jobs/{jobId}/cancel">client.metricCollectionJob.<a href="./src/resources/metric-collection-job.ts">cancel</a>(jobID) -> MetricCollectionJobCancelResponse</code>
+- <code title="post /v1/metric/collection-jobs/estimate">client.metricCollectionJob.<a href="./src/resources/metric-collection-job.ts">estimate</a>({ ...params }) -> MetricCollectionJobEstimateResponse</code>
 - <code title="get /v1/metric/collection-jobs/{jobId}">client.metricCollectionJob.<a href="./src/resources/metric-collection-job.ts">getByID</a>(jobID) -> MetricCollectionJobGetByIDResponse</code>
 
 # MetricVariant

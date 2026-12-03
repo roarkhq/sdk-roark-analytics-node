@@ -112,7 +112,8 @@ export namespace SimulationPersonaCreateResponse {
       | 'HK'
       | 'TR'
       | 'PT'
-      | 'IL';
+      | 'IL'
+      | 'VN';
 
     /**
      * How old the caller sounds and behaves. Only ages the persona's accent has a
@@ -233,7 +234,10 @@ export namespace SimulationPersonaCreateResponse {
       | 'PT'
       | 'HE'
       | 'GU'
-      | 'MR';
+      | 'MR'
+      | 'TA'
+      | 'TE'
+      | 'VI';
 
     /**
      * How reliable the persona's memory is
@@ -296,6 +300,9 @@ export namespace SimulationPersonaCreateResponse {
       | 'HE'
       | 'GU'
       | 'MR'
+      | 'TA'
+      | 'TE'
+      | 'VI'
     >;
 
     /**
@@ -371,7 +378,8 @@ export namespace SimulationPersonaUpdateResponse {
       | 'HK'
       | 'TR'
       | 'PT'
-      | 'IL';
+      | 'IL'
+      | 'VN';
 
     /**
      * How old the caller sounds and behaves. Only ages the persona's accent has a
@@ -492,7 +500,10 @@ export namespace SimulationPersonaUpdateResponse {
       | 'PT'
       | 'HE'
       | 'GU'
-      | 'MR';
+      | 'MR'
+      | 'TA'
+      | 'TE'
+      | 'VI';
 
     /**
      * How reliable the persona's memory is
@@ -555,6 +566,9 @@ export namespace SimulationPersonaUpdateResponse {
       | 'HE'
       | 'GU'
       | 'MR'
+      | 'TA'
+      | 'TE'
+      | 'VI'
     >;
 
     /**
@@ -632,7 +646,8 @@ export namespace SimulationPersonaListResponse {
       | 'HK'
       | 'TR'
       | 'PT'
-      | 'IL';
+      | 'IL'
+      | 'VN';
 
     /**
      * How old the caller sounds and behaves. Only ages the persona's accent has a
@@ -753,7 +768,10 @@ export namespace SimulationPersonaListResponse {
       | 'PT'
       | 'HE'
       | 'GU'
-      | 'MR';
+      | 'MR'
+      | 'TA'
+      | 'TE'
+      | 'VI';
 
     /**
      * How reliable the persona's memory is
@@ -816,6 +834,9 @@ export namespace SimulationPersonaListResponse {
       | 'HE'
       | 'GU'
       | 'MR'
+      | 'TA'
+      | 'TE'
+      | 'VI'
     >;
 
     /**
@@ -908,7 +929,8 @@ export namespace SimulationPersonaGetByIDResponse {
       | 'HK'
       | 'TR'
       | 'PT'
-      | 'IL';
+      | 'IL'
+      | 'VN';
 
     /**
      * How old the caller sounds and behaves. Only ages the persona's accent has a
@@ -1029,7 +1051,10 @@ export namespace SimulationPersonaGetByIDResponse {
       | 'PT'
       | 'HE'
       | 'GU'
-      | 'MR';
+      | 'MR'
+      | 'TA'
+      | 'TE'
+      | 'VI';
 
     /**
      * How reliable the persona's memory is
@@ -1092,6 +1117,9 @@ export namespace SimulationPersonaGetByIDResponse {
       | 'HE'
       | 'GU'
       | 'MR'
+      | 'TA'
+      | 'TE'
+      | 'VI'
     >;
 
     /**
@@ -1157,7 +1185,8 @@ export interface SimulationPersonaCreateParams {
     | 'HK'
     | 'TR'
     | 'PT'
-    | 'IL';
+    | 'IL'
+    | 'VN';
 
   /**
    * Gender of the persona
@@ -1187,7 +1216,10 @@ export interface SimulationPersonaCreateParams {
     | 'PT'
     | 'HE'
     | 'GU'
-    | 'MR';
+    | 'MR'
+    | 'TA'
+    | 'TE'
+    | 'VI';
 
   /**
    * The name the agent will identify as during conversations
@@ -1352,6 +1384,9 @@ export interface SimulationPersonaCreateParams {
     | 'HE'
     | 'GU'
     | 'MR'
+    | 'TA'
+    | 'TE'
+    | 'VI'
   >;
 }
 
@@ -1383,7 +1418,8 @@ export interface SimulationPersonaUpdateParams {
     | 'HK'
     | 'TR'
     | 'PT'
-    | 'IL';
+    | 'IL'
+    | 'VN';
 
   /**
    * How old the caller sounds and behaves. Only ages the persona's accent has a
@@ -1516,7 +1552,10 @@ export interface SimulationPersonaUpdateParams {
     | 'PT'
     | 'HE'
     | 'GU'
-    | 'MR';
+    | 'MR'
+    | 'TA'
+    | 'TE'
+    | 'VI';
 
   /**
    * How reliable the persona's memory is
@@ -1584,6 +1623,9 @@ export interface SimulationPersonaUpdateParams {
     | 'HE'
     | 'GU'
     | 'MR'
+    | 'TA'
+    | 'TE'
+    | 'VI'
   >;
 }
 

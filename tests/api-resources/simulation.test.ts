@@ -218,6 +218,7 @@ describe('resource simulation', () => {
               { property: 'ACCENT', value: 'IN' },
               { property: 'BACKGROUND_NOISE', value: 'TRAIN' },
             ],
+            personaId: '182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e',
             personaOverrideId: '182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e',
             slug: 'sf-prompt-injection',
             variables: { customerName: 'John Doe', appointmentDate: '2024-02-15' },
@@ -234,6 +235,9 @@ describe('resource simulation', () => {
             id: '182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e',
             metricId: 'x',
             minPassRate: 80,
+            settings: {
+              pronunciation: { listId: '182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e', strictness: 'STRICT' },
+            },
             slug: 'x',
           },
         ],

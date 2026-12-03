@@ -312,20 +312,32 @@ export {
 export {
   Metric,
   type MetricCreateDefinitionResponse,
+  type MetricCreatePronunciationListResponse,
+  type MetricDeletePronunciationListResponse,
+  type MetricGetPronunciationListResponse,
   type MetricListDefinitionsResponse,
+  type MetricListPronunciationListsResponse,
+  type MetricReplacePronunciationListEntriesResponse,
   type MetricUpdateDefinitionResponse,
+  type MetricUpdatePronunciationListResponse,
   type MetricCreateDefinitionParams,
+  type MetricCreatePronunciationListParams,
   type MetricListDefinitionsParams,
+  type MetricListPronunciationListsParams,
+  type MetricReplacePronunciationListEntriesParams,
   type MetricUpdateDefinitionParams,
+  type MetricUpdatePronunciationListParams,
 } from './metric';
 export {
   MetricCollectionJob,
   type MetricCollectionJobCreateResponse,
   type MetricCollectionJobListResponse,
   type MetricCollectionJobCancelResponse,
+  type MetricCollectionJobEstimateResponse,
   type MetricCollectionJobGetByIDResponse,
   type MetricCollectionJobCreateParams,
   type MetricCollectionJobListParams,
+  type MetricCollectionJobEstimateParams,
 } from './metric-collection-job';
 export {
   MetricPolicy,
