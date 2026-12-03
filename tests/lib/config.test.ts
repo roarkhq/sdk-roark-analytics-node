@@ -9,6 +9,7 @@ import {
   defineThreshold,
   definePersona,
   defineProject,
+  definePronunciationList,
   defineScriptedFlow,
   defineSimulationGroup,
   defineSimulationPlan,
@@ -51,6 +52,7 @@ type DefinedResource =
   | ReturnType<typeof defineTool>
   | ReturnType<typeof defineDashboard>
   | ReturnType<typeof defineLiveReport>
+  | ReturnType<typeof definePronunciationList>
   | ReturnType<typeof defineProject>;
 type ResourceWithoutHelper = Exclude<ResourceConfig, DefinedResource>;
 const everyResourceHasAHelper: [ResourceWithoutHelper] extends [never] ? true : ResourceWithoutHelper = true;
@@ -234,6 +236,46 @@ describe('config builders', () => {
       trueLabel: 'Polite',
       falseLabel: 'Interrupts',
     });
+  });
+
+  test('definePronunciationList injects kind and keeps bare words and words with pronunciations', () => {
+    expect(
+      definePronunciationList({
+        name: 'brand-names',
+        displayName: 'Brand names',
+        language: 'en-US',
+        entries: [
+          'Xfinity',
+          { word: 'Roark', pronunciations: [{ ipa: 'ɹɔːɹk' }] },
+          { word: 'Des Moines', pronunciations: [{ ipa: 'də ˈmɔɪn' }, { ipa: 'dɪ ˈmɔɪn' }] },
+        ],
+      }),
+    ).toEqual({
+      kind: 'pronunciationList',
+      name: 'brand-names',
+      displayName: 'Brand names',
+      language: 'en-US',
+      entries: [
+        'Xfinity',
+        { word: 'Roark', pronunciations: [{ ipa: 'ɹɔːɹk' }] },
+        { word: 'Des Moines', pronunciations: [{ ipa: 'də ˈmɔɪn' }, { ipa: 'dɪ ˈmɔɪn' }] },
+      ],
+    });
+  });
+
+  test('a collector metric names a pronunciation list by its name', () => {
+    const list = definePronunciationList({ name: 'brand-names', language: 'en-US' });
+    const collector = defineCollector({
+      name: 'brand-pronunciation',
+      modality: 'call',
+      metrics: [
+        { metric: 'pronunciation_correctness', pronunciation: { list: list.name, strictness: 'NORMAL' } },
+      ],
+    });
+    expect(defineConfig({ resources: [list, collector] }).resources.map((r) => r.kind)).toEqual([
+      'pronunciationList',
+      'collector',
+    ]);
   });
 
   test('defineQaSimulationPlan injects the qa template', () => {

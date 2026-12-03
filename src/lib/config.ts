@@ -40,6 +40,7 @@ export type AlertConfig = ConfigApplyParams.AlertConfig;
 export type ToolConfig = ConfigApplyParams.ToolConfig;
 export type DashboardConfig = ConfigApplyParams.DashboardConfig;
 export type LiveReportConfig = ConfigApplyParams.LiveReportConfig;
+export type PronunciationListConfig = ConfigApplyParams.PronunciationListConfig;
 export type ProjectConfig = ConfigApplyParams.ProjectConfig;
 
 /** Any resource a config bundle can carry. */
@@ -118,6 +119,10 @@ export const defineDashboard = (dashboard: Omit<DashboardConfig, 'kind'>): Dashb
   kind: 'dashboard',
   ...dashboard,
 });
+
+export const definePronunciationList = (
+  list: Omit<PronunciationListConfig, 'kind'>,
+): PronunciationListConfig => ({ kind: 'pronunciationList', ...list });
 
 export const defineProject = (project: Omit<ProjectConfig, 'kind'>): ProjectConfig => ({
   kind: 'project',
