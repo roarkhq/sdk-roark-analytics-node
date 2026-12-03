@@ -1,5 +1,21 @@
 # Changelog
 
+## [10.0.0](https://github.com/roarkhq/sdk-roark-analytics-node/compare/v9.37.0...v10.0.0) (2026-12-03)
+
+
+### ⚠ BREAKING CHANGES
+
+* **api:** removes types from the public surface.
+
+### Features
+
+* **api:** api update ([#1571](https://github.com/roarkhq/sdk-roark-analytics-node/issues/1571)) ([3db14ad](https://github.com/roarkhq/sdk-roark-analytics-node/commit/3db14aded7a57125e5beb221b9dec77ab4effd17))
+
+
+### Chores
+
+* fold next into main ([b233154](https://github.com/roarkhq/sdk-roark-analytics-node/commit/b23315492b22e3033cfb26581a638e8f753175c7))
+
 ## [9.37.0](https://github.com/roarkhq/sdk-roark-analytics-node/compare/v9.36.0...v9.37.0) (2026-12-02)
 
 
