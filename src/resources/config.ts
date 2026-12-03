@@ -60,6 +60,7 @@ export interface Bundle {
     | Bundle.ToolConfig
     | Bundle.DashboardConfig
     | Bundle.LiveReportConfig
+    | Bundle.PronunciationListConfig
     | Bundle.ProjectConfig
   >;
 
@@ -220,7 +221,8 @@ export namespace Bundle {
       | 'HK'
       | 'TR'
       | 'PT'
-      | 'IL';
+      | 'IL'
+      | 'VN';
 
     gender: 'MALE' | 'FEMALE';
 
@@ -246,7 +248,10 @@ export namespace Bundle {
       | 'PT'
       | 'HE'
       | 'GU'
-      | 'MR';
+      | 'MR'
+      | 'TA'
+      | 'TE'
+      | 'VI';
 
     name: string;
 
@@ -333,6 +338,9 @@ export namespace Bundle {
       | 'HE'
       | 'GU'
       | 'MR'
+      | 'TA'
+      | 'TE'
+      | 'VI'
     >;
   }
 
@@ -470,6 +478,8 @@ export namespace Bundle {
 
       excludedPhrases?: Array<string>;
 
+      pronunciation?: CollectorMetricConfig.Pronunciation;
+
       screeningBrief?: string;
 
       verifiedProperties?: Array<string>;
@@ -477,15 +487,29 @@ export namespace Bundle {
       voicemailScript?: string;
     }
 
+    export namespace CollectorMetricConfig {
+      export interface Pronunciation {
+        list: string;
+
+        strictness?: 'STRICT' | 'NORMAL' | 'LENIENT';
+      }
+    }
+
     export interface Filter {
-      conditions: Array<Filter.Condition>;
+      conditions: Array<Filter.UnionMember0 | Filter.UnionMember1>;
     }
 
     export namespace Filter {
-      export interface Condition {
+      export interface UnionMember0 {
         key: string;
 
-        type: 'AGENT' | 'CALL_SOURCE' | 'CALL_PROPERTY' | 'INTEGRATION';
+        type:
+          | 'AGENT'
+          | 'CALL_SOURCE'
+          | 'CALL_PROPERTY'
+          | 'INTEGRATION'
+          | 'CALL_DIRECTION'
+          | 'CALL_ENDED_STATUS';
 
         operator?:
           | 'EQUALS'
@@ -498,6 +522,14 @@ export namespace Bundle {
           | 'LESS_THAN_OR_EQUALS';
 
         value?: string;
+      }
+
+      export interface UnionMember1 {
+        operator: 'GREATER_THAN' | 'LESS_THAN' | 'GREATER_THAN_OR_EQUALS' | 'LESS_THAN_OR_EQUALS';
+
+        type: 'CALL_DURATION';
+
+        value: string;
       }
     }
   }
@@ -703,6 +735,16 @@ export namespace Bundle {
       metric: string;
 
       minPassRate?: number;
+
+      pronunciation?: SimulationPlanMetricConfig.Pronunciation;
+    }
+
+    export namespace SimulationPlanMetricConfig {
+      export interface Pronunciation {
+        list: string;
+
+        strictness?: 'STRICT' | 'NORMAL' | 'LENIENT';
+      }
     }
 
     export interface FlowSequence {
@@ -1200,14 +1242,20 @@ export namespace Bundle {
 
     export namespace AlertThresholdTrigger {
       export interface Filter {
-        conditions: Array<Filter.Condition>;
+        conditions: Array<Filter.UnionMember0 | Filter.UnionMember1>;
       }
 
       export namespace Filter {
-        export interface Condition {
+        export interface UnionMember0 {
           key: string;
 
-          type: 'AGENT' | 'CALL_SOURCE' | 'CALL_PROPERTY' | 'INTEGRATION';
+          type:
+            | 'AGENT'
+            | 'CALL_SOURCE'
+            | 'CALL_PROPERTY'
+            | 'INTEGRATION'
+            | 'CALL_DIRECTION'
+            | 'CALL_ENDED_STATUS';
 
           operator?:
             | 'EQUALS'
@@ -1220,6 +1268,14 @@ export namespace Bundle {
             | 'LESS_THAN_OR_EQUALS';
 
           value?: string;
+        }
+
+        export interface UnionMember1 {
+          operator: 'GREATER_THAN' | 'LESS_THAN' | 'GREATER_THAN_OR_EQUALS' | 'LESS_THAN_OR_EQUALS';
+
+          type: 'CALL_DURATION';
+
+          value: string;
         }
       }
     }
@@ -1711,6 +1767,34 @@ export namespace Bundle {
     }
   }
 
+  export interface PronunciationListConfig {
+    kind: 'pronunciationList';
+
+    language: string;
+
+    name: string;
+
+    description?: string;
+
+    displayName?: string;
+
+    entries?: Array<string | PronunciationListConfig.UnionMember1>;
+  }
+
+  export namespace PronunciationListConfig {
+    export interface UnionMember1 {
+      word: string;
+
+      pronunciations?: Array<UnionMember1.Pronunciation>;
+    }
+
+    export namespace UnionMember1 {
+      export interface Pronunciation {
+        ipa: string;
+      }
+    }
+  }
+
   export interface ProjectConfig {
     kind: 'project';
 
@@ -1752,6 +1836,7 @@ export namespace Bundle {
       | ProjectConfig.ToolConfig
       | ProjectConfig.DashboardConfig
       | ProjectConfig.LiveReportConfig
+      | ProjectConfig.PronunciationListConfig
     >;
   }
 
@@ -1915,7 +2000,8 @@ export namespace Bundle {
         | 'HK'
         | 'TR'
         | 'PT'
-        | 'IL';
+        | 'IL'
+        | 'VN';
 
       gender: 'MALE' | 'FEMALE';
 
@@ -1941,7 +2027,10 @@ export namespace Bundle {
         | 'PT'
         | 'HE'
         | 'GU'
-        | 'MR';
+        | 'MR'
+        | 'TA'
+        | 'TE'
+        | 'VI';
 
       name: string;
 
@@ -2028,6 +2117,9 @@ export namespace Bundle {
         | 'HE'
         | 'GU'
         | 'MR'
+        | 'TA'
+        | 'TE'
+        | 'VI'
       >;
     }
 
@@ -2165,6 +2257,8 @@ export namespace Bundle {
 
         excludedPhrases?: Array<string>;
 
+        pronunciation?: CollectorMetricConfig.Pronunciation;
+
         screeningBrief?: string;
 
         verifiedProperties?: Array<string>;
@@ -2172,15 +2266,29 @@ export namespace Bundle {
         voicemailScript?: string;
       }
 
+      export namespace CollectorMetricConfig {
+        export interface Pronunciation {
+          list: string;
+
+          strictness?: 'STRICT' | 'NORMAL' | 'LENIENT';
+        }
+      }
+
       export interface Filter {
-        conditions: Array<Filter.Condition>;
+        conditions: Array<Filter.UnionMember0 | Filter.UnionMember1>;
       }
 
       export namespace Filter {
-        export interface Condition {
+        export interface UnionMember0 {
           key: string;
 
-          type: 'AGENT' | 'CALL_SOURCE' | 'CALL_PROPERTY' | 'INTEGRATION';
+          type:
+            | 'AGENT'
+            | 'CALL_SOURCE'
+            | 'CALL_PROPERTY'
+            | 'INTEGRATION'
+            | 'CALL_DIRECTION'
+            | 'CALL_ENDED_STATUS';
 
           operator?:
             | 'EQUALS'
@@ -2193,6 +2301,14 @@ export namespace Bundle {
             | 'LESS_THAN_OR_EQUALS';
 
           value?: string;
+        }
+
+        export interface UnionMember1 {
+          operator: 'GREATER_THAN' | 'LESS_THAN' | 'GREATER_THAN_OR_EQUALS' | 'LESS_THAN_OR_EQUALS';
+
+          type: 'CALL_DURATION';
+
+          value: string;
         }
       }
     }
@@ -2398,6 +2514,16 @@ export namespace Bundle {
         metric: string;
 
         minPassRate?: number;
+
+        pronunciation?: SimulationPlanMetricConfig.Pronunciation;
+      }
+
+      export namespace SimulationPlanMetricConfig {
+        export interface Pronunciation {
+          list: string;
+
+          strictness?: 'STRICT' | 'NORMAL' | 'LENIENT';
+        }
       }
 
       export interface FlowSequence {
@@ -2895,14 +3021,20 @@ export namespace Bundle {
 
       export namespace AlertThresholdTrigger {
         export interface Filter {
-          conditions: Array<Filter.Condition>;
+          conditions: Array<Filter.UnionMember0 | Filter.UnionMember1>;
         }
 
         export namespace Filter {
-          export interface Condition {
+          export interface UnionMember0 {
             key: string;
 
-            type: 'AGENT' | 'CALL_SOURCE' | 'CALL_PROPERTY' | 'INTEGRATION';
+            type:
+              | 'AGENT'
+              | 'CALL_SOURCE'
+              | 'CALL_PROPERTY'
+              | 'INTEGRATION'
+              | 'CALL_DIRECTION'
+              | 'CALL_ENDED_STATUS';
 
             operator?:
               | 'EQUALS'
@@ -2915,6 +3047,14 @@ export namespace Bundle {
               | 'LESS_THAN_OR_EQUALS';
 
             value?: string;
+          }
+
+          export interface UnionMember1 {
+            operator: 'GREATER_THAN' | 'LESS_THAN' | 'GREATER_THAN_OR_EQUALS' | 'LESS_THAN_OR_EQUALS';
+
+            type: 'CALL_DURATION';
+
+            value: string;
           }
         }
       }
@@ -3411,6 +3551,34 @@ export namespace Bundle {
         percentile?: number;
       }
     }
+
+    export interface PronunciationListConfig {
+      kind: 'pronunciationList';
+
+      language: string;
+
+      name: string;
+
+      description?: string;
+
+      displayName?: string;
+
+      entries?: Array<string | PronunciationListConfig.UnionMember1>;
+    }
+
+    export namespace PronunciationListConfig {
+      export interface UnionMember1 {
+        word: string;
+
+        pronunciations?: Array<UnionMember1.Pronunciation>;
+      }
+
+      export namespace UnionMember1 {
+        export interface Pronunciation {
+          ipa: string;
+        }
+      }
+    }
   }
 }
 
@@ -3517,6 +3685,7 @@ export namespace ConfigApplyResponse {
         | 'tool'
         | 'dashboard'
         | 'liveReport'
+        | 'pronunciationList'
         | 'project'
         | 'member';
 
@@ -3579,6 +3748,7 @@ export namespace ConfigDiffResponse {
         | 'tool'
         | 'dashboard'
         | 'liveReport'
+        | 'pronunciationList'
         | 'project'
         | 'member';
 
@@ -3621,6 +3791,7 @@ export interface ConfigApplyParams {
     | ConfigApplyParams.ToolConfig
     | ConfigApplyParams.DashboardConfig
     | ConfigApplyParams.LiveReportConfig
+    | ConfigApplyParams.PronunciationListConfig
     | ConfigApplyParams.ProjectConfig
   >;
 
@@ -3781,7 +3952,8 @@ export namespace ConfigApplyParams {
       | 'HK'
       | 'TR'
       | 'PT'
-      | 'IL';
+      | 'IL'
+      | 'VN';
 
     gender: 'MALE' | 'FEMALE';
 
@@ -3807,7 +3979,10 @@ export namespace ConfigApplyParams {
       | 'PT'
       | 'HE'
       | 'GU'
-      | 'MR';
+      | 'MR'
+      | 'TA'
+      | 'TE'
+      | 'VI';
 
     name: string;
 
@@ -3894,6 +4069,9 @@ export namespace ConfigApplyParams {
       | 'HE'
       | 'GU'
       | 'MR'
+      | 'TA'
+      | 'TE'
+      | 'VI'
     >;
   }
 
@@ -4031,6 +4209,8 @@ export namespace ConfigApplyParams {
 
       excludedPhrases?: Array<string>;
 
+      pronunciation?: CollectorMetricConfig.Pronunciation;
+
       screeningBrief?: string;
 
       verifiedProperties?: Array<string>;
@@ -4038,15 +4218,29 @@ export namespace ConfigApplyParams {
       voicemailScript?: string;
     }
 
+    export namespace CollectorMetricConfig {
+      export interface Pronunciation {
+        list: string;
+
+        strictness?: 'STRICT' | 'NORMAL' | 'LENIENT';
+      }
+    }
+
     export interface Filter {
-      conditions: Array<Filter.Condition>;
+      conditions: Array<Filter.UnionMember0 | Filter.UnionMember1>;
     }
 
     export namespace Filter {
-      export interface Condition {
+      export interface UnionMember0 {
         key: string;
 
-        type: 'AGENT' | 'CALL_SOURCE' | 'CALL_PROPERTY' | 'INTEGRATION';
+        type:
+          | 'AGENT'
+          | 'CALL_SOURCE'
+          | 'CALL_PROPERTY'
+          | 'INTEGRATION'
+          | 'CALL_DIRECTION'
+          | 'CALL_ENDED_STATUS';
 
         operator?:
           | 'EQUALS'
@@ -4059,6 +4253,14 @@ export namespace ConfigApplyParams {
           | 'LESS_THAN_OR_EQUALS';
 
         value?: string;
+      }
+
+      export interface UnionMember1 {
+        operator: 'GREATER_THAN' | 'LESS_THAN' | 'GREATER_THAN_OR_EQUALS' | 'LESS_THAN_OR_EQUALS';
+
+        type: 'CALL_DURATION';
+
+        value: string;
       }
     }
   }
@@ -4264,6 +4466,16 @@ export namespace ConfigApplyParams {
       metric: string;
 
       minPassRate?: number;
+
+      pronunciation?: SimulationPlanMetricConfig.Pronunciation;
+    }
+
+    export namespace SimulationPlanMetricConfig {
+      export interface Pronunciation {
+        list: string;
+
+        strictness?: 'STRICT' | 'NORMAL' | 'LENIENT';
+      }
     }
 
     export interface FlowSequence {
@@ -4761,14 +4973,20 @@ export namespace ConfigApplyParams {
 
     export namespace AlertThresholdTrigger {
       export interface Filter {
-        conditions: Array<Filter.Condition>;
+        conditions: Array<Filter.UnionMember0 | Filter.UnionMember1>;
       }
 
       export namespace Filter {
-        export interface Condition {
+        export interface UnionMember0 {
           key: string;
 
-          type: 'AGENT' | 'CALL_SOURCE' | 'CALL_PROPERTY' | 'INTEGRATION';
+          type:
+            | 'AGENT'
+            | 'CALL_SOURCE'
+            | 'CALL_PROPERTY'
+            | 'INTEGRATION'
+            | 'CALL_DIRECTION'
+            | 'CALL_ENDED_STATUS';
 
           operator?:
             | 'EQUALS'
@@ -4781,6 +4999,14 @@ export namespace ConfigApplyParams {
             | 'LESS_THAN_OR_EQUALS';
 
           value?: string;
+        }
+
+        export interface UnionMember1 {
+          operator: 'GREATER_THAN' | 'LESS_THAN' | 'GREATER_THAN_OR_EQUALS' | 'LESS_THAN_OR_EQUALS';
+
+          type: 'CALL_DURATION';
+
+          value: string;
         }
       }
     }
@@ -5272,6 +5498,34 @@ export namespace ConfigApplyParams {
     }
   }
 
+  export interface PronunciationListConfig {
+    kind: 'pronunciationList';
+
+    language: string;
+
+    name: string;
+
+    description?: string;
+
+    displayName?: string;
+
+    entries?: Array<string | PronunciationListConfig.UnionMember1>;
+  }
+
+  export namespace PronunciationListConfig {
+    export interface UnionMember1 {
+      word: string;
+
+      pronunciations?: Array<UnionMember1.Pronunciation>;
+    }
+
+    export namespace UnionMember1 {
+      export interface Pronunciation {
+        ipa: string;
+      }
+    }
+  }
+
   export interface ProjectConfig {
     kind: 'project';
 
@@ -5313,6 +5567,7 @@ export namespace ConfigApplyParams {
       | ProjectConfig.ToolConfig
       | ProjectConfig.DashboardConfig
       | ProjectConfig.LiveReportConfig
+      | ProjectConfig.PronunciationListConfig
     >;
   }
 
@@ -5476,7 +5731,8 @@ export namespace ConfigApplyParams {
         | 'HK'
         | 'TR'
         | 'PT'
-        | 'IL';
+        | 'IL'
+        | 'VN';
 
       gender: 'MALE' | 'FEMALE';
 
@@ -5502,7 +5758,10 @@ export namespace ConfigApplyParams {
         | 'PT'
         | 'HE'
         | 'GU'
-        | 'MR';
+        | 'MR'
+        | 'TA'
+        | 'TE'
+        | 'VI';
 
       name: string;
 
@@ -5589,6 +5848,9 @@ export namespace ConfigApplyParams {
         | 'HE'
         | 'GU'
         | 'MR'
+        | 'TA'
+        | 'TE'
+        | 'VI'
       >;
     }
 
@@ -5726,6 +5988,8 @@ export namespace ConfigApplyParams {
 
         excludedPhrases?: Array<string>;
 
+        pronunciation?: CollectorMetricConfig.Pronunciation;
+
         screeningBrief?: string;
 
         verifiedProperties?: Array<string>;
@@ -5733,15 +5997,29 @@ export namespace ConfigApplyParams {
         voicemailScript?: string;
       }
 
+      export namespace CollectorMetricConfig {
+        export interface Pronunciation {
+          list: string;
+
+          strictness?: 'STRICT' | 'NORMAL' | 'LENIENT';
+        }
+      }
+
       export interface Filter {
-        conditions: Array<Filter.Condition>;
+        conditions: Array<Filter.UnionMember0 | Filter.UnionMember1>;
       }
 
       export namespace Filter {
-        export interface Condition {
+        export interface UnionMember0 {
           key: string;
 
-          type: 'AGENT' | 'CALL_SOURCE' | 'CALL_PROPERTY' | 'INTEGRATION';
+          type:
+            | 'AGENT'
+            | 'CALL_SOURCE'
+            | 'CALL_PROPERTY'
+            | 'INTEGRATION'
+            | 'CALL_DIRECTION'
+            | 'CALL_ENDED_STATUS';
 
           operator?:
             | 'EQUALS'
@@ -5754,6 +6032,14 @@ export namespace ConfigApplyParams {
             | 'LESS_THAN_OR_EQUALS';
 
           value?: string;
+        }
+
+        export interface UnionMember1 {
+          operator: 'GREATER_THAN' | 'LESS_THAN' | 'GREATER_THAN_OR_EQUALS' | 'LESS_THAN_OR_EQUALS';
+
+          type: 'CALL_DURATION';
+
+          value: string;
         }
       }
     }
@@ -5959,6 +6245,16 @@ export namespace ConfigApplyParams {
         metric: string;
 
         minPassRate?: number;
+
+        pronunciation?: SimulationPlanMetricConfig.Pronunciation;
+      }
+
+      export namespace SimulationPlanMetricConfig {
+        export interface Pronunciation {
+          list: string;
+
+          strictness?: 'STRICT' | 'NORMAL' | 'LENIENT';
+        }
       }
 
       export interface FlowSequence {
@@ -6456,14 +6752,20 @@ export namespace ConfigApplyParams {
 
       export namespace AlertThresholdTrigger {
         export interface Filter {
-          conditions: Array<Filter.Condition>;
+          conditions: Array<Filter.UnionMember0 | Filter.UnionMember1>;
         }
 
         export namespace Filter {
-          export interface Condition {
+          export interface UnionMember0 {
             key: string;
 
-            type: 'AGENT' | 'CALL_SOURCE' | 'CALL_PROPERTY' | 'INTEGRATION';
+            type:
+              | 'AGENT'
+              | 'CALL_SOURCE'
+              | 'CALL_PROPERTY'
+              | 'INTEGRATION'
+              | 'CALL_DIRECTION'
+              | 'CALL_ENDED_STATUS';
 
             operator?:
               | 'EQUALS'
@@ -6476,6 +6778,14 @@ export namespace ConfigApplyParams {
               | 'LESS_THAN_OR_EQUALS';
 
             value?: string;
+          }
+
+          export interface UnionMember1 {
+            operator: 'GREATER_THAN' | 'LESS_THAN' | 'GREATER_THAN_OR_EQUALS' | 'LESS_THAN_OR_EQUALS';
+
+            type: 'CALL_DURATION';
+
+            value: string;
           }
         }
       }
@@ -6972,6 +7282,34 @@ export namespace ConfigApplyParams {
         percentile?: number;
       }
     }
+
+    export interface PronunciationListConfig {
+      kind: 'pronunciationList';
+
+      language: string;
+
+      name: string;
+
+      description?: string;
+
+      displayName?: string;
+
+      entries?: Array<string | PronunciationListConfig.UnionMember1>;
+    }
+
+    export namespace PronunciationListConfig {
+      export interface UnionMember1 {
+        word: string;
+
+        pronunciations?: Array<UnionMember1.Pronunciation>;
+      }
+
+      export namespace UnionMember1 {
+        export interface Pronunciation {
+          ipa: string;
+        }
+      }
+    }
   }
 }
 
@@ -6993,6 +7331,7 @@ export interface ConfigDiffParams {
     | ConfigDiffParams.ToolConfig
     | ConfigDiffParams.DashboardConfig
     | ConfigDiffParams.LiveReportConfig
+    | ConfigDiffParams.PronunciationListConfig
     | ConfigDiffParams.ProjectConfig
   >;
 
@@ -7153,7 +7492,8 @@ export namespace ConfigDiffParams {
       | 'HK'
       | 'TR'
       | 'PT'
-      | 'IL';
+      | 'IL'
+      | 'VN';
 
     gender: 'MALE' | 'FEMALE';
 
@@ -7179,7 +7519,10 @@ export namespace ConfigDiffParams {
       | 'PT'
       | 'HE'
       | 'GU'
-      | 'MR';
+      | 'MR'
+      | 'TA'
+      | 'TE'
+      | 'VI';
 
     name: string;
 
@@ -7266,6 +7609,9 @@ export namespace ConfigDiffParams {
       | 'HE'
       | 'GU'
       | 'MR'
+      | 'TA'
+      | 'TE'
+      | 'VI'
     >;
   }
 
@@ -7403,6 +7749,8 @@ export namespace ConfigDiffParams {
 
       excludedPhrases?: Array<string>;
 
+      pronunciation?: CollectorMetricConfig.Pronunciation;
+
       screeningBrief?: string;
 
       verifiedProperties?: Array<string>;
@@ -7410,15 +7758,29 @@ export namespace ConfigDiffParams {
       voicemailScript?: string;
     }
 
+    export namespace CollectorMetricConfig {
+      export interface Pronunciation {
+        list: string;
+
+        strictness?: 'STRICT' | 'NORMAL' | 'LENIENT';
+      }
+    }
+
     export interface Filter {
-      conditions: Array<Filter.Condition>;
+      conditions: Array<Filter.UnionMember0 | Filter.UnionMember1>;
     }
 
     export namespace Filter {
-      export interface Condition {
+      export interface UnionMember0 {
         key: string;
 
-        type: 'AGENT' | 'CALL_SOURCE' | 'CALL_PROPERTY' | 'INTEGRATION';
+        type:
+          | 'AGENT'
+          | 'CALL_SOURCE'
+          | 'CALL_PROPERTY'
+          | 'INTEGRATION'
+          | 'CALL_DIRECTION'
+          | 'CALL_ENDED_STATUS';
 
         operator?:
           | 'EQUALS'
@@ -7431,6 +7793,14 @@ export namespace ConfigDiffParams {
           | 'LESS_THAN_OR_EQUALS';
 
         value?: string;
+      }
+
+      export interface UnionMember1 {
+        operator: 'GREATER_THAN' | 'LESS_THAN' | 'GREATER_THAN_OR_EQUALS' | 'LESS_THAN_OR_EQUALS';
+
+        type: 'CALL_DURATION';
+
+        value: string;
       }
     }
   }
@@ -7636,6 +8006,16 @@ export namespace ConfigDiffParams {
       metric: string;
 
       minPassRate?: number;
+
+      pronunciation?: SimulationPlanMetricConfig.Pronunciation;
+    }
+
+    export namespace SimulationPlanMetricConfig {
+      export interface Pronunciation {
+        list: string;
+
+        strictness?: 'STRICT' | 'NORMAL' | 'LENIENT';
+      }
     }
 
     export interface FlowSequence {
@@ -8133,14 +8513,20 @@ export namespace ConfigDiffParams {
 
     export namespace AlertThresholdTrigger {
       export interface Filter {
-        conditions: Array<Filter.Condition>;
+        conditions: Array<Filter.UnionMember0 | Filter.UnionMember1>;
       }
 
       export namespace Filter {
-        export interface Condition {
+        export interface UnionMember0 {
           key: string;
 
-          type: 'AGENT' | 'CALL_SOURCE' | 'CALL_PROPERTY' | 'INTEGRATION';
+          type:
+            | 'AGENT'
+            | 'CALL_SOURCE'
+            | 'CALL_PROPERTY'
+            | 'INTEGRATION'
+            | 'CALL_DIRECTION'
+            | 'CALL_ENDED_STATUS';
 
           operator?:
             | 'EQUALS'
@@ -8153,6 +8539,14 @@ export namespace ConfigDiffParams {
             | 'LESS_THAN_OR_EQUALS';
 
           value?: string;
+        }
+
+        export interface UnionMember1 {
+          operator: 'GREATER_THAN' | 'LESS_THAN' | 'GREATER_THAN_OR_EQUALS' | 'LESS_THAN_OR_EQUALS';
+
+          type: 'CALL_DURATION';
+
+          value: string;
         }
       }
     }
@@ -8644,6 +9038,34 @@ export namespace ConfigDiffParams {
     }
   }
 
+  export interface PronunciationListConfig {
+    kind: 'pronunciationList';
+
+    language: string;
+
+    name: string;
+
+    description?: string;
+
+    displayName?: string;
+
+    entries?: Array<string | PronunciationListConfig.UnionMember1>;
+  }
+
+  export namespace PronunciationListConfig {
+    export interface UnionMember1 {
+      word: string;
+
+      pronunciations?: Array<UnionMember1.Pronunciation>;
+    }
+
+    export namespace UnionMember1 {
+      export interface Pronunciation {
+        ipa: string;
+      }
+    }
+  }
+
   export interface ProjectConfig {
     kind: 'project';
 
@@ -8685,6 +9107,7 @@ export namespace ConfigDiffParams {
       | ProjectConfig.ToolConfig
       | ProjectConfig.DashboardConfig
       | ProjectConfig.LiveReportConfig
+      | ProjectConfig.PronunciationListConfig
     >;
   }
 
@@ -8848,7 +9271,8 @@ export namespace ConfigDiffParams {
         | 'HK'
         | 'TR'
         | 'PT'
-        | 'IL';
+        | 'IL'
+        | 'VN';
 
       gender: 'MALE' | 'FEMALE';
 
@@ -8874,7 +9298,10 @@ export namespace ConfigDiffParams {
         | 'PT'
         | 'HE'
         | 'GU'
-        | 'MR';
+        | 'MR'
+        | 'TA'
+        | 'TE'
+        | 'VI';
 
       name: string;
 
@@ -8961,6 +9388,9 @@ export namespace ConfigDiffParams {
         | 'HE'
         | 'GU'
         | 'MR'
+        | 'TA'
+        | 'TE'
+        | 'VI'
       >;
     }
 
@@ -9098,6 +9528,8 @@ export namespace ConfigDiffParams {
 
         excludedPhrases?: Array<string>;
 
+        pronunciation?: CollectorMetricConfig.Pronunciation;
+
         screeningBrief?: string;
 
         verifiedProperties?: Array<string>;
@@ -9105,15 +9537,29 @@ export namespace ConfigDiffParams {
         voicemailScript?: string;
       }
 
+      export namespace CollectorMetricConfig {
+        export interface Pronunciation {
+          list: string;
+
+          strictness?: 'STRICT' | 'NORMAL' | 'LENIENT';
+        }
+      }
+
       export interface Filter {
-        conditions: Array<Filter.Condition>;
+        conditions: Array<Filter.UnionMember0 | Filter.UnionMember1>;
       }
 
       export namespace Filter {
-        export interface Condition {
+        export interface UnionMember0 {
           key: string;
 
-          type: 'AGENT' | 'CALL_SOURCE' | 'CALL_PROPERTY' | 'INTEGRATION';
+          type:
+            | 'AGENT'
+            | 'CALL_SOURCE'
+            | 'CALL_PROPERTY'
+            | 'INTEGRATION'
+            | 'CALL_DIRECTION'
+            | 'CALL_ENDED_STATUS';
 
           operator?:
             | 'EQUALS'
@@ -9126,6 +9572,14 @@ export namespace ConfigDiffParams {
             | 'LESS_THAN_OR_EQUALS';
 
           value?: string;
+        }
+
+        export interface UnionMember1 {
+          operator: 'GREATER_THAN' | 'LESS_THAN' | 'GREATER_THAN_OR_EQUALS' | 'LESS_THAN_OR_EQUALS';
+
+          type: 'CALL_DURATION';
+
+          value: string;
         }
       }
     }
@@ -9331,6 +9785,16 @@ export namespace ConfigDiffParams {
         metric: string;
 
         minPassRate?: number;
+
+        pronunciation?: SimulationPlanMetricConfig.Pronunciation;
+      }
+
+      export namespace SimulationPlanMetricConfig {
+        export interface Pronunciation {
+          list: string;
+
+          strictness?: 'STRICT' | 'NORMAL' | 'LENIENT';
+        }
       }
 
       export interface FlowSequence {
@@ -9828,14 +10292,20 @@ export namespace ConfigDiffParams {
 
       export namespace AlertThresholdTrigger {
         export interface Filter {
-          conditions: Array<Filter.Condition>;
+          conditions: Array<Filter.UnionMember0 | Filter.UnionMember1>;
         }
 
         export namespace Filter {
-          export interface Condition {
+          export interface UnionMember0 {
             key: string;
 
-            type: 'AGENT' | 'CALL_SOURCE' | 'CALL_PROPERTY' | 'INTEGRATION';
+            type:
+              | 'AGENT'
+              | 'CALL_SOURCE'
+              | 'CALL_PROPERTY'
+              | 'INTEGRATION'
+              | 'CALL_DIRECTION'
+              | 'CALL_ENDED_STATUS';
 
             operator?:
               | 'EQUALS'
@@ -9848,6 +10318,14 @@ export namespace ConfigDiffParams {
               | 'LESS_THAN_OR_EQUALS';
 
             value?: string;
+          }
+
+          export interface UnionMember1 {
+            operator: 'GREATER_THAN' | 'LESS_THAN' | 'GREATER_THAN_OR_EQUALS' | 'LESS_THAN_OR_EQUALS';
+
+            type: 'CALL_DURATION';
+
+            value: string;
           }
         }
       }
@@ -10342,6 +10820,34 @@ export namespace ConfigDiffParams {
         passValue?: string | number | boolean;
 
         percentile?: number;
+      }
+    }
+
+    export interface PronunciationListConfig {
+      kind: 'pronunciationList';
+
+      language: string;
+
+      name: string;
+
+      description?: string;
+
+      displayName?: string;
+
+      entries?: Array<string | PronunciationListConfig.UnionMember1>;
+    }
+
+    export namespace PronunciationListConfig {
+      export interface UnionMember1 {
+        word: string;
+
+        pronunciations?: Array<UnionMember1.Pronunciation>;
+      }
+
+      export namespace UnionMember1 {
+        export interface Pronunciation {
+          ipa: string;
+        }
       }
     }
   }

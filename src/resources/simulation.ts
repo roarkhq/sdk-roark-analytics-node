@@ -2617,6 +2617,13 @@ export declare namespace SimulationRunParams {
         overrides?: Array<Flow.Override>;
 
         /**
+         * Alias of `personaOverrideId`, accepted for compatibility. Use
+         * `personaOverrideId` for new integrations. Sending both with different values is
+         * rejected.
+         */
+        personaId?: string | null;
+
+        /**
          * Runs everything this attachment resolves as that persona instead of its own.
          */
         personaOverrideId?: string | null;
@@ -2640,6 +2647,13 @@ export declare namespace SimulationRunParams {
            * The edge case to run.
            */
           id?: string;
+
+          /**
+           * Alias of `personaOverrideId`, accepted for compatibility. Use
+           * `personaOverrideId` for new integrations. Sending both with different values is
+           * rejected.
+           */
+          personaId?: string | null;
 
           /**
            * Run this one as that persona instead of its own.
@@ -2720,10 +2734,42 @@ export declare namespace SimulationRunParams {
         minPassRate?: number | null;
 
         /**
+         * Per-metric settings on a plan. A field the metric does not take is rejected with
+         * a 400.
+         */
+        settings?: Metric.Settings | null;
+
+        /**
          * Stable metric slug (e.g. `customer_satisfaction`). Provide either this or `id`,
          * not both.
          */
         slug?: string;
+      }
+
+      export namespace Metric {
+        /**
+         * Per-metric settings on a plan. A field the metric does not take is rejected with
+         * a 400.
+         */
+        export interface Settings {
+          pronunciation?: Settings.Pronunciation;
+        }
+
+        export namespace Settings {
+          export interface Pronunciation {
+            /**
+             * The pronunciation list to score the agent against: one of yours, or one of
+             * Roark's.
+             */
+            listId: string;
+
+            /**
+             * How close the spoken pronunciation has to be to one of the list's
+             * pronunciations: STRICT, NORMAL (the default) or LENIENT.
+             */
+            strictness: 'STRICT' | 'NORMAL' | 'LENIENT';
+          }
+        }
       }
 
       export interface Persona {
@@ -3177,10 +3223,42 @@ export declare namespace SimulationRunParams {
       minPassRate?: number | null;
 
       /**
+       * Per-metric settings on a plan. A field the metric does not take is rejected with
+       * a 400.
+       */
+      settings?: AdditionalMetric.Settings | null;
+
+      /**
        * Stable metric slug (e.g. `customer_satisfaction`). Provide either this or `id`,
        * not both.
        */
       slug?: string;
+    }
+
+    export namespace AdditionalMetric {
+      /**
+       * Per-metric settings on a plan. A field the metric does not take is rejected with
+       * a 400.
+       */
+      export interface Settings {
+        pronunciation?: Settings.Pronunciation;
+      }
+
+      export namespace Settings {
+        export interface Pronunciation {
+          /**
+           * The pronunciation list to score the agent against: one of yours, or one of
+           * Roark's.
+           */
+          listId: string;
+
+          /**
+           * How close the spoken pronunciation has to be to one of the list's
+           * pronunciations: STRICT, NORMAL (the default) or LENIENT.
+           */
+          strictness: 'STRICT' | 'NORMAL' | 'LENIENT';
+        }
+      }
     }
 
     /**
@@ -3362,6 +3440,13 @@ export declare namespace SimulationRunParams {
       overrides?: Array<Flow.Override>;
 
       /**
+       * Alias of `personaOverrideId`, accepted for compatibility. Use
+       * `personaOverrideId` for new integrations. Sending both with different values is
+       * rejected.
+       */
+      personaId?: string | null;
+
+      /**
        * Runs everything this attachment resolves as that persona instead of its own.
        */
       personaOverrideId?: string | null;
@@ -3385,6 +3470,13 @@ export declare namespace SimulationRunParams {
          * The edge case to run.
          */
         id?: string;
+
+        /**
+         * Alias of `personaOverrideId`, accepted for compatibility. Use
+         * `personaOverrideId` for new integrations. Sending both with different values is
+         * rejected.
+         */
+        personaId?: string | null;
 
         /**
          * Run this one as that persona instead of its own.

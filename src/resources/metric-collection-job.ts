@@ -65,6 +65,25 @@ export class MetricCollectionJob extends APIResource {
   }
 
   /**
+   * Works out what POST /v1/metric/collection-jobs would grade and cost for the same
+   * input, without creating a job or holding credit. The cost is the figure the job
+   * would hold credit for. Comparing stored figures (`sourceValues: STORED`) on
+   * thresholds costs nothing.
+   *
+   * @example
+   * ```ts
+   * const response =
+   *   await client.metricCollectionJob.estimate();
+   * ```
+   */
+  estimate(
+    body: MetricCollectionJobEstimateParams | null | undefined = {},
+    options?: RequestOptions,
+  ): APIPromise<MetricCollectionJobEstimateResponse> {
+    return this._client.post('/v1/metric/collection-jobs/estimate', { body, ...options });
+  }
+
+  /**
    * Returns a specific metric collection job with progress information.
    *
    * @example
@@ -329,6 +348,49 @@ export namespace MetricCollectionJobCancelResponse {
   }
 }
 
+export interface MetricCollectionJobEstimateResponse {
+  /**
+   * What a metric collection job would grade and cost, worked out without creating
+   * it
+   */
+  data: MetricCollectionJobEstimateResponse.Data;
+}
+
+export namespace MetricCollectionJobEstimateResponse {
+  /**
+   * What a metric collection job would grade and cost, worked out without creating
+   * it
+   */
+  export interface Data {
+    /**
+     * How many of them are billed. Thresholds and free metrics are not.
+     */
+    billedMetricCount: number;
+
+    /**
+     * Calls or chats the job would grade
+     */
+    conversationCount: number;
+
+    /**
+     * Their total length in minutes, as metrics are priced per minute
+     */
+    conversationMinutes: number;
+
+    /**
+     * What the job would cost, in millionths of a US dollar: the same figure its
+     * credit hold uses. 0 when nothing in it is billed.
+     */
+    estimatedCostMicros: number;
+
+    /**
+     * Metrics the job would run, including the source metrics of thresholds it
+     * measures again
+     */
+    metricCount: number;
+  }
+}
+
 export interface MetricCollectionJobGetByIDResponse {
   /**
    * A metric collection job that processes metrics for calls or chats
@@ -435,6 +497,16 @@ export interface MetricCollectionJobCreateParams {
    * given. Use it to re-score past conversations after changing a policy's settings.
    */
   policyId?: string;
+
+  /**
+   * Where thresholds get the figures they compare. `MEASURE` (default) measures
+   * their source metrics again in the job. `STORED` compares the figures already
+   * stored for each conversation with the threshold's current limit and measures
+   * nothing, so it costs nothing: use it after changing a limit. `STORED` takes
+   * thresholds (and other metrics derived from another metric) only; a conversation
+   * with no stored figure is skipped.
+   */
+  sourceValues?: 'STORED' | 'MEASURE';
 }
 
 export namespace MetricCollectionJobCreateParams {
@@ -460,13 +532,62 @@ export interface MetricCollectionJobListParams {
   status?: 'PENDING' | 'PROCESSING' | 'COMPLETED' | 'FAILED' | 'CANCELED';
 }
 
+export interface MetricCollectionJobEstimateParams {
+  /**
+   * Call IDs to collect metrics for. Mutually exclusive with chatIds. Max 500 per
+   * request.
+   */
+  callIds?: Array<string>;
+
+  /**
+   * Chat IDs to collect metrics for. Mutually exclusive with callIds. Max 500 per
+   * request.
+   */
+  chatIds?: Array<string>;
+
+  /**
+   * Metric definitions to collect. Max 20 per request. Required unless policyId is
+   * given; with policyId, defaults to every metric that policy collects, and each
+   * one listed must be in it.
+   */
+  metrics?: Array<MetricCollectionJobEstimateParams.Metric>;
+
+  /**
+   * Optional. A metric policy (collector) whose settings to score with: each metric
+   * runs at the version that policy runs it at, with its per-collector setting (such
+   * as the properties Property Verification checks), instead of the metric's
+   * default. A metric the policy runs at its default runs at its default here too.
+   * The policy's conditions are not applied: the listed conversations are scored as
+   * given. Use it to re-score past conversations after changing a policy's settings.
+   */
+  policyId?: string;
+
+  /**
+   * Where thresholds get the figures they compare. `MEASURE` (default) measures
+   * their source metrics again in the job. `STORED` compares the figures already
+   * stored for each conversation with the threshold's current limit and measures
+   * nothing, so it costs nothing: use it after changing a limit. `STORED` takes
+   * thresholds (and other metrics derived from another metric) only; a conversation
+   * with no stored figure is skipped.
+   */
+  sourceValues?: 'STORED' | 'MEASURE';
+}
+
+export namespace MetricCollectionJobEstimateParams {
+  export interface Metric {
+    id: string;
+  }
+}
+
 export declare namespace MetricCollectionJob {
   export {
     type MetricCollectionJobCreateResponse as MetricCollectionJobCreateResponse,
     type MetricCollectionJobListResponse as MetricCollectionJobListResponse,
     type MetricCollectionJobCancelResponse as MetricCollectionJobCancelResponse,
+    type MetricCollectionJobEstimateResponse as MetricCollectionJobEstimateResponse,
     type MetricCollectionJobGetByIDResponse as MetricCollectionJobGetByIDResponse,
     type MetricCollectionJobCreateParams as MetricCollectionJobCreateParams,
     type MetricCollectionJobListParams as MetricCollectionJobListParams,
+    type MetricCollectionJobEstimateParams as MetricCollectionJobEstimateParams,
   };
 }
