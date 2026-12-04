@@ -860,7 +860,8 @@ export namespace AgentBuildParams {
       | 'ASSEMBLYAI'
       | 'ELEVENLABS'
       | 'SONIOX'
-      | 'SMALLEST';
+      | 'SMALLEST'
+      | 'AIRCAPS';
   }
 
   /**
