@@ -545,6 +545,13 @@ export namespace SimulationGroupRunResponse {
     createdAt: string;
 
     /**
+     * The saved group's runs up to and including this one (the latest 10), oldest to
+     * newest, each with its latest ready report's metric figures, so a metric can be
+     * compared across reruns. Empty for a group no saved group started.
+     */
+    history: Array<Data.History>;
+
+    /**
      * One generation of the group report.
      */
     latestReport: Data.LatestReport | null;
@@ -563,6 +570,45 @@ export namespace SimulationGroupRunResponse {
   }
 
   export namespace Data {
+    export interface History {
+      /**
+       * That run's metric figures, from its latest ready group report.
+       */
+      aggregates: Array<History.Aggregate>;
+
+      /**
+       * ISO 8601
+       */
+      createdAt: string;
+
+      /**
+       * A run of the same saved group.
+       */
+      simulationRunGroupId: string;
+    }
+
+    export namespace History {
+      export interface Aggregate {
+        averageLabel: string | null;
+
+        evaluatedCount: number;
+
+        medianLabel: string | null;
+
+        metricName: string;
+
+        p95Label: string | null;
+
+        isCore?: true;
+
+        metricDefinitionId?: string;
+
+        nonZeroCount?: number;
+
+        participantRole?: 'AGENT' | 'CUSTOMER';
+      }
+    }
+
     /**
      * One generation of the group report.
      */
