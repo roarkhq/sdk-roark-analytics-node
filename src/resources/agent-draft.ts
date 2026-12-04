@@ -424,7 +424,8 @@ export namespace AgentDraftCreateResponse {
             | 'ASSEMBLYAI'
             | 'ELEVENLABS'
             | 'SONIOX'
-            | 'SMALLEST';
+            | 'SMALLEST'
+            | 'AIRCAPS';
 
           smartFormat: boolean | null;
 
@@ -880,7 +881,8 @@ export namespace AgentDraftUpdateResponse {
             | 'ASSEMBLYAI'
             | 'ELEVENLABS'
             | 'SONIOX'
-            | 'SMALLEST';
+            | 'SMALLEST'
+            | 'AIRCAPS';
 
           smartFormat: boolean | null;
 
@@ -1336,7 +1338,8 @@ export namespace AgentDraftDeleteResponse {
             | 'ASSEMBLYAI'
             | 'ELEVENLABS'
             | 'SONIOX'
-            | 'SMALLEST';
+            | 'SMALLEST'
+            | 'AIRCAPS';
 
           smartFormat: boolean | null;
 
@@ -1792,7 +1795,8 @@ export namespace AgentDraftGetResponse {
             | 'ASSEMBLYAI'
             | 'ELEVENLABS'
             | 'SONIOX'
-            | 'SMALLEST';
+            | 'SMALLEST'
+            | 'AIRCAPS';
 
           smartFormat: boolean | null;
 
@@ -2248,7 +2252,8 @@ export namespace AgentDraftPublishResponse {
             | 'ASSEMBLYAI'
             | 'ELEVENLABS'
             | 'SONIOX'
-            | 'SMALLEST';
+            | 'SMALLEST'
+            | 'AIRCAPS';
 
           smartFormat: boolean | null;
 
@@ -2541,7 +2546,8 @@ export namespace AgentDraftUpdateParams {
             | 'ASSEMBLYAI'
             | 'ELEVENLABS'
             | 'SONIOX'
-            | 'SMALLEST';
+            | 'SMALLEST'
+            | 'AIRCAPS';
 
           endpointingMs?: number | null;
 

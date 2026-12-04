@@ -157,7 +157,8 @@ export namespace Bundle {
         | 'ASSEMBLYAI'
         | 'ELEVENLABS'
         | 'SONIOX'
-        | 'SMALLEST';
+        | 'SMALLEST'
+        | 'AIRCAPS';
     }
 
     export interface Tts {
@@ -1936,7 +1937,8 @@ export namespace Bundle {
           | 'ASSEMBLYAI'
           | 'ELEVENLABS'
           | 'SONIOX'
-          | 'SMALLEST';
+          | 'SMALLEST'
+          | 'AIRCAPS';
       }
 
       export interface Tts {
@@ -3888,7 +3890,8 @@ export namespace ConfigApplyParams {
         | 'ASSEMBLYAI'
         | 'ELEVENLABS'
         | 'SONIOX'
-        | 'SMALLEST';
+        | 'SMALLEST'
+        | 'AIRCAPS';
     }
 
     export interface Tts {
@@ -5667,7 +5670,8 @@ export namespace ConfigApplyParams {
           | 'ASSEMBLYAI'
           | 'ELEVENLABS'
           | 'SONIOX'
-          | 'SMALLEST';
+          | 'SMALLEST'
+          | 'AIRCAPS';
       }
 
       export interface Tts {
@@ -7428,7 +7432,8 @@ export namespace ConfigDiffParams {
         | 'ASSEMBLYAI'
         | 'ELEVENLABS'
         | 'SONIOX'
-        | 'SMALLEST';
+        | 'SMALLEST'
+        | 'AIRCAPS';
     }
 
     export interface Tts {
@@ -9207,7 +9212,8 @@ export namespace ConfigDiffParams {
           | 'ASSEMBLYAI'
           | 'ELEVENLABS'
           | 'SONIOX'
-          | 'SMALLEST';
+          | 'SMALLEST'
+          | 'AIRCAPS';
       }
 
       export interface Tts {
