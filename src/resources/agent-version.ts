@@ -395,7 +395,8 @@ export namespace AgentVersionListResponse {
             | 'ASSEMBLYAI'
             | 'ELEVENLABS'
             | 'SONIOX'
-            | 'SMALLEST';
+            | 'SMALLEST'
+            | 'AIRCAPS';
 
           smartFormat: boolean | null;
 
@@ -868,7 +869,8 @@ export namespace AgentVersionGetByIDResponse {
             | 'ASSEMBLYAI'
             | 'ELEVENLABS'
             | 'SONIOX'
-            | 'SMALLEST';
+            | 'SMALLEST'
+            | 'AIRCAPS';
 
           smartFormat: boolean | null;
 
@@ -1324,7 +1326,8 @@ export namespace AgentVersionRollbackResponse {
             | 'ASSEMBLYAI'
             | 'ELEVENLABS'
             | 'SONIOX'
-            | 'SMALLEST';
+            | 'SMALLEST'
+            | 'AIRCAPS';
 
           smartFormat: boolean | null;
 
