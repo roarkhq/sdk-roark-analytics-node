@@ -219,6 +219,8 @@ export namespace SimulationRunGroupCreateResponse {
           isCore?: true;
 
           nonZeroCount?: number;
+
+          participantRole?: 'AGENT' | 'CUSTOMER';
         }
 
         export interface ExecutiveSummary {
@@ -777,6 +779,8 @@ export namespace SimulationRunGroupGetByIDResponse {
           isCore?: true;
 
           nonZeroCount?: number;
+
+          participantRole?: 'AGENT' | 'CUSTOMER';
         }
 
         export interface ExecutiveSummary {
@@ -1185,6 +1189,8 @@ export namespace SimulationRunGroupRegenerateReportResponse {
         isCore?: true;
 
         nonZeroCount?: number;
+
+        participantRole?: 'AGENT' | 'CUSTOMER';
       }
 
       export interface ExecutiveSummary {

@@ -642,6 +642,8 @@ export namespace SimulationGroupRunResponse {
           isCore?: true;
 
           nonZeroCount?: number;
+
+          participantRole?: 'AGENT' | 'CUSTOMER';
         }
 
         export interface ExecutiveSummary {
