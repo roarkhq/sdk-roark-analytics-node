@@ -551,6 +551,12 @@ export namespace SimulationGroupRunResponse {
 
     name: string;
 
+    /**
+     * Each run's metric figures, for the runs with a ready run summary, so a metric
+     * can be compared run by run. A run with no ready summary is absent.
+     */
+    runAggregates: Array<Data.RunAggregate>;
+
     runCount: number;
 
     runs: Array<Data.Run>;
@@ -640,6 +646,8 @@ export namespace SimulationGroupRunResponse {
           p95Label: string | null;
 
           isCore?: true;
+
+          metricDefinitionId?: string;
 
           nonZeroCount?: number;
 
@@ -909,6 +917,39 @@ export namespace SimulationGroupRunResponse {
             text: string;
           }
         }
+      }
+    }
+
+    /**
+     * One run's metric figures from its latest ready run summary: each metric's
+     * average, median, 95th percentile and how many values it rests on, labelled in
+     * the metric's unit.
+     */
+    export interface RunAggregate {
+      aggregates: Array<RunAggregate.Aggregate>;
+
+      simulationRunPlanJobId: string;
+    }
+
+    export namespace RunAggregate {
+      export interface Aggregate {
+        averageLabel: string | null;
+
+        evaluatedCount: number;
+
+        medianLabel: string | null;
+
+        metricName: string;
+
+        p95Label: string | null;
+
+        isCore?: true;
+
+        metricDefinitionId?: string;
+
+        nonZeroCount?: number;
+
+        participantRole?: 'AGENT' | 'CUSTOMER';
       }
     }
 
