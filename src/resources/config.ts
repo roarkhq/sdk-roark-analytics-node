@@ -134,6 +134,7 @@ export namespace Bundle {
 
       provider:
         | 'OPENAI'
+        | 'AZURE'
         | 'ANTHROPIC'
         | 'GOOGLE'
         | 'XAI'
@@ -1914,6 +1915,7 @@ export namespace Bundle {
 
         provider:
           | 'OPENAI'
+          | 'AZURE'
           | 'ANTHROPIC'
           | 'GOOGLE'
           | 'XAI'
@@ -3867,6 +3869,7 @@ export namespace ConfigApplyParams {
 
       provider:
         | 'OPENAI'
+        | 'AZURE'
         | 'ANTHROPIC'
         | 'GOOGLE'
         | 'XAI'
@@ -5647,6 +5650,7 @@ export namespace ConfigApplyParams {
 
         provider:
           | 'OPENAI'
+          | 'AZURE'
           | 'ANTHROPIC'
           | 'GOOGLE'
           | 'XAI'
@@ -7409,6 +7413,7 @@ export namespace ConfigDiffParams {
 
       provider:
         | 'OPENAI'
+        | 'AZURE'
         | 'ANTHROPIC'
         | 'GOOGLE'
         | 'XAI'
@@ -9189,6 +9194,7 @@ export namespace ConfigDiffParams {
 
         provider:
           | 'OPENAI'
+          | 'AZURE'
           | 'ANTHROPIC'
           | 'GOOGLE'
           | 'XAI'

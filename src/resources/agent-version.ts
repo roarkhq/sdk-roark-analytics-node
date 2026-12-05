@@ -351,6 +351,7 @@ export namespace AgentVersionListResponse {
 
           provider:
             | 'OPENAI'
+            | 'AZURE'
             | 'ANTHROPIC'
             | 'GOOGLE'
             | 'XAI'
@@ -477,6 +478,7 @@ export namespace AgentVersionListResponse {
 
           provider:
             | 'OPENAI'
+            | 'AZURE'
             | 'ANTHROPIC'
             | 'GOOGLE'
             | 'XAI'
@@ -825,6 +827,7 @@ export namespace AgentVersionGetByIDResponse {
 
           provider:
             | 'OPENAI'
+            | 'AZURE'
             | 'ANTHROPIC'
             | 'GOOGLE'
             | 'XAI'
@@ -951,6 +954,7 @@ export namespace AgentVersionGetByIDResponse {
 
           provider:
             | 'OPENAI'
+            | 'AZURE'
             | 'ANTHROPIC'
             | 'GOOGLE'
             | 'XAI'
@@ -1282,6 +1286,7 @@ export namespace AgentVersionRollbackResponse {
 
           provider:
             | 'OPENAI'
+            | 'AZURE'
             | 'ANTHROPIC'
             | 'GOOGLE'
             | 'XAI'
@@ -1408,6 +1413,7 @@ export namespace AgentVersionRollbackResponse {
 
           provider:
             | 'OPENAI'
+            | 'AZURE'
             | 'ANTHROPIC'
             | 'GOOGLE'
             | 'XAI'
