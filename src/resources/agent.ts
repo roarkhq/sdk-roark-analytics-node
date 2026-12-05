@@ -828,6 +828,7 @@ export namespace AgentBuildParams {
      */
     provider:
       | 'OPENAI'
+      | 'AZURE'
       | 'ANTHROPIC'
       | 'GOOGLE'
       | 'XAI'
