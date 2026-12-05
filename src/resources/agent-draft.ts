@@ -380,6 +380,7 @@ export namespace AgentDraftCreateResponse {
 
           provider:
             | 'OPENAI'
+            | 'AZURE'
             | 'ANTHROPIC'
             | 'GOOGLE'
             | 'XAI'
@@ -506,6 +507,7 @@ export namespace AgentDraftCreateResponse {
 
           provider:
             | 'OPENAI'
+            | 'AZURE'
             | 'ANTHROPIC'
             | 'GOOGLE'
             | 'XAI'
@@ -837,6 +839,7 @@ export namespace AgentDraftUpdateResponse {
 
           provider:
             | 'OPENAI'
+            | 'AZURE'
             | 'ANTHROPIC'
             | 'GOOGLE'
             | 'XAI'
@@ -963,6 +966,7 @@ export namespace AgentDraftUpdateResponse {
 
           provider:
             | 'OPENAI'
+            | 'AZURE'
             | 'ANTHROPIC'
             | 'GOOGLE'
             | 'XAI'
@@ -1294,6 +1298,7 @@ export namespace AgentDraftDeleteResponse {
 
           provider:
             | 'OPENAI'
+            | 'AZURE'
             | 'ANTHROPIC'
             | 'GOOGLE'
             | 'XAI'
@@ -1420,6 +1425,7 @@ export namespace AgentDraftDeleteResponse {
 
           provider:
             | 'OPENAI'
+            | 'AZURE'
             | 'ANTHROPIC'
             | 'GOOGLE'
             | 'XAI'
@@ -1751,6 +1757,7 @@ export namespace AgentDraftGetResponse {
 
           provider:
             | 'OPENAI'
+            | 'AZURE'
             | 'ANTHROPIC'
             | 'GOOGLE'
             | 'XAI'
@@ -1877,6 +1884,7 @@ export namespace AgentDraftGetResponse {
 
           provider:
             | 'OPENAI'
+            | 'AZURE'
             | 'ANTHROPIC'
             | 'GOOGLE'
             | 'XAI'
@@ -2208,6 +2216,7 @@ export namespace AgentDraftPublishResponse {
 
           provider:
             | 'OPENAI'
+            | 'AZURE'
             | 'ANTHROPIC'
             | 'GOOGLE'
             | 'XAI'
@@ -2334,6 +2343,7 @@ export namespace AgentDraftPublishResponse {
 
           provider:
             | 'OPENAI'
+            | 'AZURE'
             | 'ANTHROPIC'
             | 'GOOGLE'
             | 'XAI'
@@ -2519,6 +2529,7 @@ export namespace AgentDraftUpdateParams {
 
           provider:
             | 'OPENAI'
+            | 'AZURE'
             | 'ANTHROPIC'
             | 'GOOGLE'
             | 'XAI'
@@ -2593,6 +2604,7 @@ export namespace AgentDraftUpdateParams {
 
           provider:
             | 'OPENAI'
+            | 'AZURE'
             | 'ANTHROPIC'
             | 'GOOGLE'
             | 'XAI'
