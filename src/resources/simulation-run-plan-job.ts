@@ -573,9 +573,79 @@ export namespace SimulationRunPlanJobCreateDebriefResponse {
          */
         source: 'CHECK' | 'REVIEW';
 
+        /**
+         * On a REVIEW theme: a metric that would measure this on later runs. Null when
+         * none is suggested, and for a short while after the report is ready, while
+         * suggestions are worked out.
+         */
+        suggestedMetric: Theme.SuggestedMetric | null;
+
         title: string;
 
         totalCallCount: number;
+      }
+
+      export namespace Theme {
+        /**
+         * On a REVIEW theme: a metric that would measure this on later runs. Null when
+         * none is suggested, and for a short while after the report is ready, while
+         * suggestions are worked out.
+         */
+        export interface SuggestedMetric {
+          /**
+           * What the metric measures. For CREATE_METRIC this is the rule the agent is held
+           * to: use it as the instructions of a new custom metric.
+           */
+          description: string;
+
+          /**
+           * ADD_METRIC: a metric the project already has measures this and was not on the
+           * run. CREATE_METRIC: a yes/no metric drafted for it.
+           */
+          kind: 'ADD_METRIC' | 'CREATE_METRIC';
+
+          /**
+           * The metric to add to the run plan: the existing one for ADD_METRIC, and the
+           * created one once a CREATE_METRIC suggestion is APPLIED. Null for a drafted
+           * metric that has not been created.
+           */
+          metricDefinitionId: string | null;
+
+          /**
+           * The suggested share of calls that must pass, 0 to 100. Null when the metric is
+           * measured without counting towards the result.
+           */
+          minPassRate: number | null;
+
+          name: string;
+
+          /**
+           * PROPOSED until it is added to the run plan, then APPLIED.
+           */
+          status: 'PROPOSED' | 'APPLIED' | 'DISMISSED';
+
+          /**
+           * For CREATE_METRIC: how the drafted metric did on this run's calls. It was tried
+           * on the calls the theme rests on and on other calls of the run.
+           */
+          trial: SuggestedMetric.Trial | null;
+        }
+
+        export namespace SuggestedMetric {
+          /**
+           * For CREATE_METRIC: how the drafted metric did on this run's calls. It was tried
+           * on the calls the theme rests on and on other calls of the run.
+           */
+          export interface Trial {
+            findingCallsFailed: number;
+
+            findingCallsTried: number;
+
+            otherCallsFailed: number;
+
+            otherCallsTried: number;
+          }
+        }
       }
 
       /**
@@ -2722,9 +2792,79 @@ export namespace SimulationRunPlanJobGetResultsResponse {
            */
           source: 'CHECK' | 'REVIEW';
 
+          /**
+           * On a REVIEW theme: a metric that would measure this on later runs. Null when
+           * none is suggested, and for a short while after the report is ready, while
+           * suggestions are worked out.
+           */
+          suggestedMetric: Theme.SuggestedMetric | null;
+
           title: string;
 
           totalCallCount: number;
+        }
+
+        export namespace Theme {
+          /**
+           * On a REVIEW theme: a metric that would measure this on later runs. Null when
+           * none is suggested, and for a short while after the report is ready, while
+           * suggestions are worked out.
+           */
+          export interface SuggestedMetric {
+            /**
+             * What the metric measures. For CREATE_METRIC this is the rule the agent is held
+             * to: use it as the instructions of a new custom metric.
+             */
+            description: string;
+
+            /**
+             * ADD_METRIC: a metric the project already has measures this and was not on the
+             * run. CREATE_METRIC: a yes/no metric drafted for it.
+             */
+            kind: 'ADD_METRIC' | 'CREATE_METRIC';
+
+            /**
+             * The metric to add to the run plan: the existing one for ADD_METRIC, and the
+             * created one once a CREATE_METRIC suggestion is APPLIED. Null for a drafted
+             * metric that has not been created.
+             */
+            metricDefinitionId: string | null;
+
+            /**
+             * The suggested share of calls that must pass, 0 to 100. Null when the metric is
+             * measured without counting towards the result.
+             */
+            minPassRate: number | null;
+
+            name: string;
+
+            /**
+             * PROPOSED until it is added to the run plan, then APPLIED.
+             */
+            status: 'PROPOSED' | 'APPLIED' | 'DISMISSED';
+
+            /**
+             * For CREATE_METRIC: how the drafted metric did on this run's calls. It was tried
+             * on the calls the theme rests on and on other calls of the run.
+             */
+            trial: SuggestedMetric.Trial | null;
+          }
+
+          export namespace SuggestedMetric {
+            /**
+             * For CREATE_METRIC: how the drafted metric did on this run's calls. It was tried
+             * on the calls the theme rests on and on other calls of the run.
+             */
+            export interface Trial {
+              findingCallsFailed: number;
+
+              findingCallsTried: number;
+
+              otherCallsFailed: number;
+
+              otherCallsTried: number;
+            }
+          }
         }
 
         /**
