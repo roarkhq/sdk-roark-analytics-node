@@ -2361,6 +2361,9 @@ export declare namespace SimulationRunParams {
        *
        * The review never changes the run's verdict, which comes from the plan's checks
        * alone. Set false to keep a plan's report to what it measures.
+       *
+       * The review is being made available project by project. On a project that does
+       * not have it yet, this field is stored and has no effect.
        */
       includeBlindspotReview?: boolean;
 
