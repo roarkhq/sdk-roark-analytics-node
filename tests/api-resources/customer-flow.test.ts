@@ -166,6 +166,7 @@ describe('resource customerFlow', () => {
       client.customerFlow.list(
         {
           after: 'after',
+          agentId: '182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e',
           folderId: '182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e',
           includeSubfolders: 'true',
           includeSystem: 'true',
