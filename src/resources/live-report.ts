@@ -1381,6 +1381,8 @@ export namespace LiveReportGetDocumentResponse {
 
         missedByMetrics?: Array<string>;
 
+        reviewFindingId?: string;
+
         source?: 'CHECK' | 'REVIEW';
 
         supportedByTranscript?: boolean;
@@ -2023,6 +2025,8 @@ export namespace LiveReportListDocumentsResponse {
 
           missedByMetrics?: Array<string>;
 
+          reviewFindingId?: string;
+
           source?: 'CHECK' | 'REVIEW';
 
           supportedByTranscript?: boolean;
@@ -2663,6 +2667,8 @@ export namespace LiveReportRunResponse {
         memberCalls?: Array<Theme.MemberCall>;
 
         missedByMetrics?: Array<string>;
+
+        reviewFindingId?: string;
 
         source?: 'CHECK' | 'REVIEW';
 
