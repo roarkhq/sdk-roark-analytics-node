@@ -1239,6 +1239,8 @@ export namespace Bundle {
 
       operator?: 'GT' | 'GTE' | 'LT' | 'LTE';
 
+      resolveWhen?: 'CHECKS_PASS' | 'NO_FAILURES_FOR';
+
       scope?: 'ALL' | 'LIVE' | 'SIMULATED';
 
       thresholdValue?: number;
@@ -3023,6 +3025,8 @@ export namespace Bundle {
         minSampleSize?: number;
 
         operator?: 'GT' | 'GTE' | 'LT' | 'LTE';
+
+        resolveWhen?: 'CHECKS_PASS' | 'NO_FAILURES_FOR';
 
         scope?: 'ALL' | 'LIVE' | 'SIMULATED';
 
@@ -4982,6 +4986,8 @@ export namespace ConfigApplyParams {
 
       operator?: 'GT' | 'GTE' | 'LT' | 'LTE';
 
+      resolveWhen?: 'CHECKS_PASS' | 'NO_FAILURES_FOR';
+
       scope?: 'ALL' | 'LIVE' | 'SIMULATED';
 
       thresholdValue?: number;
@@ -6766,6 +6772,8 @@ export namespace ConfigApplyParams {
         minSampleSize?: number;
 
         operator?: 'GT' | 'GTE' | 'LT' | 'LTE';
+
+        resolveWhen?: 'CHECKS_PASS' | 'NO_FAILURES_FOR';
 
         scope?: 'ALL' | 'LIVE' | 'SIMULATED';
 
@@ -8534,6 +8542,8 @@ export namespace ConfigDiffParams {
 
       operator?: 'GT' | 'GTE' | 'LT' | 'LTE';
 
+      resolveWhen?: 'CHECKS_PASS' | 'NO_FAILURES_FOR';
+
       scope?: 'ALL' | 'LIVE' | 'SIMULATED';
 
       thresholdValue?: number;
@@ -10318,6 +10328,8 @@ export namespace ConfigDiffParams {
         minSampleSize?: number;
 
         operator?: 'GT' | 'GTE' | 'LT' | 'LTE';
+
+        resolveWhen?: 'CHECKS_PASS' | 'NO_FAILURES_FOR';
 
         scope?: 'ALL' | 'LIVE' | 'SIMULATED';
 
