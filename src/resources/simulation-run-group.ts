@@ -254,6 +254,8 @@ export namespace SimulationRunGroupCreateResponse {
         version: 1;
 
         wentWell: Array<Document.WentWell>;
+
+        questions?: Array<Document.Question>;
       }
 
       export namespace Document {
@@ -345,6 +347,10 @@ export namespace SimulationRunGroupCreateResponse {
           sourceThemes: Array<Issue.SourceTheme>;
 
           title: string;
+
+          missedByMetrics?: Array<string>;
+
+          source?: 'CHECK' | 'REVIEW' | null;
         }
 
         export namespace Issue {
@@ -481,6 +487,10 @@ export namespace SimulationRunGroupCreateResponse {
           sourceThemes: Array<SmallerItem.SourceTheme>;
 
           title: string;
+
+          missedByMetrics?: Array<string>;
+
+          source?: 'CHECK' | 'REVIEW' | null;
         }
 
         export namespace SmallerItem {
@@ -538,6 +548,46 @@ export namespace SimulationRunGroupCreateResponse {
             simulationRunPlanJobId: string;
 
             text: string;
+          }
+        }
+
+        export interface Question {
+          affectedCallCount: number;
+
+          body: string;
+
+          calls: Array<Question.Call>;
+
+          impact: 'CRITICAL' | 'HIGH' | 'MEDIUM' | 'LOW';
+
+          order: number;
+
+          question: string;
+
+          runLabels: Array<string>;
+
+          sourceQuestions: Array<Question.SourceQuestion>;
+
+          title: string;
+        }
+
+        export namespace Question {
+          export interface Call {
+            callId: string | null;
+
+            conversationId: string;
+
+            cueMs: number | null;
+
+            personaName: string | null;
+
+            simulationRunPlanJobId: string;
+          }
+
+          export interface SourceQuestion {
+            simulationRunPlanJobId: string;
+
+            slug: string;
           }
         }
       }
@@ -901,6 +951,8 @@ export namespace SimulationRunGroupGetByIDResponse {
         version: 1;
 
         wentWell: Array<Document.WentWell>;
+
+        questions?: Array<Document.Question>;
       }
 
       export namespace Document {
@@ -992,6 +1044,10 @@ export namespace SimulationRunGroupGetByIDResponse {
           sourceThemes: Array<Issue.SourceTheme>;
 
           title: string;
+
+          missedByMetrics?: Array<string>;
+
+          source?: 'CHECK' | 'REVIEW' | null;
         }
 
         export namespace Issue {
@@ -1128,6 +1184,10 @@ export namespace SimulationRunGroupGetByIDResponse {
           sourceThemes: Array<SmallerItem.SourceTheme>;
 
           title: string;
+
+          missedByMetrics?: Array<string>;
+
+          source?: 'CHECK' | 'REVIEW' | null;
         }
 
         export namespace SmallerItem {
@@ -1185,6 +1245,46 @@ export namespace SimulationRunGroupGetByIDResponse {
             simulationRunPlanJobId: string;
 
             text: string;
+          }
+        }
+
+        export interface Question {
+          affectedCallCount: number;
+
+          body: string;
+
+          calls: Array<Question.Call>;
+
+          impact: 'CRITICAL' | 'HIGH' | 'MEDIUM' | 'LOW';
+
+          order: number;
+
+          question: string;
+
+          runLabels: Array<string>;
+
+          sourceQuestions: Array<Question.SourceQuestion>;
+
+          title: string;
+        }
+
+        export namespace Question {
+          export interface Call {
+            callId: string | null;
+
+            conversationId: string;
+
+            cueMs: number | null;
+
+            personaName: string | null;
+
+            simulationRunPlanJobId: string;
+          }
+
+          export interface SourceQuestion {
+            simulationRunPlanJobId: string;
+
+            slug: string;
           }
         }
       }
@@ -1346,6 +1446,8 @@ export namespace SimulationRunGroupRegenerateReportResponse {
       version: 1;
 
       wentWell: Array<Document.WentWell>;
+
+      questions?: Array<Document.Question>;
     }
 
     export namespace Document {
@@ -1437,6 +1539,10 @@ export namespace SimulationRunGroupRegenerateReportResponse {
         sourceThemes: Array<Issue.SourceTheme>;
 
         title: string;
+
+        missedByMetrics?: Array<string>;
+
+        source?: 'CHECK' | 'REVIEW' | null;
       }
 
       export namespace Issue {
@@ -1573,6 +1679,10 @@ export namespace SimulationRunGroupRegenerateReportResponse {
         sourceThemes: Array<SmallerItem.SourceTheme>;
 
         title: string;
+
+        missedByMetrics?: Array<string>;
+
+        source?: 'CHECK' | 'REVIEW' | null;
       }
 
       export namespace SmallerItem {
@@ -1630,6 +1740,46 @@ export namespace SimulationRunGroupRegenerateReportResponse {
           simulationRunPlanJobId: string;
 
           text: string;
+        }
+      }
+
+      export interface Question {
+        affectedCallCount: number;
+
+        body: string;
+
+        calls: Array<Question.Call>;
+
+        impact: 'CRITICAL' | 'HIGH' | 'MEDIUM' | 'LOW';
+
+        order: number;
+
+        question: string;
+
+        runLabels: Array<string>;
+
+        sourceQuestions: Array<Question.SourceQuestion>;
+
+        title: string;
+      }
+
+      export namespace Question {
+        export interface Call {
+          callId: string | null;
+
+          conversationId: string;
+
+          cueMs: number | null;
+
+          personaName: string | null;
+
+          simulationRunPlanJobId: string;
+        }
+
+        export interface SourceQuestion {
+          simulationRunPlanJobId: string;
+
+          slug: string;
         }
       }
     }
