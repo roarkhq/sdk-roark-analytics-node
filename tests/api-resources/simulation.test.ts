@@ -225,6 +225,7 @@ describe('resource simulation', () => {
           },
         ],
         includeAutomaticMetrics: true,
+        includeBlindspotReview: true,
         includeFlowMetrics: true,
         iterationCount: 1,
         maxConcurrentJobs: 5,

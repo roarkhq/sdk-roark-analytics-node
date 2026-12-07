@@ -402,6 +402,12 @@ export namespace SimulationRunPlanJobCreateDebriefResponse {
 
       keyFindings: Array<Report.KeyFinding>;
 
+      /**
+       * Behaviour the blindspot review saw that may be intended. Each is a question for
+       * the agent owner, with the calls it was seen on.
+       */
+      questions: Array<Report.Question>;
+
       recommendations: Array<Report.Recommendation>;
 
       /**
@@ -476,6 +482,24 @@ export namespace SimulationRunPlanJobCreateDebriefResponse {
         title: string;
       }
 
+      export interface Question {
+        affectedCallCount: number;
+
+        analysis: string;
+
+        callIds: Array<string>;
+
+        impact: 'CRITICAL' | 'HIGH' | 'MEDIUM' | 'LOW';
+
+        question: string;
+
+        slug: string;
+
+        title: string;
+
+        totalCallCount: number;
+      }
+
       export interface Recommendation {
         body: string;
 
@@ -521,6 +545,12 @@ export namespace SimulationRunPlanJobCreateDebriefResponse {
 
         lifecycle: 'NEW' | 'PERSISTENT' | 'IMPROVING' | 'FIXED' | null;
 
+        /**
+         * On a REVIEW theme: the measured metrics that judge this behaviour and did not
+         * flag these calls. Empty when none covers it.
+         */
+        missedByMetrics: Array<string>;
+
         prevalence: 'WIDESPREAD' | 'RECURRING' | 'ISOLATED' | null;
 
         rootCauseChannel:
@@ -536,6 +566,12 @@ export namespace SimulationRunPlanJobCreateDebriefResponse {
         severity: 'HIGH' | 'MEDIUM' | 'LOW';
 
         slug: string;
+
+        /**
+         * CHECK when a check on the run failed. REVIEW when the blindspot review found it
+         * and no measured metric did.
+         */
+        source: 'CHECK' | 'REVIEW';
 
         title: string;
 
@@ -2515,6 +2551,12 @@ export namespace SimulationRunPlanJobGetResultsResponse {
 
         keyFindings: Array<Report.KeyFinding>;
 
+        /**
+         * Behaviour the blindspot review saw that may be intended. Each is a question for
+         * the agent owner, with the calls it was seen on.
+         */
+        questions: Array<Report.Question>;
+
         recommendations: Array<Report.Recommendation>;
 
         /**
@@ -2589,6 +2631,24 @@ export namespace SimulationRunPlanJobGetResultsResponse {
           title: string;
         }
 
+        export interface Question {
+          affectedCallCount: number;
+
+          analysis: string;
+
+          callIds: Array<string>;
+
+          impact: 'CRITICAL' | 'HIGH' | 'MEDIUM' | 'LOW';
+
+          question: string;
+
+          slug: string;
+
+          title: string;
+
+          totalCallCount: number;
+        }
+
         export interface Recommendation {
           body: string;
 
@@ -2634,6 +2694,12 @@ export namespace SimulationRunPlanJobGetResultsResponse {
 
           lifecycle: 'NEW' | 'PERSISTENT' | 'IMPROVING' | 'FIXED' | null;
 
+          /**
+           * On a REVIEW theme: the measured metrics that judge this behaviour and did not
+           * flag these calls. Empty when none covers it.
+           */
+          missedByMetrics: Array<string>;
+
           prevalence: 'WIDESPREAD' | 'RECURRING' | 'ISOLATED' | null;
 
           rootCauseChannel:
@@ -2649,6 +2715,12 @@ export namespace SimulationRunPlanJobGetResultsResponse {
           severity: 'HIGH' | 'MEDIUM' | 'LOW';
 
           slug: string;
+
+          /**
+           * CHECK when a check on the run failed. REVIEW when the blindspot review found it
+           * and no measured metric did.
+           */
+          source: 'CHECK' | 'REVIEW';
 
           title: string;
 

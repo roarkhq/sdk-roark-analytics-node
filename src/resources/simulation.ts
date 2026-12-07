@@ -2350,6 +2350,21 @@ export declare namespace SimulationRunParams {
       includeAutomaticMetrics?: boolean;
 
       /**
+       * Review each settled run for issues its metrics missed.
+       *
+       * Once a run settles, its conversations are read for agent behaviour that no
+       * metric on the run flagged. Each finding is checked against the calls it rests
+       * on, and one that could have been caused by the caller, the test setup or a
+       * transcription error is left out. What remains is added to the run report:
+       * confirmed issues as themes with `source: REVIEW`, and behaviour that may be
+       * intended as questions.
+       *
+       * The review never changes the run's verdict, which comes from the plan's checks
+       * alone. Set false to keep a plan's report to what it measures.
+       */
+      includeBlindspotReview?: boolean;
+
+      /**
        * Also collect each attached flow's own metrics, on top of the `metrics` named
        * here.
        *

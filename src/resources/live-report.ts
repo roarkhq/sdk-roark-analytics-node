@@ -1379,6 +1379,10 @@ export namespace LiveReportGetDocumentResponse {
 
         memberCalls?: Array<Theme.MemberCall>;
 
+        missedByMetrics?: Array<string>;
+
+        source?: 'CHECK' | 'REVIEW';
+
         supportedByTranscript?: boolean;
       }
 
@@ -2017,6 +2021,10 @@ export namespace LiveReportListDocumentsResponse {
 
           memberCalls?: Array<Theme.MemberCall>;
 
+          missedByMetrics?: Array<string>;
+
+          source?: 'CHECK' | 'REVIEW';
+
           supportedByTranscript?: boolean;
         }
 
@@ -2653,6 +2661,10 @@ export namespace LiveReportRunResponse {
         checks?: Array<Theme.Check>;
 
         memberCalls?: Array<Theme.MemberCall>;
+
+        missedByMetrics?: Array<string>;
+
+        source?: 'CHECK' | 'REVIEW';
 
         supportedByTranscript?: boolean;
       }
