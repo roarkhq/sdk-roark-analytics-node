@@ -25352,6 +25352,8 @@ export namespace CustomerFlowUpdateParams {
 export interface CustomerFlowListParams {
   after?: string;
 
+  agentId?: string;
+
   folderId?: string;
 
   includeSubfolders?: 'true' | 'false';
