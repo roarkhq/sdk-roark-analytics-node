@@ -253,6 +253,13 @@ export namespace SimulationRunPlanCreateResponse {
       includeAutomaticMetrics: boolean;
 
       /**
+       * Whether each settled run of this plan is reviewed for issues its metrics missed.
+       * What the review finds is added to the run report as themes with
+       * `source: REVIEW`, and as questions. It never changes the run's verdict.
+       */
+      includeBlindspotReview: boolean;
+
+      /**
        * Whether this plan also collects each attached flow's own metrics, on top of its
        * own list.
        */
@@ -826,6 +833,13 @@ export namespace SimulationRunPlanUpdateResponse {
     includeAutomaticMetrics: boolean;
 
     /**
+     * Whether each settled run of this plan is reviewed for issues its metrics missed.
+     * What the review finds is added to the run report as themes with
+     * `source: REVIEW`, and as questions. It never changes the run's verdict.
+     */
+    includeBlindspotReview: boolean;
+
+    /**
      * Whether this plan also collects each attached flow's own metrics, on top of its
      * own list.
      */
@@ -1361,6 +1375,13 @@ export namespace SimulationRunPlanListResponse {
      * which every run collects whatever this is set to.
      */
     includeAutomaticMetrics: boolean;
+
+    /**
+     * Whether each settled run of this plan is reviewed for issues its metrics missed.
+     * What the review finds is added to the run report as themes with
+     * `source: REVIEW`, and as questions. It never changes the run's verdict.
+     */
+    includeBlindspotReview: boolean;
 
     /**
      * Whether this plan also collects each attached flow's own metrics, on top of its
@@ -1926,6 +1947,13 @@ export namespace SimulationRunPlanGetByIDResponse {
      * which every run collects whatever this is set to.
      */
     includeAutomaticMetrics: boolean;
+
+    /**
+     * Whether each settled run of this plan is reviewed for issues its metrics missed.
+     * What the review finds is added to the run report as themes with
+     * `source: REVIEW`, and as questions. It never changes the run's verdict.
+     */
+    includeBlindspotReview: boolean;
 
     /**
      * Whether this plan also collects each attached flow's own metrics, on top of its
@@ -2522,6 +2550,21 @@ export declare namespace SimulationRunPlanCreateParams {
      * the plan), which every run collects and which never decide pass or fail.
      */
     includeAutomaticMetrics?: boolean;
+
+    /**
+     * Review each settled run for issues its metrics missed.
+     *
+     * Once a run settles, its conversations are read for agent behaviour that no
+     * metric on the run flagged. Each finding is checked against the calls it rests
+     * on, and one that could have been caused by the caller, the test setup or a
+     * transcription error is left out. What remains is added to the run report:
+     * confirmed issues as themes with `source: REVIEW`, and behaviour that may be
+     * intended as questions.
+     *
+     * The review never changes the run's verdict, which comes from the plan's checks
+     * alone. Set false to keep a plan's report to what it measures.
+     */
+    includeBlindspotReview?: boolean;
 
     /**
      * Also collect each attached flow's own metrics, on top of the `metrics` named
@@ -3722,6 +3765,12 @@ export interface SimulationRunPlanUpdateParams {
    * `POST /v1/simulation/plan`.
    */
   includeAutomaticMetrics?: boolean;
+
+  /**
+   * Whether to review each settled run for issues its metrics missed. See
+   * `POST /v1/simulation/plan`.
+   */
+  includeBlindspotReview?: boolean;
 
   /**
    * Whether to also collect each attached flow's own metrics, on top of this plan's
