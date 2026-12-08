@@ -1377,6 +1377,8 @@ export namespace LiveReportGetDocumentResponse {
 
         checks?: Array<Theme.Check>;
 
+        issueId?: string;
+
         memberCalls?: Array<Theme.MemberCall>;
 
         missedByMetrics?: Array<string>;
@@ -2021,6 +2023,8 @@ export namespace LiveReportListDocumentsResponse {
 
           checks?: Array<Theme.Check>;
 
+          issueId?: string;
+
           memberCalls?: Array<Theme.MemberCall>;
 
           missedByMetrics?: Array<string>;
@@ -2663,6 +2667,8 @@ export namespace LiveReportRunResponse {
         totalConversationCount: number;
 
         checks?: Array<Theme.Check>;
+
+        issueId?: string;
 
         memberCalls?: Array<Theme.MemberCall>;
 
