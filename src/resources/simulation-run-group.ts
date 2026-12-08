@@ -257,6 +257,8 @@ export namespace SimulationRunGroupCreateResponse {
 
         acknowledged?: Array<Document.Acknowledged>;
 
+        autopilot?: Document.Autopilot;
+
         questions?: Array<Document.Question>;
       }
 
@@ -574,6 +576,114 @@ export namespace SimulationRunGroupCreateResponse {
             slug: string;
 
             issueId?: string;
+          }
+        }
+
+        export interface Autopilot {
+          endLine: string | null;
+
+          maxRounds: number;
+
+          notReproduced: Array<Autopilot.NotReproduced>;
+
+          rounds: Array<Autopilot.Round>;
+
+          simulationAutopilotId: string;
+
+          spendCapUsdMicros: number;
+
+          spentUsdMicros: number;
+
+          stopped: boolean;
+        }
+
+        export namespace Autopilot {
+          export interface NotReproduced {
+            affectedCallCount: number;
+
+            body: string;
+
+            calls: Array<NotReproduced.Call>;
+
+            checkNames: Array<string>;
+
+            evidence: Array<NotReproduced.Evidence>;
+
+            notSeenInRound: number;
+
+            order: number;
+
+            rootCauseChannel:
+              | 'PROMPT'
+              | 'VOICE_CONFIG'
+              | 'STT'
+              | 'SPEECH_MODEL'
+              | 'LLM_MODEL'
+              | 'INFRA'
+              | 'EXTERNAL'
+              | null;
+
+            runLabels: Array<string>;
+
+            seenInRounds: Array<number>;
+
+            severity: 'HIGH' | 'MEDIUM' | 'LOW';
+
+            sourceThemes: Array<NotReproduced.SourceTheme>;
+
+            title: string;
+
+            missedByMetrics?: Array<string>;
+
+            source?: 'CHECK' | 'REVIEW' | null;
+          }
+
+          export namespace NotReproduced {
+            export interface Call {
+              callId: string | null;
+
+              conversationId: string;
+
+              cueMs: number | null;
+
+              personaName: string | null;
+
+              simulationRunPlanJobId: string;
+            }
+
+            export interface Evidence {
+              callId: string | null;
+
+              conversationId: string;
+
+              cueMs: number | null;
+
+              personaName: string | null;
+
+              simulationRunPlanJobId: string;
+
+              text: string;
+            }
+
+            export interface SourceTheme {
+              simulationRunPlanJobId: string;
+
+              slug: string;
+
+              issueId?: string;
+            }
+          }
+
+          export interface Round {
+            aim: string;
+
+            conversationCount: number | null;
+
+            number: number;
+
+            passedConversationCount: number | null;
+
+            simulationRunPlanJobId: string;
           }
         }
 
@@ -980,6 +1090,8 @@ export namespace SimulationRunGroupGetByIDResponse {
 
         acknowledged?: Array<Document.Acknowledged>;
 
+        autopilot?: Document.Autopilot;
+
         questions?: Array<Document.Question>;
       }
 
@@ -1300,6 +1412,114 @@ export namespace SimulationRunGroupGetByIDResponse {
           }
         }
 
+        export interface Autopilot {
+          endLine: string | null;
+
+          maxRounds: number;
+
+          notReproduced: Array<Autopilot.NotReproduced>;
+
+          rounds: Array<Autopilot.Round>;
+
+          simulationAutopilotId: string;
+
+          spendCapUsdMicros: number;
+
+          spentUsdMicros: number;
+
+          stopped: boolean;
+        }
+
+        export namespace Autopilot {
+          export interface NotReproduced {
+            affectedCallCount: number;
+
+            body: string;
+
+            calls: Array<NotReproduced.Call>;
+
+            checkNames: Array<string>;
+
+            evidence: Array<NotReproduced.Evidence>;
+
+            notSeenInRound: number;
+
+            order: number;
+
+            rootCauseChannel:
+              | 'PROMPT'
+              | 'VOICE_CONFIG'
+              | 'STT'
+              | 'SPEECH_MODEL'
+              | 'LLM_MODEL'
+              | 'INFRA'
+              | 'EXTERNAL'
+              | null;
+
+            runLabels: Array<string>;
+
+            seenInRounds: Array<number>;
+
+            severity: 'HIGH' | 'MEDIUM' | 'LOW';
+
+            sourceThemes: Array<NotReproduced.SourceTheme>;
+
+            title: string;
+
+            missedByMetrics?: Array<string>;
+
+            source?: 'CHECK' | 'REVIEW' | null;
+          }
+
+          export namespace NotReproduced {
+            export interface Call {
+              callId: string | null;
+
+              conversationId: string;
+
+              cueMs: number | null;
+
+              personaName: string | null;
+
+              simulationRunPlanJobId: string;
+            }
+
+            export interface Evidence {
+              callId: string | null;
+
+              conversationId: string;
+
+              cueMs: number | null;
+
+              personaName: string | null;
+
+              simulationRunPlanJobId: string;
+
+              text: string;
+            }
+
+            export interface SourceTheme {
+              simulationRunPlanJobId: string;
+
+              slug: string;
+
+              issueId?: string;
+            }
+          }
+
+          export interface Round {
+            aim: string;
+
+            conversationCount: number | null;
+
+            number: number;
+
+            passedConversationCount: number | null;
+
+            simulationRunPlanJobId: string;
+          }
+        }
+
         export interface Question {
           affectedCallCount: number;
 
@@ -1500,6 +1720,8 @@ export namespace SimulationRunGroupRegenerateReportResponse {
       wentWell: Array<Document.WentWell>;
 
       acknowledged?: Array<Document.Acknowledged>;
+
+      autopilot?: Document.Autopilot;
 
       questions?: Array<Document.Question>;
     }
@@ -1818,6 +2040,114 @@ export namespace SimulationRunGroupRegenerateReportResponse {
           slug: string;
 
           issueId?: string;
+        }
+      }
+
+      export interface Autopilot {
+        endLine: string | null;
+
+        maxRounds: number;
+
+        notReproduced: Array<Autopilot.NotReproduced>;
+
+        rounds: Array<Autopilot.Round>;
+
+        simulationAutopilotId: string;
+
+        spendCapUsdMicros: number;
+
+        spentUsdMicros: number;
+
+        stopped: boolean;
+      }
+
+      export namespace Autopilot {
+        export interface NotReproduced {
+          affectedCallCount: number;
+
+          body: string;
+
+          calls: Array<NotReproduced.Call>;
+
+          checkNames: Array<string>;
+
+          evidence: Array<NotReproduced.Evidence>;
+
+          notSeenInRound: number;
+
+          order: number;
+
+          rootCauseChannel:
+            | 'PROMPT'
+            | 'VOICE_CONFIG'
+            | 'STT'
+            | 'SPEECH_MODEL'
+            | 'LLM_MODEL'
+            | 'INFRA'
+            | 'EXTERNAL'
+            | null;
+
+          runLabels: Array<string>;
+
+          seenInRounds: Array<number>;
+
+          severity: 'HIGH' | 'MEDIUM' | 'LOW';
+
+          sourceThemes: Array<NotReproduced.SourceTheme>;
+
+          title: string;
+
+          missedByMetrics?: Array<string>;
+
+          source?: 'CHECK' | 'REVIEW' | null;
+        }
+
+        export namespace NotReproduced {
+          export interface Call {
+            callId: string | null;
+
+            conversationId: string;
+
+            cueMs: number | null;
+
+            personaName: string | null;
+
+            simulationRunPlanJobId: string;
+          }
+
+          export interface Evidence {
+            callId: string | null;
+
+            conversationId: string;
+
+            cueMs: number | null;
+
+            personaName: string | null;
+
+            simulationRunPlanJobId: string;
+
+            text: string;
+          }
+
+          export interface SourceTheme {
+            simulationRunPlanJobId: string;
+
+            slug: string;
+
+            issueId?: string;
+          }
+        }
+
+        export interface Round {
+          aim: string;
+
+          conversationCount: number | null;
+
+          number: number;
+
+          passedConversationCount: number | null;
+
+          simulationRunPlanJobId: string;
         }
       }
 
