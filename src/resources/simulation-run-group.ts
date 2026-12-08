@@ -255,6 +255,8 @@ export namespace SimulationRunGroupCreateResponse {
 
         wentWell: Array<Document.WentWell>;
 
+        acknowledged?: Array<Document.Acknowledged>;
+
         questions?: Array<Document.Question>;
       }
 
@@ -384,6 +386,8 @@ export namespace SimulationRunGroupCreateResponse {
             simulationRunPlanJobId: string;
 
             slug: string;
+
+            issueId?: string;
           }
         }
 
@@ -524,6 +528,8 @@ export namespace SimulationRunGroupCreateResponse {
             simulationRunPlanJobId: string;
 
             slug: string;
+
+            issueId?: string;
           }
         }
 
@@ -548,6 +554,26 @@ export namespace SimulationRunGroupCreateResponse {
             simulationRunPlanJobId: string;
 
             text: string;
+          }
+        }
+
+        export interface Acknowledged {
+          affectedCallCount: number;
+
+          issueId: string;
+
+          sourceThemes: Array<Acknowledged.SourceTheme>;
+
+          title: string;
+        }
+
+        export namespace Acknowledged {
+          export interface SourceTheme {
+            simulationRunPlanJobId: string;
+
+            slug: string;
+
+            issueId?: string;
           }
         }
 
@@ -952,6 +978,8 @@ export namespace SimulationRunGroupGetByIDResponse {
 
         wentWell: Array<Document.WentWell>;
 
+        acknowledged?: Array<Document.Acknowledged>;
+
         questions?: Array<Document.Question>;
       }
 
@@ -1081,6 +1109,8 @@ export namespace SimulationRunGroupGetByIDResponse {
             simulationRunPlanJobId: string;
 
             slug: string;
+
+            issueId?: string;
           }
         }
 
@@ -1221,6 +1251,8 @@ export namespace SimulationRunGroupGetByIDResponse {
             simulationRunPlanJobId: string;
 
             slug: string;
+
+            issueId?: string;
           }
         }
 
@@ -1245,6 +1277,26 @@ export namespace SimulationRunGroupGetByIDResponse {
             simulationRunPlanJobId: string;
 
             text: string;
+          }
+        }
+
+        export interface Acknowledged {
+          affectedCallCount: number;
+
+          issueId: string;
+
+          sourceThemes: Array<Acknowledged.SourceTheme>;
+
+          title: string;
+        }
+
+        export namespace Acknowledged {
+          export interface SourceTheme {
+            simulationRunPlanJobId: string;
+
+            slug: string;
+
+            issueId?: string;
           }
         }
 
@@ -1447,6 +1499,8 @@ export namespace SimulationRunGroupRegenerateReportResponse {
 
       wentWell: Array<Document.WentWell>;
 
+      acknowledged?: Array<Document.Acknowledged>;
+
       questions?: Array<Document.Question>;
     }
 
@@ -1576,6 +1630,8 @@ export namespace SimulationRunGroupRegenerateReportResponse {
           simulationRunPlanJobId: string;
 
           slug: string;
+
+          issueId?: string;
         }
       }
 
@@ -1716,6 +1772,8 @@ export namespace SimulationRunGroupRegenerateReportResponse {
           simulationRunPlanJobId: string;
 
           slug: string;
+
+          issueId?: string;
         }
       }
 
@@ -1740,6 +1798,26 @@ export namespace SimulationRunGroupRegenerateReportResponse {
           simulationRunPlanJobId: string;
 
           text: string;
+        }
+      }
+
+      export interface Acknowledged {
+        affectedCallCount: number;
+
+        issueId: string;
+
+        sourceThemes: Array<Acknowledged.SourceTheme>;
+
+        title: string;
+      }
+
+      export namespace Acknowledged {
+        export interface SourceTheme {
+          simulationRunPlanJobId: string;
+
+          slug: string;
+
+          issueId?: string;
         }
       }
 

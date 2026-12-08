@@ -678,6 +678,8 @@ export namespace SimulationGroupRunResponse {
 
         wentWell: Array<Document.WentWell>;
 
+        acknowledged?: Array<Document.Acknowledged>;
+
         questions?: Array<Document.Question>;
       }
 
@@ -807,6 +809,8 @@ export namespace SimulationGroupRunResponse {
             simulationRunPlanJobId: string;
 
             slug: string;
+
+            issueId?: string;
           }
         }
 
@@ -947,6 +951,8 @@ export namespace SimulationGroupRunResponse {
             simulationRunPlanJobId: string;
 
             slug: string;
+
+            issueId?: string;
           }
         }
 
@@ -971,6 +977,26 @@ export namespace SimulationGroupRunResponse {
             simulationRunPlanJobId: string;
 
             text: string;
+          }
+        }
+
+        export interface Acknowledged {
+          affectedCallCount: number;
+
+          issueId: string;
+
+          sourceThemes: Array<Acknowledged.SourceTheme>;
+
+          title: string;
+        }
+
+        export namespace Acknowledged {
+          export interface SourceTheme {
+            simulationRunPlanJobId: string;
+
+            slug: string;
+
+            issueId?: string;
           }
         }
 
