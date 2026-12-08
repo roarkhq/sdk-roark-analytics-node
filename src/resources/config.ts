@@ -695,8 +695,6 @@ export namespace Bundle {
 
     includeAutomaticMetrics?: boolean;
 
-    includeBlindspotReview?: boolean;
-
     includeFlowMetrics?: boolean;
 
     iterations?: number;
@@ -930,8 +928,6 @@ export namespace Bundle {
     gradeWithKnowledgeBase?: boolean;
 
     includeAutomaticMetrics?: boolean;
-
-    includeBlindspotReview?: boolean;
 
     includeFlowMetrics?: boolean;
 
@@ -2482,8 +2478,6 @@ export namespace Bundle {
 
       includeAutomaticMetrics?: boolean;
 
-      includeBlindspotReview?: boolean;
-
       includeFlowMetrics?: boolean;
 
       iterations?: number;
@@ -2717,8 +2711,6 @@ export namespace Bundle {
       gradeWithKnowledgeBase?: boolean;
 
       includeAutomaticMetrics?: boolean;
-
-      includeBlindspotReview?: boolean;
 
       includeFlowMetrics?: boolean;
 
@@ -4442,8 +4434,6 @@ export namespace ConfigApplyParams {
 
     includeAutomaticMetrics?: boolean;
 
-    includeBlindspotReview?: boolean;
-
     includeFlowMetrics?: boolean;
 
     iterations?: number;
@@ -4677,8 +4667,6 @@ export namespace ConfigApplyParams {
     gradeWithKnowledgeBase?: boolean;
 
     includeAutomaticMetrics?: boolean;
-
-    includeBlindspotReview?: boolean;
 
     includeFlowMetrics?: boolean;
 
@@ -6229,8 +6217,6 @@ export namespace ConfigApplyParams {
 
       includeAutomaticMetrics?: boolean;
 
-      includeBlindspotReview?: boolean;
-
       includeFlowMetrics?: boolean;
 
       iterations?: number;
@@ -6464,8 +6450,6 @@ export namespace ConfigApplyParams {
       gradeWithKnowledgeBase?: boolean;
 
       includeAutomaticMetrics?: boolean;
-
-      includeBlindspotReview?: boolean;
 
       includeFlowMetrics?: boolean;
 
@@ -7998,8 +7982,6 @@ export namespace ConfigDiffParams {
 
     includeAutomaticMetrics?: boolean;
 
-    includeBlindspotReview?: boolean;
-
     includeFlowMetrics?: boolean;
 
     iterations?: number;
@@ -8233,8 +8215,6 @@ export namespace ConfigDiffParams {
     gradeWithKnowledgeBase?: boolean;
 
     includeAutomaticMetrics?: boolean;
-
-    includeBlindspotReview?: boolean;
 
     includeFlowMetrics?: boolean;
 
@@ -9785,8 +9765,6 @@ export namespace ConfigDiffParams {
 
       includeAutomaticMetrics?: boolean;
 
-      includeBlindspotReview?: boolean;
-
       includeFlowMetrics?: boolean;
 
       iterations?: number;
@@ -10020,8 +9998,6 @@ export namespace ConfigDiffParams {
       gradeWithKnowledgeBase?: boolean;
 
       includeAutomaticMetrics?: boolean;
-
-      includeBlindspotReview?: boolean;
 
       includeFlowMetrics?: boolean;
 
