@@ -396,6 +396,12 @@ export namespace SimulationRunPlanJobCreateDebriefResponse {
      * Present once READY.
      */
     export interface Report {
+      /**
+       * Themes whose issue was already acknowledged when the report was written. Kept
+       * out of `themes`: the report does not raise them again.
+       */
+      acknowledgedThemes: Array<Report.AcknowledgedTheme>;
+
       executiveSummary: Report.ExecutiveSummary;
 
       generatedAt: string;
@@ -431,6 +437,143 @@ export namespace SimulationRunPlanJobCreateDebriefResponse {
     }
 
     export namespace Report {
+      export interface AcknowledgedTheme {
+        affectedCallCount: number;
+
+        analysis: string;
+
+        callIds: Array<string>;
+
+        checkNames: Array<string>;
+
+        impact: 'CRITICAL' | 'HIGH' | 'MEDIUM' | 'LOW' | null;
+
+        /**
+         * The project issue the theme was recorded on, with the issue's status now. Null
+         * on reports written before themes were recorded as issues, and on a theme that
+         * was set aside.
+         */
+        issue: AcknowledgedTheme.Issue | null;
+
+        lifecycle: 'NEW' | 'PERSISTENT' | 'IMPROVING' | 'FIXED' | null;
+
+        /**
+         * On a REVIEW theme: the measured metrics that judge this behaviour and did not
+         * flag these calls. Empty when none covers it.
+         */
+        missedByMetrics: Array<string>;
+
+        prevalence: 'WIDESPREAD' | 'RECURRING' | 'ISOLATED' | null;
+
+        rootCauseChannel:
+          | 'PROMPT'
+          | 'VOICE_CONFIG'
+          | 'STT'
+          | 'SPEECH_MODEL'
+          | 'LLM_MODEL'
+          | 'INFRA'
+          | 'EXTERNAL'
+          | null;
+
+        severity: 'HIGH' | 'MEDIUM' | 'LOW';
+
+        slug: string;
+
+        /**
+         * CHECK when a check on the run failed. REVIEW when the blindspot review found it
+         * and no measured metric did.
+         */
+        source: 'CHECK' | 'REVIEW';
+
+        /**
+         * On a REVIEW theme: a metric that would measure this on later runs. Null when
+         * none is suggested, and for a short while after the report is ready, while
+         * suggestions are worked out.
+         */
+        suggestedMetric: AcknowledgedTheme.SuggestedMetric | null;
+
+        title: string;
+
+        totalCallCount: number;
+      }
+
+      export namespace AcknowledgedTheme {
+        /**
+         * The project issue the theme was recorded on, with the issue's status now. Null
+         * on reports written before themes were recorded as issues, and on a theme that
+         * was set aside.
+         */
+        export interface Issue {
+          id: string;
+
+          /**
+           * Lifecycle state
+           */
+          status: 'OPEN' | 'ACKED' | 'RESOLVED';
+        }
+
+        /**
+         * On a REVIEW theme: a metric that would measure this on later runs. Null when
+         * none is suggested, and for a short while after the report is ready, while
+         * suggestions are worked out.
+         */
+        export interface SuggestedMetric {
+          /**
+           * What the metric measures. For CREATE_METRIC this is the rule the agent is held
+           * to: use it as the instructions of a new custom metric.
+           */
+          description: string;
+
+          /**
+           * ADD_METRIC: a metric the project already has measures this and was not on the
+           * run. CREATE_METRIC: a yes/no metric drafted for it.
+           */
+          kind: 'ADD_METRIC' | 'CREATE_METRIC';
+
+          /**
+           * The metric to add to the run plan: the existing one for ADD_METRIC, and the
+           * created one once a CREATE_METRIC suggestion is APPLIED. Null for a drafted
+           * metric that has not been created.
+           */
+          metricDefinitionId: string | null;
+
+          /**
+           * The suggested share of calls that must pass, 0 to 100. Null when the metric is
+           * measured without counting towards the result.
+           */
+          minPassRate: number | null;
+
+          name: string;
+
+          /**
+           * PROPOSED until it is added to the run plan, then APPLIED.
+           */
+          status: 'PROPOSED' | 'APPLIED' | 'DISMISSED';
+
+          /**
+           * For CREATE_METRIC: how the drafted metric did on this run's calls. It was tried
+           * on the calls the theme rests on and on other calls of the run.
+           */
+          trial: SuggestedMetric.Trial | null;
+        }
+
+        export namespace SuggestedMetric {
+          /**
+           * For CREATE_METRIC: how the drafted metric did on this run's calls. It was tried
+           * on the calls the theme rests on and on other calls of the run.
+           */
+          export interface Trial {
+            findingCallsFailed: number;
+
+            findingCallsTried: number;
+
+            otherCallsFailed: number;
+
+            otherCallsTried: number;
+          }
+        }
+      }
+
       export interface ExecutiveSummary {
         paragraphs: Array<string>;
 
@@ -543,6 +686,13 @@ export namespace SimulationRunPlanJobCreateDebriefResponse {
 
         impact: 'CRITICAL' | 'HIGH' | 'MEDIUM' | 'LOW' | null;
 
+        /**
+         * The project issue the theme was recorded on, with the issue's status now. Null
+         * on reports written before themes were recorded as issues, and on a theme that
+         * was set aside.
+         */
+        issue: Theme.Issue | null;
+
         lifecycle: 'NEW' | 'PERSISTENT' | 'IMPROVING' | 'FIXED' | null;
 
         /**
@@ -586,6 +736,20 @@ export namespace SimulationRunPlanJobCreateDebriefResponse {
       }
 
       export namespace Theme {
+        /**
+         * The project issue the theme was recorded on, with the issue's status now. Null
+         * on reports written before themes were recorded as issues, and on a theme that
+         * was set aside.
+         */
+        export interface Issue {
+          id: string;
+
+          /**
+           * Lifecycle state
+           */
+          status: 'OPEN' | 'ACKED' | 'RESOLVED';
+        }
+
         /**
          * On a REVIEW theme: a metric that would measure this on later runs. Null when
          * none is suggested, and for a short while after the report is ready, while
@@ -2619,6 +2783,12 @@ export namespace SimulationRunPlanJobGetResultsResponse {
        * Present once READY.
        */
       export interface Report {
+        /**
+         * Themes whose issue was already acknowledged when the report was written. Kept
+         * out of `themes`: the report does not raise them again.
+         */
+        acknowledgedThemes: Array<Report.AcknowledgedTheme>;
+
         executiveSummary: Report.ExecutiveSummary;
 
         generatedAt: string;
@@ -2654,6 +2824,143 @@ export namespace SimulationRunPlanJobGetResultsResponse {
       }
 
       export namespace Report {
+        export interface AcknowledgedTheme {
+          affectedCallCount: number;
+
+          analysis: string;
+
+          callIds: Array<string>;
+
+          checkNames: Array<string>;
+
+          impact: 'CRITICAL' | 'HIGH' | 'MEDIUM' | 'LOW' | null;
+
+          /**
+           * The project issue the theme was recorded on, with the issue's status now. Null
+           * on reports written before themes were recorded as issues, and on a theme that
+           * was set aside.
+           */
+          issue: AcknowledgedTheme.Issue | null;
+
+          lifecycle: 'NEW' | 'PERSISTENT' | 'IMPROVING' | 'FIXED' | null;
+
+          /**
+           * On a REVIEW theme: the measured metrics that judge this behaviour and did not
+           * flag these calls. Empty when none covers it.
+           */
+          missedByMetrics: Array<string>;
+
+          prevalence: 'WIDESPREAD' | 'RECURRING' | 'ISOLATED' | null;
+
+          rootCauseChannel:
+            | 'PROMPT'
+            | 'VOICE_CONFIG'
+            | 'STT'
+            | 'SPEECH_MODEL'
+            | 'LLM_MODEL'
+            | 'INFRA'
+            | 'EXTERNAL'
+            | null;
+
+          severity: 'HIGH' | 'MEDIUM' | 'LOW';
+
+          slug: string;
+
+          /**
+           * CHECK when a check on the run failed. REVIEW when the blindspot review found it
+           * and no measured metric did.
+           */
+          source: 'CHECK' | 'REVIEW';
+
+          /**
+           * On a REVIEW theme: a metric that would measure this on later runs. Null when
+           * none is suggested, and for a short while after the report is ready, while
+           * suggestions are worked out.
+           */
+          suggestedMetric: AcknowledgedTheme.SuggestedMetric | null;
+
+          title: string;
+
+          totalCallCount: number;
+        }
+
+        export namespace AcknowledgedTheme {
+          /**
+           * The project issue the theme was recorded on, with the issue's status now. Null
+           * on reports written before themes were recorded as issues, and on a theme that
+           * was set aside.
+           */
+          export interface Issue {
+            id: string;
+
+            /**
+             * Lifecycle state
+             */
+            status: 'OPEN' | 'ACKED' | 'RESOLVED';
+          }
+
+          /**
+           * On a REVIEW theme: a metric that would measure this on later runs. Null when
+           * none is suggested, and for a short while after the report is ready, while
+           * suggestions are worked out.
+           */
+          export interface SuggestedMetric {
+            /**
+             * What the metric measures. For CREATE_METRIC this is the rule the agent is held
+             * to: use it as the instructions of a new custom metric.
+             */
+            description: string;
+
+            /**
+             * ADD_METRIC: a metric the project already has measures this and was not on the
+             * run. CREATE_METRIC: a yes/no metric drafted for it.
+             */
+            kind: 'ADD_METRIC' | 'CREATE_METRIC';
+
+            /**
+             * The metric to add to the run plan: the existing one for ADD_METRIC, and the
+             * created one once a CREATE_METRIC suggestion is APPLIED. Null for a drafted
+             * metric that has not been created.
+             */
+            metricDefinitionId: string | null;
+
+            /**
+             * The suggested share of calls that must pass, 0 to 100. Null when the metric is
+             * measured without counting towards the result.
+             */
+            minPassRate: number | null;
+
+            name: string;
+
+            /**
+             * PROPOSED until it is added to the run plan, then APPLIED.
+             */
+            status: 'PROPOSED' | 'APPLIED' | 'DISMISSED';
+
+            /**
+             * For CREATE_METRIC: how the drafted metric did on this run's calls. It was tried
+             * on the calls the theme rests on and on other calls of the run.
+             */
+            trial: SuggestedMetric.Trial | null;
+          }
+
+          export namespace SuggestedMetric {
+            /**
+             * For CREATE_METRIC: how the drafted metric did on this run's calls. It was tried
+             * on the calls the theme rests on and on other calls of the run.
+             */
+            export interface Trial {
+              findingCallsFailed: number;
+
+              findingCallsTried: number;
+
+              otherCallsFailed: number;
+
+              otherCallsTried: number;
+            }
+          }
+        }
+
         export interface ExecutiveSummary {
           paragraphs: Array<string>;
 
@@ -2766,6 +3073,13 @@ export namespace SimulationRunPlanJobGetResultsResponse {
 
           impact: 'CRITICAL' | 'HIGH' | 'MEDIUM' | 'LOW' | null;
 
+          /**
+           * The project issue the theme was recorded on, with the issue's status now. Null
+           * on reports written before themes were recorded as issues, and on a theme that
+           * was set aside.
+           */
+          issue: Theme.Issue | null;
+
           lifecycle: 'NEW' | 'PERSISTENT' | 'IMPROVING' | 'FIXED' | null;
 
           /**
@@ -2809,6 +3123,20 @@ export namespace SimulationRunPlanJobGetResultsResponse {
         }
 
         export namespace Theme {
+          /**
+           * The project issue the theme was recorded on, with the issue's status now. Null
+           * on reports written before themes were recorded as issues, and on a theme that
+           * was set aside.
+           */
+          export interface Issue {
+            id: string;
+
+            /**
+             * Lifecycle state
+             */
+            status: 'OPEN' | 'ACKED' | 'RESOLVED';
+          }
+
           /**
            * On a REVIEW theme: a metric that would measure this on later runs. Null when
            * none is suggested, and for a short while after the report is ready, while
