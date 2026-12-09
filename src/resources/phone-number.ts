@@ -9,8 +9,9 @@ export class PhoneNumber extends APIResource {
   /**
    * Buys a number from the carrier for this project: the one named by e164, or one
    * Roark picks to match autoPick (trying the next match if the carrier has just
-   * sold one). Free inside the plan allowance; past it, the first month of rent is
-   * charged now and monthly after that.
+   * sold one). A Maltese number is bought with autoPick { country: MT } only, and
+   * its digits are assigned at purchase. Free inside the plan allowance; past it,
+   * the first month of rent is charged now and monthly after that.
    *
    * @example
    * ```ts
@@ -76,23 +77,29 @@ export class PhoneNumber extends APIResource {
 
   /**
    * Returns how many numbers the organization gets for free, how many it holds, what
-   * a paid number costs a month, and whether a purchase would be admitted right now.
+   * the next number in a country costs a month, and whether a purchase would be
+   * admitted right now. The first Maltese number can take a free slot; every Maltese
+   * number after it is always paid.
    *
    * @example
    * ```ts
    * const response = await client.phoneNumber.getAllowance();
    * ```
    */
-  getAllowance(options?: RequestOptions): APIPromise<PhoneNumberGetAllowanceResponse> {
-    return this._client.get('/v1/phone-number/allowance', options);
+  getAllowance(
+    query: PhoneNumberGetAllowanceParams | null | undefined = {},
+    options?: RequestOptions,
+  ): APIPromise<PhoneNumberGetAllowanceResponse> {
+    return this._client.get('/v1/phone-number/allowance', { query, ...options });
   }
 
   /**
-   * Returns US or Canadian numbers the carrier has for sale, local or toll-free,
-   * narrowed by area code or by digits the number must contain. When an area code
-   * has no numbers, nearby ones are returned flagged bestEffort; an empty list means
-   * nothing matched. Buy one with POST /v1/phone-number, or let Roark pick with
-   * autoPick.
+   * Returns US or Canadian numbers for sale, narrowed by area code or by digits the
+   * number must contain, local or toll-free. When an area code has no numbers,
+   * nearby ones are returned flagged bestEffort; an empty list means nothing
+   * matched. Buy one with POST /v1/phone-number, or let Roark pick with autoPick.
+   * Maltese numbers cannot be searched yet: country=MT returns 400, and one is
+   * bought with autoPick { country: MT }, which assigns its digits.
    *
    * @example
    * ```ts
@@ -340,17 +347,23 @@ export namespace PhoneNumberGetAllowanceResponse {
     freeLimit: number;
 
     /**
+     * How many free slots those numbers take. Every Maltese number after the first is
+     * paid and takes none.
+     */
+    freeUsed: number;
+
+    /**
      * True when the free allowance comes from a per-organization override
      */
     isOverridden: boolean;
 
     /**
-     * What one paid number costs a month, in micro-dollars
+     * What the next number costs a month when it is not free, in micro-dollars
      */
     monthlyRentMicros: number;
 
     /**
-     * Whether the next number would be free
+     * Whether the next number, in the country asked about, would be free
      */
     nextIsFree: boolean;
 
@@ -418,7 +431,7 @@ export interface PhoneNumberCreateParams {
    * The country of the number given by e164 (default: US). An auto-picked number
    * uses autoPick.country.
    */
-  country?: 'US' | 'CA';
+  country?: 'US' | 'CA' | 'MT';
 
   /**
    * The number to buy, in E.164 format, from a search result. Give this or autoPick.
@@ -450,7 +463,8 @@ export namespace PhoneNumberCreateParams {
   export interface AutoPick {
     /**
      * Three-digit area code, or a toll-free prefix such as 800. When it has no
-     * numbers, nearby ones are returned instead, flagged bestEffort.
+     * numbers, nearby ones are returned instead, flagged bestEffort. Not accepted for
+     * Malta.
      */
     areaCode?: string;
 
@@ -460,13 +474,13 @@ export namespace PhoneNumberCreateParams {
     contains?: string;
 
     /**
-     * ISO 3166-1 alpha-2 country of the number: US or CA
+     * ISO 3166-1 alpha-2 country of the number: US, CA or MT
      */
-    country?: 'US' | 'CA';
+    country?: 'US' | 'CA' | 'MT';
 
     /**
-     * LOCAL for a number in an area code, TOLL_FREE for one from the shared US and
-     * Canada toll-free pool
+     * LOCAL for a number in an area code (any Maltese number), TOLL_FREE for one from
+     * the shared US and Canada toll-free pool
      */
     numberType?: 'LOCAL' | 'TOLL_FREE';
   }
@@ -491,10 +505,18 @@ export interface PhoneNumberListParams {
   agentId?: string;
 }
 
+export interface PhoneNumberGetAllowanceParams {
+  /**
+   * The country of the next number, which decides its price (default: US)
+   */
+  country?: 'US' | 'CA' | 'MT';
+}
+
 export interface PhoneNumberListAvailableParams {
   /**
    * Three-digit area code, or a toll-free prefix such as 800. When it has no
-   * numbers, nearby ones are returned instead, flagged bestEffort.
+   * numbers, nearby ones are returned instead, flagged bestEffort. Not accepted for
+   * Malta.
    */
   areaCode?: string;
 
@@ -504,9 +526,9 @@ export interface PhoneNumberListAvailableParams {
   contains?: string;
 
   /**
-   * ISO 3166-1 alpha-2 country of the number: US or CA
+   * ISO 3166-1 alpha-2 country of the number: US, CA or MT
    */
-  country?: 'US' | 'CA';
+  country?: 'US' | 'CA' | 'MT';
 
   /**
    * Maximum number of results (default: 20, max: 100)
@@ -514,8 +536,8 @@ export interface PhoneNumberListAvailableParams {
   limit?: number;
 
   /**
-   * LOCAL for a number in an area code, TOLL_FREE for one from the shared US and
-   * Canada toll-free pool
+   * LOCAL for a number in an area code (any Maltese number), TOLL_FREE for one from
+   * the shared US and Canada toll-free pool
    */
   numberType?: 'LOCAL' | 'TOLL_FREE';
 }
@@ -531,6 +553,7 @@ export declare namespace PhoneNumber {
     type PhoneNumberCreateParams as PhoneNumberCreateParams,
     type PhoneNumberUpdateParams as PhoneNumberUpdateParams,
     type PhoneNumberListParams as PhoneNumberListParams,
+    type PhoneNumberGetAllowanceParams as PhoneNumberGetAllowanceParams,
     type PhoneNumberListAvailableParams as PhoneNumberListAvailableParams,
   };
 }

@@ -107,6 +107,13 @@ describe('resource phoneNumber', () => {
     expect(dataAndResponse.response).toBe(rawResponse);
   });
 
+  test('getAllowance: request options and params are passed correctly', async () => {
+    // ensure the request options are being passed correctly by passing an invalid HTTP method in order to cause an error
+    await expect(
+      client.phoneNumber.getAllowance({ country: 'US' }, { path: '/_stainless_unknown_path' }),
+    ).rejects.toThrow(Roark.NotFoundError);
+  });
+
   test('listAvailable', async () => {
     const responsePromise = client.phoneNumber.listAvailable();
     const rawResponse = await responsePromise.asResponse();
