@@ -384,6 +384,7 @@ import {
   PhoneNumberCreateParams,
   PhoneNumberCreateResponse,
   PhoneNumberDeleteResponse,
+  PhoneNumberGetAllowanceParams,
   PhoneNumberGetAllowanceResponse,
   PhoneNumberListAvailableParams,
   PhoneNumberListAvailableResponse,
@@ -1782,6 +1783,7 @@ export declare namespace Roark {
     type PhoneNumberCreateParams as PhoneNumberCreateParams,
     type PhoneNumberUpdateParams as PhoneNumberUpdateParams,
     type PhoneNumberListParams as PhoneNumberListParams,
+    type PhoneNumberGetAllowanceParams as PhoneNumberGetAllowanceParams,
     type PhoneNumberListAvailableParams as PhoneNumberListAvailableParams,
   };
 
