@@ -461,6 +461,8 @@ export namespace SimulationRunGroupCreateResponse {
           passRatePct: number | null;
 
           runCount: number;
+
+          metricDefinitionId?: string | null;
         }
 
         export interface SmallerItem {
@@ -1294,6 +1296,8 @@ export namespace SimulationRunGroupGetByIDResponse {
           passRatePct: number | null;
 
           runCount: number;
+
+          metricDefinitionId?: string | null;
         }
 
         export interface SmallerItem {
@@ -1925,6 +1929,8 @@ export namespace SimulationRunGroupRegenerateReportResponse {
         passRatePct: number | null;
 
         runCount: number;
+
+        metricDefinitionId?: string | null;
       }
 
       export interface SmallerItem {
