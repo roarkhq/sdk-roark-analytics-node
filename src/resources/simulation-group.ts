@@ -884,6 +884,8 @@ export namespace SimulationGroupRunResponse {
           passRatePct: number | null;
 
           runCount: number;
+
+          metricDefinitionId?: string | null;
         }
 
         export interface SmallerItem {
