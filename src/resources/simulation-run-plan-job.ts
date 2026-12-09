@@ -1385,10 +1385,8 @@ export namespace SimulationRunPlanJobGetByIDResponse {
          * preceding flow, which never handed the phone to the persona under test, so none
          * of that persona's properties were exercised. `AGENT_NEVER_SPOKE`: your agent
          * answered and never said a word (it hung up within seconds, or the line stayed
-         * silent until our caller gave up), so there was nothing to grade.
-         * `HARNESS_FAULT`: Roark's side of the test failed (our speech pipeline failed,
-         * the call reconnected, or our caller did not follow the test), so the call says
-         * nothing about your agent; it is re-run when the plan allows one.
+         * silent until the simulated caller gave up), so there was nothing to grade.
+         * `HARNESS_FAULT`: the call was inconclusive and is not counted.
          */
         reason:
           | 'SCRIPT_DIVERGED'
