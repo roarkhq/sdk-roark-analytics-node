@@ -624,7 +624,7 @@ Methods:
 - <code title="put /v1/phone-number/{phoneNumberId}">client.phoneNumber.<a href="./src/resources/phone-number.ts">update</a>(phoneNumberID, { ...params }) -> PhoneNumberUpdateResponse</code>
 - <code title="get /v1/phone-number">client.phoneNumber.<a href="./src/resources/phone-number.ts">list</a>({ ...params }) -> PhoneNumberListResponse</code>
 - <code title="delete /v1/phone-number/{phoneNumberId}">client.phoneNumber.<a href="./src/resources/phone-number.ts">delete</a>(phoneNumberID) -> PhoneNumberDeleteResponse</code>
-- <code title="get /v1/phone-number/allowance">client.phoneNumber.<a href="./src/resources/phone-number.ts">getAllowance</a>() -> PhoneNumberGetAllowanceResponse</code>
+- <code title="get /v1/phone-number/allowance">client.phoneNumber.<a href="./src/resources/phone-number.ts">getAllowance</a>({ ...params }) -> PhoneNumberGetAllowanceResponse</code>
 - <code title="get /v1/phone-number/available">client.phoneNumber.<a href="./src/resources/phone-number.ts">listAvailable</a>({ ...params }) -> PhoneNumberListAvailableResponse</code>
 
 # AgentPrompt

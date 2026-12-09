@@ -373,6 +373,7 @@ export {
   type PhoneNumberCreateParams,
   type PhoneNumberUpdateParams,
   type PhoneNumberListParams,
+  type PhoneNumberGetAllowanceParams,
   type PhoneNumberListAvailableParams,
 } from './phone-number';
 export { Project, type ProjectListResponse } from './project';
