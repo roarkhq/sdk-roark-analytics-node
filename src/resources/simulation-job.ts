@@ -142,9 +142,9 @@ export namespace SimulationJobGetByIDResponse {
     simulationJobId: string;
 
     /**
-     * Job status. `RETRY_SCHEDULED` is a retry waiting to dial: of a simulation your
-     * agent never spoke on (after the plan’s `noResponseRetryBackoffSeconds`), or of
-     * one invalidated for an issue on Roark’s side.
+     * Job status. `RETRY_SCHEDULED` is the retry of an invalidated simulation, waiting
+     * to dial (for the plan’s `noResponseRetryBackoffSeconds` when your agent never
+     * spoke on the simulation it retries).
      */
     status: string;
 
@@ -739,9 +739,9 @@ export namespace SimulationJobLookupResponse {
     simulationJobId: string;
 
     /**
-     * Job status. `RETRY_SCHEDULED` is a retry waiting to dial: of a simulation your
-     * agent never spoke on (after the plan’s `noResponseRetryBackoffSeconds`), or of
-     * one invalidated for an issue on Roark’s side.
+     * Job status. `RETRY_SCHEDULED` is the retry of an invalidated simulation, waiting
+     * to dial (for the plan’s `noResponseRetryBackoffSeconds` when your agent never
+     * spoke on the simulation it retries).
      */
     status: string;
 

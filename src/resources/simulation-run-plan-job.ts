@@ -878,8 +878,7 @@ export namespace SimulationRunPlanJobGetByIDResponse {
   export interface Data {
     /**
      * The run’s simulations against its test cases. Differs from a plain job count
-     * only when the run retried simulations: ones your agent never spoke on, or ones
-     * invalidated for an issue on Roark’s side.
+     * only when the run retried invalidated simulations.
      */
     attemptSummary: Data.AttemptSummary;
 
@@ -978,8 +977,7 @@ export namespace SimulationRunPlanJobGetByIDResponse {
   export namespace Data {
     /**
      * The run’s simulations against its test cases. Differs from a plain job count
-     * only when the run retried simulations: ones your agent never spoke on, or ones
-     * invalidated for an issue on Roark’s side.
+     * only when the run retried invalidated simulations.
      */
     export interface AttemptSummary {
       /**
@@ -988,8 +986,7 @@ export namespace SimulationRunPlanJobGetByIDResponse {
       attemptCount: number;
 
       /**
-       * Simulations placed as a retry of an earlier attempt: one your agent never spoke
-       * on, or one invalidated for an issue on Roark’s side.
+       * Simulations placed as a retry of an earlier attempt that was invalidated.
        */
       retryCount: number;
 
@@ -1140,8 +1137,8 @@ export namespace SimulationRunPlanJobGetByIDResponse {
     }
 
     /**
-     * A retry waiting to dial: of a simulation your agent never spoke on, waiting out
-     * its backoff, or of one invalidated for an issue on Roark’s side.
+     * A retry of an invalidated simulation, waiting to dial. One whose agent never
+     * spoke waits out the plan’s `noResponseRetryBackoffSeconds` first.
      */
     export interface PendingRetry {
       /**
@@ -1151,7 +1148,7 @@ export namespace SimulationRunPlanJobGetByIDResponse {
 
       /**
        * The most attempts a test case can get on this run: the plan’s
-       * `maxNoResponseRetries` plus 1.
+       * `maxInvalidatedRetries` plus 1.
        */
       maxAttempts: number;
 
@@ -1245,9 +1242,9 @@ export namespace SimulationRunPlanJobGetByIDResponse {
       simulationJobId: string;
 
       /**
-       * Job status. `RETRY_SCHEDULED` is a retry waiting to dial: of a simulation your
-       * agent never spoke on (after the plan’s `noResponseRetryBackoffSeconds`), or of
-       * one invalidated for an issue on Roark’s side.
+       * Job status. `RETRY_SCHEDULED` is the retry of an invalidated simulation, waiting
+       * to dial (for the plan’s `noResponseRetryBackoffSeconds` when your agent never
+       * spoke on the simulation it retries).
        */
       status:
         | 'PENDING'
@@ -2181,8 +2178,8 @@ export namespace SimulationRunPlanJobGetByIDResponse {
 
         /**
          * Every simulation your agent never spoke on, including the ones a retry replaced.
-         * Above `neverSpokeCalls` only when the plan retries silent simulations
-         * (`maxNoResponseRetries`).
+         * Above `neverSpokeCalls` only when the plan retries invalidated simulations
+         * (`maxInvalidatedRetries`).
          */
         silentAttempts?: number;
       }
@@ -2450,8 +2447,7 @@ export namespace SimulationRunPlanJobGetResultsResponse {
   export interface Data {
     /**
      * The run’s simulations against its test cases. Differs from a plain job count
-     * only when the run retried simulations: ones your agent never spoke on, or ones
-     * invalidated for an issue on Roark’s side.
+     * only when the run retried invalidated simulations.
      */
     attemptSummary: Data.AttemptSummary;
 
@@ -2514,8 +2510,7 @@ export namespace SimulationRunPlanJobGetResultsResponse {
   export namespace Data {
     /**
      * The run’s simulations against its test cases. Differs from a plain job count
-     * only when the run retried simulations: ones your agent never spoke on, or ones
-     * invalidated for an issue on Roark’s side.
+     * only when the run retried invalidated simulations.
      */
     export interface AttemptSummary {
       /**
@@ -2524,8 +2519,7 @@ export namespace SimulationRunPlanJobGetResultsResponse {
       attemptCount: number;
 
       /**
-       * Simulations placed as a retry of an earlier attempt: one your agent never spoke
-       * on, or one invalidated for an issue on Roark’s side.
+       * Simulations placed as a retry of an earlier attempt that was invalidated.
        */
       retryCount: number;
 
@@ -4099,8 +4093,8 @@ export namespace SimulationRunPlanJobGetResultsResponse {
 
         /**
          * Every simulation your agent never spoke on, including the ones a retry replaced.
-         * Above `neverSpokeCalls` only when the plan retries silent simulations
-         * (`maxNoResponseRetries`).
+         * Above `neverSpokeCalls` only when the plan retries invalidated simulations
+         * (`maxInvalidatedRetries`).
          */
         silentAttempts?: number;
       }

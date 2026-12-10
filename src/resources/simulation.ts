@@ -2374,16 +2374,30 @@ export declare namespace SimulationRunParams {
       maxConcurrentJobs?: number;
 
       /**
-       * How many more times to run a test case when the agent under test never responds:
-       * it never speaks on a call or never replies in a chat (0-10). 0 turns retries
-       * off. This setting retries only attempts your agent never responded on: failed
-       * checks are never retried.
+       * How many more times to run a test case when an attempt is invalidated (0-3). 0
+       * turns retries off. An attempt is invalidated when it cannot be scored: your
+       * agent never responded, a strict flow went off script at a step that invalidates
+       * the call, the call ended before a stage its flow requires, or an issue on
+       * Roark’s side affected it. Failed checks are never retried.
        *
-       * Each retry is a separate attempt, billed like any other, so a plan retrying N
-       * times can place up to N + 1 calls per test case. Every silent attempt stays on
-       * the run with its own call; the run settles once each test case has a final
-       * attempt, and the agent never spoke verdict is judged on each test case’s last
-       * attempt.
+       * Each retry is a separate attempt, so a plan retrying N times can place up to N +
+       * 1 calls per test case. A retry is billed like any other attempt, except that
+       * calls invalidated by an issue on Roark’s side are never charged. A retry after
+       * your agent never responded waits `noResponseRetryBackoffSeconds`; any other
+       * retry starts straight away. Every invalidated attempt stays on the run with its
+       * own call, and the run settles once each test case has a final attempt. A flow
+       * sequence step is retried only when your agent never responded: the sequence
+       * decides a step as soon as its call ends.
+       *
+       * Defaults to 0.
+       */
+      maxInvalidatedRetries?: number;
+
+      /**
+       * @deprecated Deprecated: use `maxInvalidatedRetries`, which retries every
+       * invalidated attempt, not only those your agent never responded on. Still
+       * accepted (0-10) and read as `maxInvalidatedRetries`, capped at 3; ignored when
+       * `maxInvalidatedRetries` is given.
        */
       maxNoResponseRetries?: number;
 
@@ -2405,8 +2419,9 @@ export declare namespace SimulationRunParams {
       name?: string;
 
       /**
-       * Seconds a retry waits before it dials (30-600). Only used when
-       * `maxNoResponseRetries` is above 0.
+       * Seconds the retry of an attempt your agent never responded on waits before it
+       * dials (30-600). Any other retry starts straight away. Only used when
+       * `maxInvalidatedRetries` is above 0.
        */
       noResponseRetryBackoffSeconds?: number;
 
@@ -3133,16 +3148,30 @@ export declare namespace SimulationRunParams {
     maxConcurrentJobs?: number;
 
     /**
-     * How many more times to run a test case when the agent under test never responds:
-     * it never speaks on a call or never replies in a chat (0-10). 0 turns retries
-     * off. This setting retries only attempts your agent never responded on: failed
-     * checks are never retried.
+     * How many more times to run a test case when an attempt is invalidated (0-3). 0
+     * turns retries off. An attempt is invalidated when it cannot be scored: your
+     * agent never responded, a strict flow went off script at a step that invalidates
+     * the call, the call ended before a stage its flow requires, or an issue on
+     * Roark’s side affected it. Failed checks are never retried.
      *
-     * Each retry is a separate attempt, billed like any other, so a plan retrying N
-     * times can place up to N + 1 calls per test case. Every silent attempt stays on
-     * the run with its own call; the run settles once each test case has a final
-     * attempt, and the agent never spoke verdict is judged on each test case’s last
-     * attempt.
+     * Each retry is a separate attempt, so a plan retrying N times can place up to N +
+     * 1 calls per test case. A retry is billed like any other attempt, except that
+     * calls invalidated by an issue on Roark’s side are never charged. A retry after
+     * your agent never responded waits `noResponseRetryBackoffSeconds`; any other
+     * retry starts straight away. Every invalidated attempt stays on the run with its
+     * own call, and the run settles once each test case has a final attempt. A flow
+     * sequence step is retried only when your agent never responded: the sequence
+     * decides a step as soon as its call ends.
+     *
+     * Defaults to 0.
+     */
+    maxInvalidatedRetries?: number;
+
+    /**
+     * @deprecated Deprecated: use `maxInvalidatedRetries`, which retries every
+     * invalidated attempt, not only those your agent never responded on. Still
+     * accepted (0-10) and read as `maxInvalidatedRetries`, capped at 3; ignored when
+     * `maxInvalidatedRetries` is given.
      */
     maxNoResponseRetries?: number;
 
@@ -3159,8 +3188,9 @@ export declare namespace SimulationRunParams {
     name?: string;
 
     /**
-     * Seconds a retry waits before it dials (30-600). Only used when
-     * `maxNoResponseRetries` is above 0.
+     * Seconds the retry of an attempt your agent never responded on waits before it
+     * dials (30-600). Any other retry starts straight away. Only used when
+     * `maxInvalidatedRetries` is above 0.
      */
     noResponseRetryBackoffSeconds?: number;
 
