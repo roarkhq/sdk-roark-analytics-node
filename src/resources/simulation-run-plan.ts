@@ -3048,6 +3048,12 @@ export declare namespace SimulationRunPlanCreateParams {
     callsPerSecond?: number | null;
 
     /**
+     * For `multilingual`: callers who mix each language with English, in place of
+     * native speakers.
+     */
+    codeSwitching?: boolean;
+
+    /**
      * The sweep's reference value, shown first in the results. Defaults to the
      * template's own baseline, as returned by GET /v1/simulation/template. Whether a
      * value did significantly worse does not depend on it: that is decided against
@@ -3147,6 +3153,18 @@ export declare namespace SimulationRunPlanCreateParams {
     iterationCount?: number;
 
     /**
+     * For `knowledge-base-grounding`: the knowledge base documents to ground against.
+     * Left out, the whole project knowledge base.
+     */
+    knowledgeBaseDocumentIds?: Array<string>;
+
+    /**
+     * For `multilingual`: the languages to test, as persona language codes. Every flow
+     * runs once per language, placed by that language’s caller.
+     */
+    languages?: Array<string>;
+
+    /**
      * Maximum number of concurrent simulation jobs
      */
     maxConcurrentJobs?: number;
@@ -3207,9 +3225,26 @@ export declare namespace SimulationRunPlanCreateParams {
     rampUpSeconds?: number | null;
 
     /**
+     * For `call-screening`: what the agent should say when a screener asks who is
+     * calling and why.
+     */
+    screeningExpectedResponses?: string;
+
+    /**
      * Timeout in seconds for silence detection
      */
     silenceTimeoutSeconds?: number;
+
+    /**
+     * For `tool-call-accuracy`: the tools to grade, by tool definition id. Left out,
+     * every tool the agent has is graded.
+     */
+    toolDefinitionIds?: Array<string>;
+
+    /**
+     * For `voicemail-testing`: the message the agent should leave.
+     */
+    voicemailExpectedScript?: string;
   }
 
   export namespace CreateRunPlanFromTemplate {
