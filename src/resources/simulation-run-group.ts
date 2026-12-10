@@ -594,9 +594,9 @@ export namespace SimulationRunGroupCreateResponse {
 
           spendCapUsdMicros: number;
 
-          spentUsdMicros: number;
-
           stopped: boolean;
+
+          spentUsdMicros?: number;
         }
 
         export namespace Autopilot {
@@ -1429,9 +1429,9 @@ export namespace SimulationRunGroupGetByIDResponse {
 
           spendCapUsdMicros: number;
 
-          spentUsdMicros: number;
-
           stopped: boolean;
+
+          spentUsdMicros?: number;
         }
 
         export namespace Autopilot {
@@ -2062,9 +2062,9 @@ export namespace SimulationRunGroupRegenerateReportResponse {
 
         spendCapUsdMicros: number;
 
-        spentUsdMicros: number;
-
         stopped: boolean;
+
+        spentUsdMicros?: number;
       }
 
       export namespace Autopilot {

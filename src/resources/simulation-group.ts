@@ -1017,9 +1017,9 @@ export namespace SimulationGroupRunResponse {
 
           spendCapUsdMicros: number;
 
-          spentUsdMicros: number;
-
           stopped: boolean;
+
+          spentUsdMicros?: number;
         }
 
         export namespace Autopilot {
