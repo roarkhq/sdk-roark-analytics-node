@@ -1039,7 +1039,7 @@ export namespace CallGetTranscriptResponse {
       export interface OffScript {
         /**
          * On the attempt that used up the policy: `HANG_UP` ended the call,
-         * `HANG_UP_INVALIDATE` ended it and invalidated the run, `MOVE_ON` went on to the
+         * `HANG_UP_INVALIDATE` ended it and invalidated the call, `MOVE_ON` went on to the
          * next step, `ADAPT` let the caller improvise from there. Null otherwise, and
          * always null on a `REACTION`.
          */
