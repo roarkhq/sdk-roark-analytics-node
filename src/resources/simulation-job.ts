@@ -325,7 +325,10 @@ export namespace SimulationJobGetByIDResponse {
        * of that persona's properties were exercised. `AGENT_NEVER_SPOKE`: your agent
        * answered and never said a word (it hung up within seconds, or the line stayed
        * silent until the simulated caller gave up), so there was nothing to grade.
-       * `HARNESS_FAULT`: the call was inconclusive and is not counted.
+       * `HARNESS_FAULT`: the call was inconclusive and is not counted. `ROARK_ISSUE`:
+       * something on Roark’s side (our simulated caller, its speech recognition or our
+       * platform) affected the call. Not counted against your agent. It replaces
+       * `HARNESS_FAULT`.
        */
       reason:
         | 'SCRIPT_DIVERGED'
@@ -333,7 +336,8 @@ export namespace SimulationJobGetByIDResponse {
         | 'REQUIRED_STAGE_INCOMPLETE'
         | 'CALLER_NEVER_TOOK_OVER'
         | 'AGENT_NEVER_SPOKE'
-        | 'HARNESS_FAULT';
+        | 'HARNESS_FAULT'
+        | 'ROARK_ISSUE';
 
       /**
        * One sentence: where the script was left and what your agent did instead.
@@ -921,7 +925,10 @@ export namespace SimulationJobLookupResponse {
        * of that persona's properties were exercised. `AGENT_NEVER_SPOKE`: your agent
        * answered and never said a word (it hung up within seconds, or the line stayed
        * silent until the simulated caller gave up), so there was nothing to grade.
-       * `HARNESS_FAULT`: the call was inconclusive and is not counted.
+       * `HARNESS_FAULT`: the call was inconclusive and is not counted. `ROARK_ISSUE`:
+       * something on Roark’s side (our simulated caller, its speech recognition or our
+       * platform) affected the call. Not counted against your agent. It replaces
+       * `HARNESS_FAULT`.
        */
       reason:
         | 'SCRIPT_DIVERGED'
@@ -929,7 +936,8 @@ export namespace SimulationJobLookupResponse {
         | 'REQUIRED_STAGE_INCOMPLETE'
         | 'CALLER_NEVER_TOOK_OVER'
         | 'AGENT_NEVER_SPOKE'
-        | 'HARNESS_FAULT';
+        | 'HARNESS_FAULT'
+        | 'ROARK_ISSUE';
 
       /**
        * One sentence: where the script was left and what your agent did instead.
