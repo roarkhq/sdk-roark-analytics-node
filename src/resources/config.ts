@@ -701,6 +701,8 @@ export namespace Bundle {
 
     maxConcurrentJobs?: number;
 
+    maxInvalidatedRetries?: number;
+
     maxNoResponseRetries?: number;
 
     noResponseRetryBackoffSeconds?: number;
@@ -934,6 +936,8 @@ export namespace Bundle {
     iterations?: number;
 
     maxConcurrentJobs?: number;
+
+    maxInvalidatedRetries?: number;
 
     maxNoResponseRetries?: number;
 
@@ -2484,6 +2488,8 @@ export namespace Bundle {
 
       maxConcurrentJobs?: number;
 
+      maxInvalidatedRetries?: number;
+
       maxNoResponseRetries?: number;
 
       noResponseRetryBackoffSeconds?: number;
@@ -2717,6 +2723,8 @@ export namespace Bundle {
       iterations?: number;
 
       maxConcurrentJobs?: number;
+
+      maxInvalidatedRetries?: number;
 
       maxNoResponseRetries?: number;
 
@@ -4440,6 +4448,8 @@ export namespace ConfigApplyParams {
 
     maxConcurrentJobs?: number;
 
+    maxInvalidatedRetries?: number;
+
     maxNoResponseRetries?: number;
 
     noResponseRetryBackoffSeconds?: number;
@@ -4673,6 +4683,8 @@ export namespace ConfigApplyParams {
     iterations?: number;
 
     maxConcurrentJobs?: number;
+
+    maxInvalidatedRetries?: number;
 
     maxNoResponseRetries?: number;
 
@@ -6223,6 +6235,8 @@ export namespace ConfigApplyParams {
 
       maxConcurrentJobs?: number;
 
+      maxInvalidatedRetries?: number;
+
       maxNoResponseRetries?: number;
 
       noResponseRetryBackoffSeconds?: number;
@@ -6456,6 +6470,8 @@ export namespace ConfigApplyParams {
       iterations?: number;
 
       maxConcurrentJobs?: number;
+
+      maxInvalidatedRetries?: number;
 
       maxNoResponseRetries?: number;
 
@@ -7988,6 +8004,8 @@ export namespace ConfigDiffParams {
 
     maxConcurrentJobs?: number;
 
+    maxInvalidatedRetries?: number;
+
     maxNoResponseRetries?: number;
 
     noResponseRetryBackoffSeconds?: number;
@@ -8221,6 +8239,8 @@ export namespace ConfigDiffParams {
     iterations?: number;
 
     maxConcurrentJobs?: number;
+
+    maxInvalidatedRetries?: number;
 
     maxNoResponseRetries?: number;
 
@@ -9771,6 +9791,8 @@ export namespace ConfigDiffParams {
 
       maxConcurrentJobs?: number;
 
+      maxInvalidatedRetries?: number;
+
       maxNoResponseRetries?: number;
 
       noResponseRetryBackoffSeconds?: number;
@@ -10004,6 +10026,8 @@ export namespace ConfigDiffParams {
       iterations?: number;
 
       maxConcurrentJobs?: number;
+
+      maxInvalidatedRetries?: number;
 
       maxNoResponseRetries?: number;
 

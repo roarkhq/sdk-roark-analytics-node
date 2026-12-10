@@ -371,12 +371,22 @@ export {
   type PhoneNumberDeleteResponse,
   type PhoneNumberGetAllowanceResponse,
   type PhoneNumberListAvailableResponse,
+  type PhoneNumberRefreshVerificationResponse,
   type PhoneNumberCreateParams,
   type PhoneNumberUpdateParams,
   type PhoneNumberListParams,
   type PhoneNumberGetAllowanceParams,
   type PhoneNumberListAvailableParams,
 } from './phone-number';
+export {
+  PhoneNumberEndUser,
+  type PhoneNumberEndUserCreateResponse,
+  type PhoneNumberEndUserCreateDocumentUploadResponse,
+  type PhoneNumberEndUserGetResponse,
+  type PhoneNumberEndUserCreateParams,
+  type PhoneNumberEndUserCreateDocumentUploadParams,
+  type PhoneNumberEndUserGetParams,
+} from './phone-number-end-user';
 export { Project, type ProjectListResponse } from './project';
 export {
   Simulation,

@@ -112,6 +112,26 @@ export class PhoneNumber extends APIResource {
   ): APIPromise<PhoneNumberListAvailableResponse> {
     return this._client.get('/v1/phone-number/available', { query, ...options });
   }
+
+  /**
+   * Asks the carrier where its verification of a number for the organization's end
+   * user stands, keeps the answer and returns the number. Only a PENDING
+   * verification can change; any other number is returned as it is.
+   *
+   * @example
+   * ```ts
+   * const response =
+   *   await client.phoneNumber.refreshVerification(
+   *     '182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e',
+   *   );
+   * ```
+   */
+  refreshVerification(
+    phoneNumberID: string,
+    options?: RequestOptions,
+  ): APIPromise<PhoneNumberRefreshVerificationResponse> {
+    return this._client.post(path`/v1/phone-number/${phoneNumberID}/refresh-verification`, options);
+  }
 }
 
 export interface PhoneNumberCreateResponse {
@@ -170,6 +190,19 @@ export namespace PhoneNumberCreateResponse {
      * When the next month of rent is due (ISO 8601)
      */
     rentNextChargeAt: string;
+
+    /**
+     * Why the carrier rejected the verification, when it did
+     */
+    verificationRejectionReason: string | null;
+
+    /**
+     * The carrier's verification of the number for the organization's end user, in
+     * countries that require one (Malta). The number takes and places calls once
+     * APPROVED. FAILED means the carrier never received the request; contact support.
+     * Null where no verification applies.
+     */
+    verificationStatus: 'PENDING' | 'APPROVED' | 'REJECTED' | 'FAILED' | null;
   }
 }
 
@@ -229,6 +262,19 @@ export namespace PhoneNumberUpdateResponse {
      * When the next month of rent is due (ISO 8601)
      */
     rentNextChargeAt: string;
+
+    /**
+     * Why the carrier rejected the verification, when it did
+     */
+    verificationRejectionReason: string | null;
+
+    /**
+     * The carrier's verification of the number for the organization's end user, in
+     * countries that require one (Malta). The number takes and places calls once
+     * APPROVED. FAILED means the carrier never received the request; contact support.
+     * Null where no verification applies.
+     */
+    verificationStatus: 'PENDING' | 'APPROVED' | 'REJECTED' | 'FAILED' | null;
   }
 }
 
@@ -285,6 +331,19 @@ export namespace PhoneNumberListResponse {
      * When the next month of rent is due (ISO 8601)
      */
     rentNextChargeAt: string;
+
+    /**
+     * Why the carrier rejected the verification, when it did
+     */
+    verificationRejectionReason: string | null;
+
+    /**
+     * The carrier's verification of the number for the organization's end user, in
+     * countries that require one (Malta). The number takes and places calls once
+     * APPROVED. FAILED means the carrier never received the request; contact support.
+     * Null where no verification applies.
+     */
+    verificationStatus: 'PENDING' | 'APPROVED' | 'REJECTED' | 'FAILED' | null;
   }
 }
 
@@ -413,6 +472,78 @@ export namespace PhoneNumberListAvailableResponse {
      * Region the carrier lists, e.g. a state code
      */
     region: string | null;
+  }
+}
+
+export interface PhoneNumberRefreshVerificationResponse {
+  /**
+   * A phone number the project owns
+   */
+  data: PhoneNumberRefreshVerificationResponse.Data;
+}
+
+export namespace PhoneNumberRefreshVerificationResponse {
+  /**
+   * A phone number the project owns
+   */
+  export interface Data {
+    /**
+     * Phone number ID
+     */
+    id: string;
+
+    /**
+     * The agent the number is assigned to, if any
+     */
+    agentId: string | null;
+
+    /**
+     * The number in E.164 format
+     */
+    e164: string;
+
+    /**
+     * Whether the number sits inside the plan free allowance right now
+     */
+    isFree: boolean;
+
+    /**
+     * ISO 3166-2 code of the region the number is from, when the carrier gave one
+     */
+    localityCode: string | null;
+
+    /**
+     * What a month of this number costs in micro-dollars; 0 while it is free
+     */
+    monthlyRentMicros: number;
+
+    /**
+     * Label the project gave the number
+     */
+    name: string | null;
+
+    /**
+     * When the number was bought (ISO 8601)
+     */
+    purchasedAt: string;
+
+    /**
+     * When the next month of rent is due (ISO 8601)
+     */
+    rentNextChargeAt: string;
+
+    /**
+     * Why the carrier rejected the verification, when it did
+     */
+    verificationRejectionReason: string | null;
+
+    /**
+     * The carrier's verification of the number for the organization's end user, in
+     * countries that require one (Malta). The number takes and places calls once
+     * APPROVED. FAILED means the carrier never received the request; contact support.
+     * Null where no verification applies.
+     */
+    verificationStatus: 'PENDING' | 'APPROVED' | 'REJECTED' | 'FAILED' | null;
   }
 }
 
@@ -550,6 +681,7 @@ export declare namespace PhoneNumber {
     type PhoneNumberDeleteResponse as PhoneNumberDeleteResponse,
     type PhoneNumberGetAllowanceResponse as PhoneNumberGetAllowanceResponse,
     type PhoneNumberListAvailableResponse as PhoneNumberListAvailableResponse,
+    type PhoneNumberRefreshVerificationResponse as PhoneNumberRefreshVerificationResponse,
     type PhoneNumberCreateParams as PhoneNumberCreateParams,
     type PhoneNumberUpdateParams as PhoneNumberUpdateParams,
     type PhoneNumberListParams as PhoneNumberListParams,
