@@ -85,6 +85,17 @@ describe('resource agentEndpoint', () => {
     ).rejects.toThrow(Roark.NotFoundError);
   });
 
+  test('delete', async () => {
+    const responsePromise = client.agentEndpoint.delete('endpointId');
+    const rawResponse = await responsePromise.asResponse();
+    expect(rawResponse).toBeInstanceOf(Response);
+    const response = await responsePromise;
+    expect(response).not.toBeInstanceOf(Response);
+    const dataAndResponse = await responsePromise.withResponse();
+    expect(dataAndResponse.data).toBe(response);
+    expect(dataAndResponse.response).toBe(rawResponse);
+  });
+
   test('getByID', async () => {
     const responsePromise = client.agentEndpoint.getByID('endpointId');
     const rawResponse = await responsePromise.asResponse();
