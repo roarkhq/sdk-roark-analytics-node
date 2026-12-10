@@ -598,6 +598,7 @@ Types:
 - <code><a href="./src/resources/agent-endpoint.ts">AgentEndpointCreateResponse</a></code>
 - <code><a href="./src/resources/agent-endpoint.ts">AgentEndpointUpdateResponse</a></code>
 - <code><a href="./src/resources/agent-endpoint.ts">AgentEndpointListResponse</a></code>
+- <code><a href="./src/resources/agent-endpoint.ts">AgentEndpointDeleteResponse</a></code>
 - <code><a href="./src/resources/agent-endpoint.ts">AgentEndpointGetByIDResponse</a></code>
 
 Methods:
@@ -605,6 +606,7 @@ Methods:
 - <code title="post /v1/agent/endpoint">client.agentEndpoint.<a href="./src/resources/agent-endpoint.ts">create</a>({ ...params }) -> AgentEndpointCreateResponse</code>
 - <code title="put /v1/agent/endpoint/{endpointId}">client.agentEndpoint.<a href="./src/resources/agent-endpoint.ts">update</a>(endpointID, { ...params }) -> AgentEndpointUpdateResponse</code>
 - <code title="get /v1/agent/endpoint">client.agentEndpoint.<a href="./src/resources/agent-endpoint.ts">list</a>({ ...params }) -> AgentEndpointListResponse</code>
+- <code title="delete /v1/agent/endpoint/{endpointId}">client.agentEndpoint.<a href="./src/resources/agent-endpoint.ts">delete</a>(endpointID) -> AgentEndpointDeleteResponse</code>
 - <code title="get /v1/agent/endpoint/{endpointId}">client.agentEndpoint.<a href="./src/resources/agent-endpoint.ts">getByID</a>(endpointID) -> AgentEndpointGetByIDResponse</code>
 
 # PhoneNumber

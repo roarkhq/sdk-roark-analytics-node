@@ -7,7 +7,8 @@ import { path } from '../internal/utils/path';
 
 export class AgentEndpoint extends APIResource {
   /**
-   * Creates a new agent endpoint for the authenticated project.
+   * Creates a new agent endpoint for the authenticated project. Fails with 403 when
+   * the agent is managed in config as code: change its phone numbers in config.
    *
    * @example
    * ```ts
@@ -22,8 +23,13 @@ export class AgentEndpoint extends APIResource {
   }
 
   /**
-   * Updates an existing agent endpoint by its ID. Only environment and
-   * outboundDialType can be modified.
+   * Updates an agent endpoint by its ID: its phone number, environment and outbound
+   * dial settings. Changing the phone number replaces the endpoint, so the response
+   * carries a new id: use that id from then on. Saved simulation run plans move to
+   * the new endpoint, and past conversations stay on the old one. Fails with 400
+   * when the agent already has that number for the same direction, and with 403 when
+   * the agent is managed in config as code (any change) or the endpoint is synced
+   * from a provider integration (a new number).
    *
    * @example
    * ```ts
@@ -52,6 +58,22 @@ export class AgentEndpoint extends APIResource {
     options?: RequestOptions,
   ): APIPromise<AgentEndpointListResponse> {
     return this._client.get('/v1/agent/endpoint', { query, ...options });
+  }
+
+  /**
+   * Soft-deletes an agent endpoint by its ID. Past conversations keep it, and new
+   * ones are no longer matched to it. Fails with 409 while saved simulation run
+   * plans use the endpoint; the error names them. Remove the endpoint from those
+   * plans first. Fails with 403 when the agent is managed in config as code.
+   *
+   * @example
+   * ```ts
+   * const agentEndpoint =
+   *   await client.agentEndpoint.delete('endpointId');
+   * ```
+   */
+  delete(endpointID: string, options?: RequestOptions): APIPromise<AgentEndpointDeleteResponse> {
+    return this._client.delete(path`/v1/agent/endpoint/${endpointID}`, options);
   }
 
   /**
@@ -306,6 +328,30 @@ export namespace AgentEndpointListResponse {
   }
 }
 
+export interface AgentEndpointDeleteResponse {
+  /**
+   * The deleted agent endpoint
+   */
+  data: AgentEndpointDeleteResponse.Data;
+}
+
+export namespace AgentEndpointDeleteResponse {
+  /**
+   * The deleted agent endpoint
+   */
+  export interface Data {
+    /**
+     * Unique identifier of the deleted agent endpoint
+     */
+    id: string;
+
+    /**
+     * Always true when the agent endpoint was deleted
+     */
+    deleted: true;
+  }
+}
+
 export interface AgentEndpointGetByIDResponse {
   /**
    * Detailed agent endpoint response
@@ -429,6 +475,13 @@ export interface AgentEndpointUpdateParams {
    * Outbound dial type: NONE or HTTP_REQUEST
    */
   outboundDialType?: 'NONE' | 'HTTP_REQUEST';
+
+  /**
+   * A new phone number in E.164 format (e.g., +12345678900). Changing the number
+   * replaces the endpoint: the response has a new id, saved simulation run plans
+   * move to it, and past conversations stay on the old endpoint.
+   */
+  value?: string;
 }
 
 export interface AgentEndpointListParams {
@@ -458,6 +511,7 @@ export declare namespace AgentEndpoint {
     type AgentEndpointCreateResponse as AgentEndpointCreateResponse,
     type AgentEndpointUpdateResponse as AgentEndpointUpdateResponse,
     type AgentEndpointListResponse as AgentEndpointListResponse,
+    type AgentEndpointDeleteResponse as AgentEndpointDeleteResponse,
     type AgentEndpointGetByIDResponse as AgentEndpointGetByIDResponse,
     type AgentEndpointCreateParams as AgentEndpointCreateParams,
     type AgentEndpointUpdateParams as AgentEndpointUpdateParams,

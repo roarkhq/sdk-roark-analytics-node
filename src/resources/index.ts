@@ -64,6 +64,7 @@ export {
   type AgentEndpointCreateResponse,
   type AgentEndpointUpdateResponse,
   type AgentEndpointListResponse,
+  type AgentEndpointDeleteResponse,
   type AgentEndpointGetByIDResponse,
   type AgentEndpointCreateParams,
   type AgentEndpointUpdateParams,
