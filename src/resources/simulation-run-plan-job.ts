@@ -876,7 +876,8 @@ export namespace SimulationRunPlanJobGetByIDResponse {
   export interface Data {
     /**
      * The run’s simulations against its test cases. Differs from a plain job count
-     * only when the plan retries simulations your agent never spoke on.
+     * only when the run retried simulations: ones your agent never spoke on, or ones
+     * invalidated for an issue on Roark’s side.
      */
     attemptSummary: Data.AttemptSummary;
 
@@ -905,8 +906,8 @@ export namespace SimulationRunPlanJobGetByIDResponse {
     pendingRetries: Array<Data.PendingRetry>;
 
     /**
-     * List of simulation jobs (calls) in this run plan job, every attempt included: a
-     * simulation your agent never spoke on stays listed after a retry replaces it.
+     * List of simulation jobs (calls) in this run plan job, every attempt included: an
+     * attempt a retry replaced stays listed.
      */
     simulationJobs: Array<Data.SimulationJob>;
 
@@ -975,7 +976,8 @@ export namespace SimulationRunPlanJobGetByIDResponse {
   export namespace Data {
     /**
      * The run’s simulations against its test cases. Differs from a plain job count
-     * only when the plan retries simulations your agent never spoke on.
+     * only when the run retried simulations: ones your agent never spoke on, or ones
+     * invalidated for an issue on Roark’s side.
      */
     export interface AttemptSummary {
       /**
@@ -984,7 +986,8 @@ export namespace SimulationRunPlanJobGetByIDResponse {
       attemptCount: number;
 
       /**
-       * Simulations placed as a retry of one your agent never spoke on.
+       * Simulations placed as a retry of an earlier attempt: one your agent never spoke
+       * on, or one invalidated for an issue on Roark’s side.
        */
       retryCount: number;
 
@@ -1135,8 +1138,8 @@ export namespace SimulationRunPlanJobGetByIDResponse {
     }
 
     /**
-     * A retry of a simulation your agent never spoke on, waiting out its backoff
-     * before it dials.
+     * A retry waiting to dial: of a simulation your agent never spoke on, waiting out
+     * its backoff, or of one invalidated for an issue on Roark’s side.
      */
     export interface PendingRetry {
       /**
@@ -1170,8 +1173,8 @@ export namespace SimulationRunPlanJobGetByIDResponse {
 
       /**
        * This simulation’s place among its test case’s attempts: 1 for the first, 2 for
-       * the first retry. Above 1 only when the plan retries simulations your agent never
-       * spoke on.
+       * the first retry. Above 1 only when an earlier attempt was retried: your agent
+       * never spoke on it, or it was invalidated for an issue on Roark’s side.
        */
       attemptNumber: number;
 
@@ -1194,10 +1197,9 @@ export namespace SimulationRunPlanJobGetByIDResponse {
       flowSequence: SimulationJob.FlowSequence | null;
 
       /**
-       * Present when the run was invalidated: the call ended before a step its flow
-       * requires for a valid run, or a strict flow went off script at a step whose
-       * policy invalidates the run. It keeps its transcript and recording, but nothing
-       * scored it and it is excluded from every run total.
+       * Present when the simulation was invalidated: its result does not count. `reason`
+       * says why. It keeps its transcript and recording, but nothing scores it and it is
+       * left out of every run total.
        */
       invalidation: SimulationJob.Invalidation | null;
 
@@ -1220,8 +1222,8 @@ export namespace SimulationRunPlanJobGetByIDResponse {
         | 'COMPLETED';
 
       /**
-       * The simulation this one retries, because your agent never spoke on it. Null on a
-       * test case’s first attempt.
+       * The simulation this one retries: one your agent never spoke on, or one
+       * invalidated for an issue on Roark’s side. Null on a test case’s first attempt.
        */
       retryOfSimulationJobId: string | null;
 
@@ -1241,8 +1243,9 @@ export namespace SimulationRunPlanJobGetByIDResponse {
       simulationJobId: string;
 
       /**
-       * Job status. `RETRY_SCHEDULED` is a retry of a simulation your agent never spoke
-       * on, waiting out the plan’s `noResponseRetryBackoffSeconds` before it dials.
+       * Job status. `RETRY_SCHEDULED` is a retry waiting to dial: of a simulation your
+       * agent never spoke on (after the plan’s `noResponseRetryBackoffSeconds`), or of
+       * one invalidated for an issue on Roark’s side.
        */
       status:
         | 'PENDING'
@@ -1366,30 +1369,28 @@ export namespace SimulationRunPlanJobGetByIDResponse {
       }
 
       /**
-       * Present when the run was invalidated: the call ended before a step its flow
-       * requires for a valid run, or a strict flow went off script at a step whose
-       * policy invalidates the run. It keeps its transcript and recording, but nothing
-       * scored it and it is excluded from every run total.
+       * Present when the simulation was invalidated: its result does not count. `reason`
+       * says why. It keeps its transcript and recording, but nothing scores it and it is
+       * left out of every run total.
        */
       export interface Invalidation {
         /**
-         * When the run was invalidated.
+         * When the simulation was invalidated.
          */
         invalidatedAt: string;
 
         /**
-         * Why the result does not count. `SCRIPT_DIVERGED`: a strict flow went off script
-         * at a step whose off-script policy is HANG_UP_INVALIDATE.
+         * Why the simulation was invalidated. `SCRIPT_DIVERGED`: a strict flow went off
+         * script at a step whose off-script policy is HANG_UP_INVALIDATE.
          * `REQUIRED_STAGE_INCOMPLETE`: the call ended before it got through a stage its
-         * flow requires. `CALLER_NEVER_TOOK_OVER`: the call opened on the persona of a
-         * preceding flow, which never handed the phone to the persona under test, so none
-         * of that persona's properties were exercised. `AGENT_NEVER_SPOKE`: your agent
-         * answered and never said a word (it hung up within seconds, or the line stayed
-         * silent until the simulated caller gave up), so there was nothing to grade.
-         * `HARNESS_FAULT`: the call was inconclusive and is not counted. `ROARK_ISSUE`:
-         * something on Roark’s side (our simulated caller, its speech recognition or our
-         * platform) affected the call. Not counted against your agent. It replaces
-         * `HARNESS_FAULT`.
+         * flow requires. `AGENT_NEVER_SPOKE`: your agent answered and never said a word
+         * (it hung up within seconds, or the line stayed silent until the simulated caller
+         * gave up), so there was nothing to grade. `ROARK_ISSUE`: something on Roark’s
+         * side (our simulated caller, its speech recognition or our platform) affected the
+         * call. Not counted against your agent. Not charged on current billing plans.
+         * `CALLER_NEVER_TOOK_OVER`: the flow’s opening persona never handed the phone to
+         * the persona under test, an issue on Roark’s side. Not charged on current billing
+         * plans.
          */
         reason:
           | 'SCRIPT_DIVERGED'
@@ -1397,7 +1398,6 @@ export namespace SimulationRunPlanJobGetByIDResponse {
           | 'REQUIRED_STAGE_INCOMPLETE'
           | 'CALLER_NEVER_TOOK_OVER'
           | 'AGENT_NEVER_SPOKE'
-          | 'HARNESS_FAULT'
           | 'ROARK_ISSUE';
 
         /**
@@ -2448,7 +2448,8 @@ export namespace SimulationRunPlanJobGetResultsResponse {
   export interface Data {
     /**
      * The run’s simulations against its test cases. Differs from a plain job count
-     * only when the plan retries simulations your agent never spoke on.
+     * only when the run retried simulations: ones your agent never spoke on, or ones
+     * invalidated for an issue on Roark’s side.
      */
     attemptSummary: Data.AttemptSummary;
 
@@ -2511,7 +2512,8 @@ export namespace SimulationRunPlanJobGetResultsResponse {
   export namespace Data {
     /**
      * The run’s simulations against its test cases. Differs from a plain job count
-     * only when the plan retries simulations your agent never spoke on.
+     * only when the run retried simulations: ones your agent never spoke on, or ones
+     * invalidated for an issue on Roark’s side.
      */
     export interface AttemptSummary {
       /**
@@ -2520,7 +2522,8 @@ export namespace SimulationRunPlanJobGetResultsResponse {
       attemptCount: number;
 
       /**
-       * Simulations placed as a retry of one your agent never spoke on.
+       * Simulations placed as a retry of an earlier attempt: one your agent never spoke
+       * on, or one invalidated for an issue on Roark’s side.
        */
       retryCount: number;
 
@@ -2641,8 +2644,9 @@ export namespace SimulationRunPlanJobGetResultsResponse {
       /**
        * QUEUED, CONNECTING, IN_CALL and PROCESSING while the simulation runs. Once
        * settled: COMPLETED, TIMED_OUT (ran to the maximum duration, still graded), ERROR
-       * (failed on the agent’s side), NOT_RUN (failed on Roark’s side), CANCELLED, or
-       * INVALIDATED (ran, but does not count).
+       * (failed on the agent’s side), NOT_RUN (failed on Roark’s side before producing a
+       * result), CANCELLED, or INVALIDATED (ran, but was invalidated, so its result does
+       * not count).
        */
       status:
         | 'QUEUED'
