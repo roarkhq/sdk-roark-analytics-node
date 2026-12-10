@@ -391,9 +391,19 @@ import {
   PhoneNumberListAvailableResponse,
   PhoneNumberListParams,
   PhoneNumberListResponse,
+  PhoneNumberRefreshVerificationResponse,
   PhoneNumberUpdateParams,
   PhoneNumberUpdateResponse,
 } from './resources/phone-number';
+import {
+  PhoneNumberEndUser,
+  PhoneNumberEndUserCreateDocumentUploadParams,
+  PhoneNumberEndUserCreateDocumentUploadResponse,
+  PhoneNumberEndUserCreateParams,
+  PhoneNumberEndUserCreateResponse,
+  PhoneNumberEndUserGetParams,
+  PhoneNumberEndUserGetResponse,
+} from './resources/phone-number-end-user';
 import { Project, ProjectListResponse } from './resources/project';
 import {
   Simulation,
@@ -1314,6 +1324,7 @@ export class Roark {
   agent: API.Agent = new API.Agent(this);
   agentEndpoint: API.AgentEndpoint = new API.AgentEndpoint(this);
   phoneNumber: API.PhoneNumber = new API.PhoneNumber(this);
+  phoneNumberEndUser: API.PhoneNumberEndUser = new API.PhoneNumberEndUser(this);
   agentPrompt: API.AgentPrompt = new API.AgentPrompt(this);
   agentVersion: API.AgentVersion = new API.AgentVersion(this);
   agentDraft: API.AgentDraft = new API.AgentDraft(this);
@@ -1363,6 +1374,7 @@ Roark.CustomerFlowEdgeCase = CustomerFlowEdgeCase;
 Roark.Agent = Agent;
 Roark.AgentEndpoint = AgentEndpoint;
 Roark.PhoneNumber = PhoneNumber;
+Roark.PhoneNumberEndUser = PhoneNumberEndUser;
 Roark.AgentPrompt = AgentPrompt;
 Roark.AgentVersion = AgentVersion;
 Roark.AgentDraft = AgentDraft;
@@ -1782,11 +1794,22 @@ export declare namespace Roark {
     type PhoneNumberDeleteResponse as PhoneNumberDeleteResponse,
     type PhoneNumberGetAllowanceResponse as PhoneNumberGetAllowanceResponse,
     type PhoneNumberListAvailableResponse as PhoneNumberListAvailableResponse,
+    type PhoneNumberRefreshVerificationResponse as PhoneNumberRefreshVerificationResponse,
     type PhoneNumberCreateParams as PhoneNumberCreateParams,
     type PhoneNumberUpdateParams as PhoneNumberUpdateParams,
     type PhoneNumberListParams as PhoneNumberListParams,
     type PhoneNumberGetAllowanceParams as PhoneNumberGetAllowanceParams,
     type PhoneNumberListAvailableParams as PhoneNumberListAvailableParams,
+  };
+
+  export {
+    PhoneNumberEndUser as PhoneNumberEndUser,
+    type PhoneNumberEndUserCreateResponse as PhoneNumberEndUserCreateResponse,
+    type PhoneNumberEndUserCreateDocumentUploadResponse as PhoneNumberEndUserCreateDocumentUploadResponse,
+    type PhoneNumberEndUserGetResponse as PhoneNumberEndUserGetResponse,
+    type PhoneNumberEndUserCreateParams as PhoneNumberEndUserCreateParams,
+    type PhoneNumberEndUserCreateDocumentUploadParams as PhoneNumberEndUserCreateDocumentUploadParams,
+    type PhoneNumberEndUserGetParams as PhoneNumberEndUserGetParams,
   };
 
   export {

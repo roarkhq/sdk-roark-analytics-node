@@ -619,6 +619,7 @@ Types:
 - <code><a href="./src/resources/phone-number.ts">PhoneNumberDeleteResponse</a></code>
 - <code><a href="./src/resources/phone-number.ts">PhoneNumberGetAllowanceResponse</a></code>
 - <code><a href="./src/resources/phone-number.ts">PhoneNumberListAvailableResponse</a></code>
+- <code><a href="./src/resources/phone-number.ts">PhoneNumberRefreshVerificationResponse</a></code>
 
 Methods:
 
@@ -628,6 +629,21 @@ Methods:
 - <code title="delete /v1/phone-number/{phoneNumberId}">client.phoneNumber.<a href="./src/resources/phone-number.ts">delete</a>(phoneNumberID) -> PhoneNumberDeleteResponse</code>
 - <code title="get /v1/phone-number/allowance">client.phoneNumber.<a href="./src/resources/phone-number.ts">getAllowance</a>({ ...params }) -> PhoneNumberGetAllowanceResponse</code>
 - <code title="get /v1/phone-number/available">client.phoneNumber.<a href="./src/resources/phone-number.ts">listAvailable</a>({ ...params }) -> PhoneNumberListAvailableResponse</code>
+- <code title="post /v1/phone-number/{phoneNumberId}/refresh-verification">client.phoneNumber.<a href="./src/resources/phone-number.ts">refreshVerification</a>(phoneNumberID) -> PhoneNumberRefreshVerificationResponse</code>
+
+# PhoneNumberEndUser
+
+Types:
+
+- <code><a href="./src/resources/phone-number-end-user.ts">PhoneNumberEndUserCreateResponse</a></code>
+- <code><a href="./src/resources/phone-number-end-user.ts">PhoneNumberEndUserCreateDocumentUploadResponse</a></code>
+- <code><a href="./src/resources/phone-number-end-user.ts">PhoneNumberEndUserGetResponse</a></code>
+
+Methods:
+
+- <code title="post /v1/phone-number/end-user">client.phoneNumberEndUser.<a href="./src/resources/phone-number-end-user.ts">create</a>({ ...params }) -> PhoneNumberEndUserCreateResponse</code>
+- <code title="post /v1/phone-number/end-user/document-upload">client.phoneNumberEndUser.<a href="./src/resources/phone-number-end-user.ts">createDocumentUpload</a>({ ...params }) -> PhoneNumberEndUserCreateDocumentUploadResponse</code>
+- <code title="get /v1/phone-number/end-user">client.phoneNumberEndUser.<a href="./src/resources/phone-number-end-user.ts">get</a>({ ...params }) -> PhoneNumberEndUserGetResponse</code>
 
 # AgentPrompt
 

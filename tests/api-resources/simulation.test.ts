@@ -228,7 +228,8 @@ describe('resource simulation', () => {
         includeFlowMetrics: true,
         iterationCount: 1,
         maxConcurrentJobs: 5,
-        maxNoResponseRetries: 2,
+        maxInvalidatedRetries: 2,
+        maxNoResponseRetries: 0,
         metrics: [
           {
             conversationSource: 'SIMULATED',
