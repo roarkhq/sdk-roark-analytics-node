@@ -245,13 +245,13 @@ export class CustomerFlow extends APIResource {
  * name already in the project is matched ignoring case.
  *
  * A stage with `required: true` is a gate. A run that ends without getting PAST it
- * never reached what was being measured, so it stays in the report, labelled with
- * the stage it never completed and the one it stopped in, and is left out of the
- * run score and the success-criteria verdict: an agent that never clears the IVR
- * does not fail every check in a scenario it never started. `required` belongs to
- * the stage rather than to the step, so a read returns it on every step in that
- * stage, and a write that sets it on any one of them marks the whole stage. A flow
- * that requires no stage is scored exactly as before.
+ * never reached what was being measured, so it is invalidated: it stays in the
+ * report, labelled with the stage it never completed and the one it stopped in,
+ * and is left out of the run score and the success-criteria verdict: an agent that
+ * never clears the IVR does not fail every check in a scenario it never started.
+ * `required` belongs to the stage rather than to the step, so a read returns it on
+ * every step in that stage, and a write that sets it on any one of them marks the
+ * whole stage. A flow that requires no stage is scored exactly as before.
  *
  * A stage with `analyze: false` is not measured. Its turns are kept out of the
  * core call metrics (talk time, speech pace, turn and response timings), which is
@@ -691,7 +691,7 @@ export namespace CustomerFlowCreateResponse {
      * without moving on, or SAY `sayLine`), and `then` runs when attempts reach
      * `maxAttempts` or your agent stays silent for `waitSeconds` (HANG_UP ends the
      * call with ended reason SCRIPT_DIVERGED, HANG_UP_INVALIDATE ends it the same way
-     * and invalidates the run so it is scored by nothing and counted nowhere, MOVE_ON
+     * and invalidates the call so it is scored by nothing and counted nowhere, MOVE_ON
      * advances anyway, ADAPT hands the rest of the call to loose behaviour). Null:
      * stay silent, 3 attempts, hang up. The default for every agent step; an
      * AGENT_TURN step can carry its own.
@@ -1867,7 +1867,7 @@ export namespace CustomerFlowCreateResponse {
      * without moving on, or SAY `sayLine`), and `then` runs when attempts reach
      * `maxAttempts` or your agent stays silent for `waitSeconds` (HANG_UP ends the
      * call with ended reason SCRIPT_DIVERGED, HANG_UP_INVALIDATE ends it the same way
-     * and invalidates the run so it is scored by nothing and counted nowhere, MOVE_ON
+     * and invalidates the call so it is scored by nothing and counted nowhere, MOVE_ON
      * advances anyway, ADAPT hands the rest of the call to loose behaviour). Null:
      * stay silent, 3 attempts, hang up. The default for every agent step; an
      * AGENT_TURN step can carry its own.
@@ -4848,7 +4848,7 @@ export namespace CustomerFlowUpdateResponse {
      * without moving on, or SAY `sayLine`), and `then` runs when attempts reach
      * `maxAttempts` or your agent stays silent for `waitSeconds` (HANG_UP ends the
      * call with ended reason SCRIPT_DIVERGED, HANG_UP_INVALIDATE ends it the same way
-     * and invalidates the run so it is scored by nothing and counted nowhere, MOVE_ON
+     * and invalidates the call so it is scored by nothing and counted nowhere, MOVE_ON
      * advances anyway, ADAPT hands the rest of the call to loose behaviour). Null:
      * stay silent, 3 attempts, hang up. The default for every agent step; an
      * AGENT_TURN step can carry its own.
@@ -6024,7 +6024,7 @@ export namespace CustomerFlowUpdateResponse {
      * without moving on, or SAY `sayLine`), and `then` runs when attempts reach
      * `maxAttempts` or your agent stays silent for `waitSeconds` (HANG_UP ends the
      * call with ended reason SCRIPT_DIVERGED, HANG_UP_INVALIDATE ends it the same way
-     * and invalidates the run so it is scored by nothing and counted nowhere, MOVE_ON
+     * and invalidates the call so it is scored by nothing and counted nowhere, MOVE_ON
      * advances anyway, ADAPT hands the rest of the call to loose behaviour). Null:
      * stay silent, 3 attempts, hang up. The default for every agent step; an
      * AGENT_TURN step can carry its own.
@@ -9008,7 +9008,7 @@ export namespace CustomerFlowListResponse {
      * without moving on, or SAY `sayLine`), and `then` runs when attempts reach
      * `maxAttempts` or your agent stays silent for `waitSeconds` (HANG_UP ends the
      * call with ended reason SCRIPT_DIVERGED, HANG_UP_INVALIDATE ends it the same way
-     * and invalidates the run so it is scored by nothing and counted nowhere, MOVE_ON
+     * and invalidates the call so it is scored by nothing and counted nowhere, MOVE_ON
      * advances anyway, ADAPT hands the rest of the call to loose behaviour). Null:
      * stay silent, 3 attempts, hang up. The default for every agent step; an
      * AGENT_TURN step can carry its own.
@@ -10184,7 +10184,7 @@ export namespace CustomerFlowListResponse {
      * without moving on, or SAY `sayLine`), and `then` runs when attempts reach
      * `maxAttempts` or your agent stays silent for `waitSeconds` (HANG_UP ends the
      * call with ended reason SCRIPT_DIVERGED, HANG_UP_INVALIDATE ends it the same way
-     * and invalidates the run so it is scored by nothing and counted nowhere, MOVE_ON
+     * and invalidates the call so it is scored by nothing and counted nowhere, MOVE_ON
      * advances anyway, ADAPT hands the rest of the call to loose behaviour). Null:
      * stay silent, 3 attempts, hang up. The default for every agent step; an
      * AGENT_TURN step can carry its own.
@@ -13195,7 +13195,7 @@ export namespace CustomerFlowDuplicateResponse {
      * without moving on, or SAY `sayLine`), and `then` runs when attempts reach
      * `maxAttempts` or your agent stays silent for `waitSeconds` (HANG_UP ends the
      * call with ended reason SCRIPT_DIVERGED, HANG_UP_INVALIDATE ends it the same way
-     * and invalidates the run so it is scored by nothing and counted nowhere, MOVE_ON
+     * and invalidates the call so it is scored by nothing and counted nowhere, MOVE_ON
      * advances anyway, ADAPT hands the rest of the call to loose behaviour). Null:
      * stay silent, 3 attempts, hang up. The default for every agent step; an
      * AGENT_TURN step can carry its own.
@@ -14371,7 +14371,7 @@ export namespace CustomerFlowDuplicateResponse {
      * without moving on, or SAY `sayLine`), and `then` runs when attempts reach
      * `maxAttempts` or your agent stays silent for `waitSeconds` (HANG_UP ends the
      * call with ended reason SCRIPT_DIVERGED, HANG_UP_INVALIDATE ends it the same way
-     * and invalidates the run so it is scored by nothing and counted nowhere, MOVE_ON
+     * and invalidates the call so it is scored by nothing and counted nowhere, MOVE_ON
      * advances anyway, ADAPT hands the rest of the call to loose behaviour). Null:
      * stay silent, 3 attempts, hang up. The default for every agent step; an
      * AGENT_TURN step can carry its own.
@@ -17352,7 +17352,7 @@ export namespace CustomerFlowGetByIDResponse {
      * without moving on, or SAY `sayLine`), and `then` runs when attempts reach
      * `maxAttempts` or your agent stays silent for `waitSeconds` (HANG_UP ends the
      * call with ended reason SCRIPT_DIVERGED, HANG_UP_INVALIDATE ends it the same way
-     * and invalidates the run so it is scored by nothing and counted nowhere, MOVE_ON
+     * and invalidates the call so it is scored by nothing and counted nowhere, MOVE_ON
      * advances anyway, ADAPT hands the rest of the call to loose behaviour). Null:
      * stay silent, 3 attempts, hang up. The default for every agent step; an
      * AGENT_TURN step can carry its own.
@@ -18528,7 +18528,7 @@ export namespace CustomerFlowGetByIDResponse {
      * without moving on, or SAY `sayLine`), and `then` runs when attempts reach
      * `maxAttempts` or your agent stays silent for `waitSeconds` (HANG_UP ends the
      * call with ended reason SCRIPT_DIVERGED, HANG_UP_INVALIDATE ends it the same way
-     * and invalidates the run so it is scored by nothing and counted nowhere, MOVE_ON
+     * and invalidates the call so it is scored by nothing and counted nowhere, MOVE_ON
      * advances anyway, ADAPT hands the rest of the call to loose behaviour). Null:
      * stay silent, 3 attempts, hang up. The default for every agent step; an
      * AGENT_TURN step can carry its own.
@@ -25010,7 +25010,7 @@ export declare namespace CustomerFlowCreateParams {
      * without moving on, or SAY `sayLine`), and `then` runs when attempts reach
      * `maxAttempts` or your agent stays silent for `waitSeconds` (HANG_UP ends the
      * call with ended reason SCRIPT_DIVERGED, HANG_UP_INVALIDATE ends it the same way
-     * and invalidates the run so it is scored by nothing and counted nowhere, MOVE_ON
+     * and invalidates the call so it is scored by nothing and counted nowhere, MOVE_ON
      * advances anyway, ADAPT hands the rest of the call to loose behaviour). Null:
      * stay silent, 3 attempts, hang up. The default for every agent step; an
      * AGENT_TURN step can carry its own.
@@ -25044,7 +25044,7 @@ export declare namespace CustomerFlowCreateParams {
      * without moving on, or SAY `sayLine`), and `then` runs when attempts reach
      * `maxAttempts` or your agent stays silent for `waitSeconds` (HANG_UP ends the
      * call with ended reason SCRIPT_DIVERGED, HANG_UP_INVALIDATE ends it the same way
-     * and invalidates the run so it is scored by nothing and counted nowhere, MOVE_ON
+     * and invalidates the call so it is scored by nothing and counted nowhere, MOVE_ON
      * advances anyway, ADAPT hands the rest of the call to loose behaviour). Null:
      * stay silent, 3 attempts, hang up. The default for every agent step; an
      * AGENT_TURN step can carry its own.
@@ -25295,7 +25295,7 @@ export interface CustomerFlowUpdateParams {
    * without moving on, or SAY `sayLine`), and `then` runs when attempts reach
    * `maxAttempts` or your agent stays silent for `waitSeconds` (HANG_UP ends the
    * call with ended reason SCRIPT_DIVERGED, HANG_UP_INVALIDATE ends it the same way
-   * and invalidates the run so it is scored by nothing and counted nowhere, MOVE_ON
+   * and invalidates the call so it is scored by nothing and counted nowhere, MOVE_ON
    * advances anyway, ADAPT hands the rest of the call to loose behaviour). Null:
    * stay silent, 3 attempts, hang up. The default for every agent step; an
    * AGENT_TURN step can carry its own.
@@ -25331,7 +25331,7 @@ export namespace CustomerFlowUpdateParams {
    * without moving on, or SAY `sayLine`), and `then` runs when attempts reach
    * `maxAttempts` or your agent stays silent for `waitSeconds` (HANG_UP ends the
    * call with ended reason SCRIPT_DIVERGED, HANG_UP_INVALIDATE ends it the same way
-   * and invalidates the run so it is scored by nothing and counted nowhere, MOVE_ON
+   * and invalidates the call so it is scored by nothing and counted nowhere, MOVE_ON
    * advances anyway, ADAPT hands the rest of the call to loose behaviour). Null:
    * stay silent, 3 attempts, hang up. The default for every agent step; an
    * AGENT_TURN step can carry its own.

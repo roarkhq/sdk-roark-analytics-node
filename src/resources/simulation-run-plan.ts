@@ -278,7 +278,8 @@ export namespace SimulationRunPlanCreateResponse {
       /**
        * How many more times to run a test case when the agent under test never responds:
        * it never speaks on a call or never replies in a chat (0-10). 0 turns retries
-       * off. Failed checks and failures on Roark’s side are never retried.
+       * off. This setting retries only attempts your agent never responded on: failed
+       * checks are never retried.
        *
        * Each retry is a separate attempt, billed like any other, so a plan retrying N
        * times can place up to N + 1 calls per test case. Every silent attempt stays on
@@ -851,7 +852,8 @@ export namespace SimulationRunPlanUpdateResponse {
     /**
      * How many more times to run a test case when the agent under test never responds:
      * it never speaks on a call or never replies in a chat (0-10). 0 turns retries
-     * off. Failed checks and failures on Roark’s side are never retried.
+     * off. This setting retries only attempts your agent never responded on: failed
+     * checks are never retried.
      *
      * Each retry is a separate attempt, billed like any other, so a plan retrying N
      * times can place up to N + 1 calls per test case. Every silent attempt stays on
@@ -1388,7 +1390,8 @@ export namespace SimulationRunPlanListResponse {
     /**
      * How many more times to run a test case when the agent under test never responds:
      * it never speaks on a call or never replies in a chat (0-10). 0 turns retries
-     * off. Failed checks and failures on Roark’s side are never retried.
+     * off. This setting retries only attempts your agent never responded on: failed
+     * checks are never retried.
      *
      * Each retry is a separate attempt, billed like any other, so a plan retrying N
      * times can place up to N + 1 calls per test case. Every silent attempt stays on
@@ -1953,7 +1956,8 @@ export namespace SimulationRunPlanGetByIDResponse {
     /**
      * How many more times to run a test case when the agent under test never responds:
      * it never speaks on a call or never replies in a chat (0-10). 0 turns retries
-     * off. Failed checks and failures on Roark’s side are never retried.
+     * off. This setting retries only attempts your agent never responded on: failed
+     * checks are never retried.
      *
      * Each retry is a separate attempt, billed like any other, so a plan retrying N
      * times can place up to N + 1 calls per test case. Every silent attempt stays on
@@ -2550,7 +2554,8 @@ export declare namespace SimulationRunPlanCreateParams {
     /**
      * How many more times to run a test case when the agent under test never responds:
      * it never speaks on a call or never replies in a chat (0-10). 0 turns retries
-     * off. Failed checks and failures on Roark’s side are never retried.
+     * off. This setting retries only attempts your agent never responded on: failed
+     * checks are never retried.
      *
      * Each retry is a separate attempt, billed like any other, so a plan retrying N
      * times can place up to N + 1 calls per test case. Every silent attempt stays on
@@ -3149,7 +3154,8 @@ export declare namespace SimulationRunPlanCreateParams {
     /**
      * How many more times to run a test case when the agent under test never responds:
      * it never speaks on a call or never replies in a chat (0-10). 0 turns retries
-     * off. Failed checks and failures on Roark’s side are never retried.
+     * off. This setting retries only attempts your agent never responded on: failed
+     * checks are never retried.
      *
      * Each retry is a separate attempt, billed like any other, so a plan retrying N
      * times can place up to N + 1 calls per test case. Every silent attempt stays on
@@ -3751,7 +3757,8 @@ export interface SimulationRunPlanUpdateParams {
   /**
    * How many more times to run a test case when the agent under test never responds:
    * it never speaks on a call or never replies in a chat (0-10). 0 turns retries
-   * off. Failed checks and failures on Roark’s side are never retried.
+   * off. This setting retries only attempts your agent never responded on: failed
+   * checks are never retried.
    *
    * Each retry is a separate attempt, billed like any other, so a plan retrying N
    * times can place up to N + 1 calls per test case. Every silent attempt stays on

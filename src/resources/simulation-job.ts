@@ -59,8 +59,8 @@ export namespace SimulationJobGetByIDResponse {
 
     /**
      * This simulation’s place among its test case’s attempts: 1 for the first, 2 for
-     * the first retry. Above 1 only when the plan retries simulations your agent never
-     * spoke on.
+     * the first retry. Above 1 only when an earlier attempt was retried: your agent
+     * never spoke on it, or it was invalidated for an issue on Roark’s side.
      */
     attemptNumber: number;
 
@@ -99,10 +99,9 @@ export namespace SimulationJobGetByIDResponse {
     flowSequence: Data.FlowSequence | null;
 
     /**
-     * Present when the run was invalidated: the call ended before a step its flow
-     * requires for a valid run, or a strict flow went off script at a step whose
-     * policy invalidates the run. It keeps its transcript and recording, but nothing
-     * scored it and it is excluded from every run total.
+     * Present when the simulation was invalidated: its result does not count. `reason`
+     * says why. It keeps its transcript and recording, but nothing scores it and it is
+     * left out of every run total.
      */
     invalidation: Data.Invalidation | null;
 
@@ -120,8 +119,8 @@ export namespace SimulationJobGetByIDResponse {
     queuePosition: number | null;
 
     /**
-     * The simulation this one retries, because your agent never spoke on it. Null on a
-     * test case’s first attempt.
+     * The simulation this one retries: one your agent never spoke on, or one
+     * invalidated for an issue on Roark’s side. Null on a test case’s first attempt.
      */
     retryOfSimulationJobId: string | null;
 
@@ -143,8 +142,9 @@ export namespace SimulationJobGetByIDResponse {
     simulationJobId: string;
 
     /**
-     * Job status. `RETRY_SCHEDULED` is a retry of a simulation your agent never spoke
-     * on, waiting out the plan’s `noResponseRetryBackoffSeconds` before it dials.
+     * Job status. `RETRY_SCHEDULED` is a retry waiting to dial: of a simulation your
+     * agent never spoke on (after the plan’s `noResponseRetryBackoffSeconds`), or of
+     * one invalidated for an issue on Roark’s side.
      */
     status: string;
 
@@ -305,30 +305,28 @@ export namespace SimulationJobGetByIDResponse {
     }
 
     /**
-     * Present when the run was invalidated: the call ended before a step its flow
-     * requires for a valid run, or a strict flow went off script at a step whose
-     * policy invalidates the run. It keeps its transcript and recording, but nothing
-     * scored it and it is excluded from every run total.
+     * Present when the simulation was invalidated: its result does not count. `reason`
+     * says why. It keeps its transcript and recording, but nothing scores it and it is
+     * left out of every run total.
      */
     export interface Invalidation {
       /**
-       * When the run was invalidated.
+       * When the simulation was invalidated.
        */
       invalidatedAt: string;
 
       /**
-       * Why the result does not count. `SCRIPT_DIVERGED`: a strict flow went off script
-       * at a step whose off-script policy is HANG_UP_INVALIDATE.
+       * Why the simulation was invalidated. `SCRIPT_DIVERGED`: a strict flow went off
+       * script at a step whose off-script policy is HANG_UP_INVALIDATE.
        * `REQUIRED_STAGE_INCOMPLETE`: the call ended before it got through a stage its
-       * flow requires. `CALLER_NEVER_TOOK_OVER`: the call opened on the persona of a
-       * preceding flow, which never handed the phone to the persona under test, so none
-       * of that persona's properties were exercised. `AGENT_NEVER_SPOKE`: your agent
-       * answered and never said a word (it hung up within seconds, or the line stayed
-       * silent until the simulated caller gave up), so there was nothing to grade.
-       * `HARNESS_FAULT`: the call was inconclusive and is not counted. `ROARK_ISSUE`:
-       * something on Roark’s side (our simulated caller, its speech recognition or our
-       * platform) affected the call. Not counted against your agent. It replaces
-       * `HARNESS_FAULT`.
+       * flow requires. `AGENT_NEVER_SPOKE`: your agent answered and never said a word
+       * (it hung up within seconds, or the line stayed silent until the simulated caller
+       * gave up), so there was nothing to grade. `ROARK_ISSUE`: something on Roark’s
+       * side (our simulated caller, its speech recognition or our platform) affected the
+       * call. Not counted against your agent. Not charged on current billing plans.
+       * `CALLER_NEVER_TOOK_OVER`: the flow’s opening persona never handed the phone to
+       * the persona under test, an issue on Roark’s side. Not charged on current billing
+       * plans.
        */
       reason:
         | 'SCRIPT_DIVERGED'
@@ -336,7 +334,6 @@ export namespace SimulationJobGetByIDResponse {
         | 'REQUIRED_STAGE_INCOMPLETE'
         | 'CALLER_NEVER_TOOK_OVER'
         | 'AGENT_NEVER_SPOKE'
-        | 'HARNESS_FAULT'
         | 'ROARK_ISSUE';
 
       /**
@@ -659,8 +656,8 @@ export namespace SimulationJobLookupResponse {
 
     /**
      * This simulation’s place among its test case’s attempts: 1 for the first, 2 for
-     * the first retry. Above 1 only when the plan retries simulations your agent never
-     * spoke on.
+     * the first retry. Above 1 only when an earlier attempt was retried: your agent
+     * never spoke on it, or it was invalidated for an issue on Roark’s side.
      */
     attemptNumber: number;
 
@@ -699,10 +696,9 @@ export namespace SimulationJobLookupResponse {
     flowSequence: Data.FlowSequence | null;
 
     /**
-     * Present when the run was invalidated: the call ended before a step its flow
-     * requires for a valid run, or a strict flow went off script at a step whose
-     * policy invalidates the run. It keeps its transcript and recording, but nothing
-     * scored it and it is excluded from every run total.
+     * Present when the simulation was invalidated: its result does not count. `reason`
+     * says why. It keeps its transcript and recording, but nothing scores it and it is
+     * left out of every run total.
      */
     invalidation: Data.Invalidation | null;
 
@@ -720,8 +716,8 @@ export namespace SimulationJobLookupResponse {
     queuePosition: number | null;
 
     /**
-     * The simulation this one retries, because your agent never spoke on it. Null on a
-     * test case’s first attempt.
+     * The simulation this one retries: one your agent never spoke on, or one
+     * invalidated for an issue on Roark’s side. Null on a test case’s first attempt.
      */
     retryOfSimulationJobId: string | null;
 
@@ -743,8 +739,9 @@ export namespace SimulationJobLookupResponse {
     simulationJobId: string;
 
     /**
-     * Job status. `RETRY_SCHEDULED` is a retry of a simulation your agent never spoke
-     * on, waiting out the plan’s `noResponseRetryBackoffSeconds` before it dials.
+     * Job status. `RETRY_SCHEDULED` is a retry waiting to dial: of a simulation your
+     * agent never spoke on (after the plan’s `noResponseRetryBackoffSeconds`), or of
+     * one invalidated for an issue on Roark’s side.
      */
     status: string;
 
@@ -905,30 +902,28 @@ export namespace SimulationJobLookupResponse {
     }
 
     /**
-     * Present when the run was invalidated: the call ended before a step its flow
-     * requires for a valid run, or a strict flow went off script at a step whose
-     * policy invalidates the run. It keeps its transcript and recording, but nothing
-     * scored it and it is excluded from every run total.
+     * Present when the simulation was invalidated: its result does not count. `reason`
+     * says why. It keeps its transcript and recording, but nothing scores it and it is
+     * left out of every run total.
      */
     export interface Invalidation {
       /**
-       * When the run was invalidated.
+       * When the simulation was invalidated.
        */
       invalidatedAt: string;
 
       /**
-       * Why the result does not count. `SCRIPT_DIVERGED`: a strict flow went off script
-       * at a step whose off-script policy is HANG_UP_INVALIDATE.
+       * Why the simulation was invalidated. `SCRIPT_DIVERGED`: a strict flow went off
+       * script at a step whose off-script policy is HANG_UP_INVALIDATE.
        * `REQUIRED_STAGE_INCOMPLETE`: the call ended before it got through a stage its
-       * flow requires. `CALLER_NEVER_TOOK_OVER`: the call opened on the persona of a
-       * preceding flow, which never handed the phone to the persona under test, so none
-       * of that persona's properties were exercised. `AGENT_NEVER_SPOKE`: your agent
-       * answered and never said a word (it hung up within seconds, or the line stayed
-       * silent until the simulated caller gave up), so there was nothing to grade.
-       * `HARNESS_FAULT`: the call was inconclusive and is not counted. `ROARK_ISSUE`:
-       * something on Roark’s side (our simulated caller, its speech recognition or our
-       * platform) affected the call. Not counted against your agent. It replaces
-       * `HARNESS_FAULT`.
+       * flow requires. `AGENT_NEVER_SPOKE`: your agent answered and never said a word
+       * (it hung up within seconds, or the line stayed silent until the simulated caller
+       * gave up), so there was nothing to grade. `ROARK_ISSUE`: something on Roark’s
+       * side (our simulated caller, its speech recognition or our platform) affected the
+       * call. Not counted against your agent. Not charged on current billing plans.
+       * `CALLER_NEVER_TOOK_OVER`: the flow’s opening persona never handed the phone to
+       * the persona under test, an issue on Roark’s side. Not charged on current billing
+       * plans.
        */
       reason:
         | 'SCRIPT_DIVERGED'
@@ -936,7 +931,6 @@ export namespace SimulationJobLookupResponse {
         | 'REQUIRED_STAGE_INCOMPLETE'
         | 'CALLER_NEVER_TOOK_OVER'
         | 'AGENT_NEVER_SPOKE'
-        | 'HARNESS_FAULT'
         | 'ROARK_ISSUE';
 
       /**
