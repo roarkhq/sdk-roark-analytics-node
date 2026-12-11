@@ -680,7 +680,7 @@ export namespace SimulationGroupRunResponse {
 
         acknowledged?: Array<Document.Acknowledged>;
 
-        autopilot?: Document.Autopilot;
+        autoOptimization?: Document.AutoOptimization;
 
         questions?: Array<Document.Question>;
       }
@@ -1004,16 +1004,16 @@ export namespace SimulationGroupRunResponse {
           }
         }
 
-        export interface Autopilot {
+        export interface AutoOptimization {
           endLine: string | null;
 
           maxRounds: number;
 
-          notReproduced: Array<Autopilot.NotReproduced>;
+          notReproduced: Array<AutoOptimization.NotReproduced>;
 
-          rounds: Array<Autopilot.Round>;
+          rounds: Array<AutoOptimization.Round>;
 
-          simulationAutopilotId: string;
+          simulationAutoOptimizationId: string;
 
           spendCapUsdMicros: number;
 
@@ -1022,7 +1022,7 @@ export namespace SimulationGroupRunResponse {
           spentUsdMicros?: number;
         }
 
-        export namespace Autopilot {
+        export namespace AutoOptimization {
           export interface NotReproduced {
             affectedCallCount: number;
 
