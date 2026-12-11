@@ -257,7 +257,7 @@ export namespace SimulationRunGroupCreateResponse {
 
         acknowledged?: Array<Document.Acknowledged>;
 
-        autopilot?: Document.Autopilot;
+        autoOptimization?: Document.AutoOptimization;
 
         questions?: Array<Document.Question>;
       }
@@ -581,16 +581,16 @@ export namespace SimulationRunGroupCreateResponse {
           }
         }
 
-        export interface Autopilot {
+        export interface AutoOptimization {
           endLine: string | null;
 
           maxRounds: number;
 
-          notReproduced: Array<Autopilot.NotReproduced>;
+          notReproduced: Array<AutoOptimization.NotReproduced>;
 
-          rounds: Array<Autopilot.Round>;
+          rounds: Array<AutoOptimization.Round>;
 
-          simulationAutopilotId: string;
+          simulationAutoOptimizationId: string;
 
           spendCapUsdMicros: number;
 
@@ -599,7 +599,7 @@ export namespace SimulationRunGroupCreateResponse {
           spentUsdMicros?: number;
         }
 
-        export namespace Autopilot {
+        export namespace AutoOptimization {
           export interface NotReproduced {
             affectedCallCount: number;
 
@@ -1092,7 +1092,7 @@ export namespace SimulationRunGroupGetByIDResponse {
 
         acknowledged?: Array<Document.Acknowledged>;
 
-        autopilot?: Document.Autopilot;
+        autoOptimization?: Document.AutoOptimization;
 
         questions?: Array<Document.Question>;
       }
@@ -1416,16 +1416,16 @@ export namespace SimulationRunGroupGetByIDResponse {
           }
         }
 
-        export interface Autopilot {
+        export interface AutoOptimization {
           endLine: string | null;
 
           maxRounds: number;
 
-          notReproduced: Array<Autopilot.NotReproduced>;
+          notReproduced: Array<AutoOptimization.NotReproduced>;
 
-          rounds: Array<Autopilot.Round>;
+          rounds: Array<AutoOptimization.Round>;
 
-          simulationAutopilotId: string;
+          simulationAutoOptimizationId: string;
 
           spendCapUsdMicros: number;
 
@@ -1434,7 +1434,7 @@ export namespace SimulationRunGroupGetByIDResponse {
           spentUsdMicros?: number;
         }
 
-        export namespace Autopilot {
+        export namespace AutoOptimization {
           export interface NotReproduced {
             affectedCallCount: number;
 
@@ -1725,7 +1725,7 @@ export namespace SimulationRunGroupRegenerateReportResponse {
 
       acknowledged?: Array<Document.Acknowledged>;
 
-      autopilot?: Document.Autopilot;
+      autoOptimization?: Document.AutoOptimization;
 
       questions?: Array<Document.Question>;
     }
@@ -2049,16 +2049,16 @@ export namespace SimulationRunGroupRegenerateReportResponse {
         }
       }
 
-      export interface Autopilot {
+      export interface AutoOptimization {
         endLine: string | null;
 
         maxRounds: number;
 
-        notReproduced: Array<Autopilot.NotReproduced>;
+        notReproduced: Array<AutoOptimization.NotReproduced>;
 
-        rounds: Array<Autopilot.Round>;
+        rounds: Array<AutoOptimization.Round>;
 
-        simulationAutopilotId: string;
+        simulationAutoOptimizationId: string;
 
         spendCapUsdMicros: number;
 
@@ -2067,7 +2067,7 @@ export namespace SimulationRunGroupRegenerateReportResponse {
         spentUsdMicros?: number;
       }
 
-      export namespace Autopilot {
+      export namespace AutoOptimization {
         export interface NotReproduced {
           affectedCallCount: number;
 
