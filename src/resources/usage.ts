@@ -118,6 +118,7 @@ export namespace UsageGetResponse {
           | 'INTERNAL_STT'
           | 'PHONE_NUMBER'
           | 'AI_AGENT'
+          | 'MODEL_MIGRATION'
           | 'HOSTED_AGENT_LLM'
           | 'HOSTED_AGENT_TTS'
           | 'HOSTED_AGENT_STT'

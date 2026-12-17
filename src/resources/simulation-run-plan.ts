@@ -466,7 +466,7 @@ export namespace SimulationRunPlanCreateResponse {
        * cover.
        *
        * Attaching the same flow more than once with different overrides is how you fan
-       * it out across personas or values.
+       * it out across personas, environments or values.
        */
       export interface Flow {
         /**
@@ -480,6 +480,14 @@ export namespace SimulationRunPlanCreateResponse {
          * own persona override and values.
          */
         edgeCases?: 'ALL' | Array<Flow.UnionMember1>;
+
+        /**
+         * Runs everything this attachment resolves in that environment instead of its own:
+         * one of this project's environments or a Roark preset. Omitted or `null` runs
+         * each one in its own. Attach the same flow twice with different values to run it
+         * in both.
+         */
+        environmentOverrideId?: string | null;
 
         /**
          * Run the flow's happy path. Resolved when the run starts, so it follows the flow.
@@ -1051,7 +1059,7 @@ export namespace SimulationRunPlanUpdateResponse {
      * cover.
      *
      * Attaching the same flow more than once with different overrides is how you fan
-     * it out across personas or values.
+     * it out across personas, environments or values.
      */
     export interface Flow {
       /**
@@ -1065,6 +1073,14 @@ export namespace SimulationRunPlanUpdateResponse {
        * own persona override and values.
        */
       edgeCases?: 'ALL' | Array<Flow.UnionMember1>;
+
+      /**
+       * Runs everything this attachment resolves in that environment instead of its own:
+       * one of this project's environments or a Roark preset. Omitted or `null` runs
+       * each one in its own. Attach the same flow twice with different values to run it
+       * in both.
+       */
+      environmentOverrideId?: string | null;
 
       /**
        * Run the flow's happy path. Resolved when the run starts, so it follows the flow.
@@ -1600,7 +1616,7 @@ export namespace SimulationRunPlanListResponse {
      * cover.
      *
      * Attaching the same flow more than once with different overrides is how you fan
-     * it out across personas or values.
+     * it out across personas, environments or values.
      */
     export interface Flow {
       /**
@@ -1614,6 +1630,14 @@ export namespace SimulationRunPlanListResponse {
        * own persona override and values.
        */
       edgeCases?: 'ALL' | Array<Flow.UnionMember1>;
+
+      /**
+       * Runs everything this attachment resolves in that environment instead of its own:
+       * one of this project's environments or a Roark preset. Omitted or `null` runs
+       * each one in its own. Attach the same flow twice with different values to run it
+       * in both.
+       */
+      environmentOverrideId?: string | null;
 
       /**
        * Run the flow's happy path. Resolved when the run starts, so it follows the flow.
@@ -2177,7 +2201,7 @@ export namespace SimulationRunPlanGetByIDResponse {
      * cover.
      *
      * Attaching the same flow more than once with different overrides is how you fan
-     * it out across personas or values.
+     * it out across personas, environments or values.
      */
     export interface Flow {
       /**
@@ -2191,6 +2215,14 @@ export namespace SimulationRunPlanGetByIDResponse {
        * own persona override and values.
        */
       edgeCases?: 'ALL' | Array<Flow.UnionMember1>;
+
+      /**
+       * Runs everything this attachment resolves in that environment instead of its own:
+       * one of this project's environments or a Roark preset. Omitted or `null` runs
+       * each one in its own. Attach the same flow twice with different values to run it
+       * in both.
+       */
+      environmentOverrideId?: string | null;
 
       /**
        * Run the flow's happy path. Resolved when the run starts, so it follows the flow.
@@ -2823,7 +2855,7 @@ export declare namespace SimulationRunPlanCreateParams {
      * cover.
      *
      * Attaching the same flow more than once with different overrides is how you fan
-     * it out across personas or values.
+     * it out across personas, environments or values.
      */
     export interface Flow {
       /**
@@ -2837,6 +2869,14 @@ export declare namespace SimulationRunPlanCreateParams {
        * own persona override and values.
        */
       edgeCases?: 'ALL' | Array<Flow.UnionMember1>;
+
+      /**
+       * Runs everything this attachment resolves in that environment instead of its own:
+       * one of this project's environments or a Roark preset. Omitted or `null` runs
+       * each one in its own. Attach the same flow twice with different values to run it
+       * in both.
+       */
+      environmentOverrideId?: string | null;
 
       /**
        * Run the flow's happy path. Resolved when the run starts, so it follows the flow.
@@ -3545,7 +3585,7 @@ export declare namespace SimulationRunPlanCreateParams {
      * cover.
      *
      * Attaching the same flow more than once with different overrides is how you fan
-     * it out across personas or values.
+     * it out across personas, environments or values.
      */
     export interface Flow {
       /**
@@ -3559,6 +3599,14 @@ export declare namespace SimulationRunPlanCreateParams {
        * own persona override and values.
        */
       edgeCases?: 'ALL' | Array<Flow.UnionMember1>;
+
+      /**
+       * Runs everything this attachment resolves in that environment instead of its own:
+       * one of this project's environments or a Roark preset. Omitted or `null` runs
+       * each one in its own. Attach the same flow twice with different values to run it
+       * in both.
+       */
+      environmentOverrideId?: string | null;
 
       /**
        * Run the flow's happy path. Resolved when the run starts, so it follows the flow.
@@ -4093,7 +4141,7 @@ export namespace SimulationRunPlanUpdateParams {
    * cover.
    *
    * Attaching the same flow more than once with different overrides is how you fan
-   * it out across personas or values.
+   * it out across personas, environments or values.
    */
   export interface Flow {
     /**
@@ -4107,6 +4155,14 @@ export namespace SimulationRunPlanUpdateParams {
      * own persona override and values.
      */
     edgeCases?: 'ALL' | Array<Flow.UnionMember1>;
+
+    /**
+     * Runs everything this attachment resolves in that environment instead of its own:
+     * one of this project's environments or a Roark preset. Omitted or `null` runs
+     * each one in its own. Attach the same flow twice with different values to run it
+     * in both.
+     */
+    environmentOverrideId?: string | null;
 
     /**
      * Run the flow's happy path. Resolved when the run starts, so it follows the flow.

@@ -47,9 +47,10 @@ export namespace SimulationJobToolMockListResponse {
 
     /**
      * GENERATED = the scenario-aware model answered; FIXTURE = a pinned deterministic
-     * response.
+     * response; MISSING_FIXTURE = a fixtures-only run had no fixture for the call and
+     * the tool got an error.
      */
-    source: 'GENERATED' | 'FIXTURE';
+    source: 'GENERATED' | 'FIXTURE' | 'MISSING_FIXTURE';
 
     toolName: string;
 

@@ -496,6 +496,7 @@ Methods:
 Types:
 
 - <code><a href="./src/resources/autoimprove-job.ts">AutoimproveLogEntry</a></code>
+- <code><a href="./src/resources/autoimprove-job.ts">AutoimproveJobEffect</a></code>
 - <code><a href="./src/resources/autoimprove-job.ts">AutoimproveJobCreateResponse</a></code>
 - <code><a href="./src/resources/autoimprove-job.ts">AutoimproveJobListResponse</a></code>
 - <code><a href="./src/resources/autoimprove-job.ts">AutoimproveJobAnswerQuestionResponse</a></code>
@@ -503,6 +504,7 @@ Types:
 - <code><a href="./src/resources/autoimprove-job.ts">AutoimproveJobDismissResponse</a></code>
 - <code><a href="./src/resources/autoimprove-job.ts">AutoimproveJobGetByIDResponse</a></code>
 - <code><a href="./src/resources/autoimprove-job.ts">AutoimproveJobPromoteResponse</a></code>
+- <code><a href="./src/resources/autoimprove-job.ts">AutoimproveJobRollbackResponse</a></code>
 - <code><a href="./src/resources/autoimprove-job.ts">AutoimproveJobSendGuidanceResponse</a></code>
 
 Methods:
@@ -511,10 +513,53 @@ Methods:
 - <code title="get /v1/autoimprove/job">client.autoimproveJob.<a href="./src/resources/autoimprove-job.ts">list</a>() -> AutoimproveJobListResponse</code>
 - <code title="post /v1/autoimprove/job/{jobId}/answer">client.autoimproveJob.<a href="./src/resources/autoimprove-job.ts">answerQuestion</a>(jobID, { ...params }) -> AutoimproveJobAnswerQuestionResponse</code>
 - <code title="post /v1/autoimprove/job/{jobId}/cancel">client.autoimproveJob.<a href="./src/resources/autoimprove-job.ts">cancel</a>(jobID) -> AutoimproveJobCancelResponse</code>
-- <code title="post /v1/autoimprove/job/{jobId}/dismiss">client.autoimproveJob.<a href="./src/resources/autoimprove-job.ts">dismiss</a>(jobID) -> AutoimproveJobDismissResponse</code>
+- <code title="post /v1/autoimprove/job/{jobId}/dismiss">client.autoimproveJob.<a href="./src/resources/autoimprove-job.ts">dismiss</a>(jobID, { ...params }) -> AutoimproveJobDismissResponse</code>
 - <code title="get /v1/autoimprove/job/{jobId}">client.autoimproveJob.<a href="./src/resources/autoimprove-job.ts">getByID</a>(jobID) -> AutoimproveJobGetByIDResponse</code>
 - <code title="post /v1/autoimprove/job/{jobId}/promote">client.autoimproveJob.<a href="./src/resources/autoimprove-job.ts">promote</a>(jobID) -> AutoimproveJobPromoteResponse</code>
+- <code title="post /v1/autoimprove/job/{jobId}/rollback">client.autoimproveJob.<a href="./src/resources/autoimprove-job.ts">rollback</a>(jobID) -> AutoimproveJobRollbackResponse</code>
 - <code title="post /v1/autoimprove/job/{jobId}/guidance">client.autoimproveJob.<a href="./src/resources/autoimprove-job.ts">sendGuidance</a>(jobID, { ...params }) -> AutoimproveJobSendGuidanceResponse</code>
+
+# ModelMigration
+
+Types:
+
+- <code><a href="./src/resources/model-migration.ts">ModelMigrationCreateResponse</a></code>
+- <code><a href="./src/resources/model-migration.ts">ModelMigrationListResponse</a></code>
+- <code><a href="./src/resources/model-migration.ts">ModelMigrationCancelResponse</a></code>
+- <code><a href="./src/resources/model-migration.ts">ModelMigrationContinueRunResponse</a></code>
+- <code><a href="./src/resources/model-migration.ts">ModelMigrationEstimateResponse</a></code>
+- <code><a href="./src/resources/model-migration.ts">ModelMigrationFinishResponse</a></code>
+- <code><a href="./src/resources/model-migration.ts">ModelMigrationGetByIDResponse</a></code>
+- <code><a href="./src/resources/model-migration.ts">ModelMigrationListModelsResponse</a></code>
+- <code><a href="./src/resources/model-migration.ts">ModelMigrationUpdateSpendCapResponse</a></code>
+
+Methods:
+
+- <code title="post /v1/model-migration">client.modelMigration.<a href="./src/resources/model-migration.ts">create</a>({ ...params }) -> ModelMigrationCreateResponse</code>
+- <code title="get /v1/model-migration">client.modelMigration.<a href="./src/resources/model-migration.ts">list</a>({ ...params }) -> ModelMigrationListResponse</code>
+- <code title="post /v1/model-migration/{migrationId}/cancel">client.modelMigration.<a href="./src/resources/model-migration.ts">cancel</a>(migrationID) -> ModelMigrationCancelResponse</code>
+- <code title="post /v1/model-migration/{migrationId}/continue">client.modelMigration.<a href="./src/resources/model-migration.ts">continueRun</a>(migrationID, { ...params }) -> ModelMigrationContinueRunResponse</code>
+- <code title="post /v1/model-migration/estimate">client.modelMigration.<a href="./src/resources/model-migration.ts">estimate</a>({ ...params }) -> ModelMigrationEstimateResponse</code>
+- <code title="post /v1/model-migration/{migrationId}/finish">client.modelMigration.<a href="./src/resources/model-migration.ts">finish</a>(migrationID) -> ModelMigrationFinishResponse</code>
+- <code title="get /v1/model-migration/{migrationId}">client.modelMigration.<a href="./src/resources/model-migration.ts">getByID</a>(migrationID) -> ModelMigrationGetByIDResponse</code>
+- <code title="get /v1/model-migration/models">client.modelMigration.<a href="./src/resources/model-migration.ts">listModels</a>() -> ModelMigrationListModelsResponse</code>
+- <code title="put /v1/model-migration/{migrationId}/spend-cap">client.modelMigration.<a href="./src/resources/model-migration.ts">updateSpendCap</a>(migrationID, { ...params }) -> ModelMigrationUpdateSpendCapResponse</code>
+
+# ModelMigrationReplaySet
+
+Types:
+
+- <code><a href="./src/resources/model-migration-replay-set.ts">ModelMigrationReplaySetCreateResponse</a></code>
+- <code><a href="./src/resources/model-migration-replay-set.ts">ModelMigrationReplaySetListResponse</a></code>
+- <code><a href="./src/resources/model-migration-replay-set.ts">ModelMigrationReplaySetGetByIDResponse</a></code>
+- <code><a href="./src/resources/model-migration-replay-set.ts">ModelMigrationReplaySetSubmitResponse</a></code>
+
+Methods:
+
+- <code title="post /v1/model-migration/replay-set">client.modelMigrationReplaySet.<a href="./src/resources/model-migration-replay-set.ts">create</a>({ ...params }) -> ModelMigrationReplaySetCreateResponse</code>
+- <code title="get /v1/model-migration/replay-set">client.modelMigrationReplaySet.<a href="./src/resources/model-migration-replay-set.ts">list</a>() -> ModelMigrationReplaySetListResponse</code>
+- <code title="get /v1/model-migration/replay-set/{replaySetId}">client.modelMigrationReplaySet.<a href="./src/resources/model-migration-replay-set.ts">getByID</a>(replaySetID) -> ModelMigrationReplaySetGetByIDResponse</code>
+- <code title="post /v1/model-migration/replay-set/{replaySetId}/submit">client.modelMigrationReplaySet.<a href="./src/resources/model-migration-replay-set.ts">submit</a>(replaySetID) -> ModelMigrationReplaySetSubmitResponse</code>
 
 # CustomerFlow
 
@@ -658,6 +703,16 @@ Methods:
 - <code title="put /v1/agent/{agentId}/prompts">client.agentPrompt.<a href="./src/resources/agent-prompt.ts">update</a>(agentID, { ...params }) -> AgentPromptUpdateResponse</code>
 - <code title="get /v1/agent/{agentId}/prompts">client.agentPrompt.<a href="./src/resources/agent-prompt.ts">list</a>(agentID) -> AgentPromptListResponse</code>
 - <code title="get /v1/agent/{agentId}/prompts/{promptId}/versions">client.agentPrompt.<a href="./src/resources/agent-prompt.ts">listVersions</a>(promptID, { ...params }) -> AgentPromptListVersionsResponse</code>
+
+# AgentTimeline
+
+Types:
+
+- <code><a href="./src/resources/agent-timeline.ts">AgentTimelineGetResponse</a></code>
+
+Methods:
+
+- <code title="get /v1/agent/{agentId}/timeline">client.agentTimeline.<a href="./src/resources/agent-timeline.ts">get</a>(agentID, { ...params }) -> AgentTimelineGetResponse</code>
 
 # AgentVersion
 

@@ -849,18 +849,14 @@ export namespace LiveReportGetByIDResponse {
 
 export interface LiveReportGetDocumentResponse {
   /**
-   * One written report over one period. `document` is null until `status` is READY;
-   * every number in it comes from the analytics engine (the same reads
-   * `GET /v1/dashboard/{dashboardId}/data` makes over the same window and filters).
+   * One written report, with the metrics suggested from it.
    */
   data: LiveReportGetDocumentResponse.Data;
 }
 
 export namespace LiveReportGetDocumentResponse {
   /**
-   * One written report over one period. `document` is null until `status` is READY;
-   * every number in it comes from the analytics engine (the same reads
-   * `GET /v1/dashboard/{dashboardId}/data` makes over the same window and filters).
+   * One written report, with the metrics suggested from it.
    */
   export interface Data {
     id: string;
@@ -889,9 +885,21 @@ export namespace LiveReportGetDocumentResponse {
 
     status: 'PENDING' | 'GENERATING' | 'READY' | 'FAILED';
 
+    /**
+     * Metrics that would catch this report's themes on later calls. Suggested on daily
+     * reports only. Dismissed ones are left out.
+     */
+    suggestedMetrics: Array<Data.SuggestedMetric>;
+
+    /**
+     * True while `suggestedMetrics` are still being worked out, which goes on for a
+     * few minutes after the report is ready.
+     */
+    suggestedMetricsPending: boolean;
+
     timezone: string;
 
-    trigger: 'SCHEDULED' | 'MANUAL';
+    trigger: 'SCHEDULED' | 'MANUAL' | 'FIRST_CALLS';
   }
 
   export namespace Data {
@@ -1385,6 +1393,8 @@ export namespace LiveReportGetDocumentResponse {
 
         reviewFindingId?: string;
 
+        seenOnce?: boolean;
+
         source?: 'CHECK' | 'REVIEW';
 
         supportedByTranscript?: boolean;
@@ -1488,6 +1498,44 @@ export namespace LiveReportGetDocumentResponse {
         }
       }
     }
+
+    export interface SuggestedMetric {
+      /**
+       * What the metric measures. For CREATE_METRIC this is the rule the agent is held
+       * to: use it as the instructions of a new custom metric.
+       */
+      description: string;
+
+      /**
+       * ADD_METRIC: a metric the project already has measures this and does not score
+       * these calls. CREATE_METRIC: a yes/no metric drafted for it.
+       */
+      kind: 'ADD_METRIC' | 'CREATE_METRIC';
+
+      /**
+       * The metric to add to a metric policy. Null for a drafted metric that has not
+       * been created.
+       */
+      metricDefinitionId: string | null;
+
+      /**
+       * The metric policy it was added to once APPLIED, else null.
+       */
+      metricPolicyId: string | null;
+
+      name: string;
+
+      /**
+       * The theme it is for: the `reviewFindingId` of one of `document.themes`.
+       */
+      reviewFindingId: string;
+
+      /**
+       * PROPOSED until it is added to a metric policy, then APPLIED. Nothing is scored
+       * or billed before that.
+       */
+      status: 'PROPOSED' | 'APPLIED' | 'DISMISSED';
+    }
   }
 }
 
@@ -1537,7 +1585,7 @@ export namespace LiveReportListDocumentsResponse {
 
       timezone: string;
 
-      trigger: 'SCHEDULED' | 'MANUAL';
+      trigger: 'SCHEDULED' | 'MANUAL' | 'FIRST_CALLS';
     }
 
     export namespace Item {
@@ -2031,6 +2079,8 @@ export namespace LiveReportListDocumentsResponse {
 
           reviewFindingId?: string;
 
+          seenOnce?: boolean;
+
           source?: 'CHECK' | 'REVIEW';
 
           supportedByTranscript?: boolean;
@@ -2182,7 +2232,7 @@ export namespace LiveReportRunResponse {
 
     timezone: string;
 
-    trigger: 'SCHEDULED' | 'MANUAL';
+    trigger: 'SCHEDULED' | 'MANUAL' | 'FIRST_CALLS';
   }
 
   export namespace Data {
@@ -2675,6 +2725,8 @@ export namespace LiveReportRunResponse {
         missedByMetrics?: Array<string>;
 
         reviewFindingId?: string;
+
+        seenOnce?: boolean;
 
         source?: 'CHECK' | 'REVIEW';
 

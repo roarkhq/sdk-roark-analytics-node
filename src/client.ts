@@ -95,6 +95,7 @@ import {
   AgentPromptUpdateParams,
   AgentPromptUpdateResponse,
 } from './resources/agent-prompt';
+import { AgentTimeline, AgentTimelineGetParams, AgentTimelineGetResponse } from './resources/agent-timeline';
 import {
   AgentVersion,
   AgentVersionGetByIDParams,
@@ -117,10 +118,13 @@ import {
   AutoimproveJobCancelResponse,
   AutoimproveJobCreateParams,
   AutoimproveJobCreateResponse,
+  AutoimproveJobDismissParams,
   AutoimproveJobDismissResponse,
+  AutoimproveJobEffect,
   AutoimproveJobGetByIDResponse,
   AutoimproveJobListResponse,
   AutoimproveJobPromoteResponse,
+  AutoimproveJobRollbackResponse,
   AutoimproveJobSendGuidanceParams,
   AutoimproveJobSendGuidanceResponse,
   AutoimproveLogEntry,
@@ -380,6 +384,31 @@ import {
   MetricVariantUpdateParams,
   MetricVariantUpdateResponse,
 } from './resources/metric-variant';
+import {
+  ModelMigration,
+  ModelMigrationCancelResponse,
+  ModelMigrationContinueRunParams,
+  ModelMigrationContinueRunResponse,
+  ModelMigrationCreateParams,
+  ModelMigrationCreateResponse,
+  ModelMigrationEstimateParams,
+  ModelMigrationEstimateResponse,
+  ModelMigrationFinishResponse,
+  ModelMigrationGetByIDResponse,
+  ModelMigrationListModelsResponse,
+  ModelMigrationListParams,
+  ModelMigrationListResponse,
+  ModelMigrationUpdateSpendCapParams,
+  ModelMigrationUpdateSpendCapResponse,
+} from './resources/model-migration';
+import {
+  ModelMigrationReplaySet,
+  ModelMigrationReplaySetCreateParams,
+  ModelMigrationReplaySetCreateResponse,
+  ModelMigrationReplaySetGetByIDResponse,
+  ModelMigrationReplaySetListResponse,
+  ModelMigrationReplaySetSubmitResponse,
+} from './resources/model-migration-replay-set';
 import {
   PhoneNumber,
   PhoneNumberCreateParams,
@@ -1318,6 +1347,8 @@ export class Roark {
   simulationTemplate: API.SimulationTemplate = new API.SimulationTemplate(this);
   agentConfig: API.AgentConfig = new API.AgentConfig(this);
   autoimproveJob: API.AutoimproveJob = new API.AutoimproveJob(this);
+  modelMigration: API.ModelMigration = new API.ModelMigration(this);
+  modelMigrationReplaySet: API.ModelMigrationReplaySet = new API.ModelMigrationReplaySet(this);
   customerFlow: API.CustomerFlow = new API.CustomerFlow(this);
   customerFlowFolder: API.CustomerFlowFolder = new API.CustomerFlowFolder(this);
   customerFlowEdgeCase: API.CustomerFlowEdgeCase = new API.CustomerFlowEdgeCase(this);
@@ -1326,6 +1357,7 @@ export class Roark {
   phoneNumber: API.PhoneNumber = new API.PhoneNumber(this);
   phoneNumberEndUser: API.PhoneNumberEndUser = new API.PhoneNumberEndUser(this);
   agentPrompt: API.AgentPrompt = new API.AgentPrompt(this);
+  agentTimeline: API.AgentTimeline = new API.AgentTimeline(this);
   agentVersion: API.AgentVersion = new API.AgentVersion(this);
   agentDraft: API.AgentDraft = new API.AgentDraft(this);
   agentConversation: API.AgentConversation = new API.AgentConversation(this);
@@ -1368,6 +1400,8 @@ Roark.SimulationEnvironment = SimulationEnvironment;
 Roark.SimulationTemplate = SimulationTemplate;
 Roark.AgentConfig = AgentConfig;
 Roark.AutoimproveJob = AutoimproveJob;
+Roark.ModelMigration = ModelMigration;
+Roark.ModelMigrationReplaySet = ModelMigrationReplaySet;
 Roark.CustomerFlow = CustomerFlow;
 Roark.CustomerFlowFolder = CustomerFlowFolder;
 Roark.CustomerFlowEdgeCase = CustomerFlowEdgeCase;
@@ -1376,6 +1410,7 @@ Roark.AgentEndpoint = AgentEndpoint;
 Roark.PhoneNumber = PhoneNumber;
 Roark.PhoneNumberEndUser = PhoneNumberEndUser;
 Roark.AgentPrompt = AgentPrompt;
+Roark.AgentTimeline = AgentTimeline;
 Roark.AgentVersion = AgentVersion;
 Roark.AgentDraft = AgentDraft;
 Roark.AgentConversation = AgentConversation;
@@ -1707,6 +1742,7 @@ export declare namespace Roark {
   export {
     AutoimproveJob as AutoimproveJob,
     type AutoimproveLogEntry as AutoimproveLogEntry,
+    type AutoimproveJobEffect as AutoimproveJobEffect,
     type AutoimproveJobCreateResponse as AutoimproveJobCreateResponse,
     type AutoimproveJobListResponse as AutoimproveJobListResponse,
     type AutoimproveJobAnswerQuestionResponse as AutoimproveJobAnswerQuestionResponse,
@@ -1714,10 +1750,39 @@ export declare namespace Roark {
     type AutoimproveJobDismissResponse as AutoimproveJobDismissResponse,
     type AutoimproveJobGetByIDResponse as AutoimproveJobGetByIDResponse,
     type AutoimproveJobPromoteResponse as AutoimproveJobPromoteResponse,
+    type AutoimproveJobRollbackResponse as AutoimproveJobRollbackResponse,
     type AutoimproveJobSendGuidanceResponse as AutoimproveJobSendGuidanceResponse,
     type AutoimproveJobCreateParams as AutoimproveJobCreateParams,
     type AutoimproveJobAnswerQuestionParams as AutoimproveJobAnswerQuestionParams,
+    type AutoimproveJobDismissParams as AutoimproveJobDismissParams,
     type AutoimproveJobSendGuidanceParams as AutoimproveJobSendGuidanceParams,
+  };
+
+  export {
+    ModelMigration as ModelMigration,
+    type ModelMigrationCreateResponse as ModelMigrationCreateResponse,
+    type ModelMigrationListResponse as ModelMigrationListResponse,
+    type ModelMigrationCancelResponse as ModelMigrationCancelResponse,
+    type ModelMigrationContinueRunResponse as ModelMigrationContinueRunResponse,
+    type ModelMigrationEstimateResponse as ModelMigrationEstimateResponse,
+    type ModelMigrationFinishResponse as ModelMigrationFinishResponse,
+    type ModelMigrationGetByIDResponse as ModelMigrationGetByIDResponse,
+    type ModelMigrationListModelsResponse as ModelMigrationListModelsResponse,
+    type ModelMigrationUpdateSpendCapResponse as ModelMigrationUpdateSpendCapResponse,
+    type ModelMigrationCreateParams as ModelMigrationCreateParams,
+    type ModelMigrationListParams as ModelMigrationListParams,
+    type ModelMigrationContinueRunParams as ModelMigrationContinueRunParams,
+    type ModelMigrationEstimateParams as ModelMigrationEstimateParams,
+    type ModelMigrationUpdateSpendCapParams as ModelMigrationUpdateSpendCapParams,
+  };
+
+  export {
+    ModelMigrationReplaySet as ModelMigrationReplaySet,
+    type ModelMigrationReplaySetCreateResponse as ModelMigrationReplaySetCreateResponse,
+    type ModelMigrationReplaySetListResponse as ModelMigrationReplaySetListResponse,
+    type ModelMigrationReplaySetGetByIDResponse as ModelMigrationReplaySetGetByIDResponse,
+    type ModelMigrationReplaySetSubmitResponse as ModelMigrationReplaySetSubmitResponse,
+    type ModelMigrationReplaySetCreateParams as ModelMigrationReplaySetCreateParams,
   };
 
   export {
@@ -1819,6 +1884,12 @@ export declare namespace Roark {
     type AgentPromptListVersionsResponse as AgentPromptListVersionsResponse,
     type AgentPromptUpdateParams as AgentPromptUpdateParams,
     type AgentPromptListVersionsParams as AgentPromptListVersionsParams,
+  };
+
+  export {
+    AgentTimeline as AgentTimeline,
+    type AgentTimelineGetResponse as AgentTimelineGetResponse,
+    type AgentTimelineGetParams as AgentTimelineGetParams,
   };
 
   export {

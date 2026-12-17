@@ -788,6 +788,8 @@ export namespace Bundle {
     export interface Flow {
       edgeCases?: Array<string>;
 
+      environmentOverride?: string;
+
       flow?: string;
 
       happyPath?: boolean;
@@ -1825,6 +1827,8 @@ export namespace Bundle {
 
     displayName?: string;
 
+    issueSensitivity?: 'LOW' | 'NORMAL' | 'HIGH';
+
     members?: Array<ProjectConfig.Member>;
 
     resources?: Array<
@@ -2574,6 +2578,8 @@ export namespace Bundle {
 
       export interface Flow {
         edgeCases?: Array<string>;
+
+        environmentOverride?: string;
 
         flow?: string;
 
@@ -4535,6 +4541,8 @@ export namespace ConfigApplyParams {
     export interface Flow {
       edgeCases?: Array<string>;
 
+      environmentOverride?: string;
+
       flow?: string;
 
       happyPath?: boolean;
@@ -5572,6 +5580,8 @@ export namespace ConfigApplyParams {
 
     displayName?: string;
 
+    issueSensitivity?: 'LOW' | 'NORMAL' | 'HIGH';
+
     members?: Array<ProjectConfig.Member>;
 
     resources?: Array<
@@ -6321,6 +6331,8 @@ export namespace ConfigApplyParams {
 
       export interface Flow {
         edgeCases?: Array<string>;
+
+        environmentOverride?: string;
 
         flow?: string;
 
@@ -8091,6 +8103,8 @@ export namespace ConfigDiffParams {
     export interface Flow {
       edgeCases?: Array<string>;
 
+      environmentOverride?: string;
+
       flow?: string;
 
       happyPath?: boolean;
@@ -9128,6 +9142,8 @@ export namespace ConfigDiffParams {
 
     displayName?: string;
 
+    issueSensitivity?: 'LOW' | 'NORMAL' | 'HIGH';
+
     members?: Array<ProjectConfig.Member>;
 
     resources?: Array<
@@ -9877,6 +9893,8 @@ export namespace ConfigDiffParams {
 
       export interface Flow {
         edgeCases?: Array<string>;
+
+        environmentOverride?: string;
 
         flow?: string;
 
