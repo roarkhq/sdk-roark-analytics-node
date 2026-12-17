@@ -148,7 +148,8 @@ export namespace ModelMigrationReplaySetCreateResponse {
 
       /**
        * For a zip: its files by what became of them. READ, NO_REQUESTS, NOT_READ (only
-       * .json, .jsonl and .ndjson are read), NOT_JSON, TOO_LARGE, OVER_LIMIT,
+       * .json, .jsonl and .ndjson are read; in a call-trace package, only its manifest,
+       * the documents it names and its traces), NOT_JSON, TOO_LARGE, OVER_LIMIT,
        * UNSAFE_NAME, ENCRYPTED, UNSUPPORTED_COMPRESSION, NESTED_ZIP, DAMAGED. Empty for
        * anything else.
        */
@@ -209,9 +210,22 @@ export namespace ModelMigrationReplaySetCreateResponse {
       requestCount: number | null;
 
       /**
+       * The shapes the records were written in, each converted to recorded requests:
+       * RECORDED_REQUESTS (Roark's own), BATCH_FILES (batch API input lines with their
+       * answers from the output lines that share a custom_id), REQUEST_RESPONSE_PAIRS
+       * (logged requests with their answers), CALL_TRACE_PACKAGE (call traces whose
+       * system prompts and tools are in documents named by a manifest). Empty until
+       * checked.
+       */
+      shapes: Array<'RECORDED_REQUESTS' | 'BATCH_FILES' | 'REQUEST_RESPONSE_PAIRS' | 'CALL_TRACE_PACKAGE'>;
+
+      /**
        * Records that were not read as requests, by reason: NOT_UTF_8, TOO_LONG,
-       * NOT_JSON, NOT_A_REQUEST (`issues` says how), DUPLICATE_REQUEST_ID. A record is a
-       * line, or an item of a JSON array. Skipped records never refuse a set by
+       * NOT_JSON, NOT_A_REQUEST (`issues` says how), DUPLICATE_REQUEST_ID, WARM_UP (made
+       * only to warm the provider's cache), INPUT_NOT_RECORDED (the export has the
+       * answer but not what was sent), PROMPT_NOT_IN_PACKAGE (a call trace names a
+       * system prompt its package does not document). A record is a line, an item of a
+       * JSON array, or a request of a call trace. Skipped records never refuse a set by
        * themselves.
        */
       skipped: Array<ReplaySet.Skipped>;
@@ -325,7 +339,15 @@ export namespace ModelMigrationReplaySetCreateResponse {
       }
 
       export interface Skipped {
-        reason: 'NOT_UTF_8' | 'TOO_LONG' | 'NOT_JSON' | 'NOT_A_REQUEST' | 'DUPLICATE_REQUEST_ID';
+        reason:
+          | 'NOT_UTF_8'
+          | 'TOO_LONG'
+          | 'NOT_JSON'
+          | 'NOT_A_REQUEST'
+          | 'DUPLICATE_REQUEST_ID'
+          | 'WARM_UP'
+          | 'INPUT_NOT_RECORDED'
+          | 'PROMPT_NOT_IN_PACKAGE';
 
         recordCount: number;
       }
@@ -455,7 +477,8 @@ export namespace ModelMigrationReplaySetListResponse {
 
     /**
      * For a zip: its files by what became of them. READ, NO_REQUESTS, NOT_READ (only
-     * .json, .jsonl and .ndjson are read), NOT_JSON, TOO_LARGE, OVER_LIMIT,
+     * .json, .jsonl and .ndjson are read; in a call-trace package, only its manifest,
+     * the documents it names and its traces), NOT_JSON, TOO_LARGE, OVER_LIMIT,
      * UNSAFE_NAME, ENCRYPTED, UNSUPPORTED_COMPRESSION, NESTED_ZIP, DAMAGED. Empty for
      * anything else.
      */
@@ -516,9 +539,22 @@ export namespace ModelMigrationReplaySetListResponse {
     requestCount: number | null;
 
     /**
+     * The shapes the records were written in, each converted to recorded requests:
+     * RECORDED_REQUESTS (Roark's own), BATCH_FILES (batch API input lines with their
+     * answers from the output lines that share a custom_id), REQUEST_RESPONSE_PAIRS
+     * (logged requests with their answers), CALL_TRACE_PACKAGE (call traces whose
+     * system prompts and tools are in documents named by a manifest). Empty until
+     * checked.
+     */
+    shapes: Array<'RECORDED_REQUESTS' | 'BATCH_FILES' | 'REQUEST_RESPONSE_PAIRS' | 'CALL_TRACE_PACKAGE'>;
+
+    /**
      * Records that were not read as requests, by reason: NOT_UTF_8, TOO_LONG,
-     * NOT_JSON, NOT_A_REQUEST (`issues` says how), DUPLICATE_REQUEST_ID. A record is a
-     * line, or an item of a JSON array. Skipped records never refuse a set by
+     * NOT_JSON, NOT_A_REQUEST (`issues` says how), DUPLICATE_REQUEST_ID, WARM_UP (made
+     * only to warm the provider's cache), INPUT_NOT_RECORDED (the export has the
+     * answer but not what was sent), PROMPT_NOT_IN_PACKAGE (a call trace names a
+     * system prompt its package does not document). A record is a line, an item of a
+     * JSON array, or a request of a call trace. Skipped records never refuse a set by
      * themselves.
      */
     skipped: Array<Data.Skipped>;
@@ -632,7 +668,15 @@ export namespace ModelMigrationReplaySetListResponse {
     }
 
     export interface Skipped {
-      reason: 'NOT_UTF_8' | 'TOO_LONG' | 'NOT_JSON' | 'NOT_A_REQUEST' | 'DUPLICATE_REQUEST_ID';
+      reason:
+        | 'NOT_UTF_8'
+        | 'TOO_LONG'
+        | 'NOT_JSON'
+        | 'NOT_A_REQUEST'
+        | 'DUPLICATE_REQUEST_ID'
+        | 'WARM_UP'
+        | 'INPUT_NOT_RECORDED'
+        | 'PROMPT_NOT_IN_PACKAGE';
 
       recordCount: number;
     }
@@ -725,7 +769,8 @@ export namespace ModelMigrationReplaySetGetByIDResponse {
 
     /**
      * For a zip: its files by what became of them. READ, NO_REQUESTS, NOT_READ (only
-     * .json, .jsonl and .ndjson are read), NOT_JSON, TOO_LARGE, OVER_LIMIT,
+     * .json, .jsonl and .ndjson are read; in a call-trace package, only its manifest,
+     * the documents it names and its traces), NOT_JSON, TOO_LARGE, OVER_LIMIT,
      * UNSAFE_NAME, ENCRYPTED, UNSUPPORTED_COMPRESSION, NESTED_ZIP, DAMAGED. Empty for
      * anything else.
      */
@@ -786,9 +831,22 @@ export namespace ModelMigrationReplaySetGetByIDResponse {
     requestCount: number | null;
 
     /**
+     * The shapes the records were written in, each converted to recorded requests:
+     * RECORDED_REQUESTS (Roark's own), BATCH_FILES (batch API input lines with their
+     * answers from the output lines that share a custom_id), REQUEST_RESPONSE_PAIRS
+     * (logged requests with their answers), CALL_TRACE_PACKAGE (call traces whose
+     * system prompts and tools are in documents named by a manifest). Empty until
+     * checked.
+     */
+    shapes: Array<'RECORDED_REQUESTS' | 'BATCH_FILES' | 'REQUEST_RESPONSE_PAIRS' | 'CALL_TRACE_PACKAGE'>;
+
+    /**
      * Records that were not read as requests, by reason: NOT_UTF_8, TOO_LONG,
-     * NOT_JSON, NOT_A_REQUEST (`issues` says how), DUPLICATE_REQUEST_ID. A record is a
-     * line, or an item of a JSON array. Skipped records never refuse a set by
+     * NOT_JSON, NOT_A_REQUEST (`issues` says how), DUPLICATE_REQUEST_ID, WARM_UP (made
+     * only to warm the provider's cache), INPUT_NOT_RECORDED (the export has the
+     * answer but not what was sent), PROMPT_NOT_IN_PACKAGE (a call trace names a
+     * system prompt its package does not document). A record is a line, an item of a
+     * JSON array, or a request of a call trace. Skipped records never refuse a set by
      * themselves.
      */
     skipped: Array<Data.Skipped>;
@@ -902,7 +960,15 @@ export namespace ModelMigrationReplaySetGetByIDResponse {
     }
 
     export interface Skipped {
-      reason: 'NOT_UTF_8' | 'TOO_LONG' | 'NOT_JSON' | 'NOT_A_REQUEST' | 'DUPLICATE_REQUEST_ID';
+      reason:
+        | 'NOT_UTF_8'
+        | 'TOO_LONG'
+        | 'NOT_JSON'
+        | 'NOT_A_REQUEST'
+        | 'DUPLICATE_REQUEST_ID'
+        | 'WARM_UP'
+        | 'INPUT_NOT_RECORDED'
+        | 'PROMPT_NOT_IN_PACKAGE';
 
       recordCount: number;
     }
@@ -995,7 +1061,8 @@ export namespace ModelMigrationReplaySetSubmitResponse {
 
     /**
      * For a zip: its files by what became of them. READ, NO_REQUESTS, NOT_READ (only
-     * .json, .jsonl and .ndjson are read), NOT_JSON, TOO_LARGE, OVER_LIMIT,
+     * .json, .jsonl and .ndjson are read; in a call-trace package, only its manifest,
+     * the documents it names and its traces), NOT_JSON, TOO_LARGE, OVER_LIMIT,
      * UNSAFE_NAME, ENCRYPTED, UNSUPPORTED_COMPRESSION, NESTED_ZIP, DAMAGED. Empty for
      * anything else.
      */
@@ -1056,9 +1123,22 @@ export namespace ModelMigrationReplaySetSubmitResponse {
     requestCount: number | null;
 
     /**
+     * The shapes the records were written in, each converted to recorded requests:
+     * RECORDED_REQUESTS (Roark's own), BATCH_FILES (batch API input lines with their
+     * answers from the output lines that share a custom_id), REQUEST_RESPONSE_PAIRS
+     * (logged requests with their answers), CALL_TRACE_PACKAGE (call traces whose
+     * system prompts and tools are in documents named by a manifest). Empty until
+     * checked.
+     */
+    shapes: Array<'RECORDED_REQUESTS' | 'BATCH_FILES' | 'REQUEST_RESPONSE_PAIRS' | 'CALL_TRACE_PACKAGE'>;
+
+    /**
      * Records that were not read as requests, by reason: NOT_UTF_8, TOO_LONG,
-     * NOT_JSON, NOT_A_REQUEST (`issues` says how), DUPLICATE_REQUEST_ID. A record is a
-     * line, or an item of a JSON array. Skipped records never refuse a set by
+     * NOT_JSON, NOT_A_REQUEST (`issues` says how), DUPLICATE_REQUEST_ID, WARM_UP (made
+     * only to warm the provider's cache), INPUT_NOT_RECORDED (the export has the
+     * answer but not what was sent), PROMPT_NOT_IN_PACKAGE (a call trace names a
+     * system prompt its package does not document). A record is a line, an item of a
+     * JSON array, or a request of a call trace. Skipped records never refuse a set by
      * themselves.
      */
     skipped: Array<Data.Skipped>;
@@ -1172,7 +1252,15 @@ export namespace ModelMigrationReplaySetSubmitResponse {
     }
 
     export interface Skipped {
-      reason: 'NOT_UTF_8' | 'TOO_LONG' | 'NOT_JSON' | 'NOT_A_REQUEST' | 'DUPLICATE_REQUEST_ID';
+      reason:
+        | 'NOT_UTF_8'
+        | 'TOO_LONG'
+        | 'NOT_JSON'
+        | 'NOT_A_REQUEST'
+        | 'DUPLICATE_REQUEST_ID'
+        | 'WARM_UP'
+        | 'INPUT_NOT_RECORDED'
+        | 'PROMPT_NOT_IN_PACKAGE';
 
       recordCount: number;
     }
