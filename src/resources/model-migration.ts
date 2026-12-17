@@ -275,6 +275,12 @@ export namespace ModelMigrationCreateResponse {
      */
     headline: string | null;
 
+    /**
+     * Whether simulation held a setting back for breaking a safety expectation. False
+     * while there is no result, and for a result stored before this was kept.
+     */
+    heldBackOnSafety: boolean;
+
     name: string;
 
     /**
@@ -739,8 +745,11 @@ export namespace ModelMigrationCreateResponse {
        * showed. For a run started with simulation on, they count its simulated
        * conversations from their typical cost to their budget, both kept in
        * `simulation`; that is null for a run started with simulation off, or whose
-       * prompts are known at the start not to simulate. A run that has it can still find
-       * its prompts cannot be simulated, and then spends none of it.
+       * prompts are known at the start not to simulate. Of that budget,
+       * `simulation.gradingBudgetUsdMicros` is grading's share: writing and playing the
+       * conversations leave it for grading, so a run that reaches the budget still
+       * grades what it played. A run that has it can still find its prompts cannot be
+       * simulated, and then spends none of it.
        */
       estimateAtStart: Run.EstimateAtStart | null;
 
@@ -871,8 +880,11 @@ export namespace ModelMigrationCreateResponse {
        * showed. For a run started with simulation on, they count its simulated
        * conversations from their typical cost to their budget, both kept in
        * `simulation`; that is null for a run started with simulation off, or whose
-       * prompts are known at the start not to simulate. A run that has it can still find
-       * its prompts cannot be simulated, and then spends none of it.
+       * prompts are known at the start not to simulate. Of that budget,
+       * `simulation.gradingBudgetUsdMicros` is grading's share: writing and playing the
+       * conversations leave it for grading, so a run that reaches the budget still
+       * grades what it played. A run that has it can still find its prompts cannot be
+       * simulated, and then spends none of it.
        */
       export interface EstimateAtStart {
         chargeBps: number | null;
@@ -895,6 +907,8 @@ export namespace ModelMigrationCreateResponse {
           budgetUsdMicros: number;
 
           typicalUsdMicros: number;
+
+          gradingBudgetUsdMicros?: number;
         }
       }
 
@@ -1161,6 +1175,12 @@ export namespace ModelMigrationListResponse {
      */
     headline: string | null;
 
+    /**
+     * Whether simulation held a setting back for breaking a safety expectation. False
+     * while there is no result, and for a result stored before this was kept.
+     */
+    heldBackOnSafety: boolean;
+
     name: string;
 
     /**
@@ -1285,6 +1305,12 @@ export namespace ModelMigrationCancelResponse {
      * The verdict in one sentence. Null while there is no result.
      */
     headline: string | null;
+
+    /**
+     * Whether simulation held a setting back for breaking a safety expectation. False
+     * while there is no result, and for a result stored before this was kept.
+     */
+    heldBackOnSafety: boolean;
 
     name: string;
 
@@ -1750,8 +1776,11 @@ export namespace ModelMigrationCancelResponse {
        * showed. For a run started with simulation on, they count its simulated
        * conversations from their typical cost to their budget, both kept in
        * `simulation`; that is null for a run started with simulation off, or whose
-       * prompts are known at the start not to simulate. A run that has it can still find
-       * its prompts cannot be simulated, and then spends none of it.
+       * prompts are known at the start not to simulate. Of that budget,
+       * `simulation.gradingBudgetUsdMicros` is grading's share: writing and playing the
+       * conversations leave it for grading, so a run that reaches the budget still
+       * grades what it played. A run that has it can still find its prompts cannot be
+       * simulated, and then spends none of it.
        */
       estimateAtStart: Run.EstimateAtStart | null;
 
@@ -1882,8 +1911,11 @@ export namespace ModelMigrationCancelResponse {
        * showed. For a run started with simulation on, they count its simulated
        * conversations from their typical cost to their budget, both kept in
        * `simulation`; that is null for a run started with simulation off, or whose
-       * prompts are known at the start not to simulate. A run that has it can still find
-       * its prompts cannot be simulated, and then spends none of it.
+       * prompts are known at the start not to simulate. Of that budget,
+       * `simulation.gradingBudgetUsdMicros` is grading's share: writing and playing the
+       * conversations leave it for grading, so a run that reaches the budget still
+       * grades what it played. A run that has it can still find its prompts cannot be
+       * simulated, and then spends none of it.
        */
       export interface EstimateAtStart {
         chargeBps: number | null;
@@ -1906,6 +1938,8 @@ export namespace ModelMigrationCancelResponse {
           budgetUsdMicros: number;
 
           typicalUsdMicros: number;
+
+          gradingBudgetUsdMicros?: number;
         }
       }
 
@@ -2170,6 +2204,12 @@ export namespace ModelMigrationContinueRunResponse {
      */
     headline: string | null;
 
+    /**
+     * Whether simulation held a setting back for breaking a safety expectation. False
+     * while there is no result, and for a result stored before this was kept.
+     */
+    heldBackOnSafety: boolean;
+
     name: string;
 
     /**
@@ -2634,8 +2674,11 @@ export namespace ModelMigrationContinueRunResponse {
        * showed. For a run started with simulation on, they count its simulated
        * conversations from their typical cost to their budget, both kept in
        * `simulation`; that is null for a run started with simulation off, or whose
-       * prompts are known at the start not to simulate. A run that has it can still find
-       * its prompts cannot be simulated, and then spends none of it.
+       * prompts are known at the start not to simulate. Of that budget,
+       * `simulation.gradingBudgetUsdMicros` is grading's share: writing and playing the
+       * conversations leave it for grading, so a run that reaches the budget still
+       * grades what it played. A run that has it can still find its prompts cannot be
+       * simulated, and then spends none of it.
        */
       estimateAtStart: Run.EstimateAtStart | null;
 
@@ -2766,8 +2809,11 @@ export namespace ModelMigrationContinueRunResponse {
        * showed. For a run started with simulation on, they count its simulated
        * conversations from their typical cost to their budget, both kept in
        * `simulation`; that is null for a run started with simulation off, or whose
-       * prompts are known at the start not to simulate. A run that has it can still find
-       * its prompts cannot be simulated, and then spends none of it.
+       * prompts are known at the start not to simulate. Of that budget,
+       * `simulation.gradingBudgetUsdMicros` is grading's share: writing and playing the
+       * conversations leave it for grading, so a run that reaches the budget still
+       * grades what it played. A run that has it can still find its prompts cannot be
+       * simulated, and then spends none of it.
        */
       export interface EstimateAtStart {
         chargeBps: number | null;
@@ -2790,6 +2836,8 @@ export namespace ModelMigrationContinueRunResponse {
           budgetUsdMicros: number;
 
           typicalUsdMicros: number;
+
+          gradingBudgetUsdMicros?: number;
         }
       }
 
@@ -3102,10 +3150,11 @@ export namespace ModelMigrationEstimateResponse {
      * written from the recorded conversations of each compared prompt, each one kept
      * after its dry run played three times on the model in use and on every setting,
      * and graded. Priced as a typical run makes them. Their budget is twice the
-     * typical cost, fixed at the start: once they have spent it, or what the cap
-     * leaves, they stop and the run goes on to its result without them. Null for a
-     * project whose runs do not simulate, or when nothing of the set can be simulated
-     * or priced.
+     * typical cost, fixed at the start, with grading's share kept for grading: once it
+     * is spent, or what the cap leaves, they stop, the conversations played are still
+     * graded, and the result reads each part with enough graded conversations. Null
+     * for a project whose runs do not simulate, or when nothing of the set can be
+     * simulated or priced.
      */
     simulation: Data.Simulation | null;
 
@@ -3299,10 +3348,11 @@ export namespace ModelMigrationEstimateResponse {
      * written from the recorded conversations of each compared prompt, each one kept
      * after its dry run played three times on the model in use and on every setting,
      * and graded. Priced as a typical run makes them. Their budget is twice the
-     * typical cost, fixed at the start: once they have spent it, or what the cap
-     * leaves, they stop and the run goes on to its result without them. Null for a
-     * project whose runs do not simulate, or when nothing of the set can be simulated
-     * or priced.
+     * typical cost, fixed at the start, with grading's share kept for grading: once it
+     * is spent, or what the cap leaves, they stop, the conversations played are still
+     * graded, and the result reads each part with enough graded conversations. Null
+     * for a project whose runs do not simulate, or when nothing of the set can be
+     * simulated or priced.
      */
     export interface Simulation {
       /**
@@ -3446,6 +3496,12 @@ export namespace ModelMigrationFinishResponse {
      * The verdict in one sentence. Null while there is no result.
      */
     headline: string | null;
+
+    /**
+     * Whether simulation held a setting back for breaking a safety expectation. False
+     * while there is no result, and for a result stored before this was kept.
+     */
+    heldBackOnSafety: boolean;
 
     name: string;
 
@@ -3911,8 +3967,11 @@ export namespace ModelMigrationFinishResponse {
        * showed. For a run started with simulation on, they count its simulated
        * conversations from their typical cost to their budget, both kept in
        * `simulation`; that is null for a run started with simulation off, or whose
-       * prompts are known at the start not to simulate. A run that has it can still find
-       * its prompts cannot be simulated, and then spends none of it.
+       * prompts are known at the start not to simulate. Of that budget,
+       * `simulation.gradingBudgetUsdMicros` is grading's share: writing and playing the
+       * conversations leave it for grading, so a run that reaches the budget still
+       * grades what it played. A run that has it can still find its prompts cannot be
+       * simulated, and then spends none of it.
        */
       estimateAtStart: Run.EstimateAtStart | null;
 
@@ -4043,8 +4102,11 @@ export namespace ModelMigrationFinishResponse {
        * showed. For a run started with simulation on, they count its simulated
        * conversations from their typical cost to their budget, both kept in
        * `simulation`; that is null for a run started with simulation off, or whose
-       * prompts are known at the start not to simulate. A run that has it can still find
-       * its prompts cannot be simulated, and then spends none of it.
+       * prompts are known at the start not to simulate. Of that budget,
+       * `simulation.gradingBudgetUsdMicros` is grading's share: writing and playing the
+       * conversations leave it for grading, so a run that reaches the budget still
+       * grades what it played. A run that has it can still find its prompts cannot be
+       * simulated, and then spends none of it.
        */
       export interface EstimateAtStart {
         chargeBps: number | null;
@@ -4067,6 +4129,8 @@ export namespace ModelMigrationFinishResponse {
           budgetUsdMicros: number;
 
           typicalUsdMicros: number;
+
+          gradingBudgetUsdMicros?: number;
         }
       }
 
@@ -4331,6 +4395,12 @@ export namespace ModelMigrationGetByIDResponse {
      */
     headline: string | null;
 
+    /**
+     * Whether simulation held a setting back for breaking a safety expectation. False
+     * while there is no result, and for a result stored before this was kept.
+     */
+    heldBackOnSafety: boolean;
+
     name: string;
 
     /**
@@ -4795,8 +4865,11 @@ export namespace ModelMigrationGetByIDResponse {
        * showed. For a run started with simulation on, they count its simulated
        * conversations from their typical cost to their budget, both kept in
        * `simulation`; that is null for a run started with simulation off, or whose
-       * prompts are known at the start not to simulate. A run that has it can still find
-       * its prompts cannot be simulated, and then spends none of it.
+       * prompts are known at the start not to simulate. Of that budget,
+       * `simulation.gradingBudgetUsdMicros` is grading's share: writing and playing the
+       * conversations leave it for grading, so a run that reaches the budget still
+       * grades what it played. A run that has it can still find its prompts cannot be
+       * simulated, and then spends none of it.
        */
       estimateAtStart: Run.EstimateAtStart | null;
 
@@ -4927,8 +5000,11 @@ export namespace ModelMigrationGetByIDResponse {
        * showed. For a run started with simulation on, they count its simulated
        * conversations from their typical cost to their budget, both kept in
        * `simulation`; that is null for a run started with simulation off, or whose
-       * prompts are known at the start not to simulate. A run that has it can still find
-       * its prompts cannot be simulated, and then spends none of it.
+       * prompts are known at the start not to simulate. Of that budget,
+       * `simulation.gradingBudgetUsdMicros` is grading's share: writing and playing the
+       * conversations leave it for grading, so a run that reaches the budget still
+       * grades what it played. A run that has it can still find its prompts cannot be
+       * simulated, and then spends none of it.
        */
       export interface EstimateAtStart {
         chargeBps: number | null;
@@ -4951,6 +5027,8 @@ export namespace ModelMigrationGetByIDResponse {
           budgetUsdMicros: number;
 
           typicalUsdMicros: number;
+
+          gradingBudgetUsdMicros?: number;
         }
       }
 
@@ -5271,6 +5349,12 @@ export namespace ModelMigrationUpdateSpendCapResponse {
      */
     headline: string | null;
 
+    /**
+     * Whether simulation held a setting back for breaking a safety expectation. False
+     * while there is no result, and for a result stored before this was kept.
+     */
+    heldBackOnSafety: boolean;
+
     name: string;
 
     /**
@@ -5735,8 +5819,11 @@ export namespace ModelMigrationUpdateSpendCapResponse {
        * showed. For a run started with simulation on, they count its simulated
        * conversations from their typical cost to their budget, both kept in
        * `simulation`; that is null for a run started with simulation off, or whose
-       * prompts are known at the start not to simulate. A run that has it can still find
-       * its prompts cannot be simulated, and then spends none of it.
+       * prompts are known at the start not to simulate. Of that budget,
+       * `simulation.gradingBudgetUsdMicros` is grading's share: writing and playing the
+       * conversations leave it for grading, so a run that reaches the budget still
+       * grades what it played. A run that has it can still find its prompts cannot be
+       * simulated, and then spends none of it.
        */
       estimateAtStart: Run.EstimateAtStart | null;
 
@@ -5867,8 +5954,11 @@ export namespace ModelMigrationUpdateSpendCapResponse {
        * showed. For a run started with simulation on, they count its simulated
        * conversations from their typical cost to their budget, both kept in
        * `simulation`; that is null for a run started with simulation off, or whose
-       * prompts are known at the start not to simulate. A run that has it can still find
-       * its prompts cannot be simulated, and then spends none of it.
+       * prompts are known at the start not to simulate. Of that budget,
+       * `simulation.gradingBudgetUsdMicros` is grading's share: writing and playing the
+       * conversations leave it for grading, so a run that reaches the budget still
+       * grades what it played. A run that has it can still find its prompts cannot be
+       * simulated, and then spends none of it.
        */
       export interface EstimateAtStart {
         chargeBps: number | null;
@@ -5891,6 +5981,8 @@ export namespace ModelMigrationUpdateSpendCapResponse {
           budgetUsdMicros: number;
 
           typicalUsdMicros: number;
+
+          gradingBudgetUsdMicros?: number;
         }
       }
 
