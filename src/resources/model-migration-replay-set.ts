@@ -147,8 +147,24 @@ export namespace ModelMigrationReplaySetCreateResponse {
       createdAt: string;
 
       /**
-       * The first 50 reasons lines were refused: the line from 1 (0 for the whole file),
-       * where in it, and why. A reason never repeats a value from the file.
+       * For a zip: its files by what became of them. READ, NO_REQUESTS, NOT_READ (only
+       * .json, .jsonl and .ndjson are read), NOT_JSON, TOO_LARGE, OVER_LIMIT,
+       * UNSAFE_NAME, ENCRYPTED, UNSUPPORTED_COMPRESSION, NESTED_ZIP, DAMAGED. Empty for
+       * anything else.
+       */
+      files: Array<ReplaySet.File>;
+
+      /**
+       * How the file was written. JSON_LINES: one request a line. JSON: one document, an
+       * array of requests or one request. ZIP: a zip of JSON and JSON Lines files. Null
+       * until checked.
+       */
+      format: 'JSON_LINES' | 'JSON' | 'ZIP' | null;
+
+      /**
+       * The first 50 reasons records were skipped: the file inside a zip (null
+       * otherwise), the line or array item from 1 (0 for the whole file), where in it,
+       * and why. A reason never repeats a value from the file.
        */
       issues: Array<ReplaySet.Issue>;
 
@@ -165,8 +181,17 @@ export namespace ModelMigrationReplaySetCreateResponse {
        */
       prompts: Array<ReplaySet.Prompt>;
 
+      /**
+       * Records skipped in all.
+       */
       refusedLineCount: number;
 
+      /**
+       * NOTHING_USABLE: no record is a request that can be replayed. TOO_MANY_REQUESTS:
+       * more requests than one set holds. TOO_MANY_RECORDS: more records than a check
+       * reads, counting those that are not requests. EMPTY and INVALID_LINES are given
+       * only on sets checked before NOTHING_USABLE.
+       */
       refusedReason:
         | 'NO_FILE'
         | 'EMPTY'
@@ -174,12 +199,22 @@ export namespace ModelMigrationReplaySetCreateResponse {
         | 'TOO_MANY_REQUESTS'
         | 'TOO_MANY_PROMPTS'
         | 'CHECK_FAILED'
+        | 'NOTHING_USABLE'
+        | 'TOO_MANY_RECORDS'
         | null;
 
       /**
        * Requests in the file. Null until checked.
        */
       requestCount: number | null;
+
+      /**
+       * Records that were not read as requests, by reason: NOT_UTF_8, TOO_LONG,
+       * NOT_JSON, NOT_A_REQUEST (`issues` says how), DUPLICATE_REQUEST_ID. A record is a
+       * line, or an item of a JSON array. Skipped records never refuse a set by
+       * themselves.
+       */
+      skipped: Array<ReplaySet.Skipped>;
 
       /**
        * AWAITING_UPLOAD: waiting for the file and the submit. CHECKING: being read,
@@ -216,7 +251,26 @@ export namespace ModelMigrationReplaySetCreateResponse {
     }
 
     export namespace ReplaySet {
+      export interface File {
+        fileCount: number;
+
+        outcome:
+          | 'READ'
+          | 'NO_REQUESTS'
+          | 'NOT_READ'
+          | 'NOT_JSON'
+          | 'TOO_LARGE'
+          | 'OVER_LIMIT'
+          | 'UNSAFE_NAME'
+          | 'ENCRYPTED'
+          | 'UNSUPPORTED_COMPRESSION'
+          | 'NESTED_ZIP'
+          | 'DAMAGED';
+      }
+
       export interface Issue {
+        file: string | null;
+
         line: number;
 
         path: string;
@@ -268,6 +322,12 @@ export namespace ModelMigrationReplaySetCreateResponse {
 
           uncheckedRequestCount: number;
         }
+      }
+
+      export interface Skipped {
+        reason: 'NOT_UTF_8' | 'TOO_LONG' | 'NOT_JSON' | 'NOT_A_REQUEST' | 'DUPLICATE_REQUEST_ID';
+
+        recordCount: number;
       }
 
       /**
@@ -338,7 +398,8 @@ export namespace ModelMigrationReplaySetCreateResponse {
       expiresAt: string;
 
       /**
-       * Send exactly these headers. Any other size or type is refused by the link.
+       * Send exactly these headers, whatever the file is: JSON Lines, a JSON document,
+       * or a zip of them. Any other size or type is refused by the link.
        */
       headers: Upload.Headers;
 
@@ -352,7 +413,8 @@ export namespace ModelMigrationReplaySetCreateResponse {
 
     export namespace Upload {
       /**
-       * Send exactly these headers. Any other size or type is refused by the link.
+       * Send exactly these headers, whatever the file is: JSON Lines, a JSON document,
+       * or a zip of them. Any other size or type is refused by the link.
        */
       export interface Headers {
         /**
@@ -392,8 +454,24 @@ export namespace ModelMigrationReplaySetListResponse {
     createdAt: string;
 
     /**
-     * The first 50 reasons lines were refused: the line from 1 (0 for the whole file),
-     * where in it, and why. A reason never repeats a value from the file.
+     * For a zip: its files by what became of them. READ, NO_REQUESTS, NOT_READ (only
+     * .json, .jsonl and .ndjson are read), NOT_JSON, TOO_LARGE, OVER_LIMIT,
+     * UNSAFE_NAME, ENCRYPTED, UNSUPPORTED_COMPRESSION, NESTED_ZIP, DAMAGED. Empty for
+     * anything else.
+     */
+    files: Array<Data.File>;
+
+    /**
+     * How the file was written. JSON_LINES: one request a line. JSON: one document, an
+     * array of requests or one request. ZIP: a zip of JSON and JSON Lines files. Null
+     * until checked.
+     */
+    format: 'JSON_LINES' | 'JSON' | 'ZIP' | null;
+
+    /**
+     * The first 50 reasons records were skipped: the file inside a zip (null
+     * otherwise), the line or array item from 1 (0 for the whole file), where in it,
+     * and why. A reason never repeats a value from the file.
      */
     issues: Array<Data.Issue>;
 
@@ -410,8 +488,17 @@ export namespace ModelMigrationReplaySetListResponse {
      */
     prompts: Array<Data.Prompt>;
 
+    /**
+     * Records skipped in all.
+     */
     refusedLineCount: number;
 
+    /**
+     * NOTHING_USABLE: no record is a request that can be replayed. TOO_MANY_REQUESTS:
+     * more requests than one set holds. TOO_MANY_RECORDS: more records than a check
+     * reads, counting those that are not requests. EMPTY and INVALID_LINES are given
+     * only on sets checked before NOTHING_USABLE.
+     */
     refusedReason:
       | 'NO_FILE'
       | 'EMPTY'
@@ -419,12 +506,22 @@ export namespace ModelMigrationReplaySetListResponse {
       | 'TOO_MANY_REQUESTS'
       | 'TOO_MANY_PROMPTS'
       | 'CHECK_FAILED'
+      | 'NOTHING_USABLE'
+      | 'TOO_MANY_RECORDS'
       | null;
 
     /**
      * Requests in the file. Null until checked.
      */
     requestCount: number | null;
+
+    /**
+     * Records that were not read as requests, by reason: NOT_UTF_8, TOO_LONG,
+     * NOT_JSON, NOT_A_REQUEST (`issues` says how), DUPLICATE_REQUEST_ID. A record is a
+     * line, or an item of a JSON array. Skipped records never refuse a set by
+     * themselves.
+     */
+    skipped: Array<Data.Skipped>;
 
     /**
      * AWAITING_UPLOAD: waiting for the file and the submit. CHECKING: being read,
@@ -461,7 +558,26 @@ export namespace ModelMigrationReplaySetListResponse {
   }
 
   export namespace Data {
+    export interface File {
+      fileCount: number;
+
+      outcome:
+        | 'READ'
+        | 'NO_REQUESTS'
+        | 'NOT_READ'
+        | 'NOT_JSON'
+        | 'TOO_LARGE'
+        | 'OVER_LIMIT'
+        | 'UNSAFE_NAME'
+        | 'ENCRYPTED'
+        | 'UNSUPPORTED_COMPRESSION'
+        | 'NESTED_ZIP'
+        | 'DAMAGED';
+    }
+
     export interface Issue {
+      file: string | null;
+
       line: number;
 
       path: string;
@@ -513,6 +629,12 @@ export namespace ModelMigrationReplaySetListResponse {
 
         uncheckedRequestCount: number;
       }
+    }
+
+    export interface Skipped {
+      reason: 'NOT_UTF_8' | 'TOO_LONG' | 'NOT_JSON' | 'NOT_A_REQUEST' | 'DUPLICATE_REQUEST_ID';
+
+      recordCount: number;
     }
 
     /**
@@ -602,8 +724,24 @@ export namespace ModelMigrationReplaySetGetByIDResponse {
     createdAt: string;
 
     /**
-     * The first 50 reasons lines were refused: the line from 1 (0 for the whole file),
-     * where in it, and why. A reason never repeats a value from the file.
+     * For a zip: its files by what became of them. READ, NO_REQUESTS, NOT_READ (only
+     * .json, .jsonl and .ndjson are read), NOT_JSON, TOO_LARGE, OVER_LIMIT,
+     * UNSAFE_NAME, ENCRYPTED, UNSUPPORTED_COMPRESSION, NESTED_ZIP, DAMAGED. Empty for
+     * anything else.
+     */
+    files: Array<Data.File>;
+
+    /**
+     * How the file was written. JSON_LINES: one request a line. JSON: one document, an
+     * array of requests or one request. ZIP: a zip of JSON and JSON Lines files. Null
+     * until checked.
+     */
+    format: 'JSON_LINES' | 'JSON' | 'ZIP' | null;
+
+    /**
+     * The first 50 reasons records were skipped: the file inside a zip (null
+     * otherwise), the line or array item from 1 (0 for the whole file), where in it,
+     * and why. A reason never repeats a value from the file.
      */
     issues: Array<Data.Issue>;
 
@@ -620,8 +758,17 @@ export namespace ModelMigrationReplaySetGetByIDResponse {
      */
     prompts: Array<Data.Prompt>;
 
+    /**
+     * Records skipped in all.
+     */
     refusedLineCount: number;
 
+    /**
+     * NOTHING_USABLE: no record is a request that can be replayed. TOO_MANY_REQUESTS:
+     * more requests than one set holds. TOO_MANY_RECORDS: more records than a check
+     * reads, counting those that are not requests. EMPTY and INVALID_LINES are given
+     * only on sets checked before NOTHING_USABLE.
+     */
     refusedReason:
       | 'NO_FILE'
       | 'EMPTY'
@@ -629,12 +776,22 @@ export namespace ModelMigrationReplaySetGetByIDResponse {
       | 'TOO_MANY_REQUESTS'
       | 'TOO_MANY_PROMPTS'
       | 'CHECK_FAILED'
+      | 'NOTHING_USABLE'
+      | 'TOO_MANY_RECORDS'
       | null;
 
     /**
      * Requests in the file. Null until checked.
      */
     requestCount: number | null;
+
+    /**
+     * Records that were not read as requests, by reason: NOT_UTF_8, TOO_LONG,
+     * NOT_JSON, NOT_A_REQUEST (`issues` says how), DUPLICATE_REQUEST_ID. A record is a
+     * line, or an item of a JSON array. Skipped records never refuse a set by
+     * themselves.
+     */
+    skipped: Array<Data.Skipped>;
 
     /**
      * AWAITING_UPLOAD: waiting for the file and the submit. CHECKING: being read,
@@ -671,7 +828,26 @@ export namespace ModelMigrationReplaySetGetByIDResponse {
   }
 
   export namespace Data {
+    export interface File {
+      fileCount: number;
+
+      outcome:
+        | 'READ'
+        | 'NO_REQUESTS'
+        | 'NOT_READ'
+        | 'NOT_JSON'
+        | 'TOO_LARGE'
+        | 'OVER_LIMIT'
+        | 'UNSAFE_NAME'
+        | 'ENCRYPTED'
+        | 'UNSUPPORTED_COMPRESSION'
+        | 'NESTED_ZIP'
+        | 'DAMAGED';
+    }
+
     export interface Issue {
+      file: string | null;
+
       line: number;
 
       path: string;
@@ -723,6 +899,12 @@ export namespace ModelMigrationReplaySetGetByIDResponse {
 
         uncheckedRequestCount: number;
       }
+    }
+
+    export interface Skipped {
+      reason: 'NOT_UTF_8' | 'TOO_LONG' | 'NOT_JSON' | 'NOT_A_REQUEST' | 'DUPLICATE_REQUEST_ID';
+
+      recordCount: number;
     }
 
     /**
@@ -812,8 +994,24 @@ export namespace ModelMigrationReplaySetSubmitResponse {
     createdAt: string;
 
     /**
-     * The first 50 reasons lines were refused: the line from 1 (0 for the whole file),
-     * where in it, and why. A reason never repeats a value from the file.
+     * For a zip: its files by what became of them. READ, NO_REQUESTS, NOT_READ (only
+     * .json, .jsonl and .ndjson are read), NOT_JSON, TOO_LARGE, OVER_LIMIT,
+     * UNSAFE_NAME, ENCRYPTED, UNSUPPORTED_COMPRESSION, NESTED_ZIP, DAMAGED. Empty for
+     * anything else.
+     */
+    files: Array<Data.File>;
+
+    /**
+     * How the file was written. JSON_LINES: one request a line. JSON: one document, an
+     * array of requests or one request. ZIP: a zip of JSON and JSON Lines files. Null
+     * until checked.
+     */
+    format: 'JSON_LINES' | 'JSON' | 'ZIP' | null;
+
+    /**
+     * The first 50 reasons records were skipped: the file inside a zip (null
+     * otherwise), the line or array item from 1 (0 for the whole file), where in it,
+     * and why. A reason never repeats a value from the file.
      */
     issues: Array<Data.Issue>;
 
@@ -830,8 +1028,17 @@ export namespace ModelMigrationReplaySetSubmitResponse {
      */
     prompts: Array<Data.Prompt>;
 
+    /**
+     * Records skipped in all.
+     */
     refusedLineCount: number;
 
+    /**
+     * NOTHING_USABLE: no record is a request that can be replayed. TOO_MANY_REQUESTS:
+     * more requests than one set holds. TOO_MANY_RECORDS: more records than a check
+     * reads, counting those that are not requests. EMPTY and INVALID_LINES are given
+     * only on sets checked before NOTHING_USABLE.
+     */
     refusedReason:
       | 'NO_FILE'
       | 'EMPTY'
@@ -839,12 +1046,22 @@ export namespace ModelMigrationReplaySetSubmitResponse {
       | 'TOO_MANY_REQUESTS'
       | 'TOO_MANY_PROMPTS'
       | 'CHECK_FAILED'
+      | 'NOTHING_USABLE'
+      | 'TOO_MANY_RECORDS'
       | null;
 
     /**
      * Requests in the file. Null until checked.
      */
     requestCount: number | null;
+
+    /**
+     * Records that were not read as requests, by reason: NOT_UTF_8, TOO_LONG,
+     * NOT_JSON, NOT_A_REQUEST (`issues` says how), DUPLICATE_REQUEST_ID. A record is a
+     * line, or an item of a JSON array. Skipped records never refuse a set by
+     * themselves.
+     */
+    skipped: Array<Data.Skipped>;
 
     /**
      * AWAITING_UPLOAD: waiting for the file and the submit. CHECKING: being read,
@@ -881,7 +1098,26 @@ export namespace ModelMigrationReplaySetSubmitResponse {
   }
 
   export namespace Data {
+    export interface File {
+      fileCount: number;
+
+      outcome:
+        | 'READ'
+        | 'NO_REQUESTS'
+        | 'NOT_READ'
+        | 'NOT_JSON'
+        | 'TOO_LARGE'
+        | 'OVER_LIMIT'
+        | 'UNSAFE_NAME'
+        | 'ENCRYPTED'
+        | 'UNSUPPORTED_COMPRESSION'
+        | 'NESTED_ZIP'
+        | 'DAMAGED';
+    }
+
     export interface Issue {
+      file: string | null;
+
       line: number;
 
       path: string;
@@ -933,6 +1169,12 @@ export namespace ModelMigrationReplaySetSubmitResponse {
 
         uncheckedRequestCount: number;
       }
+    }
+
+    export interface Skipped {
+      reason: 'NOT_UTF_8' | 'TOO_LONG' | 'NOT_JSON' | 'NOT_A_REQUEST' | 'DUPLICATE_REQUEST_ID';
+
+      recordCount: number;
     }
 
     /**
