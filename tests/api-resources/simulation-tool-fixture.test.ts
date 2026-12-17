@@ -22,10 +22,12 @@ describe('resource simulationToolFixture', () => {
   test('create: required and optional params', async () => {
     const response = await client.simulationToolFixture.create({
       toolName: 'lookup_availability',
+      argumentMatch: { card_last4: '4417' },
       customerFlowVariantId: '182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e',
       description: 'Forces the no-availability branch',
       enabled: true,
       response: { slots: [] },
+      responses: [{ slots: [] }, { slots: ['2026-12-18T10:00:00Z'] }],
     });
   });
 
@@ -49,6 +51,7 @@ describe('resource simulationToolFixture', () => {
           description: 'description',
           enabled: true,
           response: 'response',
+          responses: ['responses'],
         },
         { path: '/_stainless_unknown_path' },
       ),

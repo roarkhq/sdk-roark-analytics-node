@@ -112,6 +112,7 @@ describe('resource agent', () => {
       industry: 'HEALTHCARE',
       industryDescription: 'industryDescription',
       llm: { model: 'x', provider: 'OPENAI' },
+      skipTestSetup: true,
       stt: { model: 'x', provider: 'DEEPGRAM' },
       tts: { provider: 'CARTESIA', voiceId: 'x', model: 'x' },
       voice: 'voice',

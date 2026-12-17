@@ -1,0 +1,1017 @@
+// File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
+
+import { APIResource } from '../core/resource';
+import { APIPromise } from '../core/api-promise';
+import { RequestOptions } from '../internal/request-options';
+import { path } from '../internal/utils/path';
+
+export class ModelMigrationReplaySet extends APIResource {
+  /**
+   * Makes a set of recorded requests and returns a signed link to send its file to.
+   * A migration replays these requests on the models you compare.
+   *
+   * The file is newline-delimited JSON: one recorded request per line, each an
+   * object with `conversationId` (the call or chat it was made on) and `request`
+   * (the body as it was sent to the model provider, `messages` for Chat Completions
+   * or `input` for Responses, with its `model`). Add `response` (the provider's
+   * whole answer, with its usage), `turn`, `kind`, `promptKey` and `timings` where
+   * you have them: a file without them is used with warnings. The requests are sent
+   * to the models exactly as uploaded, so the file must hold no caller details.
+   *
+   * Then: send the whole file as the body of one PUT to `upload.url`, with exactly
+   * the headers in `upload.headers`, before `upload.expiresAt` (15 minutes). Then
+   * call `POST /v1/model-migration/replay-set/{replaySetId}/submit`, and read the
+   * set until its status is READY or REFUSED.
+   *
+   * Needs a credential that acts as a person: a personal API key with write access,
+   * made in Settings, or the key an MCP connector received when someone signed it
+   * in. Any other project API key is refused with
+   * `model_migration_personal_credential_required`, and so is a person who may no
+   * longer change agents in the project. A set whose file is not submitted within an
+   * hour is removed.
+   *
+   * @example
+   * ```ts
+   * const modelMigrationReplaySet =
+   *   await client.modelMigrationReplaySet.create({
+   *     byteCount: 482113,
+   *     name: 'name',
+   *   });
+   * ```
+   */
+  create(
+    body: ModelMigrationReplaySetCreateParams,
+    options?: RequestOptions,
+  ): APIPromise<ModelMigrationReplaySetCreateResponse> {
+    return this._client.post('/v1/model-migration/replay-set', { body, ...options });
+  }
+
+  /**
+   * The project's submitted sets of recorded requests, newest first, whatever their
+   * status. A READY one can start any number of migrations. Sets whose file was
+   * never submitted are left out.
+   *
+   * @example
+   * ```ts
+   * const modelMigrationReplaySets =
+   *   await client.modelMigrationReplaySet.list();
+   * ```
+   */
+  list(options?: RequestOptions): APIPromise<ModelMigrationReplaySetListResponse> {
+    return this._client.get('/v1/model-migration/replay-set', options);
+  }
+
+  /**
+   * One set of recorded requests and what the check of its file found. While its
+   * status is CHECKING, ask again: a check can wait its turn behind other files and
+   * has no set time.
+   *
+   * A set always ends READY or REFUSED. READY: start a migration with it, or
+   * estimate one first. REFUSED: `refusedReason` and `issues` say why; fix the file,
+   * make a new set and upload again. A set whose file was never submitted is removed
+   * after an hour and then answers 404.
+   *
+   * @example
+   * ```ts
+   * const response =
+   *   await client.modelMigrationReplaySet.getByID(
+   *     'replaySetId',
+   *   );
+   * ```
+   */
+  getByID(replaySetID: string, options?: RequestOptions): APIPromise<ModelMigrationReplaySetGetByIDResponse> {
+    return this._client.get(path`/v1/model-migration/replay-set/${replaySetID}`, options);
+  }
+
+  /**
+   * Says the file has been sent to the upload link and asks for it to be checked,
+   * once. The set goes to CHECKING; read it with
+   * `GET /v1/model-migration/replay-set/{replaySetId}` until it is READY or REFUSED.
+   *
+   * @example
+   * ```ts
+   * const response =
+   *   await client.modelMigrationReplaySet.submit(
+   *     'replaySetId',
+   *   );
+   * ```
+   */
+  submit(replaySetID: string, options?: RequestOptions): APIPromise<ModelMigrationReplaySetSubmitResponse> {
+    return this._client.post(path`/v1/model-migration/replay-set/${replaySetID}/submit`, options);
+  }
+}
+
+export interface ModelMigrationReplaySetCreateResponse {
+  /**
+   * The new set and where to send its file
+   */
+  data: ModelMigrationReplaySetCreateResponse.Data;
+}
+
+export namespace ModelMigrationReplaySetCreateResponse {
+  /**
+   * The new set and where to send its file
+   */
+  export interface Data {
+    /**
+     * A file of recorded requests and what a check of it found
+     */
+    replaySet: Data.ReplaySet;
+
+    /**
+     * Where and how to send the file: one PUT of the whole file as the body, nothing
+     * else. Then submit the set.
+     */
+    upload: Data.Upload;
+  }
+
+  export namespace Data {
+    /**
+     * A file of recorded requests and what a check of it found
+     */
+    export interface ReplaySet {
+      id: string;
+
+      byteCount: number;
+
+      /**
+       * When the check ended (ISO 8601).
+       */
+      checkedAt: string | null;
+
+      conversationCount: number | null;
+
+      /**
+       * When the set was made (ISO 8601).
+       */
+      createdAt: string;
+
+      /**
+       * The first 50 reasons lines were refused: the line from 1 (0 for the whole file),
+       * where in it, and why. A reason never repeats a value from the file.
+       */
+      issues: Array<ReplaySet.Issue>;
+
+      /**
+       * The models the requests were recorded on.
+       */
+      models: Array<string>;
+
+      name: string;
+
+      /**
+       * Per prompt: its requests, the model it is compared with, and the API family it
+       * uses.
+       */
+      prompts: Array<ReplaySet.Prompt>;
+
+      refusedLineCount: number;
+
+      refusedReason:
+        | 'NO_FILE'
+        | 'EMPTY'
+        | 'INVALID_LINES'
+        | 'TOO_MANY_REQUESTS'
+        | 'TOO_MANY_PROMPTS'
+        | 'CHECK_FAILED'
+        | null;
+
+      /**
+       * Requests in the file. Null until checked.
+       */
+      requestCount: number | null;
+
+      /**
+       * AWAITING_UPLOAD: waiting for the file and the submit. CHECKING: being read,
+       * which can wait its turn; ask again. READY: it can be used. REFUSED: it cannot;
+       * make a new set and upload again.
+       */
+      status: 'AWAITING_UPLOAD' | 'CHECKING' | 'READY' | 'REFUSED';
+
+      /**
+       * When the file was submitted (ISO 8601).
+       */
+      submittedAt: string | null;
+
+      /**
+       * Whether the rebuilt requests have the tokens their answers report. Null for a
+       * set that is not READY.
+       */
+      tokenCheck: ReplaySet.TokenCheck | null;
+
+      /**
+       * Accepted requests that cannot be replayed, by reason.
+       */
+      unusable: Array<ReplaySet.Unusable>;
+
+      /**
+       * Requests that can be replayed and compared. Null until checked.
+       */
+      usableRequestCount: number | null;
+
+      /**
+       * What the file does not cover well. A warning never refuses a set.
+       */
+      warnings: Array<ReplaySet.Warning>;
+    }
+
+    export namespace ReplaySet {
+      export interface Issue {
+        line: number;
+
+        path: string;
+
+        reason: string;
+      }
+
+      export interface Prompt {
+        apiFamily: 'CHAT_COMPLETIONS' | 'RESPONSES' | null;
+
+        baselineModel: string | null;
+
+        baselineRecordedName: string | null;
+
+        conversationCount: number;
+
+        key: string;
+
+        kind: 'AGENT_TURN' | 'ROUTER' | 'GUARD' | 'SIGNAL' | 'OTHER' | 'FILLER' | null;
+
+        models: Array<string>;
+
+        name: string;
+
+        recordedModels: Array<Prompt.RecordedModel>;
+
+        requestCount: number;
+
+        tokenCheck: Prompt.TokenCheck | null;
+
+        usableRequestCount: number;
+      }
+
+      export namespace Prompt {
+        export interface RecordedModel {
+          model: string;
+
+          recordedName: string;
+
+          requestCount: number;
+
+          usableRequestCount: number;
+        }
+
+        export interface TokenCheck {
+          checkedRequestCount: number;
+
+          differingRequestCount: number;
+
+          uncheckedRequestCount: number;
+        }
+      }
+
+      /**
+       * Whether the rebuilt requests have the tokens their answers report. Null for a
+       * set that is not READY.
+       */
+      export interface TokenCheck {
+        checkedRequestCount: number;
+
+        differingLines: Array<number>;
+
+        differingRequestCount: number;
+
+        unchecked: Array<TokenCheck.Unchecked>;
+      }
+
+      export namespace TokenCheck {
+        export interface Unchecked {
+          reason: 'NO_USAGE' | 'MODEL_NOT_KNOWN' | 'NOT_TEXT' | 'TOO_LONG' | 'TOO_FEW' | 'OUT_OF_TIME';
+
+          requestCount: number;
+        }
+      }
+
+      export interface Unusable {
+        reason:
+          | 'NO_INPUT'
+          | 'CANCELLED'
+          | 'NO_RESPONSE'
+          | 'PREVIOUS_RESPONSE'
+          | 'PROVIDER_SIDE_REFERENCE'
+          | 'BUILT_IN_TOOL'
+          | 'SEVERAL_ANSWERS';
+
+        requestCount: number;
+      }
+
+      export interface Warning {
+        detail: string;
+
+        kind:
+          | 'FEW_REQUESTS'
+          | 'MIXED_MODELS'
+          | 'GROUPED_BY_PROMPT_TEXT'
+          | 'KIND_NOT_STATED'
+          | 'ROUTER_ANSWERS_NOT_GIVEN'
+          | 'NO_TURNS'
+          | 'NO_USAGE'
+          | 'NO_TIMINGS'
+          | 'TOKEN_COUNT_DIFFERS'
+          | 'FINE_TUNED_MODEL'
+          | 'RECORDED_REASONING_LEFT_OUT';
+
+        promptKey: string | null;
+
+        requestCount: number;
+      }
+    }
+
+    /**
+     * Where and how to send the file: one PUT of the whole file as the body, nothing
+     * else. Then submit the set.
+     */
+    export interface Upload {
+      /**
+       * When the link stops working, 15 minutes after it was made (ISO 8601).
+       */
+      expiresAt: string;
+
+      /**
+       * Send exactly these headers. Any other size or type is refused by the link.
+       */
+      headers: Upload.Headers;
+
+      method: 'PUT';
+
+      /**
+       * The signed link to send the file to.
+       */
+      url: string;
+    }
+
+    export namespace Upload {
+      /**
+       * Send exactly these headers. Any other size or type is refused by the link.
+       */
+      export interface Headers {
+        /**
+         * The `byteCount` the set was made with.
+         */
+        'Content-Length': string;
+
+        'Content-Type': 'application/x-ndjson';
+      }
+    }
+  }
+}
+
+export interface ModelMigrationReplaySetListResponse {
+  data: Array<ModelMigrationReplaySetListResponse.Data>;
+}
+
+export namespace ModelMigrationReplaySetListResponse {
+  /**
+   * A file of recorded requests and what a check of it found
+   */
+  export interface Data {
+    id: string;
+
+    byteCount: number;
+
+    /**
+     * When the check ended (ISO 8601).
+     */
+    checkedAt: string | null;
+
+    conversationCount: number | null;
+
+    /**
+     * When the set was made (ISO 8601).
+     */
+    createdAt: string;
+
+    /**
+     * The first 50 reasons lines were refused: the line from 1 (0 for the whole file),
+     * where in it, and why. A reason never repeats a value from the file.
+     */
+    issues: Array<Data.Issue>;
+
+    /**
+     * The models the requests were recorded on.
+     */
+    models: Array<string>;
+
+    name: string;
+
+    /**
+     * Per prompt: its requests, the model it is compared with, and the API family it
+     * uses.
+     */
+    prompts: Array<Data.Prompt>;
+
+    refusedLineCount: number;
+
+    refusedReason:
+      | 'NO_FILE'
+      | 'EMPTY'
+      | 'INVALID_LINES'
+      | 'TOO_MANY_REQUESTS'
+      | 'TOO_MANY_PROMPTS'
+      | 'CHECK_FAILED'
+      | null;
+
+    /**
+     * Requests in the file. Null until checked.
+     */
+    requestCount: number | null;
+
+    /**
+     * AWAITING_UPLOAD: waiting for the file and the submit. CHECKING: being read,
+     * which can wait its turn; ask again. READY: it can be used. REFUSED: it cannot;
+     * make a new set and upload again.
+     */
+    status: 'AWAITING_UPLOAD' | 'CHECKING' | 'READY' | 'REFUSED';
+
+    /**
+     * When the file was submitted (ISO 8601).
+     */
+    submittedAt: string | null;
+
+    /**
+     * Whether the rebuilt requests have the tokens their answers report. Null for a
+     * set that is not READY.
+     */
+    tokenCheck: Data.TokenCheck | null;
+
+    /**
+     * Accepted requests that cannot be replayed, by reason.
+     */
+    unusable: Array<Data.Unusable>;
+
+    /**
+     * Requests that can be replayed and compared. Null until checked.
+     */
+    usableRequestCount: number | null;
+
+    /**
+     * What the file does not cover well. A warning never refuses a set.
+     */
+    warnings: Array<Data.Warning>;
+  }
+
+  export namespace Data {
+    export interface Issue {
+      line: number;
+
+      path: string;
+
+      reason: string;
+    }
+
+    export interface Prompt {
+      apiFamily: 'CHAT_COMPLETIONS' | 'RESPONSES' | null;
+
+      baselineModel: string | null;
+
+      baselineRecordedName: string | null;
+
+      conversationCount: number;
+
+      key: string;
+
+      kind: 'AGENT_TURN' | 'ROUTER' | 'GUARD' | 'SIGNAL' | 'OTHER' | 'FILLER' | null;
+
+      models: Array<string>;
+
+      name: string;
+
+      recordedModels: Array<Prompt.RecordedModel>;
+
+      requestCount: number;
+
+      tokenCheck: Prompt.TokenCheck | null;
+
+      usableRequestCount: number;
+    }
+
+    export namespace Prompt {
+      export interface RecordedModel {
+        model: string;
+
+        recordedName: string;
+
+        requestCount: number;
+
+        usableRequestCount: number;
+      }
+
+      export interface TokenCheck {
+        checkedRequestCount: number;
+
+        differingRequestCount: number;
+
+        uncheckedRequestCount: number;
+      }
+    }
+
+    /**
+     * Whether the rebuilt requests have the tokens their answers report. Null for a
+     * set that is not READY.
+     */
+    export interface TokenCheck {
+      checkedRequestCount: number;
+
+      differingLines: Array<number>;
+
+      differingRequestCount: number;
+
+      unchecked: Array<TokenCheck.Unchecked>;
+    }
+
+    export namespace TokenCheck {
+      export interface Unchecked {
+        reason: 'NO_USAGE' | 'MODEL_NOT_KNOWN' | 'NOT_TEXT' | 'TOO_LONG' | 'TOO_FEW' | 'OUT_OF_TIME';
+
+        requestCount: number;
+      }
+    }
+
+    export interface Unusable {
+      reason:
+        | 'NO_INPUT'
+        | 'CANCELLED'
+        | 'NO_RESPONSE'
+        | 'PREVIOUS_RESPONSE'
+        | 'PROVIDER_SIDE_REFERENCE'
+        | 'BUILT_IN_TOOL'
+        | 'SEVERAL_ANSWERS';
+
+      requestCount: number;
+    }
+
+    export interface Warning {
+      detail: string;
+
+      kind:
+        | 'FEW_REQUESTS'
+        | 'MIXED_MODELS'
+        | 'GROUPED_BY_PROMPT_TEXT'
+        | 'KIND_NOT_STATED'
+        | 'ROUTER_ANSWERS_NOT_GIVEN'
+        | 'NO_TURNS'
+        | 'NO_USAGE'
+        | 'NO_TIMINGS'
+        | 'TOKEN_COUNT_DIFFERS'
+        | 'FINE_TUNED_MODEL'
+        | 'RECORDED_REASONING_LEFT_OUT';
+
+      promptKey: string | null;
+
+      requestCount: number;
+    }
+  }
+}
+
+export interface ModelMigrationReplaySetGetByIDResponse {
+  /**
+   * A file of recorded requests and what a check of it found
+   */
+  data: ModelMigrationReplaySetGetByIDResponse.Data;
+}
+
+export namespace ModelMigrationReplaySetGetByIDResponse {
+  /**
+   * A file of recorded requests and what a check of it found
+   */
+  export interface Data {
+    id: string;
+
+    byteCount: number;
+
+    /**
+     * When the check ended (ISO 8601).
+     */
+    checkedAt: string | null;
+
+    conversationCount: number | null;
+
+    /**
+     * When the set was made (ISO 8601).
+     */
+    createdAt: string;
+
+    /**
+     * The first 50 reasons lines were refused: the line from 1 (0 for the whole file),
+     * where in it, and why. A reason never repeats a value from the file.
+     */
+    issues: Array<Data.Issue>;
+
+    /**
+     * The models the requests were recorded on.
+     */
+    models: Array<string>;
+
+    name: string;
+
+    /**
+     * Per prompt: its requests, the model it is compared with, and the API family it
+     * uses.
+     */
+    prompts: Array<Data.Prompt>;
+
+    refusedLineCount: number;
+
+    refusedReason:
+      | 'NO_FILE'
+      | 'EMPTY'
+      | 'INVALID_LINES'
+      | 'TOO_MANY_REQUESTS'
+      | 'TOO_MANY_PROMPTS'
+      | 'CHECK_FAILED'
+      | null;
+
+    /**
+     * Requests in the file. Null until checked.
+     */
+    requestCount: number | null;
+
+    /**
+     * AWAITING_UPLOAD: waiting for the file and the submit. CHECKING: being read,
+     * which can wait its turn; ask again. READY: it can be used. REFUSED: it cannot;
+     * make a new set and upload again.
+     */
+    status: 'AWAITING_UPLOAD' | 'CHECKING' | 'READY' | 'REFUSED';
+
+    /**
+     * When the file was submitted (ISO 8601).
+     */
+    submittedAt: string | null;
+
+    /**
+     * Whether the rebuilt requests have the tokens their answers report. Null for a
+     * set that is not READY.
+     */
+    tokenCheck: Data.TokenCheck | null;
+
+    /**
+     * Accepted requests that cannot be replayed, by reason.
+     */
+    unusable: Array<Data.Unusable>;
+
+    /**
+     * Requests that can be replayed and compared. Null until checked.
+     */
+    usableRequestCount: number | null;
+
+    /**
+     * What the file does not cover well. A warning never refuses a set.
+     */
+    warnings: Array<Data.Warning>;
+  }
+
+  export namespace Data {
+    export interface Issue {
+      line: number;
+
+      path: string;
+
+      reason: string;
+    }
+
+    export interface Prompt {
+      apiFamily: 'CHAT_COMPLETIONS' | 'RESPONSES' | null;
+
+      baselineModel: string | null;
+
+      baselineRecordedName: string | null;
+
+      conversationCount: number;
+
+      key: string;
+
+      kind: 'AGENT_TURN' | 'ROUTER' | 'GUARD' | 'SIGNAL' | 'OTHER' | 'FILLER' | null;
+
+      models: Array<string>;
+
+      name: string;
+
+      recordedModels: Array<Prompt.RecordedModel>;
+
+      requestCount: number;
+
+      tokenCheck: Prompt.TokenCheck | null;
+
+      usableRequestCount: number;
+    }
+
+    export namespace Prompt {
+      export interface RecordedModel {
+        model: string;
+
+        recordedName: string;
+
+        requestCount: number;
+
+        usableRequestCount: number;
+      }
+
+      export interface TokenCheck {
+        checkedRequestCount: number;
+
+        differingRequestCount: number;
+
+        uncheckedRequestCount: number;
+      }
+    }
+
+    /**
+     * Whether the rebuilt requests have the tokens their answers report. Null for a
+     * set that is not READY.
+     */
+    export interface TokenCheck {
+      checkedRequestCount: number;
+
+      differingLines: Array<number>;
+
+      differingRequestCount: number;
+
+      unchecked: Array<TokenCheck.Unchecked>;
+    }
+
+    export namespace TokenCheck {
+      export interface Unchecked {
+        reason: 'NO_USAGE' | 'MODEL_NOT_KNOWN' | 'NOT_TEXT' | 'TOO_LONG' | 'TOO_FEW' | 'OUT_OF_TIME';
+
+        requestCount: number;
+      }
+    }
+
+    export interface Unusable {
+      reason:
+        | 'NO_INPUT'
+        | 'CANCELLED'
+        | 'NO_RESPONSE'
+        | 'PREVIOUS_RESPONSE'
+        | 'PROVIDER_SIDE_REFERENCE'
+        | 'BUILT_IN_TOOL'
+        | 'SEVERAL_ANSWERS';
+
+      requestCount: number;
+    }
+
+    export interface Warning {
+      detail: string;
+
+      kind:
+        | 'FEW_REQUESTS'
+        | 'MIXED_MODELS'
+        | 'GROUPED_BY_PROMPT_TEXT'
+        | 'KIND_NOT_STATED'
+        | 'ROUTER_ANSWERS_NOT_GIVEN'
+        | 'NO_TURNS'
+        | 'NO_USAGE'
+        | 'NO_TIMINGS'
+        | 'TOKEN_COUNT_DIFFERS'
+        | 'FINE_TUNED_MODEL'
+        | 'RECORDED_REASONING_LEFT_OUT';
+
+      promptKey: string | null;
+
+      requestCount: number;
+    }
+  }
+}
+
+export interface ModelMigrationReplaySetSubmitResponse {
+  /**
+   * A file of recorded requests and what a check of it found
+   */
+  data: ModelMigrationReplaySetSubmitResponse.Data;
+}
+
+export namespace ModelMigrationReplaySetSubmitResponse {
+  /**
+   * A file of recorded requests and what a check of it found
+   */
+  export interface Data {
+    id: string;
+
+    byteCount: number;
+
+    /**
+     * When the check ended (ISO 8601).
+     */
+    checkedAt: string | null;
+
+    conversationCount: number | null;
+
+    /**
+     * When the set was made (ISO 8601).
+     */
+    createdAt: string;
+
+    /**
+     * The first 50 reasons lines were refused: the line from 1 (0 for the whole file),
+     * where in it, and why. A reason never repeats a value from the file.
+     */
+    issues: Array<Data.Issue>;
+
+    /**
+     * The models the requests were recorded on.
+     */
+    models: Array<string>;
+
+    name: string;
+
+    /**
+     * Per prompt: its requests, the model it is compared with, and the API family it
+     * uses.
+     */
+    prompts: Array<Data.Prompt>;
+
+    refusedLineCount: number;
+
+    refusedReason:
+      | 'NO_FILE'
+      | 'EMPTY'
+      | 'INVALID_LINES'
+      | 'TOO_MANY_REQUESTS'
+      | 'TOO_MANY_PROMPTS'
+      | 'CHECK_FAILED'
+      | null;
+
+    /**
+     * Requests in the file. Null until checked.
+     */
+    requestCount: number | null;
+
+    /**
+     * AWAITING_UPLOAD: waiting for the file and the submit. CHECKING: being read,
+     * which can wait its turn; ask again. READY: it can be used. REFUSED: it cannot;
+     * make a new set and upload again.
+     */
+    status: 'AWAITING_UPLOAD' | 'CHECKING' | 'READY' | 'REFUSED';
+
+    /**
+     * When the file was submitted (ISO 8601).
+     */
+    submittedAt: string | null;
+
+    /**
+     * Whether the rebuilt requests have the tokens their answers report. Null for a
+     * set that is not READY.
+     */
+    tokenCheck: Data.TokenCheck | null;
+
+    /**
+     * Accepted requests that cannot be replayed, by reason.
+     */
+    unusable: Array<Data.Unusable>;
+
+    /**
+     * Requests that can be replayed and compared. Null until checked.
+     */
+    usableRequestCount: number | null;
+
+    /**
+     * What the file does not cover well. A warning never refuses a set.
+     */
+    warnings: Array<Data.Warning>;
+  }
+
+  export namespace Data {
+    export interface Issue {
+      line: number;
+
+      path: string;
+
+      reason: string;
+    }
+
+    export interface Prompt {
+      apiFamily: 'CHAT_COMPLETIONS' | 'RESPONSES' | null;
+
+      baselineModel: string | null;
+
+      baselineRecordedName: string | null;
+
+      conversationCount: number;
+
+      key: string;
+
+      kind: 'AGENT_TURN' | 'ROUTER' | 'GUARD' | 'SIGNAL' | 'OTHER' | 'FILLER' | null;
+
+      models: Array<string>;
+
+      name: string;
+
+      recordedModels: Array<Prompt.RecordedModel>;
+
+      requestCount: number;
+
+      tokenCheck: Prompt.TokenCheck | null;
+
+      usableRequestCount: number;
+    }
+
+    export namespace Prompt {
+      export interface RecordedModel {
+        model: string;
+
+        recordedName: string;
+
+        requestCount: number;
+
+        usableRequestCount: number;
+      }
+
+      export interface TokenCheck {
+        checkedRequestCount: number;
+
+        differingRequestCount: number;
+
+        uncheckedRequestCount: number;
+      }
+    }
+
+    /**
+     * Whether the rebuilt requests have the tokens their answers report. Null for a
+     * set that is not READY.
+     */
+    export interface TokenCheck {
+      checkedRequestCount: number;
+
+      differingLines: Array<number>;
+
+      differingRequestCount: number;
+
+      unchecked: Array<TokenCheck.Unchecked>;
+    }
+
+    export namespace TokenCheck {
+      export interface Unchecked {
+        reason: 'NO_USAGE' | 'MODEL_NOT_KNOWN' | 'NOT_TEXT' | 'TOO_LONG' | 'TOO_FEW' | 'OUT_OF_TIME';
+
+        requestCount: number;
+      }
+    }
+
+    export interface Unusable {
+      reason:
+        | 'NO_INPUT'
+        | 'CANCELLED'
+        | 'NO_RESPONSE'
+        | 'PREVIOUS_RESPONSE'
+        | 'PROVIDER_SIDE_REFERENCE'
+        | 'BUILT_IN_TOOL'
+        | 'SEVERAL_ANSWERS';
+
+      requestCount: number;
+    }
+
+    export interface Warning {
+      detail: string;
+
+      kind:
+        | 'FEW_REQUESTS'
+        | 'MIXED_MODELS'
+        | 'GROUPED_BY_PROMPT_TEXT'
+        | 'KIND_NOT_STATED'
+        | 'ROUTER_ANSWERS_NOT_GIVEN'
+        | 'NO_TURNS'
+        | 'NO_USAGE'
+        | 'NO_TIMINGS'
+        | 'TOKEN_COUNT_DIFFERS'
+        | 'FINE_TUNED_MODEL'
+        | 'RECORDED_REASONING_LEFT_OUT';
+
+      promptKey: string | null;
+
+      requestCount: number;
+    }
+  }
+}
+
+export interface ModelMigrationReplaySetCreateParams {
+  /**
+   * The size of the file in bytes, at most 250 MB. The upload link takes exactly
+   * this many bytes.
+   */
+  byteCount: number;
+
+  /**
+   * What to call the set, such as the file name. Up to 200 characters.
+   */
+  name: string;
+}
+
+export declare namespace ModelMigrationReplaySet {
+  export {
+    type ModelMigrationReplaySetCreateResponse as ModelMigrationReplaySetCreateResponse,
+    type ModelMigrationReplaySetListResponse as ModelMigrationReplaySetListResponse,
+    type ModelMigrationReplaySetGetByIDResponse as ModelMigrationReplaySetGetByIDResponse,
+    type ModelMigrationReplaySetSubmitResponse as ModelMigrationReplaySetSubmitResponse,
+    type ModelMigrationReplaySetCreateParams as ModelMigrationReplaySetCreateParams,
+  };
+}

@@ -52,7 +52,9 @@ export class Agent extends APIResource {
   /**
    * Creates a new Roark-hosted agent from a one-line job description. Roark authors
    * the system prompt and hosts the config, so the agent is live and self-improvable
-   * from creation.
+   * from creation. Its tests are then set up in the background, with billed practice
+   * calls, unless `skipTestSetup` is true: follow it with
+   * `GET /v1/simulation/generations/resources?agentIds={agentId}`.
    *
    * @example
    * ```ts
@@ -157,6 +159,13 @@ export namespace AgentCreateResponse {
     name: string;
 
     /**
+     * The run plan holding the agent's saved tests: the scenarios and checks kept from
+     * each approved fix. Run them with POST /v1/simulation/run and this id as
+     * `planId`. Null until a fix on the agent is approved.
+     */
+    savedTestsPlanId: string | null;
+
+    /**
      * Last update timestamp in ISO 8601 format
      */
     updatedAt: string;
@@ -244,6 +253,13 @@ export namespace AgentUpdateResponse {
      * Name of the agent
      */
     name: string;
+
+    /**
+     * The run plan holding the agent's saved tests: the scenarios and checks kept from
+     * each approved fix. Run them with POST /v1/simulation/run and this id as
+     * `planId`. Null until a fix on the agent is approved.
+     */
+    savedTestsPlanId: string | null;
 
     /**
      * Last update timestamp in ISO 8601 format
@@ -335,6 +351,13 @@ export namespace AgentListResponse {
      * Name of the agent
      */
     name: string;
+
+    /**
+     * The run plan holding the agent's saved tests: the scenarios and checks kept from
+     * each approved fix. Run them with POST /v1/simulation/run and this id as
+     * `planId`. Null until a fix on the agent is approved.
+     */
+    savedTestsPlanId: string | null;
 
     /**
      * Last update timestamp in ISO 8601 format
@@ -443,6 +466,13 @@ export namespace AgentBuildResponse {
     name: string;
 
     /**
+     * The run plan holding the agent's saved tests: the scenarios and checks kept from
+     * each approved fix. Run them with POST /v1/simulation/run and this id as
+     * `planId`. Null until a fix on the agent is approved.
+     */
+    savedTestsPlanId: string | null;
+
+    /**
      * Last update timestamp in ISO 8601 format
      */
     updatedAt: string;
@@ -530,6 +560,13 @@ export namespace AgentGetByIDResponse {
      * Name of the agent
      */
     name: string;
+
+    /**
+     * The run plan holding the agent's saved tests: the scenarios and checks kept from
+     * each approved fix. Run them with POST /v1/simulation/run and this id as
+     * `planId`. Null until a fix on the agent is approved.
+     */
+    savedTestsPlanId: string | null;
 
     /**
      * Last update timestamp in ISO 8601 format
@@ -790,6 +827,16 @@ export interface AgentBuildParams {
    * Optional text model the hosted agent thinks with. Roark's default when omitted
    */
   llm?: AgentBuildParams.Llm | null;
+
+  /**
+   * Leave the agent without generated tests. By default Roark sets them up as soon
+   * as the agent is live: it places up to 5 practice calls of up to 3 minutes to the
+   * agent, then runs its quick test once. Both are billed as simulations, provider
+   * costs included. Set it to true when you create agents in bulk. Setup needs the
+   * 'simulation:create' and 'metric:create' permissions and is left out for keys
+   * without them; the calls also need 'simulation:run'.
+   */
+  skipTestSetup?: boolean;
 
   /**
    * Optional transcriber the hosted agent hears with. Roark's default when omitted
