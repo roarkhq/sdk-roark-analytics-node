@@ -8,15 +8,20 @@ import { path } from '../internal/utils/path';
 
 export class AutoimproveJob extends APIResource {
   /**
-   * Commission Roark on an objective. It clones the agent into a staging shadow (or
-   * uses your designated staging agent), authors a validation suite of simulated
-   * callers, measures a baseline, changes the staging configuration, and re-tests
-   * until the objective metric passes its target. Production is never touched by the
-   * loop; verified changes wait for promotion.
+   * Commission Roark on an objective. It sets up a staging copy (a shadow clone of
+   * the agent, your designated staging agent, or a copy of the settings for an agent
+   * hosted on Roark), authors a validation suite of simulated callers, measures a
+   * baseline, changes the staging configuration, and re-tests until the objective
+   * metric passes its target. Production is never touched by the loop; verified
+   * changes wait for promotion.
    *
-   * Requires an active provider integration (Vapi, Retell, or ElevenLabs) with agent
-   * config writes enabled. One live job per agent: starting a second returns a
-   * conflict.
+   * An agent on a provider (Vapi, Retell, or ElevenLabs) requires an active
+   * integration with agent config writes enabled. An agent hosted on Roark requires
+   * nothing else. One live job per agent: starting a second returns a conflict.
+   *
+   * Pass issueId to fix an issue. The issue must be in this project and its
+   * conversations with the agent; the job is then the issue's fix, and Roark starts
+   * no automatic fix for it.
    *
    * The job runs asynchronously; poll GET /v1/autoimprove/job/{jobId} or watch it in
    * the dashboard. When its status is NEEDS_INPUT, answer via the answer endpoint;
@@ -99,6 +104,9 @@ export class AutoimproveJob extends APIResource {
    * staging resources are cleaned up. Only a job in AWAITING_PROMOTE can be
    * dismissed.
    *
+   * The job ends as DISMISSED, with who dismissed it and when. The body is optional:
+   * send a reason, a note, both or neither.
+   *
    * @example
    * ```ts
    * const response = await client.autoimproveJob.dismiss(
@@ -106,8 +114,12 @@ export class AutoimproveJob extends APIResource {
    * );
    * ```
    */
-  dismiss(jobID: string, options?: RequestOptions): APIPromise<AutoimproveJobDismissResponse> {
-    return this._client.post(path`/v1/autoimprove/job/${jobID}/dismiss`, options);
+  dismiss(
+    jobID: string,
+    body: AutoimproveJobDismissParams | null | undefined = {},
+    options?: RequestOptions,
+  ): APIPromise<AutoimproveJobDismissResponse> {
+    return this._client.post(path`/v1/autoimprove/job/${jobID}/dismiss`, { body, ...options });
   }
 
   /**
@@ -130,9 +142,14 @@ export class AutoimproveJob extends APIResource {
    * Apply the verified staging changes to the PRODUCTION agent. Only a job in
    * AWAITING_PROMOTE can be promoted.
    *
-   * A snapshot of the production configuration is taken immediately before the
-   * write, so the promote is fully rollbackable. After the promote the staging
-   * shadow and its phone number are cleaned up.
+   * For an agent hosted on Roark, promoting publishes the changes as a new version,
+   * which you can undo with the rollback endpoint. It returns a conflict while the
+   * agent has an open draft, or once another version went live after the job
+   * started.
+   *
+   * For any other agent, a snapshot of the production configuration is taken
+   * immediately before the write, so the promote is fully rollbackable. After the
+   * promote the staging shadow and its phone number are cleaned up.
    *
    * @example
    * ```ts
@@ -143,6 +160,24 @@ export class AutoimproveJob extends APIResource {
    */
   promote(jobID: string, options?: RequestOptions): APIPromise<AutoimproveJobPromoteResponse> {
     return this._client.post(path`/v1/autoimprove/job/${jobID}/promote`, options);
+  }
+
+  /**
+   * Undo a promoted job on an agent hosted on Roark: the version that was live
+   * before the job goes live again, published as a new version.
+   *
+   * Only the latest change can be undone this way. Once another version is live,
+   * roll back to the version you want through the agent version endpoints instead.
+   *
+   * @example
+   * ```ts
+   * const response = await client.autoimproveJob.rollback(
+   *   '182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e',
+   * );
+   * ```
+   */
+  rollback(jobID: string, options?: RequestOptions): APIPromise<AutoimproveJobRollbackResponse> {
+    return this._client.post(path`/v1/autoimprove/job/${jobID}/rollback`, options);
   }
 
   /**
@@ -203,6 +238,17 @@ export interface AutoimproveLogEntry {
 
   passRateBefore: number | null;
 
+  /**
+   * QUESTION entries: when the job goes ahead with its default if nobody has
+   * answered (ISO 8601).
+   */
+  questionAnswerBy: string | null;
+
+  /**
+   * QUESTION entries: the option the job goes ahead with if nobody answers.
+   */
+  questionDefault: string | null;
+
   questionOptions: Array<string> | null;
 
   sentById: string | null;
@@ -216,11 +262,75 @@ export interface AutoimproveLogEntry {
   trialCount: number | null;
 }
 
+/**
+ * What a promoted job's fix did on the agent's live calls and chats since it went
+ * live.
+ */
+export interface AutoimproveJobEffect {
+  /**
+   * Live calls and chats with the issue in the 30 days before the fix. Null when
+   * they cannot be read.
+   */
+  beforeFailed: number | null;
+
+  /**
+   * Live calls and chats checked in the same 30 days. Null when they cannot be read.
+   */
+  beforeGraded: number | null;
+
+  /**
+   * When Roark last checked (ISO 8601).
+   */
+  checkedAt: string | null;
+
+  /**
+   * When the fix resolved its issue on going live (ISO 8601). Null when it did not:
+   * no issue, the issue was already resolved, or a newer fix speaks for it.
+   */
+  issueClosedAt: string | null;
+
+  /**
+   * When the watch reached HELD, HELD_FEW_CALLS or CAME_BACK (ISO 8601).
+   */
+  settledAt: string | null;
+
+  /**
+   * Live calls and chats with the issue since the fix.
+   */
+  sinceFailed: number;
+
+  /**
+   * Live calls and chats checked since the fix.
+   */
+  sinceGraded: number;
+
+  /**
+   * When the watch started: when the fix went live (ISO 8601).
+   */
+  startedAt: string;
+
+  /**
+   * The issue is resolved when the fix goes live (FIX_APPLIED). WATCHING: still
+   * checking live calls and chats. HELD: the issue stopped where at least 5 repeats
+   * were expected, or fell by 90 percent, after at least 24 hours live; the fix is
+   * confirmed on the issue (FIX_HELD). HELD_FEW_CALLS: too few conversations to tell
+   * after 30 days, but nothing repeated and the saved test passes; the fix is
+   * confirmed on the issue (FIX_HELD). CAME_BACK: the issue repeated or reopened
+   * within 30 days; the issue was reopened as a regression. When the fix is rolled
+   * back, or a version without it goes live, the watch stops where it was and the
+   * issue the fix resolved stays resolved; it reopens as a regression if the problem
+   * comes back.
+   */
+  state: 'WATCHING' | 'HELD' | 'HELD_FEW_CALLS' | 'CAME_BACK';
+}
+
 export interface AutoimproveJobCreateResponse {
   /**
    * One Autoimprove job: Roark autonomously improving one agent toward one objective
-   * metric. Roark only ever changes the staging agent (a shadow clone by default);
-   * production changes exactly once, when verified changes are promoted.
+   * metric. Roark only ever changes a staging copy: a shadow clone by default, or a
+   * copy of the agent's own settings for an agent hosted on Roark. Production
+   * changes only when verified changes are promoted, or when you roll that promotion
+   * back.
    */
   data: AutoimproveJobCreateResponse.Data;
 }
@@ -228,8 +338,10 @@ export interface AutoimproveJobCreateResponse {
 export namespace AutoimproveJobCreateResponse {
   /**
    * One Autoimprove job: Roark autonomously improving one agent toward one objective
-   * metric. Roark only ever changes the staging agent (a shadow clone by default);
-   * production changes exactly once, when verified changes are promoted.
+   * metric. Roark only ever changes a staging copy: a shadow clone by default, or a
+   * copy of the agent's own settings for an agent hosted on Roark. Production
+   * changes only when verified changes are promoted, or when you roll that promotion
+   * back.
    */
   export interface Data {
     id: string;
@@ -252,6 +364,35 @@ export namespace AutoimproveJobCreateResponse {
 
     customerIntegrationId: string | null;
 
+    /**
+     * What the person who dismissed the job wrote about why. Null when they wrote
+     * nothing.
+     */
+    dismissNote: string | null;
+
+    /**
+     * Why the job was dismissed: NOT_A_REAL_PROBLEM, FIX_IS_WRONG, WANTED_BEHAVIOUR
+     * (the agent should keep doing this) or OTHER. Null unless it was dismissed with a
+     * reason.
+     */
+    dismissReason: 'NOT_A_REAL_PROBLEM' | 'FIX_IS_WRONG' | 'WANTED_BEHAVIOUR' | 'OTHER' | null;
+
+    /**
+     * When a person dismissed the job (ISO 8601). Null unless it was.
+     */
+    dismissedAt: string | null;
+
+    /**
+     * Who dismissed the job. Null unless a person did.
+     */
+    dismissedByUserId: string | null;
+
+    /**
+     * What a promoted job's fix did on the agent's live calls and chats since it went
+     * live.
+     */
+    effect: AutoimproveJobAPI.AutoimproveJobEffect | null;
+
     finalReport: string | null;
 
     initiatedByUserId: string | null;
@@ -268,17 +409,86 @@ export namespace AutoimproveJobCreateResponse {
 
     objectiveLabel: string;
 
-    objectiveMetricDefinitionId: string;
+    /**
+     * The metric the job moves. Null while the job has yet to create one, for an
+     * objective no metric measures.
+     */
+    objectiveMetricDefinitionId: string | null;
 
     organizationId: string;
 
     projectId: string;
 
+    /**
+     * When the job was promoted (ISO 8601). Null until it is.
+     */
+    promotedAt: string | null;
+
+    /**
+     * Who promoted the job. Null when it is not promoted, or when Roark promoted it on
+     * its own.
+     */
+    promotedByUserId: string | null;
+
+    /**
+     * For an agent hosted on Roark: the version that promoting the job published. Null
+     * until then.
+     */
+    promotedVersionId: string | null;
+
+    /**
+     * When the promoted changes were rolled back (ISO 8601). Null otherwise.
+     */
+    rolledBackAt: string | null;
+
+    /**
+     * Who rolled the promoted version back. Null until a person does.
+     */
+    rolledBackByUserId: string | null;
+
+    /**
+     * When the agent's saved tests were last checked on the job's changes (ISO 8601).
+     * Null until they were.
+     */
+    savedTestsCheckedAt: string | null;
+
+    /**
+     * The run of the agent's saved tests on the job's changes. Null when none ran.
+     */
+    savedTestsCopyRunPlanJobId: string | null;
+
+    /**
+     * The run of the saved tests on the live agent that the changes were compared
+     * with. Null when none ran.
+     */
+    savedTestsLiveRunPlanJobId: string | null;
+
+    /**
+     * The saved checks that passed on the live agent and failed on the changes. Null
+     * unless REGRESSED.
+     */
+    savedTestsRegressedMetricDefinitionIds: Array<string> | null;
+
+    /**
+     * How the agent's saved tests did on the job's changes before it was offered:
+     * PASSED, REGRESSED (a saved check that passes on the live agent failed on the
+     * changes, so the job was not offered), NO_SAVED_TESTS, BUDGET_USED (the month's
+     * automatic-fix budget could not pay for the run) or NO_VERDICT (the run graded
+     * nothing). Null until a job reaches that step.
+     */
+    savedTestsResult: 'PASSED' | 'REGRESSED' | 'NO_SAVED_TESTS' | 'BUDGET_USED' | 'NO_VERDICT' | null;
+
     simCallsUsed: number;
 
     stagingAgentId: string;
 
-    stagingKind: 'DESIGNATED' | 'SHADOW' | 'CHANNEL';
+    /**
+     * For an agent hosted on Roark: the version that was live when the job copied its
+     * settings. Rolling back returns to it. Null for every other agent.
+     */
+    stagingBaseVersionId: string | null;
+
+    stagingKind: 'DESIGNATED' | 'SHADOW' | 'CHANNEL' | 'VERSION';
 
     status:
       | 'RUNNING'
@@ -288,7 +498,9 @@ export namespace AutoimproveJobCreateResponse {
       | 'PROMOTED'
       | 'NO_FIX'
       | 'CANCELLED'
-      | 'FAILED';
+      | 'FAILED'
+      | 'DISMISSED'
+      | 'NOT_REPRODUCED';
 
     targetValue: number;
 
@@ -312,8 +524,10 @@ export interface AutoimproveJobListResponse {
 export namespace AutoimproveJobListResponse {
   /**
    * One Autoimprove job: Roark autonomously improving one agent toward one objective
-   * metric. Roark only ever changes the staging agent (a shadow clone by default);
-   * production changes exactly once, when verified changes are promoted.
+   * metric. Roark only ever changes a staging copy: a shadow clone by default, or a
+   * copy of the agent's own settings for an agent hosted on Roark. Production
+   * changes only when verified changes are promoted, or when you roll that promotion
+   * back.
    */
   export interface Data {
     id: string;
@@ -336,6 +550,35 @@ export namespace AutoimproveJobListResponse {
 
     customerIntegrationId: string | null;
 
+    /**
+     * What the person who dismissed the job wrote about why. Null when they wrote
+     * nothing.
+     */
+    dismissNote: string | null;
+
+    /**
+     * Why the job was dismissed: NOT_A_REAL_PROBLEM, FIX_IS_WRONG, WANTED_BEHAVIOUR
+     * (the agent should keep doing this) or OTHER. Null unless it was dismissed with a
+     * reason.
+     */
+    dismissReason: 'NOT_A_REAL_PROBLEM' | 'FIX_IS_WRONG' | 'WANTED_BEHAVIOUR' | 'OTHER' | null;
+
+    /**
+     * When a person dismissed the job (ISO 8601). Null unless it was.
+     */
+    dismissedAt: string | null;
+
+    /**
+     * Who dismissed the job. Null unless a person did.
+     */
+    dismissedByUserId: string | null;
+
+    /**
+     * What a promoted job's fix did on the agent's live calls and chats since it went
+     * live.
+     */
+    effect: AutoimproveJobAPI.AutoimproveJobEffect | null;
+
     finalReport: string | null;
 
     initiatedByUserId: string | null;
@@ -352,17 +595,86 @@ export namespace AutoimproveJobListResponse {
 
     objectiveLabel: string;
 
-    objectiveMetricDefinitionId: string;
+    /**
+     * The metric the job moves. Null while the job has yet to create one, for an
+     * objective no metric measures.
+     */
+    objectiveMetricDefinitionId: string | null;
 
     organizationId: string;
 
     projectId: string;
 
+    /**
+     * When the job was promoted (ISO 8601). Null until it is.
+     */
+    promotedAt: string | null;
+
+    /**
+     * Who promoted the job. Null when it is not promoted, or when Roark promoted it on
+     * its own.
+     */
+    promotedByUserId: string | null;
+
+    /**
+     * For an agent hosted on Roark: the version that promoting the job published. Null
+     * until then.
+     */
+    promotedVersionId: string | null;
+
+    /**
+     * When the promoted changes were rolled back (ISO 8601). Null otherwise.
+     */
+    rolledBackAt: string | null;
+
+    /**
+     * Who rolled the promoted version back. Null until a person does.
+     */
+    rolledBackByUserId: string | null;
+
+    /**
+     * When the agent's saved tests were last checked on the job's changes (ISO 8601).
+     * Null until they were.
+     */
+    savedTestsCheckedAt: string | null;
+
+    /**
+     * The run of the agent's saved tests on the job's changes. Null when none ran.
+     */
+    savedTestsCopyRunPlanJobId: string | null;
+
+    /**
+     * The run of the saved tests on the live agent that the changes were compared
+     * with. Null when none ran.
+     */
+    savedTestsLiveRunPlanJobId: string | null;
+
+    /**
+     * The saved checks that passed on the live agent and failed on the changes. Null
+     * unless REGRESSED.
+     */
+    savedTestsRegressedMetricDefinitionIds: Array<string> | null;
+
+    /**
+     * How the agent's saved tests did on the job's changes before it was offered:
+     * PASSED, REGRESSED (a saved check that passes on the live agent failed on the
+     * changes, so the job was not offered), NO_SAVED_TESTS, BUDGET_USED (the month's
+     * automatic-fix budget could not pay for the run) or NO_VERDICT (the run graded
+     * nothing). Null until a job reaches that step.
+     */
+    savedTestsResult: 'PASSED' | 'REGRESSED' | 'NO_SAVED_TESTS' | 'BUDGET_USED' | 'NO_VERDICT' | null;
+
     simCallsUsed: number;
 
     stagingAgentId: string;
 
-    stagingKind: 'DESIGNATED' | 'SHADOW' | 'CHANNEL';
+    /**
+     * For an agent hosted on Roark: the version that was live when the job copied its
+     * settings. Rolling back returns to it. Null for every other agent.
+     */
+    stagingBaseVersionId: string | null;
+
+    stagingKind: 'DESIGNATED' | 'SHADOW' | 'CHANNEL' | 'VERSION';
 
     status:
       | 'RUNNING'
@@ -372,7 +684,9 @@ export namespace AutoimproveJobListResponse {
       | 'PROMOTED'
       | 'NO_FIX'
       | 'CANCELLED'
-      | 'FAILED';
+      | 'FAILED'
+      | 'DISMISSED'
+      | 'NOT_REPRODUCED';
 
     targetValue: number;
 
@@ -412,8 +726,10 @@ export namespace AutoimproveJobCancelResponse {
 export interface AutoimproveJobDismissResponse {
   /**
    * One Autoimprove job: Roark autonomously improving one agent toward one objective
-   * metric. Roark only ever changes the staging agent (a shadow clone by default);
-   * production changes exactly once, when verified changes are promoted.
+   * metric. Roark only ever changes a staging copy: a shadow clone by default, or a
+   * copy of the agent's own settings for an agent hosted on Roark. Production
+   * changes only when verified changes are promoted, or when you roll that promotion
+   * back.
    */
   data: AutoimproveJobDismissResponse.Data;
 }
@@ -421,8 +737,10 @@ export interface AutoimproveJobDismissResponse {
 export namespace AutoimproveJobDismissResponse {
   /**
    * One Autoimprove job: Roark autonomously improving one agent toward one objective
-   * metric. Roark only ever changes the staging agent (a shadow clone by default);
-   * production changes exactly once, when verified changes are promoted.
+   * metric. Roark only ever changes a staging copy: a shadow clone by default, or a
+   * copy of the agent's own settings for an agent hosted on Roark. Production
+   * changes only when verified changes are promoted, or when you roll that promotion
+   * back.
    */
   export interface Data {
     id: string;
@@ -445,6 +763,35 @@ export namespace AutoimproveJobDismissResponse {
 
     customerIntegrationId: string | null;
 
+    /**
+     * What the person who dismissed the job wrote about why. Null when they wrote
+     * nothing.
+     */
+    dismissNote: string | null;
+
+    /**
+     * Why the job was dismissed: NOT_A_REAL_PROBLEM, FIX_IS_WRONG, WANTED_BEHAVIOUR
+     * (the agent should keep doing this) or OTHER. Null unless it was dismissed with a
+     * reason.
+     */
+    dismissReason: 'NOT_A_REAL_PROBLEM' | 'FIX_IS_WRONG' | 'WANTED_BEHAVIOUR' | 'OTHER' | null;
+
+    /**
+     * When a person dismissed the job (ISO 8601). Null unless it was.
+     */
+    dismissedAt: string | null;
+
+    /**
+     * Who dismissed the job. Null unless a person did.
+     */
+    dismissedByUserId: string | null;
+
+    /**
+     * What a promoted job's fix did on the agent's live calls and chats since it went
+     * live.
+     */
+    effect: AutoimproveJobAPI.AutoimproveJobEffect | null;
+
     finalReport: string | null;
 
     initiatedByUserId: string | null;
@@ -461,17 +808,86 @@ export namespace AutoimproveJobDismissResponse {
 
     objectiveLabel: string;
 
-    objectiveMetricDefinitionId: string;
+    /**
+     * The metric the job moves. Null while the job has yet to create one, for an
+     * objective no metric measures.
+     */
+    objectiveMetricDefinitionId: string | null;
 
     organizationId: string;
 
     projectId: string;
 
+    /**
+     * When the job was promoted (ISO 8601). Null until it is.
+     */
+    promotedAt: string | null;
+
+    /**
+     * Who promoted the job. Null when it is not promoted, or when Roark promoted it on
+     * its own.
+     */
+    promotedByUserId: string | null;
+
+    /**
+     * For an agent hosted on Roark: the version that promoting the job published. Null
+     * until then.
+     */
+    promotedVersionId: string | null;
+
+    /**
+     * When the promoted changes were rolled back (ISO 8601). Null otherwise.
+     */
+    rolledBackAt: string | null;
+
+    /**
+     * Who rolled the promoted version back. Null until a person does.
+     */
+    rolledBackByUserId: string | null;
+
+    /**
+     * When the agent's saved tests were last checked on the job's changes (ISO 8601).
+     * Null until they were.
+     */
+    savedTestsCheckedAt: string | null;
+
+    /**
+     * The run of the agent's saved tests on the job's changes. Null when none ran.
+     */
+    savedTestsCopyRunPlanJobId: string | null;
+
+    /**
+     * The run of the saved tests on the live agent that the changes were compared
+     * with. Null when none ran.
+     */
+    savedTestsLiveRunPlanJobId: string | null;
+
+    /**
+     * The saved checks that passed on the live agent and failed on the changes. Null
+     * unless REGRESSED.
+     */
+    savedTestsRegressedMetricDefinitionIds: Array<string> | null;
+
+    /**
+     * How the agent's saved tests did on the job's changes before it was offered:
+     * PASSED, REGRESSED (a saved check that passes on the live agent failed on the
+     * changes, so the job was not offered), NO_SAVED_TESTS, BUDGET_USED (the month's
+     * automatic-fix budget could not pay for the run) or NO_VERDICT (the run graded
+     * nothing). Null until a job reaches that step.
+     */
+    savedTestsResult: 'PASSED' | 'REGRESSED' | 'NO_SAVED_TESTS' | 'BUDGET_USED' | 'NO_VERDICT' | null;
+
     simCallsUsed: number;
 
     stagingAgentId: string;
 
-    stagingKind: 'DESIGNATED' | 'SHADOW' | 'CHANNEL';
+    /**
+     * For an agent hosted on Roark: the version that was live when the job copied its
+     * settings. Rolling back returns to it. Null for every other agent.
+     */
+    stagingBaseVersionId: string | null;
+
+    stagingKind: 'DESIGNATED' | 'SHADOW' | 'CHANNEL' | 'VERSION';
 
     status:
       | 'RUNNING'
@@ -481,7 +897,9 @@ export namespace AutoimproveJobDismissResponse {
       | 'PROMOTED'
       | 'NO_FIX'
       | 'CANCELLED'
-      | 'FAILED';
+      | 'FAILED'
+      | 'DISMISSED'
+      | 'NOT_REPRODUCED';
 
     targetValue: number;
 
@@ -505,8 +923,10 @@ export interface AutoimproveJobGetByIDResponse {
 export namespace AutoimproveJobGetByIDResponse {
   /**
    * One Autoimprove job: Roark autonomously improving one agent toward one objective
-   * metric. Roark only ever changes the staging agent (a shadow clone by default);
-   * production changes exactly once, when verified changes are promoted.
+   * metric. Roark only ever changes a staging copy: a shadow clone by default, or a
+   * copy of the agent's own settings for an agent hosted on Roark. Production
+   * changes only when verified changes are promoted, or when you roll that promotion
+   * back.
    */
   export interface Data {
     id: string;
@@ -528,6 +948,35 @@ export namespace AutoimproveJobGetByIDResponse {
     currentValue: number | null;
 
     customerIntegrationId: string | null;
+
+    /**
+     * What the person who dismissed the job wrote about why. Null when they wrote
+     * nothing.
+     */
+    dismissNote: string | null;
+
+    /**
+     * Why the job was dismissed: NOT_A_REAL_PROBLEM, FIX_IS_WRONG, WANTED_BEHAVIOUR
+     * (the agent should keep doing this) or OTHER. Null unless it was dismissed with a
+     * reason.
+     */
+    dismissReason: 'NOT_A_REAL_PROBLEM' | 'FIX_IS_WRONG' | 'WANTED_BEHAVIOUR' | 'OTHER' | null;
+
+    /**
+     * When a person dismissed the job (ISO 8601). Null unless it was.
+     */
+    dismissedAt: string | null;
+
+    /**
+     * Who dismissed the job. Null unless a person did.
+     */
+    dismissedByUserId: string | null;
+
+    /**
+     * What a promoted job's fix did on the agent's live calls and chats since it went
+     * live.
+     */
+    effect: AutoimproveJobAPI.AutoimproveJobEffect | null;
 
     finalReport: string | null;
 
@@ -550,17 +999,86 @@ export namespace AutoimproveJobGetByIDResponse {
 
     objectiveLabel: string;
 
-    objectiveMetricDefinitionId: string;
+    /**
+     * The metric the job moves. Null while the job has yet to create one, for an
+     * objective no metric measures.
+     */
+    objectiveMetricDefinitionId: string | null;
 
     organizationId: string;
 
     projectId: string;
 
+    /**
+     * When the job was promoted (ISO 8601). Null until it is.
+     */
+    promotedAt: string | null;
+
+    /**
+     * Who promoted the job. Null when it is not promoted, or when Roark promoted it on
+     * its own.
+     */
+    promotedByUserId: string | null;
+
+    /**
+     * For an agent hosted on Roark: the version that promoting the job published. Null
+     * until then.
+     */
+    promotedVersionId: string | null;
+
+    /**
+     * When the promoted changes were rolled back (ISO 8601). Null otherwise.
+     */
+    rolledBackAt: string | null;
+
+    /**
+     * Who rolled the promoted version back. Null until a person does.
+     */
+    rolledBackByUserId: string | null;
+
+    /**
+     * When the agent's saved tests were last checked on the job's changes (ISO 8601).
+     * Null until they were.
+     */
+    savedTestsCheckedAt: string | null;
+
+    /**
+     * The run of the agent's saved tests on the job's changes. Null when none ran.
+     */
+    savedTestsCopyRunPlanJobId: string | null;
+
+    /**
+     * The run of the saved tests on the live agent that the changes were compared
+     * with. Null when none ran.
+     */
+    savedTestsLiveRunPlanJobId: string | null;
+
+    /**
+     * The saved checks that passed on the live agent and failed on the changes. Null
+     * unless REGRESSED.
+     */
+    savedTestsRegressedMetricDefinitionIds: Array<string> | null;
+
+    /**
+     * How the agent's saved tests did on the job's changes before it was offered:
+     * PASSED, REGRESSED (a saved check that passes on the live agent failed on the
+     * changes, so the job was not offered), NO_SAVED_TESTS, BUDGET_USED (the month's
+     * automatic-fix budget could not pay for the run) or NO_VERDICT (the run graded
+     * nothing). Null until a job reaches that step.
+     */
+    savedTestsResult: 'PASSED' | 'REGRESSED' | 'NO_SAVED_TESTS' | 'BUDGET_USED' | 'NO_VERDICT' | null;
+
     simCallsUsed: number;
 
     stagingAgentId: string;
 
-    stagingKind: 'DESIGNATED' | 'SHADOW' | 'CHANNEL';
+    /**
+     * For an agent hosted on Roark: the version that was live when the job copied its
+     * settings. Rolling back returns to it. Null for every other agent.
+     */
+    stagingBaseVersionId: string | null;
+
+    stagingKind: 'DESIGNATED' | 'SHADOW' | 'CHANNEL' | 'VERSION';
 
     status:
       | 'RUNNING'
@@ -570,7 +1088,9 @@ export namespace AutoimproveJobGetByIDResponse {
       | 'PROMOTED'
       | 'NO_FIX'
       | 'CANCELLED'
-      | 'FAILED';
+      | 'FAILED'
+      | 'DISMISSED'
+      | 'NOT_REPRODUCED';
 
     targetValue: number;
 
@@ -590,8 +1110,10 @@ export namespace AutoimproveJobGetByIDResponse {
 export interface AutoimproveJobPromoteResponse {
   /**
    * One Autoimprove job: Roark autonomously improving one agent toward one objective
-   * metric. Roark only ever changes the staging agent (a shadow clone by default);
-   * production changes exactly once, when verified changes are promoted.
+   * metric. Roark only ever changes a staging copy: a shadow clone by default, or a
+   * copy of the agent's own settings for an agent hosted on Roark. Production
+   * changes only when verified changes are promoted, or when you roll that promotion
+   * back.
    */
   data: AutoimproveJobPromoteResponse.Data;
 }
@@ -599,8 +1121,10 @@ export interface AutoimproveJobPromoteResponse {
 export namespace AutoimproveJobPromoteResponse {
   /**
    * One Autoimprove job: Roark autonomously improving one agent toward one objective
-   * metric. Roark only ever changes the staging agent (a shadow clone by default);
-   * production changes exactly once, when verified changes are promoted.
+   * metric. Roark only ever changes a staging copy: a shadow clone by default, or a
+   * copy of the agent's own settings for an agent hosted on Roark. Production
+   * changes only when verified changes are promoted, or when you roll that promotion
+   * back.
    */
   export interface Data {
     id: string;
@@ -623,6 +1147,35 @@ export namespace AutoimproveJobPromoteResponse {
 
     customerIntegrationId: string | null;
 
+    /**
+     * What the person who dismissed the job wrote about why. Null when they wrote
+     * nothing.
+     */
+    dismissNote: string | null;
+
+    /**
+     * Why the job was dismissed: NOT_A_REAL_PROBLEM, FIX_IS_WRONG, WANTED_BEHAVIOUR
+     * (the agent should keep doing this) or OTHER. Null unless it was dismissed with a
+     * reason.
+     */
+    dismissReason: 'NOT_A_REAL_PROBLEM' | 'FIX_IS_WRONG' | 'WANTED_BEHAVIOUR' | 'OTHER' | null;
+
+    /**
+     * When a person dismissed the job (ISO 8601). Null unless it was.
+     */
+    dismissedAt: string | null;
+
+    /**
+     * Who dismissed the job. Null unless a person did.
+     */
+    dismissedByUserId: string | null;
+
+    /**
+     * What a promoted job's fix did on the agent's live calls and chats since it went
+     * live.
+     */
+    effect: AutoimproveJobAPI.AutoimproveJobEffect | null;
+
     finalReport: string | null;
 
     initiatedByUserId: string | null;
@@ -639,17 +1192,86 @@ export namespace AutoimproveJobPromoteResponse {
 
     objectiveLabel: string;
 
-    objectiveMetricDefinitionId: string;
+    /**
+     * The metric the job moves. Null while the job has yet to create one, for an
+     * objective no metric measures.
+     */
+    objectiveMetricDefinitionId: string | null;
 
     organizationId: string;
 
     projectId: string;
 
+    /**
+     * When the job was promoted (ISO 8601). Null until it is.
+     */
+    promotedAt: string | null;
+
+    /**
+     * Who promoted the job. Null when it is not promoted, or when Roark promoted it on
+     * its own.
+     */
+    promotedByUserId: string | null;
+
+    /**
+     * For an agent hosted on Roark: the version that promoting the job published. Null
+     * until then.
+     */
+    promotedVersionId: string | null;
+
+    /**
+     * When the promoted changes were rolled back (ISO 8601). Null otherwise.
+     */
+    rolledBackAt: string | null;
+
+    /**
+     * Who rolled the promoted version back. Null until a person does.
+     */
+    rolledBackByUserId: string | null;
+
+    /**
+     * When the agent's saved tests were last checked on the job's changes (ISO 8601).
+     * Null until they were.
+     */
+    savedTestsCheckedAt: string | null;
+
+    /**
+     * The run of the agent's saved tests on the job's changes. Null when none ran.
+     */
+    savedTestsCopyRunPlanJobId: string | null;
+
+    /**
+     * The run of the saved tests on the live agent that the changes were compared
+     * with. Null when none ran.
+     */
+    savedTestsLiveRunPlanJobId: string | null;
+
+    /**
+     * The saved checks that passed on the live agent and failed on the changes. Null
+     * unless REGRESSED.
+     */
+    savedTestsRegressedMetricDefinitionIds: Array<string> | null;
+
+    /**
+     * How the agent's saved tests did on the job's changes before it was offered:
+     * PASSED, REGRESSED (a saved check that passes on the live agent failed on the
+     * changes, so the job was not offered), NO_SAVED_TESTS, BUDGET_USED (the month's
+     * automatic-fix budget could not pay for the run) or NO_VERDICT (the run graded
+     * nothing). Null until a job reaches that step.
+     */
+    savedTestsResult: 'PASSED' | 'REGRESSED' | 'NO_SAVED_TESTS' | 'BUDGET_USED' | 'NO_VERDICT' | null;
+
     simCallsUsed: number;
 
     stagingAgentId: string;
 
-    stagingKind: 'DESIGNATED' | 'SHADOW' | 'CHANNEL';
+    /**
+     * For an agent hosted on Roark: the version that was live when the job copied its
+     * settings. Rolling back returns to it. Null for every other agent.
+     */
+    stagingBaseVersionId: string | null;
+
+    stagingKind: 'DESIGNATED' | 'SHADOW' | 'CHANNEL' | 'VERSION';
 
     status:
       | 'RUNNING'
@@ -659,7 +1281,202 @@ export namespace AutoimproveJobPromoteResponse {
       | 'PROMOTED'
       | 'NO_FIX'
       | 'CANCELLED'
-      | 'FAILED';
+      | 'FAILED'
+      | 'DISMISSED'
+      | 'NOT_REPRODUCED';
+
+    targetValue: number;
+
+    trigger: 'ISSUE' | 'RUN_THRESHOLD_FAILED' | 'USER' | 'DEGRADATION';
+
+    /**
+     * When the job last changed (ISO 8601).
+     */
+    updatedAt: string;
+
+    validationRunPlanId: string | null;
+
+    workingMemory: string | null;
+  }
+}
+
+export interface AutoimproveJobRollbackResponse {
+  /**
+   * One Autoimprove job: Roark autonomously improving one agent toward one objective
+   * metric. Roark only ever changes a staging copy: a shadow clone by default, or a
+   * copy of the agent's own settings for an agent hosted on Roark. Production
+   * changes only when verified changes are promoted, or when you roll that promotion
+   * back.
+   */
+  data: AutoimproveJobRollbackResponse.Data;
+}
+
+export namespace AutoimproveJobRollbackResponse {
+  /**
+   * One Autoimprove job: Roark autonomously improving one agent toward one objective
+   * metric. Roark only ever changes a staging copy: a shadow clone by default, or a
+   * copy of the agent's own settings for an agent hosted on Roark. Production
+   * changes only when verified changes are promoted, or when you roll that promotion
+   * back.
+   */
+  export interface Data {
+    id: string;
+
+    agentId: string;
+
+    baselineValue: number | null;
+
+    /**
+     * When the job reached a terminal status (ISO 8601).
+     */
+    concludedAt: string | null;
+
+    /**
+     * When the job was created (ISO 8601).
+     */
+    createdAt: string;
+
+    currentValue: number | null;
+
+    customerIntegrationId: string | null;
+
+    /**
+     * What the person who dismissed the job wrote about why. Null when they wrote
+     * nothing.
+     */
+    dismissNote: string | null;
+
+    /**
+     * Why the job was dismissed: NOT_A_REAL_PROBLEM, FIX_IS_WRONG, WANTED_BEHAVIOUR
+     * (the agent should keep doing this) or OTHER. Null unless it was dismissed with a
+     * reason.
+     */
+    dismissReason: 'NOT_A_REAL_PROBLEM' | 'FIX_IS_WRONG' | 'WANTED_BEHAVIOUR' | 'OTHER' | null;
+
+    /**
+     * When a person dismissed the job (ISO 8601). Null unless it was.
+     */
+    dismissedAt: string | null;
+
+    /**
+     * Who dismissed the job. Null unless a person did.
+     */
+    dismissedByUserId: string | null;
+
+    /**
+     * What a promoted job's fix did on the agent's live calls and chats since it went
+     * live.
+     */
+    effect: AutoimproveJobAPI.AutoimproveJobEffect | null;
+
+    finalReport: string | null;
+
+    initiatedByUserId: string | null;
+
+    issueId: string | null;
+
+    iterationCount: number;
+
+    maxIterations: number;
+
+    maxSimCalls: number;
+
+    objectiveId: string | null;
+
+    objectiveLabel: string;
+
+    /**
+     * The metric the job moves. Null while the job has yet to create one, for an
+     * objective no metric measures.
+     */
+    objectiveMetricDefinitionId: string | null;
+
+    organizationId: string;
+
+    projectId: string;
+
+    /**
+     * When the job was promoted (ISO 8601). Null until it is.
+     */
+    promotedAt: string | null;
+
+    /**
+     * Who promoted the job. Null when it is not promoted, or when Roark promoted it on
+     * its own.
+     */
+    promotedByUserId: string | null;
+
+    /**
+     * For an agent hosted on Roark: the version that promoting the job published. Null
+     * until then.
+     */
+    promotedVersionId: string | null;
+
+    /**
+     * When the promoted changes were rolled back (ISO 8601). Null otherwise.
+     */
+    rolledBackAt: string | null;
+
+    /**
+     * Who rolled the promoted version back. Null until a person does.
+     */
+    rolledBackByUserId: string | null;
+
+    /**
+     * When the agent's saved tests were last checked on the job's changes (ISO 8601).
+     * Null until they were.
+     */
+    savedTestsCheckedAt: string | null;
+
+    /**
+     * The run of the agent's saved tests on the job's changes. Null when none ran.
+     */
+    savedTestsCopyRunPlanJobId: string | null;
+
+    /**
+     * The run of the saved tests on the live agent that the changes were compared
+     * with. Null when none ran.
+     */
+    savedTestsLiveRunPlanJobId: string | null;
+
+    /**
+     * The saved checks that passed on the live agent and failed on the changes. Null
+     * unless REGRESSED.
+     */
+    savedTestsRegressedMetricDefinitionIds: Array<string> | null;
+
+    /**
+     * How the agent's saved tests did on the job's changes before it was offered:
+     * PASSED, REGRESSED (a saved check that passes on the live agent failed on the
+     * changes, so the job was not offered), NO_SAVED_TESTS, BUDGET_USED (the month's
+     * automatic-fix budget could not pay for the run) or NO_VERDICT (the run graded
+     * nothing). Null until a job reaches that step.
+     */
+    savedTestsResult: 'PASSED' | 'REGRESSED' | 'NO_SAVED_TESTS' | 'BUDGET_USED' | 'NO_VERDICT' | null;
+
+    simCallsUsed: number;
+
+    stagingAgentId: string;
+
+    /**
+     * For an agent hosted on Roark: the version that was live when the job copied its
+     * settings. Rolling back returns to it. Null for every other agent.
+     */
+    stagingBaseVersionId: string | null;
+
+    stagingKind: 'DESIGNATED' | 'SHADOW' | 'CHANNEL' | 'VERSION';
+
+    status:
+      | 'RUNNING'
+      | 'NEEDS_INPUT'
+      | 'PAUSED'
+      | 'AWAITING_PROMOTE'
+      | 'PROMOTED'
+      | 'NO_FIX'
+      | 'CANCELLED'
+      | 'FAILED'
+      | 'DISMISSED'
+      | 'NOT_REPRODUCED';
 
     targetValue: number;
 
@@ -707,9 +1524,16 @@ export interface AutoimproveJobCreateParams {
   /**
    * The provider integration whose credentials Roark uses. Omit to use the project's
    * active integration for the agent's provider. The integration must have agent
-   * config writes enabled.
+   * config writes enabled. Not needed for an agent hosted on Roark.
    */
   customerIntegrationId?: string;
+
+  /**
+   * The issue this job fixes. It must be in this project, and its conversations must
+   * be with agentId. The job then counts as the issue's fix: Roark starts no
+   * automatic fix for it, and the issue links to the job.
+   */
+  issueId?: string;
 
   /**
    * Cap on decision turns. Defaults to 50.
@@ -723,7 +1547,8 @@ export interface AutoimproveJobCreateParams {
 
   /**
    * An existing agent to stage changes on instead of the default shadow clone. Must
-   * be a different agent from agentId, on the same provider.
+   * be a different agent from agentId, on the same provider. Does not apply to an
+   * agent hosted on Roark.
    */
   stagingAgentId?: string;
 
@@ -746,6 +1571,19 @@ export interface AutoimproveJobAnswerQuestionParams {
   text: string;
 }
 
+export interface AutoimproveJobDismissParams {
+  /**
+   * Why, in your own words. Up to 2000 characters.
+   */
+  note?: string | null;
+
+  /**
+   * Why you are turning the job down: NOT_A_REAL_PROBLEM, FIX_IS_WRONG,
+   * WANTED_BEHAVIOUR (the agent should keep doing this) or OTHER.
+   */
+  reason?: 'NOT_A_REAL_PROBLEM' | 'FIX_IS_WRONG' | 'WANTED_BEHAVIOUR' | 'OTHER' | null;
+}
+
 export interface AutoimproveJobSendGuidanceParams {
   /**
    * The message for Roark.
@@ -756,6 +1594,7 @@ export interface AutoimproveJobSendGuidanceParams {
 export declare namespace AutoimproveJob {
   export {
     type AutoimproveLogEntry as AutoimproveLogEntry,
+    type AutoimproveJobEffect as AutoimproveJobEffect,
     type AutoimproveJobCreateResponse as AutoimproveJobCreateResponse,
     type AutoimproveJobListResponse as AutoimproveJobListResponse,
     type AutoimproveJobAnswerQuestionResponse as AutoimproveJobAnswerQuestionResponse,
@@ -763,9 +1602,11 @@ export declare namespace AutoimproveJob {
     type AutoimproveJobDismissResponse as AutoimproveJobDismissResponse,
     type AutoimproveJobGetByIDResponse as AutoimproveJobGetByIDResponse,
     type AutoimproveJobPromoteResponse as AutoimproveJobPromoteResponse,
+    type AutoimproveJobRollbackResponse as AutoimproveJobRollbackResponse,
     type AutoimproveJobSendGuidanceResponse as AutoimproveJobSendGuidanceResponse,
     type AutoimproveJobCreateParams as AutoimproveJobCreateParams,
     type AutoimproveJobAnswerQuestionParams as AutoimproveJobAnswerQuestionParams,
+    type AutoimproveJobDismissParams as AutoimproveJobDismissParams,
     type AutoimproveJobSendGuidanceParams as AutoimproveJobSendGuidanceParams,
   };
 }

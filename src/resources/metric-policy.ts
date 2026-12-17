@@ -114,6 +114,12 @@ export namespace MetricPolicyCreateResponse {
     createdAt: string;
 
     /**
+     * The agent this policy was made for on the agent's page, where turning a metric
+     * on adds it. Null for every other policy.
+     */
+    forAgentId: string | null;
+
+    /**
      * Metric definitions associated with this policy
      */
     metrics: Array<Data.Metric>;
@@ -198,6 +204,13 @@ export namespace MetricPolicyCreateResponse {
 
     export interface Metric {
       id: string;
+
+      /**
+       * Agents this policy does not collect the metric on, though its conditions match
+       * them. Set when the metric is turned off for one agent on its page. An update
+       * that does not change the policy's metrics keeps them.
+       */
+      excludedAgentIds: Array<string>;
 
       /**
        * The metric's per-collector setting. A metric takes at most one field, and which
@@ -310,6 +323,12 @@ export namespace MetricPolicyUpdateResponse {
     createdAt: string;
 
     /**
+     * The agent this policy was made for on the agent's page, where turning a metric
+     * on adds it. Null for every other policy.
+     */
+    forAgentId: string | null;
+
+    /**
      * Metric definitions associated with this policy
      */
     metrics: Array<Data.Metric>;
@@ -394,6 +413,13 @@ export namespace MetricPolicyUpdateResponse {
 
     export interface Metric {
       id: string;
+
+      /**
+       * Agents this policy does not collect the metric on, though its conditions match
+       * them. Set when the metric is turned off for one agent on its page. An update
+       * that does not change the policy's metrics keeps them.
+       */
+      excludedAgentIds: Array<string>;
 
       /**
        * The metric's per-collector setting. A metric takes at most one field, and which
@@ -508,6 +534,12 @@ export namespace MetricPolicyListResponse {
     createdAt: string;
 
     /**
+     * The agent this policy was made for on the agent's page, where turning a metric
+     * on adds it. Null for every other policy.
+     */
+    forAgentId: string | null;
+
+    /**
      * Metric definitions associated with this policy
      */
     metrics: Array<Data.Metric>;
@@ -592,6 +624,13 @@ export namespace MetricPolicyListResponse {
 
     export interface Metric {
       id: string;
+
+      /**
+       * Agents this policy does not collect the metric on, though its conditions match
+       * them. Set when the metric is turned off for one agent on its page. An update
+       * that does not change the policy's metrics keeps them.
+       */
+      excludedAgentIds: Array<string>;
 
       /**
        * The metric's per-collector setting. A metric takes at most one field, and which
@@ -734,6 +773,12 @@ export namespace MetricPolicyGetByIDResponse {
     createdAt: string;
 
     /**
+     * The agent this policy was made for on the agent's page, where turning a metric
+     * on adds it. Null for every other policy.
+     */
+    forAgentId: string | null;
+
+    /**
      * Metric definitions associated with this policy
      */
     metrics: Array<Data.Metric>;
@@ -818,6 +863,13 @@ export namespace MetricPolicyGetByIDResponse {
 
     export interface Metric {
       id: string;
+
+      /**
+       * Agents this policy does not collect the metric on, though its conditions match
+       * them. Set when the metric is turned off for one agent on its page. An update
+       * that does not change the policy's metrics keeps them.
+       */
+      excludedAgentIds: Array<string>;
 
       /**
        * The metric's per-collector setting. A metric takes at most one field, and which

@@ -815,6 +815,13 @@ export namespace CustomerFlowCreateResponse {
       name: string;
 
       /**
+       * The run plan holding the agent's saved tests: the scenarios and checks kept from
+       * each approved fix. Run them with POST /v1/simulation/run and this id as
+       * `planId`. Null until a fix on the agent is approved.
+       */
+      savedTestsPlanId: string | null;
+
+      /**
        * Last update timestamp in ISO 8601 format
        */
       updatedAt: string;
@@ -2018,6 +2025,13 @@ export namespace CustomerFlowCreateResponse {
        * Name of the agent
        */
       name: string;
+
+      /**
+       * The run plan holding the agent's saved tests: the scenarios and checks kept from
+       * each approved fix. Run them with POST /v1/simulation/run and this id as
+       * `planId`. Null until a fix on the agent is approved.
+       */
+      savedTestsPlanId: string | null;
 
       /**
        * Last update timestamp in ISO 8601 format
@@ -3750,6 +3764,13 @@ export namespace CustomerFlowCreateResponse {
        * Name of the agent
        */
       name: string;
+
+      /**
+       * The run plan holding the agent's saved tests: the scenarios and checks kept from
+       * each approved fix. Run them with POST /v1/simulation/run and this id as
+       * `planId`. Null until a fix on the agent is approved.
+       */
+      savedTestsPlanId: string | null;
 
       /**
        * Last update timestamp in ISO 8601 format
@@ -4972,6 +4993,13 @@ export namespace CustomerFlowUpdateResponse {
       name: string;
 
       /**
+       * The run plan holding the agent's saved tests: the scenarios and checks kept from
+       * each approved fix. Run them with POST /v1/simulation/run and this id as
+       * `planId`. Null until a fix on the agent is approved.
+       */
+      savedTestsPlanId: string | null;
+
+      /**
        * Last update timestamp in ISO 8601 format
        */
       updatedAt: string;
@@ -6175,6 +6203,13 @@ export namespace CustomerFlowUpdateResponse {
        * Name of the agent
        */
       name: string;
+
+      /**
+       * The run plan holding the agent's saved tests: the scenarios and checks kept from
+       * each approved fix. Run them with POST /v1/simulation/run and this id as
+       * `planId`. Null until a fix on the agent is approved.
+       */
+      savedTestsPlanId: string | null;
 
       /**
        * Last update timestamp in ISO 8601 format
@@ -7907,6 +7942,13 @@ export namespace CustomerFlowUpdateResponse {
        * Name of the agent
        */
       name: string;
+
+      /**
+       * The run plan holding the agent's saved tests: the scenarios and checks kept from
+       * each approved fix. Run them with POST /v1/simulation/run and this id as
+       * `planId`. Null until a fix on the agent is approved.
+       */
+      savedTestsPlanId: string | null;
 
       /**
        * Last update timestamp in ISO 8601 format
@@ -9132,6 +9174,13 @@ export namespace CustomerFlowListResponse {
       name: string;
 
       /**
+       * The run plan holding the agent's saved tests: the scenarios and checks kept from
+       * each approved fix. Run them with POST /v1/simulation/run and this id as
+       * `planId`. Null until a fix on the agent is approved.
+       */
+      savedTestsPlanId: string | null;
+
+      /**
        * Last update timestamp in ISO 8601 format
        */
       updatedAt: string;
@@ -10335,6 +10384,13 @@ export namespace CustomerFlowListResponse {
        * Name of the agent
        */
       name: string;
+
+      /**
+       * The run plan holding the agent's saved tests: the scenarios and checks kept from
+       * each approved fix. Run them with POST /v1/simulation/run and this id as
+       * `planId`. Null until a fix on the agent is approved.
+       */
+      savedTestsPlanId: string | null;
 
       /**
        * Last update timestamp in ISO 8601 format
@@ -12067,6 +12123,13 @@ export namespace CustomerFlowListResponse {
        * Name of the agent
        */
       name: string;
+
+      /**
+       * The run plan holding the agent's saved tests: the scenarios and checks kept from
+       * each approved fix. Run them with POST /v1/simulation/run and this id as
+       * `planId`. Null until a fix on the agent is approved.
+       */
+      savedTestsPlanId: string | null;
 
       /**
        * Last update timestamp in ISO 8601 format
@@ -13319,6 +13382,13 @@ export namespace CustomerFlowDuplicateResponse {
       name: string;
 
       /**
+       * The run plan holding the agent's saved tests: the scenarios and checks kept from
+       * each approved fix. Run them with POST /v1/simulation/run and this id as
+       * `planId`. Null until a fix on the agent is approved.
+       */
+      savedTestsPlanId: string | null;
+
+      /**
        * Last update timestamp in ISO 8601 format
        */
       updatedAt: string;
@@ -14522,6 +14592,13 @@ export namespace CustomerFlowDuplicateResponse {
        * Name of the agent
        */
       name: string;
+
+      /**
+       * The run plan holding the agent's saved tests: the scenarios and checks kept from
+       * each approved fix. Run them with POST /v1/simulation/run and this id as
+       * `planId`. Null until a fix on the agent is approved.
+       */
+      savedTestsPlanId: string | null;
 
       /**
        * Last update timestamp in ISO 8601 format
@@ -16254,6 +16331,13 @@ export namespace CustomerFlowDuplicateResponse {
        * Name of the agent
        */
       name: string;
+
+      /**
+       * The run plan holding the agent's saved tests: the scenarios and checks kept from
+       * each approved fix. Run them with POST /v1/simulation/run and this id as
+       * `planId`. Null until a fix on the agent is approved.
+       */
+      savedTestsPlanId: string | null;
 
       /**
        * Last update timestamp in ISO 8601 format
@@ -17476,6 +17560,13 @@ export namespace CustomerFlowGetByIDResponse {
       name: string;
 
       /**
+       * The run plan holding the agent's saved tests: the scenarios and checks kept from
+       * each approved fix. Run them with POST /v1/simulation/run and this id as
+       * `planId`. Null until a fix on the agent is approved.
+       */
+      savedTestsPlanId: string | null;
+
+      /**
        * Last update timestamp in ISO 8601 format
        */
       updatedAt: string;
@@ -18679,6 +18770,13 @@ export namespace CustomerFlowGetByIDResponse {
        * Name of the agent
        */
       name: string;
+
+      /**
+       * The run plan holding the agent's saved tests: the scenarios and checks kept from
+       * each approved fix. Run them with POST /v1/simulation/run and this id as
+       * `planId`. Null until a fix on the agent is approved.
+       */
+      savedTestsPlanId: string | null;
 
       /**
        * Last update timestamp in ISO 8601 format
@@ -20411,6 +20509,13 @@ export namespace CustomerFlowGetByIDResponse {
        * Name of the agent
        */
       name: string;
+
+      /**
+       * The run plan holding the agent's saved tests: the scenarios and checks kept from
+       * each approved fix. Run them with POST /v1/simulation/run and this id as
+       * `planId`. Null until a fix on the agent is approved.
+       */
+      savedTestsPlanId: string | null;
 
       /**
        * Last update timestamp in ISO 8601 format

@@ -231,6 +231,12 @@ export interface SimulationRunPlanJobListResponse {
 export namespace SimulationRunPlanJobListResponse {
   export interface Data {
     /**
+     * The version of each Roark-hosted agent the run tested, one entry per agent.
+     * Empty for agents hosted elsewhere, which Roark does not version.
+     */
+    agentVersions: Array<Data.AgentVersion>;
+
+    /**
      * When the job was created
      */
     createdAt: string;
@@ -279,6 +285,37 @@ export namespace SimulationRunPlanJobListResponse {
      * When the job started
      */
     startedAt?: string | null;
+  }
+
+  export namespace Data {
+    /**
+     * The version of a Roark-hosted agent a run tested
+     */
+    export interface AgentVersion {
+      /**
+       * ID of the agent the run tested
+       */
+      agentId: string;
+
+      /**
+       * Where the version comes from. `RECORDED`: the version most of the run's
+       * conversations ran on. `LIVE_AT_START`: the version that was live when the run
+       * started, used when the conversations recorded none. `DRAFT`: the run tested
+       * draft settings, not a published version.
+       */
+      source: 'RECORDED' | 'LIVE_AT_START' | 'DRAFT';
+
+      /**
+       * ID of the agent version. Null when the run tested draft settings.
+       */
+      agentVersionId?: string | null;
+
+      /**
+       * Version number, as shown in the app ("v6"). Null when the run tested draft
+       * settings.
+       */
+      versionNumber?: number | null;
+    }
   }
 
   export interface Pagination {
@@ -877,6 +914,12 @@ export namespace SimulationRunPlanJobGetByIDResponse {
    */
   export interface Data {
     /**
+     * The version of each Roark-hosted agent the run tested, one entry per agent.
+     * Empty for agents hosted elsewhere, which Roark does not version.
+     */
+    agentVersions: Array<Data.AgentVersion>;
+
+    /**
      * The run’s simulations against its test cases. Differs from a plain job count
      * only when the run retried invalidated simulations.
      */
@@ -975,6 +1018,35 @@ export namespace SimulationRunPlanJobGetByIDResponse {
   }
 
   export namespace Data {
+    /**
+     * The version of a Roark-hosted agent a run tested
+     */
+    export interface AgentVersion {
+      /**
+       * ID of the agent the run tested
+       */
+      agentId: string;
+
+      /**
+       * Where the version comes from. `RECORDED`: the version most of the run's
+       * conversations ran on. `LIVE_AT_START`: the version that was live when the run
+       * started, used when the conversations recorded none. `DRAFT`: the run tested
+       * draft settings, not a published version.
+       */
+      source: 'RECORDED' | 'LIVE_AT_START' | 'DRAFT';
+
+      /**
+       * ID of the agent version. Null when the run tested draft settings.
+       */
+      agentVersionId?: string | null;
+
+      /**
+       * Version number, as shown in the app ("v6"). Null when the run tested draft
+       * settings.
+       */
+      versionNumber?: number | null;
+    }
+
     /**
      * The run’s simulations against its test cases. Differs from a plain job count
      * only when the run retried invalidated simulations.
@@ -2278,6 +2350,7 @@ export namespace SimulationRunPlanJobGetCostResponse {
         | 'INTERNAL_STT'
         | 'PHONE_NUMBER'
         | 'AI_AGENT'
+        | 'MODEL_MIGRATION'
         | 'HOSTED_AGENT_LLM'
         | 'HOSTED_AGENT_TTS'
         | 'HOSTED_AGENT_STT'
@@ -2338,6 +2411,7 @@ export namespace SimulationRunPlanJobGetCostResponse {
           | 'INTERNAL_STT'
           | 'PHONE_NUMBER'
           | 'AI_AGENT'
+          | 'MODEL_MIGRATION'
           | 'HOSTED_AGENT_LLM'
           | 'HOSTED_AGENT_TTS'
           | 'HOSTED_AGENT_STT'

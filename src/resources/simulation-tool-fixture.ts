@@ -7,11 +7,14 @@ import { path } from '../internal/utils/path';
 
 export class SimulationToolFixture extends APIResource {
   /**
-   * Create-or-replace by scope: one fixture per tool project-wide, plus one per
-   * (tool, flow variant). Setting the same scope twice replaces the response, so CI
-   * can apply fixtures idempotently. During Roark test calls the tool guard answers
-   * with the fixture verbatim instead of generating a response; real callers are
-   * never affected.
+   * Create-or-replace by scope: one fixture per (tool, argument match) project-wide,
+   * plus one per (tool, flow variant, argument match). Setting the same scope twice
+   * replaces the response, so CI can apply fixtures idempotently. During Roark test
+   * calls the tool guard answers with the fixture verbatim instead of generating a
+   * response; real callers are never affected. A variant fixture beats a
+   * project-wide one, and within a scope the fixture whose `argumentMatch` names the
+   * most arguments wins. With `responses`, the fixture answers its calls within one
+   * simulation in order.
    *
    * @example
    * ```ts
@@ -29,7 +32,8 @@ export class SimulationToolFixture extends APIResource {
   }
 
   /**
-   * Change the response, description, or enabled state of an existing fixture.
+   * Change the response, the answers in order, the description, or the enabled state
+   * of an existing fixture.
    *
    * @example
    * ```ts
@@ -99,6 +103,14 @@ export namespace SimulationToolFixtureCreateResponse {
     id: string;
 
     /**
+     * Argument values a tool call must carry, by argument name (a dotted path such as
+     * `address.postcode` reaches into nested objects). Values compare as text,
+     * ignoring case and spacing, so `4417` matches `"4417"`. Extra arguments never
+     * matter. Empty matches any call. At most 20 arguments and 1 KB as JSON.
+     */
+    argumentMatch: { [key: string]: string | number | boolean | null };
+
+    /**
      * ISO 8601.
      */
     createdAt: string;
@@ -115,6 +127,12 @@ export namespace SimulationToolFixtureCreateResponse {
 
     enabled: boolean;
 
+    /**
+     * Answers for the fixture's 1st, 2nd, ... call within one simulation, in order.
+     * Null when `response` answers every call.
+     */
+    responses: Array<unknown> | null;
+
     toolName: string;
 
     /**
@@ -123,7 +141,8 @@ export namespace SimulationToolFixtureCreateResponse {
     updatedAt: string;
 
     /**
-     * The exact JSON the tool returns during Roark test calls.
+     * The exact JSON the tool returns during Roark test calls: on every call, or after
+     * `responses` is used up.
      */
     response?: unknown;
   }
@@ -148,6 +167,14 @@ export namespace SimulationToolFixtureUpdateResponse {
     id: string;
 
     /**
+     * Argument values a tool call must carry, by argument name (a dotted path such as
+     * `address.postcode` reaches into nested objects). Values compare as text,
+     * ignoring case and spacing, so `4417` matches `"4417"`. Extra arguments never
+     * matter. Empty matches any call. At most 20 arguments and 1 KB as JSON.
+     */
+    argumentMatch: { [key: string]: string | number | boolean | null };
+
+    /**
      * ISO 8601.
      */
     createdAt: string;
@@ -164,6 +191,12 @@ export namespace SimulationToolFixtureUpdateResponse {
 
     enabled: boolean;
 
+    /**
+     * Answers for the fixture's 1st, 2nd, ... call within one simulation, in order.
+     * Null when `response` answers every call.
+     */
+    responses: Array<unknown> | null;
+
     toolName: string;
 
     /**
@@ -172,7 +205,8 @@ export namespace SimulationToolFixtureUpdateResponse {
     updatedAt: string;
 
     /**
-     * The exact JSON the tool returns during Roark test calls.
+     * The exact JSON the tool returns during Roark test calls: on every call, or after
+     * `responses` is used up.
      */
     response?: unknown;
   }
@@ -192,6 +226,14 @@ export namespace SimulationToolFixtureListResponse {
     id: string;
 
     /**
+     * Argument values a tool call must carry, by argument name (a dotted path such as
+     * `address.postcode` reaches into nested objects). Values compare as text,
+     * ignoring case and spacing, so `4417` matches `"4417"`. Extra arguments never
+     * matter. Empty matches any call. At most 20 arguments and 1 KB as JSON.
+     */
+    argumentMatch: { [key: string]: string | number | boolean | null };
+
+    /**
      * ISO 8601.
      */
     createdAt: string;
@@ -208,6 +250,12 @@ export namespace SimulationToolFixtureListResponse {
 
     enabled: boolean;
 
+    /**
+     * Answers for the fixture's 1st, 2nd, ... call within one simulation, in order.
+     * Null when `response` answers every call.
+     */
+    responses: Array<unknown> | null;
+
     toolName: string;
 
     /**
@@ -216,7 +264,8 @@ export namespace SimulationToolFixtureListResponse {
     updatedAt: string;
 
     /**
-     * The exact JSON the tool returns during Roark test calls.
+     * The exact JSON the tool returns during Roark test calls: on every call, or after
+     * `responses` is used up.
      */
     response?: unknown;
   }
@@ -239,6 +288,13 @@ export interface SimulationToolFixtureCreateParams {
   toolName: string;
 
   /**
+   * Answer only calls carrying these argument values. Part of the fixture identity:
+   * one tool can have a fixture per match, and the one naming the most arguments
+   * wins. Omit to answer any call.
+   */
+  argumentMatch?: { [key: string]: string | number | boolean | null };
+
+  /**
    * Pin the fixture to one flow variant (scenario). Omit for a project-wide fixture.
    * A variant-pinned fixture beats the project-wide one.
    */
@@ -255,9 +311,17 @@ export interface SimulationToolFixtureCreateParams {
   enabled?: boolean;
 
   /**
-   * The exact JSON to return.
+   * The exact JSON to return: on every call, or after `responses` is used up.
+   * Defaults to the last of `responses`. One of the two is required.
    */
   response?: unknown;
+
+  /**
+   * Answers for the fixture's 1st, 2nd, ... call within one simulation, in order, to
+   * test a retry or a changed state (no slot, then a slot). Calls answered this way
+   * are never treated as retries.
+   */
+  responses?: Array<unknown>;
 }
 
 export interface SimulationToolFixtureUpdateParams {
@@ -266,6 +330,11 @@ export interface SimulationToolFixtureUpdateParams {
   enabled?: boolean;
 
   response?: unknown;
+
+  /**
+   * Answers in order; null removes them so `response` answers every call.
+   */
+  responses?: Array<unknown> | null;
 }
 
 export interface SimulationToolFixtureListParams {

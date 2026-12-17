@@ -78,6 +78,7 @@ export {
   type AgentPromptUpdateParams,
   type AgentPromptListVersionsParams,
 } from './agent-prompt';
+export { AgentTimeline, type AgentTimelineGetResponse, type AgentTimelineGetParams } from './agent-timeline';
 export {
   AgentVersion,
   type AgentVersionListResponse,
@@ -96,6 +97,7 @@ export {
 export {
   AutoimproveJob,
   type AutoimproveLogEntry,
+  type AutoimproveJobEffect,
   type AutoimproveJobCreateResponse,
   type AutoimproveJobListResponse,
   type AutoimproveJobAnswerQuestionResponse,
@@ -103,9 +105,11 @@ export {
   type AutoimproveJobDismissResponse,
   type AutoimproveJobGetByIDResponse,
   type AutoimproveJobPromoteResponse,
+  type AutoimproveJobRollbackResponse,
   type AutoimproveJobSendGuidanceResponse,
   type AutoimproveJobCreateParams,
   type AutoimproveJobAnswerQuestionParams,
+  type AutoimproveJobDismissParams,
   type AutoimproveJobSendGuidanceParams,
 } from './autoimprove-job';
 export {
@@ -363,6 +367,31 @@ export {
   type MetricVariantDeleteParams,
   type MetricVariantGetByIDParams,
 } from './metric-variant';
+export {
+  ModelMigration,
+  type ModelMigrationCreateResponse,
+  type ModelMigrationListResponse,
+  type ModelMigrationCancelResponse,
+  type ModelMigrationContinueRunResponse,
+  type ModelMigrationEstimateResponse,
+  type ModelMigrationFinishResponse,
+  type ModelMigrationGetByIDResponse,
+  type ModelMigrationListModelsResponse,
+  type ModelMigrationUpdateSpendCapResponse,
+  type ModelMigrationCreateParams,
+  type ModelMigrationListParams,
+  type ModelMigrationContinueRunParams,
+  type ModelMigrationEstimateParams,
+  type ModelMigrationUpdateSpendCapParams,
+} from './model-migration';
+export {
+  ModelMigrationReplaySet,
+  type ModelMigrationReplaySetCreateResponse,
+  type ModelMigrationReplaySetListResponse,
+  type ModelMigrationReplaySetGetByIDResponse,
+  type ModelMigrationReplaySetSubmitResponse,
+  type ModelMigrationReplaySetCreateParams,
+} from './model-migration-replay-set';
 export {
   PhoneNumber,
   type PhoneNumberCreateResponse,
