@@ -874,6 +874,8 @@ export namespace ModelMigrationCreateResponse {
         serviceTier: string | null;
 
         verbosity: string | null;
+
+        helperReasoningEffort?: string | null;
       }
 
       /**
@@ -1909,6 +1911,8 @@ export namespace ModelMigrationCancelResponse {
         serviceTier: string | null;
 
         verbosity: string | null;
+
+        helperReasoningEffort?: string | null;
       }
 
       /**
@@ -2811,6 +2815,8 @@ export namespace ModelMigrationContinueRunResponse {
         serviceTier: string | null;
 
         verbosity: string | null;
+
+        helperReasoningEffort?: string | null;
       }
 
       /**
@@ -4118,6 +4124,8 @@ export namespace ModelMigrationFinishResponse {
         serviceTier: string | null;
 
         verbosity: string | null;
+
+        helperReasoningEffort?: string | null;
       }
 
       /**
@@ -5020,6 +5028,8 @@ export namespace ModelMigrationGetByIDResponse {
         serviceTier: string | null;
 
         verbosity: string | null;
+
+        helperReasoningEffort?: string | null;
       }
 
       /**
@@ -5978,6 +5988,8 @@ export namespace ModelMigrationUpdateSpendCapResponse {
         serviceTier: string | null;
 
         verbosity: string | null;
+
+        helperReasoningEffort?: string | null;
       }
 
       /**
