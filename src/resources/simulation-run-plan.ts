@@ -41,7 +41,9 @@ export class SimulationRunPlan extends APIResource {
   }
 
   /**
-   * Updates an existing simulation run plan by its ID.
+   * Updates an existing simulation run plan by its ID. An agent's Autoimprove suite
+   * (`isAutoimproveSuite`) cannot be changed: Roark keeps it, and the request is
+   * refused with 409 `autoimprove_suite_locked`. Copy it to change a copy.
    *
    * @example
    * ```ts
@@ -77,7 +79,9 @@ export class SimulationRunPlan extends APIResource {
   }
 
   /**
-   * Soft-deletes a simulation run plan by its ID.
+   * Soft-deletes a simulation run plan by its ID. An agent's Autoimprove suite
+   * (`isAutoimproveSuite`) cannot be deleted: the request is refused with 409
+   * `autoimprove_suite_locked`.
    *
    * @example
    * ```ts
@@ -257,6 +261,14 @@ export namespace SimulationRunPlanCreateResponse {
        * own list.
        */
       includeFlowMetrics: boolean;
+
+      /**
+       * Whether this plan is an agent's Autoimprove suite: the scenarios and checks
+       * Roark keeps from the fixes approved on the agent. Roark changes it; PUT and
+       * DELETE on it return 409 `autoimprove_suite_locked`. You can run it, or copy it
+       * and change the copy.
+       */
+      isAutoimproveSuite: boolean;
 
       /**
        * Whether this plan is managed by config as code. A managed plan is reconciled
@@ -852,6 +864,14 @@ export namespace SimulationRunPlanUpdateResponse {
     includeFlowMetrics: boolean;
 
     /**
+     * Whether this plan is an agent's Autoimprove suite: the scenarios and checks
+     * Roark keeps from the fixes approved on the agent. Roark changes it; PUT and
+     * DELETE on it return 409 `autoimprove_suite_locked`. You can run it, or copy it
+     * and change the copy.
+     */
+    isAutoimproveSuite: boolean;
+
+    /**
      * Whether this plan is managed by config as code. A managed plan is reconciled
      * from your config: PUT and DELETE on it return 409, and changes belong in the
      * config file.
@@ -1407,6 +1427,14 @@ export namespace SimulationRunPlanListResponse {
      * own list.
      */
     includeFlowMetrics: boolean;
+
+    /**
+     * Whether this plan is an agent's Autoimprove suite: the scenarios and checks
+     * Roark keeps from the fixes approved on the agent. Roark changes it; PUT and
+     * DELETE on it return 409 `autoimprove_suite_locked`. You can run it, or copy it
+     * and change the copy.
+     */
+    isAutoimproveSuite: boolean;
 
     /**
      * Whether this plan is managed by config as code. A managed plan is reconciled
@@ -1992,6 +2020,14 @@ export namespace SimulationRunPlanGetByIDResponse {
      * own list.
      */
     includeFlowMetrics: boolean;
+
+    /**
+     * Whether this plan is an agent's Autoimprove suite: the scenarios and checks
+     * Roark keeps from the fixes approved on the agent. Roark changes it; PUT and
+     * DELETE on it return 409 `autoimprove_suite_locked`. You can run it, or copy it
+     * and change the copy.
+     */
+    isAutoimproveSuite: boolean;
 
     /**
      * Whether this plan is managed by config as code. A managed plan is reconciled

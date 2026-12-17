@@ -447,34 +447,36 @@ export namespace AutoimproveJobCreateResponse {
     rolledBackByUserId: string | null;
 
     /**
-     * When the agent's saved tests were last checked on the job's changes (ISO 8601).
-     * Null until they were.
+     * When the agent's Autoimprove suite was last run on the job's changes (ISO 8601).
+     * Null until it was.
      */
     savedTestsCheckedAt: string | null;
 
     /**
-     * The run of the agent's saved tests on the job's changes. Null when none ran.
+     * The run of the agent's Autoimprove suite on the job's changes. Null when none
+     * ran.
      */
     savedTestsCopyRunPlanJobId: string | null;
 
     /**
-     * The run of the saved tests on the live agent that the changes were compared
-     * with. Null when none ran.
+     * The run of the Autoimprove suite on the live agent that the changes were
+     * compared with. Null when none ran.
      */
     savedTestsLiveRunPlanJobId: string | null;
 
     /**
-     * The saved checks that passed on the live agent and failed on the changes. Null
+     * The suite checks that passed on the live agent and failed on the changes. Null
      * unless REGRESSED.
      */
     savedTestsRegressedMetricDefinitionIds: Array<string> | null;
 
     /**
-     * How the agent's saved tests did on the job's changes before it was offered:
-     * PASSED, REGRESSED (a saved check that passes on the live agent failed on the
-     * changes, so the job was not offered), NO_SAVED_TESTS, BUDGET_USED (the month's
-     * automatic-fix budget could not pay for the run) or NO_VERDICT (the run graded
-     * nothing). Null until a job reaches that step.
+     * How the agent's Autoimprove suite did on the job's changes before it was
+     * offered: PASSED, REGRESSED (a suite check that passes on the live agent failed
+     * on the changes, so the job was not offered), NO_SAVED_TESTS (the agent has no
+     * suite yet), BUDGET_USED (the suite's share of the month's automatic-fix budget
+     * could not pay for the run) or NO_VERDICT (the run graded nothing). Null until a
+     * job reaches that step.
      */
     savedTestsResult: 'PASSED' | 'REGRESSED' | 'NO_SAVED_TESTS' | 'BUDGET_USED' | 'NO_VERDICT' | null;
 
@@ -633,34 +635,36 @@ export namespace AutoimproveJobListResponse {
     rolledBackByUserId: string | null;
 
     /**
-     * When the agent's saved tests were last checked on the job's changes (ISO 8601).
-     * Null until they were.
+     * When the agent's Autoimprove suite was last run on the job's changes (ISO 8601).
+     * Null until it was.
      */
     savedTestsCheckedAt: string | null;
 
     /**
-     * The run of the agent's saved tests on the job's changes. Null when none ran.
+     * The run of the agent's Autoimprove suite on the job's changes. Null when none
+     * ran.
      */
     savedTestsCopyRunPlanJobId: string | null;
 
     /**
-     * The run of the saved tests on the live agent that the changes were compared
-     * with. Null when none ran.
+     * The run of the Autoimprove suite on the live agent that the changes were
+     * compared with. Null when none ran.
      */
     savedTestsLiveRunPlanJobId: string | null;
 
     /**
-     * The saved checks that passed on the live agent and failed on the changes. Null
+     * The suite checks that passed on the live agent and failed on the changes. Null
      * unless REGRESSED.
      */
     savedTestsRegressedMetricDefinitionIds: Array<string> | null;
 
     /**
-     * How the agent's saved tests did on the job's changes before it was offered:
-     * PASSED, REGRESSED (a saved check that passes on the live agent failed on the
-     * changes, so the job was not offered), NO_SAVED_TESTS, BUDGET_USED (the month's
-     * automatic-fix budget could not pay for the run) or NO_VERDICT (the run graded
-     * nothing). Null until a job reaches that step.
+     * How the agent's Autoimprove suite did on the job's changes before it was
+     * offered: PASSED, REGRESSED (a suite check that passes on the live agent failed
+     * on the changes, so the job was not offered), NO_SAVED_TESTS (the agent has no
+     * suite yet), BUDGET_USED (the suite's share of the month's automatic-fix budget
+     * could not pay for the run) or NO_VERDICT (the run graded nothing). Null until a
+     * job reaches that step.
      */
     savedTestsResult: 'PASSED' | 'REGRESSED' | 'NO_SAVED_TESTS' | 'BUDGET_USED' | 'NO_VERDICT' | null;
 
@@ -846,34 +850,36 @@ export namespace AutoimproveJobDismissResponse {
     rolledBackByUserId: string | null;
 
     /**
-     * When the agent's saved tests were last checked on the job's changes (ISO 8601).
-     * Null until they were.
+     * When the agent's Autoimprove suite was last run on the job's changes (ISO 8601).
+     * Null until it was.
      */
     savedTestsCheckedAt: string | null;
 
     /**
-     * The run of the agent's saved tests on the job's changes. Null when none ran.
+     * The run of the agent's Autoimprove suite on the job's changes. Null when none
+     * ran.
      */
     savedTestsCopyRunPlanJobId: string | null;
 
     /**
-     * The run of the saved tests on the live agent that the changes were compared
-     * with. Null when none ran.
+     * The run of the Autoimprove suite on the live agent that the changes were
+     * compared with. Null when none ran.
      */
     savedTestsLiveRunPlanJobId: string | null;
 
     /**
-     * The saved checks that passed on the live agent and failed on the changes. Null
+     * The suite checks that passed on the live agent and failed on the changes. Null
      * unless REGRESSED.
      */
     savedTestsRegressedMetricDefinitionIds: Array<string> | null;
 
     /**
-     * How the agent's saved tests did on the job's changes before it was offered:
-     * PASSED, REGRESSED (a saved check that passes on the live agent failed on the
-     * changes, so the job was not offered), NO_SAVED_TESTS, BUDGET_USED (the month's
-     * automatic-fix budget could not pay for the run) or NO_VERDICT (the run graded
-     * nothing). Null until a job reaches that step.
+     * How the agent's Autoimprove suite did on the job's changes before it was
+     * offered: PASSED, REGRESSED (a suite check that passes on the live agent failed
+     * on the changes, so the job was not offered), NO_SAVED_TESTS (the agent has no
+     * suite yet), BUDGET_USED (the suite's share of the month's automatic-fix budget
+     * could not pay for the run) or NO_VERDICT (the run graded nothing). Null until a
+     * job reaches that step.
      */
     savedTestsResult: 'PASSED' | 'REGRESSED' | 'NO_SAVED_TESTS' | 'BUDGET_USED' | 'NO_VERDICT' | null;
 
@@ -1037,34 +1043,36 @@ export namespace AutoimproveJobGetByIDResponse {
     rolledBackByUserId: string | null;
 
     /**
-     * When the agent's saved tests were last checked on the job's changes (ISO 8601).
-     * Null until they were.
+     * When the agent's Autoimprove suite was last run on the job's changes (ISO 8601).
+     * Null until it was.
      */
     savedTestsCheckedAt: string | null;
 
     /**
-     * The run of the agent's saved tests on the job's changes. Null when none ran.
+     * The run of the agent's Autoimprove suite on the job's changes. Null when none
+     * ran.
      */
     savedTestsCopyRunPlanJobId: string | null;
 
     /**
-     * The run of the saved tests on the live agent that the changes were compared
-     * with. Null when none ran.
+     * The run of the Autoimprove suite on the live agent that the changes were
+     * compared with. Null when none ran.
      */
     savedTestsLiveRunPlanJobId: string | null;
 
     /**
-     * The saved checks that passed on the live agent and failed on the changes. Null
+     * The suite checks that passed on the live agent and failed on the changes. Null
      * unless REGRESSED.
      */
     savedTestsRegressedMetricDefinitionIds: Array<string> | null;
 
     /**
-     * How the agent's saved tests did on the job's changes before it was offered:
-     * PASSED, REGRESSED (a saved check that passes on the live agent failed on the
-     * changes, so the job was not offered), NO_SAVED_TESTS, BUDGET_USED (the month's
-     * automatic-fix budget could not pay for the run) or NO_VERDICT (the run graded
-     * nothing). Null until a job reaches that step.
+     * How the agent's Autoimprove suite did on the job's changes before it was
+     * offered: PASSED, REGRESSED (a suite check that passes on the live agent failed
+     * on the changes, so the job was not offered), NO_SAVED_TESTS (the agent has no
+     * suite yet), BUDGET_USED (the suite's share of the month's automatic-fix budget
+     * could not pay for the run) or NO_VERDICT (the run graded nothing). Null until a
+     * job reaches that step.
      */
     savedTestsResult: 'PASSED' | 'REGRESSED' | 'NO_SAVED_TESTS' | 'BUDGET_USED' | 'NO_VERDICT' | null;
 
@@ -1230,34 +1238,36 @@ export namespace AutoimproveJobPromoteResponse {
     rolledBackByUserId: string | null;
 
     /**
-     * When the agent's saved tests were last checked on the job's changes (ISO 8601).
-     * Null until they were.
+     * When the agent's Autoimprove suite was last run on the job's changes (ISO 8601).
+     * Null until it was.
      */
     savedTestsCheckedAt: string | null;
 
     /**
-     * The run of the agent's saved tests on the job's changes. Null when none ran.
+     * The run of the agent's Autoimprove suite on the job's changes. Null when none
+     * ran.
      */
     savedTestsCopyRunPlanJobId: string | null;
 
     /**
-     * The run of the saved tests on the live agent that the changes were compared
-     * with. Null when none ran.
+     * The run of the Autoimprove suite on the live agent that the changes were
+     * compared with. Null when none ran.
      */
     savedTestsLiveRunPlanJobId: string | null;
 
     /**
-     * The saved checks that passed on the live agent and failed on the changes. Null
+     * The suite checks that passed on the live agent and failed on the changes. Null
      * unless REGRESSED.
      */
     savedTestsRegressedMetricDefinitionIds: Array<string> | null;
 
     /**
-     * How the agent's saved tests did on the job's changes before it was offered:
-     * PASSED, REGRESSED (a saved check that passes on the live agent failed on the
-     * changes, so the job was not offered), NO_SAVED_TESTS, BUDGET_USED (the month's
-     * automatic-fix budget could not pay for the run) or NO_VERDICT (the run graded
-     * nothing). Null until a job reaches that step.
+     * How the agent's Autoimprove suite did on the job's changes before it was
+     * offered: PASSED, REGRESSED (a suite check that passes on the live agent failed
+     * on the changes, so the job was not offered), NO_SAVED_TESTS (the agent has no
+     * suite yet), BUDGET_USED (the suite's share of the month's automatic-fix budget
+     * could not pay for the run) or NO_VERDICT (the run graded nothing). Null until a
+     * job reaches that step.
      */
     savedTestsResult: 'PASSED' | 'REGRESSED' | 'NO_SAVED_TESTS' | 'BUDGET_USED' | 'NO_VERDICT' | null;
 
@@ -1423,34 +1433,36 @@ export namespace AutoimproveJobRollbackResponse {
     rolledBackByUserId: string | null;
 
     /**
-     * When the agent's saved tests were last checked on the job's changes (ISO 8601).
-     * Null until they were.
+     * When the agent's Autoimprove suite was last run on the job's changes (ISO 8601).
+     * Null until it was.
      */
     savedTestsCheckedAt: string | null;
 
     /**
-     * The run of the agent's saved tests on the job's changes. Null when none ran.
+     * The run of the agent's Autoimprove suite on the job's changes. Null when none
+     * ran.
      */
     savedTestsCopyRunPlanJobId: string | null;
 
     /**
-     * The run of the saved tests on the live agent that the changes were compared
-     * with. Null when none ran.
+     * The run of the Autoimprove suite on the live agent that the changes were
+     * compared with. Null when none ran.
      */
     savedTestsLiveRunPlanJobId: string | null;
 
     /**
-     * The saved checks that passed on the live agent and failed on the changes. Null
+     * The suite checks that passed on the live agent and failed on the changes. Null
      * unless REGRESSED.
      */
     savedTestsRegressedMetricDefinitionIds: Array<string> | null;
 
     /**
-     * How the agent's saved tests did on the job's changes before it was offered:
-     * PASSED, REGRESSED (a saved check that passes on the live agent failed on the
-     * changes, so the job was not offered), NO_SAVED_TESTS, BUDGET_USED (the month's
-     * automatic-fix budget could not pay for the run) or NO_VERDICT (the run graded
-     * nothing). Null until a job reaches that step.
+     * How the agent's Autoimprove suite did on the job's changes before it was
+     * offered: PASSED, REGRESSED (a suite check that passes on the live agent failed
+     * on the changes, so the job was not offered), NO_SAVED_TESTS (the agent has no
+     * suite yet), BUDGET_USED (the suite's share of the month's automatic-fix budget
+     * could not pay for the run) or NO_VERDICT (the run graded nothing). Null until a
+     * job reaches that step.
      */
     savedTestsResult: 'PASSED' | 'REGRESSED' | 'NO_SAVED_TESTS' | 'BUDGET_USED' | 'NO_VERDICT' | null;
 

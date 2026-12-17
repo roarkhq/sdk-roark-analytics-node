@@ -815,9 +815,11 @@ export namespace CustomerFlowCreateResponse {
       name: string;
 
       /**
-       * The run plan holding the agent's saved tests: the scenarios and checks kept from
-       * each approved fix. Run them with POST /v1/simulation/run and this id as
-       * `planId`. Null until a fix on the agent is approved.
+       * The agent's Autoimprove suite: the run plan holding the test of each approved
+       * fix, at most 10 cases. Roark keeps it, so updating or deleting it returns 409
+       * `autoimprove_suite_locked`. Run it with POST /v1/simulation/run and this id as
+       * `planId`, or copy it into a plan you can change. Null until a fix on the agent
+       * is approved.
        */
       savedTestsPlanId: string | null;
 
@@ -2027,9 +2029,11 @@ export namespace CustomerFlowCreateResponse {
       name: string;
 
       /**
-       * The run plan holding the agent's saved tests: the scenarios and checks kept from
-       * each approved fix. Run them with POST /v1/simulation/run and this id as
-       * `planId`. Null until a fix on the agent is approved.
+       * The agent's Autoimprove suite: the run plan holding the test of each approved
+       * fix, at most 10 cases. Roark keeps it, so updating or deleting it returns 409
+       * `autoimprove_suite_locked`. Run it with POST /v1/simulation/run and this id as
+       * `planId`, or copy it into a plan you can change. Null until a fix on the agent
+       * is approved.
        */
       savedTestsPlanId: string | null;
 
@@ -3766,9 +3770,11 @@ export namespace CustomerFlowCreateResponse {
       name: string;
 
       /**
-       * The run plan holding the agent's saved tests: the scenarios and checks kept from
-       * each approved fix. Run them with POST /v1/simulation/run and this id as
-       * `planId`. Null until a fix on the agent is approved.
+       * The agent's Autoimprove suite: the run plan holding the test of each approved
+       * fix, at most 10 cases. Roark keeps it, so updating or deleting it returns 409
+       * `autoimprove_suite_locked`. Run it with POST /v1/simulation/run and this id as
+       * `planId`, or copy it into a plan you can change. Null until a fix on the agent
+       * is approved.
        */
       savedTestsPlanId: string | null;
 
@@ -4993,9 +4999,11 @@ export namespace CustomerFlowUpdateResponse {
       name: string;
 
       /**
-       * The run plan holding the agent's saved tests: the scenarios and checks kept from
-       * each approved fix. Run them with POST /v1/simulation/run and this id as
-       * `planId`. Null until a fix on the agent is approved.
+       * The agent's Autoimprove suite: the run plan holding the test of each approved
+       * fix, at most 10 cases. Roark keeps it, so updating or deleting it returns 409
+       * `autoimprove_suite_locked`. Run it with POST /v1/simulation/run and this id as
+       * `planId`, or copy it into a plan you can change. Null until a fix on the agent
+       * is approved.
        */
       savedTestsPlanId: string | null;
 
@@ -6205,9 +6213,11 @@ export namespace CustomerFlowUpdateResponse {
       name: string;
 
       /**
-       * The run plan holding the agent's saved tests: the scenarios and checks kept from
-       * each approved fix. Run them with POST /v1/simulation/run and this id as
-       * `planId`. Null until a fix on the agent is approved.
+       * The agent's Autoimprove suite: the run plan holding the test of each approved
+       * fix, at most 10 cases. Roark keeps it, so updating or deleting it returns 409
+       * `autoimprove_suite_locked`. Run it with POST /v1/simulation/run and this id as
+       * `planId`, or copy it into a plan you can change. Null until a fix on the agent
+       * is approved.
        */
       savedTestsPlanId: string | null;
 
@@ -7944,9 +7954,11 @@ export namespace CustomerFlowUpdateResponse {
       name: string;
 
       /**
-       * The run plan holding the agent's saved tests: the scenarios and checks kept from
-       * each approved fix. Run them with POST /v1/simulation/run and this id as
-       * `planId`. Null until a fix on the agent is approved.
+       * The agent's Autoimprove suite: the run plan holding the test of each approved
+       * fix, at most 10 cases. Roark keeps it, so updating or deleting it returns 409
+       * `autoimprove_suite_locked`. Run it with POST /v1/simulation/run and this id as
+       * `planId`, or copy it into a plan you can change. Null until a fix on the agent
+       * is approved.
        */
       savedTestsPlanId: string | null;
 
@@ -9174,9 +9186,11 @@ export namespace CustomerFlowListResponse {
       name: string;
 
       /**
-       * The run plan holding the agent's saved tests: the scenarios and checks kept from
-       * each approved fix. Run them with POST /v1/simulation/run and this id as
-       * `planId`. Null until a fix on the agent is approved.
+       * The agent's Autoimprove suite: the run plan holding the test of each approved
+       * fix, at most 10 cases. Roark keeps it, so updating or deleting it returns 409
+       * `autoimprove_suite_locked`. Run it with POST /v1/simulation/run and this id as
+       * `planId`, or copy it into a plan you can change. Null until a fix on the agent
+       * is approved.
        */
       savedTestsPlanId: string | null;
 
@@ -10386,9 +10400,11 @@ export namespace CustomerFlowListResponse {
       name: string;
 
       /**
-       * The run plan holding the agent's saved tests: the scenarios and checks kept from
-       * each approved fix. Run them with POST /v1/simulation/run and this id as
-       * `planId`. Null until a fix on the agent is approved.
+       * The agent's Autoimprove suite: the run plan holding the test of each approved
+       * fix, at most 10 cases. Roark keeps it, so updating or deleting it returns 409
+       * `autoimprove_suite_locked`. Run it with POST /v1/simulation/run and this id as
+       * `planId`, or copy it into a plan you can change. Null until a fix on the agent
+       * is approved.
        */
       savedTestsPlanId: string | null;
 
@@ -12125,9 +12141,11 @@ export namespace CustomerFlowListResponse {
       name: string;
 
       /**
-       * The run plan holding the agent's saved tests: the scenarios and checks kept from
-       * each approved fix. Run them with POST /v1/simulation/run and this id as
-       * `planId`. Null until a fix on the agent is approved.
+       * The agent's Autoimprove suite: the run plan holding the test of each approved
+       * fix, at most 10 cases. Roark keeps it, so updating or deleting it returns 409
+       * `autoimprove_suite_locked`. Run it with POST /v1/simulation/run and this id as
+       * `planId`, or copy it into a plan you can change. Null until a fix on the agent
+       * is approved.
        */
       savedTestsPlanId: string | null;
 
@@ -13382,9 +13400,11 @@ export namespace CustomerFlowDuplicateResponse {
       name: string;
 
       /**
-       * The run plan holding the agent's saved tests: the scenarios and checks kept from
-       * each approved fix. Run them with POST /v1/simulation/run and this id as
-       * `planId`. Null until a fix on the agent is approved.
+       * The agent's Autoimprove suite: the run plan holding the test of each approved
+       * fix, at most 10 cases. Roark keeps it, so updating or deleting it returns 409
+       * `autoimprove_suite_locked`. Run it with POST /v1/simulation/run and this id as
+       * `planId`, or copy it into a plan you can change. Null until a fix on the agent
+       * is approved.
        */
       savedTestsPlanId: string | null;
 
@@ -14594,9 +14614,11 @@ export namespace CustomerFlowDuplicateResponse {
       name: string;
 
       /**
-       * The run plan holding the agent's saved tests: the scenarios and checks kept from
-       * each approved fix. Run them with POST /v1/simulation/run and this id as
-       * `planId`. Null until a fix on the agent is approved.
+       * The agent's Autoimprove suite: the run plan holding the test of each approved
+       * fix, at most 10 cases. Roark keeps it, so updating or deleting it returns 409
+       * `autoimprove_suite_locked`. Run it with POST /v1/simulation/run and this id as
+       * `planId`, or copy it into a plan you can change. Null until a fix on the agent
+       * is approved.
        */
       savedTestsPlanId: string | null;
 
@@ -16333,9 +16355,11 @@ export namespace CustomerFlowDuplicateResponse {
       name: string;
 
       /**
-       * The run plan holding the agent's saved tests: the scenarios and checks kept from
-       * each approved fix. Run them with POST /v1/simulation/run and this id as
-       * `planId`. Null until a fix on the agent is approved.
+       * The agent's Autoimprove suite: the run plan holding the test of each approved
+       * fix, at most 10 cases. Roark keeps it, so updating or deleting it returns 409
+       * `autoimprove_suite_locked`. Run it with POST /v1/simulation/run and this id as
+       * `planId`, or copy it into a plan you can change. Null until a fix on the agent
+       * is approved.
        */
       savedTestsPlanId: string | null;
 
@@ -17560,9 +17584,11 @@ export namespace CustomerFlowGetByIDResponse {
       name: string;
 
       /**
-       * The run plan holding the agent's saved tests: the scenarios and checks kept from
-       * each approved fix. Run them with POST /v1/simulation/run and this id as
-       * `planId`. Null until a fix on the agent is approved.
+       * The agent's Autoimprove suite: the run plan holding the test of each approved
+       * fix, at most 10 cases. Roark keeps it, so updating or deleting it returns 409
+       * `autoimprove_suite_locked`. Run it with POST /v1/simulation/run and this id as
+       * `planId`, or copy it into a plan you can change. Null until a fix on the agent
+       * is approved.
        */
       savedTestsPlanId: string | null;
 
@@ -18772,9 +18798,11 @@ export namespace CustomerFlowGetByIDResponse {
       name: string;
 
       /**
-       * The run plan holding the agent's saved tests: the scenarios and checks kept from
-       * each approved fix. Run them with POST /v1/simulation/run and this id as
-       * `planId`. Null until a fix on the agent is approved.
+       * The agent's Autoimprove suite: the run plan holding the test of each approved
+       * fix, at most 10 cases. Roark keeps it, so updating or deleting it returns 409
+       * `autoimprove_suite_locked`. Run it with POST /v1/simulation/run and this id as
+       * `planId`, or copy it into a plan you can change. Null until a fix on the agent
+       * is approved.
        */
       savedTestsPlanId: string | null;
 
@@ -20511,9 +20539,11 @@ export namespace CustomerFlowGetByIDResponse {
       name: string;
 
       /**
-       * The run plan holding the agent's saved tests: the scenarios and checks kept from
-       * each approved fix. Run them with POST /v1/simulation/run and this id as
-       * `planId`. Null until a fix on the agent is approved.
+       * The agent's Autoimprove suite: the run plan holding the test of each approved
+       * fix, at most 10 cases. Roark keeps it, so updating or deleting it returns 409
+       * `autoimprove_suite_locked`. Run it with POST /v1/simulation/run and this id as
+       * `planId`, or copy it into a plan you can change. Null until a fix on the agent
+       * is approved.
        */
       savedTestsPlanId: string | null;
 
