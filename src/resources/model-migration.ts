@@ -85,8 +85,8 @@ export class ModelMigration extends APIResource {
   }
 
   /**
-   * Carries on a migration that stopped at its spending cap or time limit, that was
-   * stopped, or that failed, when `run.canContinue` is true. What it has done is
+   * Carries on a migration that stopped at its spending cap or after 9 hours, that
+   * was stopped, or that failed, when `run.canContinue` is true. What it has done is
    * kept and not paid for twice. Send the cap: the same, or higher to carry on one
    * that stopped at its cap.
    *
@@ -168,8 +168,8 @@ export class ModelMigration extends APIResource {
    *
    * Once COMPLETED, `result` has the verdict, each part of the pipeline with its
    * figures, and the open questions only you can answer. A run that stopped at its
-   * cap or time limit can be continued (`run.canContinue`) or finished with what it
-   * has (`run.canFinish`). An imported result has `run` null.
+   * cap or after 9 hours can be continued (`run.canContinue`) or finished with what
+   * it has (`run.canFinish`). An imported result has `run` null.
    *
    * @example
    * ```ts
@@ -3099,12 +3099,13 @@ export namespace ModelMigrationEstimateResponse {
 
     /**
      * The run's simulated conversations, counted in `stages` and the totals: scenarios
-     * written from the recorded conversations of each compared prompt, each played
-     * three times on the model in use and on every setting, and graded. Priced as a
-     * typical run makes them. Their budget is twice the typical cost, fixed at the
-     * start: once they have spent it, or what the cap leaves, they stop and the run
-     * goes on to its result without them. Null for a project whose runs do not
-     * simulate, or when nothing of the set can be simulated or priced.
+     * written from the recorded conversations of each compared prompt, each one kept
+     * after its dry run played three times on the model in use and on every setting,
+     * and graded. Priced as a typical run makes them. Their budget is twice the
+     * typical cost, fixed at the start: once they have spent it, or what the cap
+     * leaves, they stop and the run goes on to its result without them. Null for a
+     * project whose runs do not simulate, or when nothing of the set can be simulated
+     * or priced.
      */
     simulation: Data.Simulation | null;
 
@@ -3295,12 +3296,13 @@ export namespace ModelMigrationEstimateResponse {
 
     /**
      * The run's simulated conversations, counted in `stages` and the totals: scenarios
-     * written from the recorded conversations of each compared prompt, each played
-     * three times on the model in use and on every setting, and graded. Priced as a
-     * typical run makes them. Their budget is twice the typical cost, fixed at the
-     * start: once they have spent it, or what the cap leaves, they stop and the run
-     * goes on to its result without them. Null for a project whose runs do not
-     * simulate, or when nothing of the set can be simulated or priced.
+     * written from the recorded conversations of each compared prompt, each one kept
+     * after its dry run played three times on the model in use and on every setting,
+     * and graded. Priced as a typical run makes them. Their budget is twice the
+     * typical cost, fixed at the start: once they have spent it, or what the cap
+     * leaves, they stop and the run goes on to its result without them. Null for a
+     * project whose runs do not simulate, or when nothing of the set can be simulated
+     * or priced.
      */
     export interface Simulation {
       /**
@@ -3314,7 +3316,8 @@ export namespace ModelMigrationEstimateResponse {
       callCount: number;
 
       /**
-       * Conversations played, over every side.
+       * Conversations a typical run plays, over every side: the scenarios it keeps after
+       * their dry runs, three times each, not counting the dry runs.
        */
       conversationCount: number;
 
