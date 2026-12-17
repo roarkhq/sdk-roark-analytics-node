@@ -71,7 +71,8 @@ export namespace AgentTimelineGetResponse {
         | 'ISSUE'
         | 'FIX_SKIPPED'
         | 'VERSION'
-        | 'METRICS';
+        | 'METRICS'
+        | 'AUTOIMPROVE_SUITE';
 
       /**
        * When a planned item is due. Null when it waits on something other than a time.
@@ -155,7 +156,8 @@ export namespace AgentTimelineGetResponse {
           | 'ISSUE'
           | 'FIX_SKIPPED'
           | 'VERSION'
-          | 'METRICS';
+          | 'METRICS'
+          | 'AUTOIMPROVE_SUITE';
 
         /**
          * When a planned item is due. Null when it waits on something other than a time.
