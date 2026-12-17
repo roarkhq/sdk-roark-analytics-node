@@ -3059,6 +3059,16 @@ export namespace ModelMigrationEstimateResponse {
      */
     modelInUse: Data.ModelInUse;
 
+    /**
+     * Why a run on this set plays no simulated conversations, as far as the set alone
+     * tells. `HELPER_PROMPT`: a router, guard, signal, filler or other helper prompt
+     * takes part. `PROMPT_NOT_COMPARED`: an agent prompt is left out of the run.
+     * `AGENTS_NOT_HANDED_OVER`: several agent prompts, and no tool to hand the
+     * conversation between them. Null when it may simulate, and for a project whose
+     * runs do not simulate.
+     */
+    notSimulatedReason: 'HELPER_PROMPT' | 'PROMPT_NOT_COMPARED' | 'AGENTS_NOT_HANDED_OVER' | null;
+
     passes: Data.Passes;
 
     /**
