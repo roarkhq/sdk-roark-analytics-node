@@ -838,6 +838,7 @@ export namespace ModelMigrationCreateResponse {
         | 'SIMULATION'
         | 'SIMULATION_GRADING'
         | 'SCORING'
+        | 'PROMPT_CHANGES'
         | 'WRITING_RESULT'
         | null;
 
@@ -1023,6 +1024,7 @@ export namespace ModelMigrationCreateResponse {
           | 'SIMULATION'
           | 'SIMULATION_GRADING'
           | 'SCORING'
+          | 'PROMPT_CHANGES'
           | 'WRITING_RESULT';
       }
 
@@ -1098,7 +1100,9 @@ export namespace ModelMigrationCreateResponse {
           | 'JUDGE'
           | 'SCENARIO_GENERATION'
           | 'SIMULATION'
-          | 'SIMULATION_GRADING';
+          | 'SIMULATION_GRADING'
+          | 'CHANGE_PROPOSAL'
+          | 'CHANGE_GATE';
       }
 
       export interface Stop {
@@ -1869,6 +1873,7 @@ export namespace ModelMigrationCancelResponse {
         | 'SIMULATION'
         | 'SIMULATION_GRADING'
         | 'SCORING'
+        | 'PROMPT_CHANGES'
         | 'WRITING_RESULT'
         | null;
 
@@ -2054,6 +2059,7 @@ export namespace ModelMigrationCancelResponse {
           | 'SIMULATION'
           | 'SIMULATION_GRADING'
           | 'SCORING'
+          | 'PROMPT_CHANGES'
           | 'WRITING_RESULT';
       }
 
@@ -2129,7 +2135,9 @@ export namespace ModelMigrationCancelResponse {
           | 'JUDGE'
           | 'SCENARIO_GENERATION'
           | 'SIMULATION'
-          | 'SIMULATION_GRADING';
+          | 'SIMULATION_GRADING'
+          | 'CHANGE_PROPOSAL'
+          | 'CHANGE_GATE';
       }
 
       export interface Stop {
@@ -2767,6 +2775,7 @@ export namespace ModelMigrationContinueRunResponse {
         | 'SIMULATION'
         | 'SIMULATION_GRADING'
         | 'SCORING'
+        | 'PROMPT_CHANGES'
         | 'WRITING_RESULT'
         | null;
 
@@ -2952,6 +2961,7 @@ export namespace ModelMigrationContinueRunResponse {
           | 'SIMULATION'
           | 'SIMULATION_GRADING'
           | 'SCORING'
+          | 'PROMPT_CHANGES'
           | 'WRITING_RESULT';
       }
 
@@ -3027,7 +3037,9 @@ export namespace ModelMigrationContinueRunResponse {
           | 'JUDGE'
           | 'SCENARIO_GENERATION'
           | 'SIMULATION'
-          | 'SIMULATION_GRADING';
+          | 'SIMULATION_GRADING'
+          | 'CHANGE_PROPOSAL'
+          | 'CHANGE_GATE';
       }
 
       export interface Stop {
@@ -3109,13 +3121,21 @@ export namespace ModelMigrationEstimateResponse {
 
     /**
      * Why a run on this set plays no simulated conversations, as far as the set alone
-     * tells. `HELPER_PROMPT`: a router, guard, signal, filler or other helper prompt
-     * takes part. `PROMPT_NOT_COMPARED`: an agent prompt is left out of the run.
-     * `AGENTS_NOT_HANDED_OVER`: several agent prompts, and no tool to hand the
-     * conversation between them. Null when it may simulate, and for a project whose
-     * runs do not simulate.
+     * tells. `HELPER_PROMPT`: a guard, signal, filler or other helper prompt takes
+     * part. `SEVERAL_ROUTERS`: more than one router prompt takes part.
+     * `ROUTER_ANSWERS_NOT_GIVEN`: some requests of the router do not say which agent
+     * each answer leads to. `PROMPT_NOT_COMPARED`: a prompt is left out of the run.
+     * `AGENTS_NOT_HANDED_OVER`: several agent prompts, no router, and no tool to hand
+     * the conversation between them. Null when it may simulate, and for a project
+     * whose runs do not simulate.
      */
-    notSimulatedReason: 'HELPER_PROMPT' | 'PROMPT_NOT_COMPARED' | 'AGENTS_NOT_HANDED_OVER' | null;
+    notSimulatedReason:
+      | 'HELPER_PROMPT'
+      | 'SEVERAL_ROUTERS'
+      | 'ROUTER_ANSWERS_NOT_GIVEN'
+      | 'PROMPT_NOT_COMPARED'
+      | 'AGENTS_NOT_HANDED_OVER'
+      | null;
 
     passes: Data.Passes;
 
@@ -3382,7 +3402,7 @@ export namespace ModelMigrationEstimateResponse {
       modelCostTypicalUsdMicros: number;
 
       /**
-       * Scenarios asked for, ten per compared prompt.
+       * Scenarios asked for, ten per compared agent prompt. A router writes none.
        */
       scenarioCount: number;
 
@@ -3426,7 +3446,9 @@ export namespace ModelMigrationEstimateResponse {
         | 'JUDGE'
         | 'SCENARIO_GENERATION'
         | 'SIMULATION'
-        | 'SIMULATION_GRADING';
+        | 'SIMULATION_GRADING'
+        | 'CHANGE_PROPOSAL'
+        | 'CHANGE_GATE';
     }
 
     export interface UnknownRecordedName {
@@ -4060,6 +4082,7 @@ export namespace ModelMigrationFinishResponse {
         | 'SIMULATION'
         | 'SIMULATION_GRADING'
         | 'SCORING'
+        | 'PROMPT_CHANGES'
         | 'WRITING_RESULT'
         | null;
 
@@ -4245,6 +4268,7 @@ export namespace ModelMigrationFinishResponse {
           | 'SIMULATION'
           | 'SIMULATION_GRADING'
           | 'SCORING'
+          | 'PROMPT_CHANGES'
           | 'WRITING_RESULT';
       }
 
@@ -4320,7 +4344,9 @@ export namespace ModelMigrationFinishResponse {
           | 'JUDGE'
           | 'SCENARIO_GENERATION'
           | 'SIMULATION'
-          | 'SIMULATION_GRADING';
+          | 'SIMULATION_GRADING'
+          | 'CHANGE_PROPOSAL'
+          | 'CHANGE_GATE';
       }
 
       export interface Stop {
@@ -4958,6 +4984,7 @@ export namespace ModelMigrationGetByIDResponse {
         | 'SIMULATION'
         | 'SIMULATION_GRADING'
         | 'SCORING'
+        | 'PROMPT_CHANGES'
         | 'WRITING_RESULT'
         | null;
 
@@ -5143,6 +5170,7 @@ export namespace ModelMigrationGetByIDResponse {
           | 'SIMULATION'
           | 'SIMULATION_GRADING'
           | 'SCORING'
+          | 'PROMPT_CHANGES'
           | 'WRITING_RESULT';
       }
 
@@ -5218,7 +5246,9 @@ export namespace ModelMigrationGetByIDResponse {
           | 'JUDGE'
           | 'SCENARIO_GENERATION'
           | 'SIMULATION'
-          | 'SIMULATION_GRADING';
+          | 'SIMULATION_GRADING'
+          | 'CHANGE_PROPOSAL'
+          | 'CHANGE_GATE';
       }
 
       export interface Stop {
@@ -5912,6 +5942,7 @@ export namespace ModelMigrationUpdateSpendCapResponse {
         | 'SIMULATION'
         | 'SIMULATION_GRADING'
         | 'SCORING'
+        | 'PROMPT_CHANGES'
         | 'WRITING_RESULT'
         | null;
 
@@ -6097,6 +6128,7 @@ export namespace ModelMigrationUpdateSpendCapResponse {
           | 'SIMULATION'
           | 'SIMULATION_GRADING'
           | 'SCORING'
+          | 'PROMPT_CHANGES'
           | 'WRITING_RESULT';
       }
 
@@ -6172,7 +6204,9 @@ export namespace ModelMigrationUpdateSpendCapResponse {
           | 'JUDGE'
           | 'SCENARIO_GENERATION'
           | 'SIMULATION'
-          | 'SIMULATION_GRADING';
+          | 'SIMULATION_GRADING'
+          | 'CHANGE_PROPOSAL'
+          | 'CHANGE_GATE';
       }
 
       export interface Stop {
