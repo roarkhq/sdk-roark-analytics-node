@@ -11648,6 +11648,13 @@ export namespace ModelMigrationEstimateResponse {
      */
     stages: Array<Data.Stage>;
 
+    /**
+     * The model Roark guesses each recorded name it does not know stands for, in
+     * alphabetical order of the name. A guess runs nothing: confirm it by sending it
+     * in `namedModels`, or send the model the name really is.
+     */
+    suggestedNamedModels: Array<Data.SuggestedNamedModel>;
+
     totalCallCount: number;
 
     /**
@@ -12100,6 +12107,12 @@ export namespace ModelMigrationEstimateResponse {
         | 'PROBE_WRITING'
         | 'PROBE'
         | 'QUESTION_FINDING';
+    }
+
+    export interface SuggestedNamedModel {
+      model: string;
+
+      recordedName: string;
     }
 
     export interface UnknownRecordedName {
@@ -16538,7 +16551,10 @@ export interface ModelMigrationListModelsResponse {
    * The models a migration can be started with. `canBeCurrent`: can be named as the
    * model in use. `canBeTested`: can be a candidate. A model with either false is
    * listed with its `blockedReason`. A reasoning effort with `needsResponsesApi` can
-   * only be asked for on the Responses API.
+   * only be asked for on the Responses API. A model whose `chatCompletionsTools` is
+   * `ONLY_WITHOUT_REASONING` calls tools on Chat Completions only at reasoning
+   * effort `none`, so a setting of it that reasons needs the Responses API when the
+   * file's requests have tools.
    */
   data: ModelMigrationListModelsResponse.Data;
 }
@@ -16548,7 +16564,10 @@ export namespace ModelMigrationListModelsResponse {
    * The models a migration can be started with. `canBeCurrent`: can be named as the
    * model in use. `canBeTested`: can be a candidate. A model with either false is
    * listed with its `blockedReason`. A reasoning effort with `needsResponsesApi` can
-   * only be asked for on the Responses API.
+   * only be asked for on the Responses API. A model whose `chatCompletionsTools` is
+   * `ONLY_WITHOUT_REASONING` calls tools on Chat Completions only at reasoning
+   * effort `none`, so a setting of it that reasons needs the Responses API when the
+   * file's requests have tools.
    */
   export interface Data {
     maxSettingCount: number;
