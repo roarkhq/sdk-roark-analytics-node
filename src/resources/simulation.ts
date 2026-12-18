@@ -54,14 +54,17 @@ export class Simulation extends APIResource {
    * Works out what to test for an existing agent, then creates the customer flows,
    * metrics and checks to simulate it, and a run plan that runs them. It does not
    * create or change the agent. It also reads the agent's recent production calls
-   * and open issues. Run it again and it builds on what earlier generations made,
-   * adding only what changed; when nothing has, it finishes straight away and says
-   * so. Runs in the background: watch the `simulation.resource_generation.completed`
-   * webhook, or poll `GET /v1/simulation/generations/resources/{generationId}`.
-   * Takes one agent for now. Refused while another generation for the agent is
-   * running. Needs the 'simulation:create' and 'metric:create' permissions.
-   * Exploration also needs 'simulation:run', and is turned off for keys without it
-   * unless explore.enabled is set.
+   * and open issues. New agents get one by themselves, with no calls placed. Run it
+   * again and it builds on what earlier generations made, adding only what changed;
+   * when nothing has, it finishes straight away and says so. The exception is the
+   * first run allowed to explore after generations that placed no calls: it calls
+   * the agent, then adds what the calls show. Runs in the background: watch the
+   * `simulation.resource_generation.completed` webhook, or poll
+   * `GET /v1/simulation/generations/resources/{generationId}`. Takes one agent for
+   * now. Refused while another generation for the agent is running. Needs the
+   * 'simulation:create' and 'metric:create' permissions. Exploration also needs
+   * 'simulation:run', and is turned off for keys without it unless explore.enabled
+   * is set.
    *
    * @example
    * ```ts
@@ -329,6 +332,12 @@ export namespace SimulationAnswerResourceGenerationResponse {
     }
 
     export interface Explore {
+      /**
+       * Whether Roark can place calls to the agent to explore it: it has a phone
+       * endpoint Roark can dial. False until the generation has read the agent.
+       */
+      canCallAgent: boolean;
+
       conversationsUsed: number;
 
       enabled: boolean;
@@ -607,6 +616,12 @@ export namespace SimulationCancelResourceGenerationResponse {
     }
 
     export interface Explore {
+      /**
+       * Whether Roark can place calls to the agent to explore it: it has a phone
+       * endpoint Roark can dial. False until the generation has read the agent.
+       */
+      canCallAgent: boolean;
+
       conversationsUsed: number;
 
       enabled: boolean;
@@ -885,6 +900,12 @@ export namespace SimulationGenerateResourcesResponse {
     }
 
     export interface Explore {
+      /**
+       * Whether Roark can place calls to the agent to explore it: it has a phone
+       * endpoint Roark can dial. False until the generation has read the agent.
+       */
+      canCallAgent: boolean;
+
       conversationsUsed: number;
 
       enabled: boolean;
@@ -1163,6 +1184,12 @@ export namespace SimulationGetResourceGenerationResponse {
     }
 
     export interface Explore {
+      /**
+       * Whether Roark can place calls to the agent to explore it: it has a phone
+       * endpoint Roark can dial. False until the generation has read the agent.
+       */
+      canCallAgent: boolean;
+
       conversationsUsed: number;
 
       enabled: boolean;
@@ -1441,6 +1468,12 @@ export namespace SimulationGuideResourceGenerationResponse {
     }
 
     export interface Explore {
+      /**
+       * Whether Roark can place calls to the agent to explore it: it has a phone
+       * endpoint Roark can dial. False until the generation has read the agent.
+       */
+      canCallAgent: boolean;
+
       conversationsUsed: number;
 
       enabled: boolean;
@@ -1715,6 +1748,12 @@ export namespace SimulationListResourceGenerationsResponse {
     }
 
     export interface Explore {
+      /**
+       * Whether Roark can place calls to the agent to explore it: it has a phone
+       * endpoint Roark can dial. False until the generation has read the agent.
+       */
+      canCallAgent: boolean;
+
       conversationsUsed: number;
 
       enabled: boolean;

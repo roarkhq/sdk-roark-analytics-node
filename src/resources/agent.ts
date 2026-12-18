@@ -7,7 +7,9 @@ import { path } from '../internal/utils/path';
 
 export class Agent extends APIResource {
   /**
-   * Creates a new agent for the authenticated project.
+   * Creates a new agent for the authenticated project. Roark sets up its tests only
+   * when `setUpTests` is true, in the background and with no calls to it: follow it
+   * with `GET /v1/simulation/generations/resources?agentIds={agentId}`.
    *
    * @example
    * ```ts
@@ -52,9 +54,11 @@ export class Agent extends APIResource {
   /**
    * Creates a new Roark-hosted agent from a one-line job description. Roark authors
    * the system prompt and hosts the config, so the agent is live and self-improvable
-   * from creation. Its tests are then set up in the background, with billed practice
-   * calls, unless `skipTestSetup` is true: follow it with
-   * `GET /v1/simulation/generations/resources?agentIds={agentId}`.
+   * from creation. Its tests are then set up in the background unless
+   * `skipTestSetup` is true: follow it with
+   * `GET /v1/simulation/generations/resources?agentIds={agentId}`. The setup places
+   * no calls to the agent; to explore it with calls, request a resource generation
+   * with explore enabled.
    *
    * @example
    * ```ts
@@ -663,6 +667,17 @@ export interface AgentCreateParams {
   prompt?: string | null;
 
   /**
+   * Set up the agent's tests once it is created. Off by default. Roark reads the
+   * agent's prompt, description and website and writes flows, checks and a run plan,
+   * usually within a few minutes. It places no calls to the agent, so nothing is
+   * billed per minute. To have Roark call the agent to explore it afterwards,
+   * request a resource generation (POST /v1/simulation/generations/resources) with
+   * explore enabled. Setup needs the 'simulation:create' and 'metric:create'
+   * permissions and is left out for keys without them.
+   */
+  setUpTests?: boolean;
+
+  /**
    * The business's website. Simulation setup reads it.
    */
   websiteUrl?: string | null;
@@ -839,12 +854,14 @@ export interface AgentBuildParams {
   llm?: AgentBuildParams.Llm | null;
 
   /**
-   * Leave the agent without generated tests. By default Roark sets them up as soon
-   * as the agent is live: it places up to 5 practice calls of up to 3 minutes to the
-   * agent, then runs its quick test once. Both are billed as simulations, provider
-   * costs included. Set it to true when you create agents in bulk. Setup needs the
+   * Leave the agent without generated tests. By default Roark sets them up once the
+   * agent is live. Roark reads the agent's prompt, description and website and
+   * writes flows, checks and a run plan, usually within a few minutes. It places no
+   * calls to the agent, so nothing is billed per minute. To have Roark call the
+   * agent to explore it afterwards, request a resource generation (POST
+   * /v1/simulation/generations/resources) with explore enabled. Setup needs the
    * 'simulation:create' and 'metric:create' permissions and is left out for keys
-   * without them; the calls also need 'simulation:run'.
+   * without them. Set it to true when you build agents in bulk.
    */
   skipTestSetup?: boolean;
 
