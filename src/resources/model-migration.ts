@@ -5623,6 +5623,15 @@ export namespace ModelMigrationEstimateResponse {
     creditBalanceUsdMicros: number | null;
 
     /**
+     * Set when `totalHighUsdMicros` is more than the organization's spendable credit.
+     * Start holds the whole cap against credit, so a run started with a cap above the
+     * credit is refused with `model_migration_insufficient_credits`. This is the
+     * credit as the cap, with what it is likely to cover. Null while the credit holds
+     * the top of the estimate, and for a key without `billing:read`.
+     */
+    creditCap: Data.CreditCap | null;
+
+    /**
      * Model cost of the whole run, high. In millionths of a dollar.
      */
     modelCostHighUsdMicros: number;
@@ -5734,6 +5743,52 @@ export namespace ModelMigrationEstimateResponse {
   }
 
   export namespace Data {
+    /**
+     * Set when `totalHighUsdMicros` is more than the organization's spendable credit.
+     * Start holds the whole cap against credit, so a run started with a cap above the
+     * credit is refused with `model_migration_insufficient_credits`. This is the
+     * credit as the cap, with what it is likely to cover. Null while the credit holds
+     * the top of the estimate, and for a key without `billing:read`.
+     */
+    export interface CreditCap {
+      /**
+       * The organization's spendable credit, offered as the run's `spendCapUsdMicros`.
+       * In millionths of a dollar.
+       */
+      capUsdMicros: number;
+
+      /**
+       * Each included stage, in the order of `stages`, with how far this cap is likely
+       * to carry it.
+       */
+      stages: Array<CreditCap.Stage>;
+    }
+
+    export namespace CreditCap {
+      export interface Stage {
+        /**
+         * `COVERED`: the cap holds this stage and every stage before it at their most.
+         * `MAY_STOP_EARLY`: the cap may run out in this stage; the run stops there with
+         * what it has, and its cap can be raised to carry on. `NOT_REACHED`: the stages
+         * before it are likely to spend the cap.
+         */
+        coverage: 'COVERED' | 'MAY_STOP_EARLY' | 'NOT_REACHED';
+
+        stage:
+          | 'ACCESS_CHECK'
+          | 'CONTROL'
+          | 'SWEEP'
+          | 'SPEED_WARM'
+          | 'SPEED_COLD'
+          | 'JUDGE'
+          | 'SCENARIO_GENERATION'
+          | 'SIMULATION'
+          | 'SIMULATION_GRADING'
+          | 'CHANGE_PROPOSAL'
+          | 'CHANGE_GATE';
+      }
+    }
+
     /**
      * The model in use, which every compared request is sent to as well.
      */
@@ -11303,7 +11358,8 @@ export interface ModelMigrationCreateParams {
    * The most the migration may cost you, in millionths of a dollar: a whole number
    * above zero and at most 10,000 dollars. The migration stops at it with what it
    * has. Take it from the estimate: `totalHighUsdMicros` is the most the run can be
-   * charged.
+   * charged, and `creditCap.capUsdMicros` the most your credit holds when that is
+   * less.
    */
   spendCapUsdMicros: number;
 
