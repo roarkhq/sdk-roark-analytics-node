@@ -1101,6 +1101,8 @@ export namespace ModelMigrationCreateResponse {
         verdict: Part.Verdict;
 
         detail?: string;
+
+        probeNote?: string;
       }
 
       export namespace Part {
@@ -1665,10 +1667,12 @@ export namespace ModelMigrationCreateResponse {
         | 'CONTROL_AND_SWEEP'
         | 'SPEED_WARM'
         | 'SPEED_COLD'
+        | 'JUDGING'
         | 'SCENARIO_GENERATION'
         | 'SIMULATION'
         | 'SIMULATION_GRADING'
         | 'SCORING'
+        | 'PROBES'
         | 'PROMPT_CHANGES'
         | 'WRITING_RESULT'
         | null;
@@ -1734,6 +1738,10 @@ export namespace ModelMigrationCreateResponse {
         totalHighUsdMicros: number | null;
 
         totalLowUsdMicros: number | null;
+
+        judge?: EstimateAtStart.Judge | null;
+
+        probes?: EstimateAtStart.Probes | null;
       }
 
       export namespace EstimateAtStart {
@@ -1743,6 +1751,18 @@ export namespace ModelMigrationCreateResponse {
           typicalUsdMicros: number;
 
           gradingBudgetUsdMicros?: number;
+        }
+
+        export interface Judge {
+          budgetUsdMicros: number;
+
+          model: string;
+
+          reasoningEffort: string | null;
+        }
+
+        export interface Probes {
+          budgetUsdMicros: number;
         }
       }
 
@@ -1855,10 +1875,12 @@ export namespace ModelMigrationCreateResponse {
           | 'CONTROL_AND_SWEEP'
           | 'SPEED_WARM'
           | 'SPEED_COLD'
+          | 'JUDGING'
           | 'SCENARIO_GENERATION'
           | 'SIMULATION'
           | 'SIMULATION_GRADING'
           | 'SCORING'
+          | 'PROBES'
           | 'PROMPT_CHANGES'
           | 'WRITING_RESULT';
       }
@@ -1888,7 +1910,10 @@ export namespace ModelMigrationCreateResponse {
             | 'PROMPTS_WITHOUT_SCENARIOS'
             | 'CHANGES_TRIED'
             | 'CHANGES_KEPT'
-            | 'CHANGES_DROPPED';
+            | 'CHANGES_DROPPED'
+            | 'PROBE_SETS'
+            | 'PROBES_WRITTEN'
+            | 'PROBES_DROPPED';
 
           value: number;
         }
@@ -1940,7 +1965,9 @@ export namespace ModelMigrationCreateResponse {
           | 'SIMULATION'
           | 'SIMULATION_GRADING'
           | 'CHANGE_PROPOSAL'
-          | 'CHANGE_GATE';
+          | 'CHANGE_GATE'
+          | 'PROBE_WRITING'
+          | 'PROBE';
       }
 
       export interface Stop {
@@ -2988,6 +3015,8 @@ export namespace ModelMigrationCancelResponse {
         verdict: Part.Verdict;
 
         detail?: string;
+
+        probeNote?: string;
       }
 
       export namespace Part {
@@ -3552,10 +3581,12 @@ export namespace ModelMigrationCancelResponse {
         | 'CONTROL_AND_SWEEP'
         | 'SPEED_WARM'
         | 'SPEED_COLD'
+        | 'JUDGING'
         | 'SCENARIO_GENERATION'
         | 'SIMULATION'
         | 'SIMULATION_GRADING'
         | 'SCORING'
+        | 'PROBES'
         | 'PROMPT_CHANGES'
         | 'WRITING_RESULT'
         | null;
@@ -3621,6 +3652,10 @@ export namespace ModelMigrationCancelResponse {
         totalHighUsdMicros: number | null;
 
         totalLowUsdMicros: number | null;
+
+        judge?: EstimateAtStart.Judge | null;
+
+        probes?: EstimateAtStart.Probes | null;
       }
 
       export namespace EstimateAtStart {
@@ -3630,6 +3665,18 @@ export namespace ModelMigrationCancelResponse {
           typicalUsdMicros: number;
 
           gradingBudgetUsdMicros?: number;
+        }
+
+        export interface Judge {
+          budgetUsdMicros: number;
+
+          model: string;
+
+          reasoningEffort: string | null;
+        }
+
+        export interface Probes {
+          budgetUsdMicros: number;
         }
       }
 
@@ -3742,10 +3789,12 @@ export namespace ModelMigrationCancelResponse {
           | 'CONTROL_AND_SWEEP'
           | 'SPEED_WARM'
           | 'SPEED_COLD'
+          | 'JUDGING'
           | 'SCENARIO_GENERATION'
           | 'SIMULATION'
           | 'SIMULATION_GRADING'
           | 'SCORING'
+          | 'PROBES'
           | 'PROMPT_CHANGES'
           | 'WRITING_RESULT';
       }
@@ -3775,7 +3824,10 @@ export namespace ModelMigrationCancelResponse {
             | 'PROMPTS_WITHOUT_SCENARIOS'
             | 'CHANGES_TRIED'
             | 'CHANGES_KEPT'
-            | 'CHANGES_DROPPED';
+            | 'CHANGES_DROPPED'
+            | 'PROBE_SETS'
+            | 'PROBES_WRITTEN'
+            | 'PROBES_DROPPED';
 
           value: number;
         }
@@ -3827,7 +3879,9 @@ export namespace ModelMigrationCancelResponse {
           | 'SIMULATION'
           | 'SIMULATION_GRADING'
           | 'CHANGE_PROPOSAL'
-          | 'CHANGE_GATE';
+          | 'CHANGE_GATE'
+          | 'PROBE_WRITING'
+          | 'PROBE';
       }
 
       export interface Stop {
@@ -4724,6 +4778,8 @@ export namespace ModelMigrationContinueRunResponse {
         verdict: Part.Verdict;
 
         detail?: string;
+
+        probeNote?: string;
       }
 
       export namespace Part {
@@ -5288,10 +5344,12 @@ export namespace ModelMigrationContinueRunResponse {
         | 'CONTROL_AND_SWEEP'
         | 'SPEED_WARM'
         | 'SPEED_COLD'
+        | 'JUDGING'
         | 'SCENARIO_GENERATION'
         | 'SIMULATION'
         | 'SIMULATION_GRADING'
         | 'SCORING'
+        | 'PROBES'
         | 'PROMPT_CHANGES'
         | 'WRITING_RESULT'
         | null;
@@ -5357,6 +5415,10 @@ export namespace ModelMigrationContinueRunResponse {
         totalHighUsdMicros: number | null;
 
         totalLowUsdMicros: number | null;
+
+        judge?: EstimateAtStart.Judge | null;
+
+        probes?: EstimateAtStart.Probes | null;
       }
 
       export namespace EstimateAtStart {
@@ -5366,6 +5428,18 @@ export namespace ModelMigrationContinueRunResponse {
           typicalUsdMicros: number;
 
           gradingBudgetUsdMicros?: number;
+        }
+
+        export interface Judge {
+          budgetUsdMicros: number;
+
+          model: string;
+
+          reasoningEffort: string | null;
+        }
+
+        export interface Probes {
+          budgetUsdMicros: number;
         }
       }
 
@@ -5478,10 +5552,12 @@ export namespace ModelMigrationContinueRunResponse {
           | 'CONTROL_AND_SWEEP'
           | 'SPEED_WARM'
           | 'SPEED_COLD'
+          | 'JUDGING'
           | 'SCENARIO_GENERATION'
           | 'SIMULATION'
           | 'SIMULATION_GRADING'
           | 'SCORING'
+          | 'PROBES'
           | 'PROMPT_CHANGES'
           | 'WRITING_RESULT';
       }
@@ -5511,7 +5587,10 @@ export namespace ModelMigrationContinueRunResponse {
             | 'PROMPTS_WITHOUT_SCENARIOS'
             | 'CHANGES_TRIED'
             | 'CHANGES_KEPT'
-            | 'CHANGES_DROPPED';
+            | 'CHANGES_DROPPED'
+            | 'PROBE_SETS'
+            | 'PROBES_WRITTEN'
+            | 'PROBES_DROPPED';
 
           value: number;
         }
@@ -5563,7 +5642,9 @@ export namespace ModelMigrationContinueRunResponse {
           | 'SIMULATION'
           | 'SIMULATION_GRADING'
           | 'CHANGE_PROPOSAL'
-          | 'CHANGE_GATE';
+          | 'CHANGE_GATE'
+          | 'PROBE_WRITING'
+          | 'PROBE';
       }
 
       export interface Stop {
@@ -5673,6 +5754,16 @@ export namespace ModelMigrationEstimateResponse {
       | null;
 
     passes: Data.Passes;
+
+    /**
+     * The run's probes, counted in `stages` and the totals from nothing to their
+     * budget: made-up requests written on one recorded turn where a setting differs on
+     * only a few recorded requests, each run three times on the model in use and on
+     * every setting. Their budget is fixed at the start. A run that finds no such
+     * difference spends nothing on them. Null for a project whose runs write no
+     * probes, or when they cannot be priced.
+     */
+    probes: Data.Probes | null;
 
     /**
      * What stops a start with these choices. Empty: it can start.
@@ -5801,7 +5892,9 @@ export namespace ModelMigrationEstimateResponse {
           | 'SIMULATION'
           | 'SIMULATION_GRADING'
           | 'CHANGE_PROPOSAL'
-          | 'CHANGE_GATE';
+          | 'CHANGE_GATE'
+          | 'PROBE_WRITING'
+          | 'PROBE';
       }
     }
 
@@ -5868,6 +5961,41 @@ export namespace ModelMigrationEstimateResponse {
        * Requests per prompt timed for speed, at most.
        */
       speedRequestCount: number;
+    }
+
+    /**
+     * The run's probes, counted in `stages` and the totals from nothing to their
+     * budget: made-up requests written on one recorded turn where a setting differs on
+     * only a few recorded requests, each run three times on the model in use and on
+     * every setting. Their budget is fixed at the start. A run that finds no such
+     * difference spends nothing on them. Null for a project whose runs write no
+     * probes, or when they cannot be priced.
+     */
+    export interface Probes {
+      /**
+       * The most you pay for them. In millionths of a dollar.
+       */
+      budgetUsdMicros: number | null;
+
+      /**
+       * Calls a run makes for them at most.
+       */
+      callCount: number;
+
+      /**
+       * Probes a run writes at most, over every set.
+       */
+      caseCount: number;
+
+      /**
+       * Model cost of their budget. In millionths of a dollar.
+       */
+      modelCostBudgetUsdMicros: number;
+
+      /**
+       * Probe sets a run writes at most, one per difference.
+       */
+      setCount: number;
     }
 
     export interface PromptsOnOtherModel {
@@ -6108,7 +6236,9 @@ export namespace ModelMigrationEstimateResponse {
         | 'SIMULATION'
         | 'SIMULATION_GRADING'
         | 'CHANGE_PROPOSAL'
-        | 'CHANGE_GATE';
+        | 'CHANGE_GATE'
+        | 'PROBE_WRITING'
+        | 'PROBE';
     }
 
     export interface UnknownRecordedName {
@@ -7006,6 +7136,8 @@ export namespace ModelMigrationFinishResponse {
         verdict: Part.Verdict;
 
         detail?: string;
+
+        probeNote?: string;
       }
 
       export namespace Part {
@@ -7570,10 +7702,12 @@ export namespace ModelMigrationFinishResponse {
         | 'CONTROL_AND_SWEEP'
         | 'SPEED_WARM'
         | 'SPEED_COLD'
+        | 'JUDGING'
         | 'SCENARIO_GENERATION'
         | 'SIMULATION'
         | 'SIMULATION_GRADING'
         | 'SCORING'
+        | 'PROBES'
         | 'PROMPT_CHANGES'
         | 'WRITING_RESULT'
         | null;
@@ -7639,6 +7773,10 @@ export namespace ModelMigrationFinishResponse {
         totalHighUsdMicros: number | null;
 
         totalLowUsdMicros: number | null;
+
+        judge?: EstimateAtStart.Judge | null;
+
+        probes?: EstimateAtStart.Probes | null;
       }
 
       export namespace EstimateAtStart {
@@ -7648,6 +7786,18 @@ export namespace ModelMigrationFinishResponse {
           typicalUsdMicros: number;
 
           gradingBudgetUsdMicros?: number;
+        }
+
+        export interface Judge {
+          budgetUsdMicros: number;
+
+          model: string;
+
+          reasoningEffort: string | null;
+        }
+
+        export interface Probes {
+          budgetUsdMicros: number;
         }
       }
 
@@ -7760,10 +7910,12 @@ export namespace ModelMigrationFinishResponse {
           | 'CONTROL_AND_SWEEP'
           | 'SPEED_WARM'
           | 'SPEED_COLD'
+          | 'JUDGING'
           | 'SCENARIO_GENERATION'
           | 'SIMULATION'
           | 'SIMULATION_GRADING'
           | 'SCORING'
+          | 'PROBES'
           | 'PROMPT_CHANGES'
           | 'WRITING_RESULT';
       }
@@ -7793,7 +7945,10 @@ export namespace ModelMigrationFinishResponse {
             | 'PROMPTS_WITHOUT_SCENARIOS'
             | 'CHANGES_TRIED'
             | 'CHANGES_KEPT'
-            | 'CHANGES_DROPPED';
+            | 'CHANGES_DROPPED'
+            | 'PROBE_SETS'
+            | 'PROBES_WRITTEN'
+            | 'PROBES_DROPPED';
 
           value: number;
         }
@@ -7845,7 +8000,9 @@ export namespace ModelMigrationFinishResponse {
           | 'SIMULATION'
           | 'SIMULATION_GRADING'
           | 'CHANGE_PROPOSAL'
-          | 'CHANGE_GATE';
+          | 'CHANGE_GATE'
+          | 'PROBE_WRITING'
+          | 'PROBE';
       }
 
       export interface Stop {
@@ -8742,6 +8899,8 @@ export namespace ModelMigrationGetByIDResponse {
         verdict: Part.Verdict;
 
         detail?: string;
+
+        probeNote?: string;
       }
 
       export namespace Part {
@@ -9306,10 +9465,12 @@ export namespace ModelMigrationGetByIDResponse {
         | 'CONTROL_AND_SWEEP'
         | 'SPEED_WARM'
         | 'SPEED_COLD'
+        | 'JUDGING'
         | 'SCENARIO_GENERATION'
         | 'SIMULATION'
         | 'SIMULATION_GRADING'
         | 'SCORING'
+        | 'PROBES'
         | 'PROMPT_CHANGES'
         | 'WRITING_RESULT'
         | null;
@@ -9375,6 +9536,10 @@ export namespace ModelMigrationGetByIDResponse {
         totalHighUsdMicros: number | null;
 
         totalLowUsdMicros: number | null;
+
+        judge?: EstimateAtStart.Judge | null;
+
+        probes?: EstimateAtStart.Probes | null;
       }
 
       export namespace EstimateAtStart {
@@ -9384,6 +9549,18 @@ export namespace ModelMigrationGetByIDResponse {
           typicalUsdMicros: number;
 
           gradingBudgetUsdMicros?: number;
+        }
+
+        export interface Judge {
+          budgetUsdMicros: number;
+
+          model: string;
+
+          reasoningEffort: string | null;
+        }
+
+        export interface Probes {
+          budgetUsdMicros: number;
         }
       }
 
@@ -9496,10 +9673,12 @@ export namespace ModelMigrationGetByIDResponse {
           | 'CONTROL_AND_SWEEP'
           | 'SPEED_WARM'
           | 'SPEED_COLD'
+          | 'JUDGING'
           | 'SCENARIO_GENERATION'
           | 'SIMULATION'
           | 'SIMULATION_GRADING'
           | 'SCORING'
+          | 'PROBES'
           | 'PROMPT_CHANGES'
           | 'WRITING_RESULT';
       }
@@ -9529,7 +9708,10 @@ export namespace ModelMigrationGetByIDResponse {
             | 'PROMPTS_WITHOUT_SCENARIOS'
             | 'CHANGES_TRIED'
             | 'CHANGES_KEPT'
-            | 'CHANGES_DROPPED';
+            | 'CHANGES_DROPPED'
+            | 'PROBE_SETS'
+            | 'PROBES_WRITTEN'
+            | 'PROBES_DROPPED';
 
           value: number;
         }
@@ -9581,7 +9763,9 @@ export namespace ModelMigrationGetByIDResponse {
           | 'SIMULATION'
           | 'SIMULATION_GRADING'
           | 'CHANGE_PROPOSAL'
-          | 'CHANGE_GATE';
+          | 'CHANGE_GATE'
+          | 'PROBE_WRITING'
+          | 'PROBE';
       }
 
       export interface Stop {
@@ -10534,6 +10718,8 @@ export namespace ModelMigrationUpdateSpendCapResponse {
         verdict: Part.Verdict;
 
         detail?: string;
+
+        probeNote?: string;
       }
 
       export namespace Part {
@@ -11098,10 +11284,12 @@ export namespace ModelMigrationUpdateSpendCapResponse {
         | 'CONTROL_AND_SWEEP'
         | 'SPEED_WARM'
         | 'SPEED_COLD'
+        | 'JUDGING'
         | 'SCENARIO_GENERATION'
         | 'SIMULATION'
         | 'SIMULATION_GRADING'
         | 'SCORING'
+        | 'PROBES'
         | 'PROMPT_CHANGES'
         | 'WRITING_RESULT'
         | null;
@@ -11167,6 +11355,10 @@ export namespace ModelMigrationUpdateSpendCapResponse {
         totalHighUsdMicros: number | null;
 
         totalLowUsdMicros: number | null;
+
+        judge?: EstimateAtStart.Judge | null;
+
+        probes?: EstimateAtStart.Probes | null;
       }
 
       export namespace EstimateAtStart {
@@ -11176,6 +11368,18 @@ export namespace ModelMigrationUpdateSpendCapResponse {
           typicalUsdMicros: number;
 
           gradingBudgetUsdMicros?: number;
+        }
+
+        export interface Judge {
+          budgetUsdMicros: number;
+
+          model: string;
+
+          reasoningEffort: string | null;
+        }
+
+        export interface Probes {
+          budgetUsdMicros: number;
         }
       }
 
@@ -11288,10 +11492,12 @@ export namespace ModelMigrationUpdateSpendCapResponse {
           | 'CONTROL_AND_SWEEP'
           | 'SPEED_WARM'
           | 'SPEED_COLD'
+          | 'JUDGING'
           | 'SCENARIO_GENERATION'
           | 'SIMULATION'
           | 'SIMULATION_GRADING'
           | 'SCORING'
+          | 'PROBES'
           | 'PROMPT_CHANGES'
           | 'WRITING_RESULT';
       }
@@ -11321,7 +11527,10 @@ export namespace ModelMigrationUpdateSpendCapResponse {
             | 'PROMPTS_WITHOUT_SCENARIOS'
             | 'CHANGES_TRIED'
             | 'CHANGES_KEPT'
-            | 'CHANGES_DROPPED';
+            | 'CHANGES_DROPPED'
+            | 'PROBE_SETS'
+            | 'PROBES_WRITTEN'
+            | 'PROBES_DROPPED';
 
           value: number;
         }
@@ -11373,7 +11582,9 @@ export namespace ModelMigrationUpdateSpendCapResponse {
           | 'SIMULATION'
           | 'SIMULATION_GRADING'
           | 'CHANGE_PROPOSAL'
-          | 'CHANGE_GATE';
+          | 'CHANGE_GATE'
+          | 'PROBE_WRITING'
+          | 'PROBE';
       }
 
       export interface Stop {
