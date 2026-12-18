@@ -9,11 +9,7 @@ const client = new Roark({
 
 describe('resource autoimproveJob', () => {
   test('create: only required params', async () => {
-    const responsePromise = client.autoimproveJob.create({
-      agentId: 'b3b0c8e2-4c1d-4f6a-9e2b-1a2b3c4d5e6f',
-      objectiveLabel: 'Consent collection should pass',
-      objectiveMetricDefinitionId: 'f2f0c8e2-4c1d-4f6a-9e2b-1a2b3c4d5e6f',
-    });
+    const responsePromise = client.autoimproveJob.create({ agentId: 'b3b0c8e2-4c1d-4f6a-9e2b-1a2b3c4d5e6f' });
     const rawResponse = await responsePromise.asResponse();
     expect(rawResponse).toBeInstanceOf(Response);
     const response = await responsePromise;
@@ -26,12 +22,12 @@ describe('resource autoimproveJob', () => {
   test('create: required and optional params', async () => {
     const response = await client.autoimproveJob.create({
       agentId: 'b3b0c8e2-4c1d-4f6a-9e2b-1a2b3c4d5e6f',
-      objectiveLabel: 'Consent collection should pass',
-      objectiveMetricDefinitionId: 'f2f0c8e2-4c1d-4f6a-9e2b-1a2b3c4d5e6f',
       customerIntegrationId: '182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e',
       issueId: 'a1f0c8e2-4c1d-4f6a-9e2b-1a2b3c4d5e6f',
       maxIterations: 1,
       maxSimCalls: 1,
+      objectiveLabel: 'Consent collection should pass',
+      objectiveMetricDefinitionId: 'f2f0c8e2-4c1d-4f6a-9e2b-1a2b3c4d5e6f',
       stagingAgentId: '182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e',
       targetValue: 90,
       validationRunPlanId: '182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e',

@@ -412,6 +412,15 @@ export namespace ModelMigrationCreateResponse {
        */
       coverageGaps: Array<Result.CoverageGap>;
 
+      /**
+       * The model in use. `costPer1000RequestsUsdMicros`, here and on each candidate:
+       * what 1,000 of the recorded requests cost on it at the provider's list prices for
+       * its global endpoint, with the prompts as they are, in millionths of a dollar.
+       * Each request is costed the first time it was sent, and each prompt counts by how
+       * many requests it has. Absent where it was not measured. `costCoverage`: how many
+       * of the prompts the run sends (`ofPromptCount`) the figures rest on
+       * (`promptCount`), the ones the model in use has a cost on.
+       */
       currentModel: Result.CurrentModel;
 
       /**
@@ -636,6 +645,8 @@ export namespace ModelMigrationCreateResponse {
 
         settingsByPrompt: Array<Candidate.SettingsByPrompt>;
 
+        costPer1000RequestsUsdMicros?: number;
+
         reason?: string;
 
         reasonSummary?: string;
@@ -823,10 +834,31 @@ export namespace ModelMigrationCreateResponse {
         title: string;
       }
 
+      /**
+       * The model in use. `costPer1000RequestsUsdMicros`, here and on each candidate:
+       * what 1,000 of the recorded requests cost on it at the provider's list prices for
+       * its global endpoint, with the prompts as they are, in millionths of a dollar.
+       * Each request is costed the first time it was sent, and each prompt counts by how
+       * many requests it has. Absent where it was not measured. `costCoverage`: how many
+       * of the prompts the run sends (`ofPromptCount`) the figures rest on
+       * (`promptCount`), the ones the model in use has a cost on.
+       */
       export interface CurrentModel {
         label: string;
 
         model: string;
+
+        costCoverage?: CurrentModel.CostCoverage;
+
+        costPer1000RequestsUsdMicros?: number;
+      }
+
+      export namespace CurrentModel {
+        export interface CostCoverage {
+          ofPromptCount: number;
+
+          promptCount: number;
+        }
       }
 
       export interface DecisionOutcome {
@@ -2360,6 +2392,15 @@ export namespace ModelMigrationCancelResponse {
        */
       coverageGaps: Array<Result.CoverageGap>;
 
+      /**
+       * The model in use. `costPer1000RequestsUsdMicros`, here and on each candidate:
+       * what 1,000 of the recorded requests cost on it at the provider's list prices for
+       * its global endpoint, with the prompts as they are, in millionths of a dollar.
+       * Each request is costed the first time it was sent, and each prompt counts by how
+       * many requests it has. Absent where it was not measured. `costCoverage`: how many
+       * of the prompts the run sends (`ofPromptCount`) the figures rest on
+       * (`promptCount`), the ones the model in use has a cost on.
+       */
       currentModel: Result.CurrentModel;
 
       /**
@@ -2584,6 +2625,8 @@ export namespace ModelMigrationCancelResponse {
 
         settingsByPrompt: Array<Candidate.SettingsByPrompt>;
 
+        costPer1000RequestsUsdMicros?: number;
+
         reason?: string;
 
         reasonSummary?: string;
@@ -2771,10 +2814,31 @@ export namespace ModelMigrationCancelResponse {
         title: string;
       }
 
+      /**
+       * The model in use. `costPer1000RequestsUsdMicros`, here and on each candidate:
+       * what 1,000 of the recorded requests cost on it at the provider's list prices for
+       * its global endpoint, with the prompts as they are, in millionths of a dollar.
+       * Each request is costed the first time it was sent, and each prompt counts by how
+       * many requests it has. Absent where it was not measured. `costCoverage`: how many
+       * of the prompts the run sends (`ofPromptCount`) the figures rest on
+       * (`promptCount`), the ones the model in use has a cost on.
+       */
       export interface CurrentModel {
         label: string;
 
         model: string;
+
+        costCoverage?: CurrentModel.CostCoverage;
+
+        costPer1000RequestsUsdMicros?: number;
+      }
+
+      export namespace CurrentModel {
+        export interface CostCoverage {
+          ofPromptCount: number;
+
+          promptCount: number;
+        }
       }
 
       export interface DecisionOutcome {
@@ -4157,6 +4221,15 @@ export namespace ModelMigrationContinueRunResponse {
        */
       coverageGaps: Array<Result.CoverageGap>;
 
+      /**
+       * The model in use. `costPer1000RequestsUsdMicros`, here and on each candidate:
+       * what 1,000 of the recorded requests cost on it at the provider's list prices for
+       * its global endpoint, with the prompts as they are, in millionths of a dollar.
+       * Each request is costed the first time it was sent, and each prompt counts by how
+       * many requests it has. Absent where it was not measured. `costCoverage`: how many
+       * of the prompts the run sends (`ofPromptCount`) the figures rest on
+       * (`promptCount`), the ones the model in use has a cost on.
+       */
       currentModel: Result.CurrentModel;
 
       /**
@@ -4381,6 +4454,8 @@ export namespace ModelMigrationContinueRunResponse {
 
         settingsByPrompt: Array<Candidate.SettingsByPrompt>;
 
+        costPer1000RequestsUsdMicros?: number;
+
         reason?: string;
 
         reasonSummary?: string;
@@ -4568,10 +4643,31 @@ export namespace ModelMigrationContinueRunResponse {
         title: string;
       }
 
+      /**
+       * The model in use. `costPer1000RequestsUsdMicros`, here and on each candidate:
+       * what 1,000 of the recorded requests cost on it at the provider's list prices for
+       * its global endpoint, with the prompts as they are, in millionths of a dollar.
+       * Each request is costed the first time it was sent, and each prompt counts by how
+       * many requests it has. Absent where it was not measured. `costCoverage`: how many
+       * of the prompts the run sends (`ofPromptCount`) the figures rest on
+       * (`promptCount`), the ones the model in use has a cost on.
+       */
       export interface CurrentModel {
         label: string;
 
         model: string;
+
+        costCoverage?: CurrentModel.CostCoverage;
+
+        costPer1000RequestsUsdMicros?: number;
+      }
+
+      export namespace CurrentModel {
+        export interface CostCoverage {
+          ofPromptCount: number;
+
+          promptCount: number;
+        }
       }
 
       export interface DecisionOutcome {
@@ -6556,6 +6652,15 @@ export namespace ModelMigrationFinishResponse {
        */
       coverageGaps: Array<Result.CoverageGap>;
 
+      /**
+       * The model in use. `costPer1000RequestsUsdMicros`, here and on each candidate:
+       * what 1,000 of the recorded requests cost on it at the provider's list prices for
+       * its global endpoint, with the prompts as they are, in millionths of a dollar.
+       * Each request is costed the first time it was sent, and each prompt counts by how
+       * many requests it has. Absent where it was not measured. `costCoverage`: how many
+       * of the prompts the run sends (`ofPromptCount`) the figures rest on
+       * (`promptCount`), the ones the model in use has a cost on.
+       */
       currentModel: Result.CurrentModel;
 
       /**
@@ -6780,6 +6885,8 @@ export namespace ModelMigrationFinishResponse {
 
         settingsByPrompt: Array<Candidate.SettingsByPrompt>;
 
+        costPer1000RequestsUsdMicros?: number;
+
         reason?: string;
 
         reasonSummary?: string;
@@ -6967,10 +7074,31 @@ export namespace ModelMigrationFinishResponse {
         title: string;
       }
 
+      /**
+       * The model in use. `costPer1000RequestsUsdMicros`, here and on each candidate:
+       * what 1,000 of the recorded requests cost on it at the provider's list prices for
+       * its global endpoint, with the prompts as they are, in millionths of a dollar.
+       * Each request is costed the first time it was sent, and each prompt counts by how
+       * many requests it has. Absent where it was not measured. `costCoverage`: how many
+       * of the prompts the run sends (`ofPromptCount`) the figures rest on
+       * (`promptCount`), the ones the model in use has a cost on.
+       */
       export interface CurrentModel {
         label: string;
 
         model: string;
+
+        costCoverage?: CurrentModel.CostCoverage;
+
+        costPer1000RequestsUsdMicros?: number;
+      }
+
+      export namespace CurrentModel {
+        export interface CostCoverage {
+          ofPromptCount: number;
+
+          promptCount: number;
+        }
       }
 
       export interface DecisionOutcome {
@@ -8353,6 +8481,15 @@ export namespace ModelMigrationGetByIDResponse {
        */
       coverageGaps: Array<Result.CoverageGap>;
 
+      /**
+       * The model in use. `costPer1000RequestsUsdMicros`, here and on each candidate:
+       * what 1,000 of the recorded requests cost on it at the provider's list prices for
+       * its global endpoint, with the prompts as they are, in millionths of a dollar.
+       * Each request is costed the first time it was sent, and each prompt counts by how
+       * many requests it has. Absent where it was not measured. `costCoverage`: how many
+       * of the prompts the run sends (`ofPromptCount`) the figures rest on
+       * (`promptCount`), the ones the model in use has a cost on.
+       */
       currentModel: Result.CurrentModel;
 
       /**
@@ -8577,6 +8714,8 @@ export namespace ModelMigrationGetByIDResponse {
 
         settingsByPrompt: Array<Candidate.SettingsByPrompt>;
 
+        costPer1000RequestsUsdMicros?: number;
+
         reason?: string;
 
         reasonSummary?: string;
@@ -8764,10 +8903,31 @@ export namespace ModelMigrationGetByIDResponse {
         title: string;
       }
 
+      /**
+       * The model in use. `costPer1000RequestsUsdMicros`, here and on each candidate:
+       * what 1,000 of the recorded requests cost on it at the provider's list prices for
+       * its global endpoint, with the prompts as they are, in millionths of a dollar.
+       * Each request is costed the first time it was sent, and each prompt counts by how
+       * many requests it has. Absent where it was not measured. `costCoverage`: how many
+       * of the prompts the run sends (`ofPromptCount`) the figures rest on
+       * (`promptCount`), the ones the model in use has a cost on.
+       */
       export interface CurrentModel {
         label: string;
 
         model: string;
+
+        costCoverage?: CurrentModel.CostCoverage;
+
+        costPer1000RequestsUsdMicros?: number;
+      }
+
+      export namespace CurrentModel {
+        export interface CostCoverage {
+          ofPromptCount: number;
+
+          promptCount: number;
+        }
       }
 
       export interface DecisionOutcome {
@@ -10206,6 +10366,15 @@ export namespace ModelMigrationUpdateSpendCapResponse {
        */
       coverageGaps: Array<Result.CoverageGap>;
 
+      /**
+       * The model in use. `costPer1000RequestsUsdMicros`, here and on each candidate:
+       * what 1,000 of the recorded requests cost on it at the provider's list prices for
+       * its global endpoint, with the prompts as they are, in millionths of a dollar.
+       * Each request is costed the first time it was sent, and each prompt counts by how
+       * many requests it has. Absent where it was not measured. `costCoverage`: how many
+       * of the prompts the run sends (`ofPromptCount`) the figures rest on
+       * (`promptCount`), the ones the model in use has a cost on.
+       */
       currentModel: Result.CurrentModel;
 
       /**
@@ -10430,6 +10599,8 @@ export namespace ModelMigrationUpdateSpendCapResponse {
 
         settingsByPrompt: Array<Candidate.SettingsByPrompt>;
 
+        costPer1000RequestsUsdMicros?: number;
+
         reason?: string;
 
         reasonSummary?: string;
@@ -10617,10 +10788,31 @@ export namespace ModelMigrationUpdateSpendCapResponse {
         title: string;
       }
 
+      /**
+       * The model in use. `costPer1000RequestsUsdMicros`, here and on each candidate:
+       * what 1,000 of the recorded requests cost on it at the provider's list prices for
+       * its global endpoint, with the prompts as they are, in millionths of a dollar.
+       * Each request is costed the first time it was sent, and each prompt counts by how
+       * many requests it has. Absent where it was not measured. `costCoverage`: how many
+       * of the prompts the run sends (`ofPromptCount`) the figures rest on
+       * (`promptCount`), the ones the model in use has a cost on.
+       */
       export interface CurrentModel {
         label: string;
 
         model: string;
+
+        costCoverage?: CurrentModel.CostCoverage;
+
+        costPer1000RequestsUsdMicros?: number;
+      }
+
+      export namespace CurrentModel {
+        export interface CostCoverage {
+          ofPromptCount: number;
+
+          promptCount: number;
+        }
       }
 
       export interface DecisionOutcome {

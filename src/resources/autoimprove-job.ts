@@ -21,7 +21,12 @@ export class AutoimproveJob extends APIResource {
    *
    * Pass issueId to fix an issue. The issue must be in this project and its
    * conversations with the agent; the job is then the issue's fix, and Roark starts
-   * no automatic fix for it.
+   * no automatic fix for it. With issueId and no objectiveMetricDefinitionId, the
+   * job starts with the defaults of a one-click issue fix: the issue's check (or one
+   * Roark writes from it), a 90% pass rate and at most 50 simulated calls. It is
+   * refused with 409 when the agent cannot take a fix now (code
+   * improvement_cannot_start) or a job is live for it (code
+   * improvement_fix_already_running), with the reason in the message.
    *
    * The job runs asynchronously; poll GET /v1/autoimprove/job/{jobId} or watch it in
    * the dashboard. When its status is NEEDS_INPUT, answer via the answer endpoint;
@@ -31,9 +36,6 @@ export class AutoimproveJob extends APIResource {
    * ```ts
    * const autoimproveJob = await client.autoimproveJob.create({
    *   agentId: 'b3b0c8e2-4c1d-4f6a-9e2b-1a2b3c4d5e6f',
-   *   objectiveLabel: 'Consent collection should pass',
-   *   objectiveMetricDefinitionId:
-   *     'f2f0c8e2-4c1d-4f6a-9e2b-1a2b3c4d5e6f',
    * });
    * ```
    */
@@ -1636,18 +1638,6 @@ export interface AutoimproveJobCreateParams {
   agentId: string;
 
   /**
-   * Human-readable label for the objective, shown everywhere the job appears.
-   */
-  objectiveLabel: string;
-
-  /**
-   * The metric that defines success: a pass/fail metric, or a threshold variant of a
-   * scale metric (for example "PII Handling >= 4"). Roark measures the pass rate of
-   * this metric across simulated calls.
-   */
-  objectiveMetricDefinitionId: string;
-
-  /**
    * The provider integration whose credentials Roark uses. Omit to use the project's
    * active integration for the agent's provider. The integration must have agent
    * config writes enabled. Not needed for an agent hosted on Roark.
@@ -1672,6 +1662,22 @@ export interface AutoimproveJobCreateParams {
   maxSimCalls?: number;
 
   /**
+   * Human-readable label for the objective, shown everywhere the job appears.
+   * Required with objectiveMetricDefinitionId.
+   */
+  objectiveLabel?: string;
+
+  /**
+   * The metric that defines success: a pass/fail metric, or a threshold variant of a
+   * scale metric (for example "PII Handling >= 4"). Roark measures the pass rate of
+   * this metric across simulated calls. Required unless issueId is set; with issueId
+   * and no metric, the job is started with the defaults of a one-click issue fix
+   * (the issue's check or one Roark writes from it, 90%, at most 50 simulated
+   * calls).
+   */
+  objectiveMetricDefinitionId?: string;
+
+  /**
    * An existing agent to stage changes on instead of the default shadow clone. Must
    * be a different agent from agentId, on the same provider. Does not apply to an
    * agent hosted on Roark.
@@ -1679,7 +1685,8 @@ export interface AutoimproveJobCreateParams {
   stagingAgentId?: string;
 
   /**
-   * The pass-rate percentage that counts as fixed. Defaults to 90.
+   * The pass-rate percentage that counts as fixed. Defaults to 90, the only value an
+   * issue fix without objectiveMetricDefinitionId takes.
    */
   targetValue?: number;
 
