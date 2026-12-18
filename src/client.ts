@@ -29,6 +29,7 @@ import {
   AgentUpdateParams,
   AgentUpdateResponse,
 } from './resources/agent';
+import { AgentAutoimproveSuite, AgentAutoimproveSuiteGetResponse } from './resources/agent-autoimprove-suite';
 import {
   AgentConfig,
   AgentConfigDeleteStagingResponse,
@@ -1358,6 +1359,7 @@ export class Roark {
   phoneNumberEndUser: API.PhoneNumberEndUser = new API.PhoneNumberEndUser(this);
   agentPrompt: API.AgentPrompt = new API.AgentPrompt(this);
   agentTimeline: API.AgentTimeline = new API.AgentTimeline(this);
+  agentAutoimproveSuite: API.AgentAutoimproveSuite = new API.AgentAutoimproveSuite(this);
   agentVersion: API.AgentVersion = new API.AgentVersion(this);
   agentDraft: API.AgentDraft = new API.AgentDraft(this);
   agentConversation: API.AgentConversation = new API.AgentConversation(this);
@@ -1411,6 +1413,7 @@ Roark.PhoneNumber = PhoneNumber;
 Roark.PhoneNumberEndUser = PhoneNumberEndUser;
 Roark.AgentPrompt = AgentPrompt;
 Roark.AgentTimeline = AgentTimeline;
+Roark.AgentAutoimproveSuite = AgentAutoimproveSuite;
 Roark.AgentVersion = AgentVersion;
 Roark.AgentDraft = AgentDraft;
 Roark.AgentConversation = AgentConversation;
@@ -1890,6 +1893,11 @@ export declare namespace Roark {
     AgentTimeline as AgentTimeline,
     type AgentTimelineGetResponse as AgentTimelineGetResponse,
     type AgentTimelineGetParams as AgentTimelineGetParams,
+  };
+
+  export {
+    AgentAutoimproveSuite as AgentAutoimproveSuite,
+    type AgentAutoimproveSuiteGetResponse as AgentAutoimproveSuiteGetResponse,
   };
 
   export {

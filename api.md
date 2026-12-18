@@ -714,6 +714,16 @@ Methods:
 
 - <code title="get /v1/agent/{agentId}/timeline">client.agentTimeline.<a href="./src/resources/agent-timeline.ts">get</a>(agentID, { ...params }) -> AgentTimelineGetResponse</code>
 
+# AgentAutoimproveSuite
+
+Types:
+
+- <code><a href="./src/resources/agent-autoimprove-suite.ts">AgentAutoimproveSuiteGetResponse</a></code>
+
+Methods:
+
+- <code title="get /v1/agent/{agentId}/autoimprove-suite">client.agentAutoimproveSuite.<a href="./src/resources/agent-autoimprove-suite.ts">get</a>(agentID) -> AgentAutoimproveSuiteGetResponse</code>
+
 # AgentVersion
 
 Types:
