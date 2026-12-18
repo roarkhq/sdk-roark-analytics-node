@@ -37,6 +37,7 @@ describe('resource modelMigration', () => {
       replaySetId: 'replaySetId',
       spendCapUsdMicros: 120000000,
       namedModels: [{ model: 'gpt-4.1', recordedName: 'quillmere-prod-deployment' }],
+      simulationAnswers: [{ answer: 'YES', questionId: 'questionId' }],
     });
   });
 
