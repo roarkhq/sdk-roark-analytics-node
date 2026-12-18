@@ -10,13 +10,26 @@ export class ModelMigrationReplaySet extends APIResource {
    * Makes a set of recorded requests and returns a signed link to send its file to.
    * A migration replays these requests on the models you compare.
    *
-   * The file is newline-delimited JSON: one recorded request per line, each an
-   * object with `conversationId` (the call or chat it was made on) and `request`
-   * (the body as it was sent to the model provider, `messages` for Chat Completions
-   * or `input` for Responses, with its `model`). Add `response` (the provider's
-   * whole answer, with its usage), `turn`, `kind`, `promptKey` and `timings` where
-   * you have them: a file without them is used with warnings. The requests are sent
-   * to the models exactly as uploaded, so the file must hold no caller details.
+   * The file is JSON Lines (one record a line), one JSON document (an array of
+   * records, or one record), or a zip of `.json`, `.jsonl` and `.ndjson` files. A
+   * record can be:
+   *
+   * - Roark's own recorded request: an object with `conversationId` (the call or
+   *   chat it was made on) and `request` (the body as it was sent to the model
+   *   provider, `messages` for Chat Completions or `input` for Responses, with its
+   *   `model`). Add `response` (the provider's whole answer, with its usage),
+   *   `turn`, `kind`, `promptKey` and `timings` where you have them: a file without
+   *   them is used with warnings.
+   * - A batch API input line. Its answer is the output line with the same
+   *   `custom_id`; in a zip, input and output files pair by name, such as
+   *   `input/b1.jsonl` and `output/b1.jsonl`.
+   * - A logged request with its answer beside it.
+   * - In a zip, a call-trace package: a `manifest.json` naming the documents that
+   *   hold the system prompts and tools, with the traces of the calls.
+   *
+   * The set's `format` and `shapes` say how the file was read. The requests are sent
+   * to the models exactly as they are in the file, so it must hold no caller
+   * details.
    *
    * Then: send the whole file as the body of one PUT to `upload.url`, with exactly
    * the headers in `upload.headers`, before `upload.expiresAt` (15 minutes). Then
