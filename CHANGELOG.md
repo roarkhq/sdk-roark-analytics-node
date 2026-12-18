@@ -1,5 +1,17 @@
 # Changelog
 
+## [11.16.0](https://github.com/roarkhq/sdk-roark-analytics-node/compare/v11.15.0...v11.16.0) (2026-12-18)
+
+
+### Features
+
+* **api:** api update ([#1697](https://github.com/roarkhq/sdk-roark-analytics-node/issues/1697)) ([edff1ac](https://github.com/roarkhq/sdk-roark-analytics-node/commit/edff1ac4aafe2e97a40c011685b1adc237f66a5f))
+
+
+### Chores
+
+* fold next into main ([d8ce31a](https://github.com/roarkhq/sdk-roark-analytics-node/commit/d8ce31a0e9fa29d0c88ef4ea523be88b963eae98))
+
 ## [11.15.0](https://github.com/roarkhq/sdk-roark-analytics-node/compare/v11.14.0...v11.15.0) (2026-12-18)
 
 
