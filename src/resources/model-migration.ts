@@ -166,10 +166,14 @@ export class ModelMigration extends APIResource {
    * `spendCapUsdMicros`, and the sides that stopped on a prompt (`stops`). Ask again
    * every minute or so until it ends.
    *
-   * Once COMPLETED, `result` has the verdict, each part of the pipeline with its
-   * figures, and the open questions only you can answer. A run that stopped at its
-   * cap or after 9 hours can be continued (`run.canContinue`) or finished with what
-   * it has (`run.canFinish`). An imported result has `run` null.
+   * Once COMPLETED, `result` is the whole report the result page shows: the verdict
+   * and the question it answers, the takeaways and highlights, each part of the
+   * pipeline and each prompt with its figures, speed, simulated conversations,
+   * prompt changes, coverage gaps, next steps, method notes, spend, and the open
+   * questions only you can answer. The requests one by one are on the result page. A
+   * run that stopped at its cap or after 9 hours can be continued
+   * (`run.canContinue`) or finished with what it has (`run.canFinish`). An imported
+   * result has `run` null.
    *
    * @example
    * ```ts
@@ -284,6 +288,12 @@ export namespace ModelMigrationCreateResponse {
     name: string;
 
     /**
+     * The model each recorded name Roark does not know was run as, where one was named
+     * at the start.
+     */
+    namedModels: Array<Data.NamedModel>;
+
+    /**
      * The model the result points to. Null when it names none, and while there is no
      * result.
      */
@@ -353,14 +363,43 @@ export namespace ModelMigrationCreateResponse {
       reasoningEffort: string | null;
     }
 
+    export interface NamedModel {
+      model: string;
+
+      recordedName: string;
+    }
+
     /**
      * The result of a model migration
      */
     export interface Result {
       /**
+       * The answers given on an earlier result that this one was run with.
+       */
+      answersApplied: Array<Result.AnswersApplied>;
+
+      /**
+       * The question the run answers, and what it ran to answer it. Null when the result
+       * does not carry it.
+       */
+      brief: Result.Brief | null;
+
+      /**
+       * Caller details replaced in the recordings before they were replayed. Null when
+       * they were replayed as they were.
+       */
+      callerDetails: Result.CallerDetails | null;
+
+      /**
        * Each setting compared, with its outcome.
        */
       candidates: Array<Result.Candidate>;
+
+      /**
+       * Prompt changes written in the run: those kept, in order, then those dropped,
+       * each with why.
+       */
+      changes: Array<Result.Change>;
 
       /**
        * The model in use against itself and each setting, in total and per prompt. Null
@@ -368,12 +407,34 @@ export namespace ModelMigrationCreateResponse {
        */
       comparison: Result.Comparison | null;
 
+      /**
+       * What the run could not test, and why.
+       */
+      coverageGaps: Array<Result.CoverageGap>;
+
       currentModel: Result.CurrentModel;
+
+      /**
+       * The result for each combination of answers to the open questions that is already
+       * known.
+       */
+      decisionOutcomes: Array<Result.DecisionOutcome>;
 
       /**
        * Null for an imported result, which says what it rests on in its own words.
        */
       evidence: 'RECORDED_REQUESTS_ONLY' | 'RECORDED_REQUESTS_AND_SIMULATION' | null;
+
+      /**
+       * When the result was written (ISO 8601).
+       */
+      finishedAt: string;
+
+      /**
+       * Findings worth reading first, each with the part, the setting and the requests
+       * it rests on.
+       */
+      highlights: Array<Result.Highlight>;
 
       /**
        * What a level means. OK: the same on every settled request. LOW: short by at most
@@ -383,10 +444,27 @@ export namespace ModelMigrationCreateResponse {
       levelRule: Result.LevelRule | null;
 
       /**
+       * What to do next, each marked when it is to do before the move.
+       */
+      nextSteps: Array<Result.NextStep>;
+
+      /**
        * What only you can decide, each with its possible answers and what follows from
        * each. Answer them on the result page.
        */
       openQuestions: Array<Result.OpenQuestion>;
+
+      /**
+       * The same counts for the other settings, when the result counts them one by one.
+       */
+      otherRequestCounts: Array<Result.OtherRequestCount>;
+
+      /**
+       * The limit on an answer's length: the limits the recordings carry, and per
+       * setting how many requests were tested with a higher one or cut by it. Null for a
+       * result that does not carry it.
+       */
+      outputLimit: Result.OutputLimit | null;
 
       /**
        * Each part of the pipeline (an agent, the router, a kind of behaviour) with its
@@ -396,9 +474,89 @@ export namespace ModelMigrationCreateResponse {
       parts: Array<Result.Part>;
 
       /**
+       * MEASURED: the settings were compared as they are. REWRITTEN: prompt changes were
+       * written and tested too.
+       */
+      phase: 'MEASURED' | 'REWRITTEN';
+
+      /**
+       * Each prompt in the recordings, with its kind, its request counts and its
+       * verdict.
+       */
+      prompts: Array<Result.Prompt>;
+
+      /**
+       * The recorded requests counted by status: the same, different, fixed by a change,
+       * not settled (the model in use did not repeat its recorded answer every time) and
+       * not run. For the setting `statusCandidateId` names; see there for when it is
+       * null.
+       */
+      requestCounts: Result.RequestCounts;
+
+      /**
        * Names this result. It changes when the result is replaced.
        */
       resultVersion: string;
+
+      /**
+       * How the comparison was made: runs per request, the time limit, the recordings
+       * and the method notes.
+       */
+      run: Result.Run;
+
+      /**
+       * Each setting's time against the model in use's on the same requests, per
+       * measure, warm and cold. Null when nothing was timed.
+       */
+      speed: Result.Speed | null;
+
+      /**
+       * What the run cost you, in total and per stage.
+       */
+      spend: Result.Spend;
+
+      /**
+       * When the run started. Null when the result does not say (ISO 8601).
+       */
+      startedAt: string | null;
+
+      /**
+       * Who started the run. Null when the result does not say.
+       */
+      startedByName: string | null;
+
+      /**
+       * COMPLETED: every planned call was made. STOPPED_AT_SPEND_CAP: the run stopped
+       * before that and the result was written from what it had; `statusNote` says how
+       * it stopped.
+       */
+      status: 'COMPLETED' | 'STOPPED_AT_SPEND_CAP';
+
+      /**
+       * The setting `requestCounts` is counted for. Null: the result names none. A run
+       * Roark made then counts a request as the same only when every setting was; an
+       * imported result may count one setting without saying which.
+       */
+      statusCandidateId: string | null;
+
+      /**
+       * How a run that stopped short stopped. Null when it did not.
+       */
+      statusNote: string | null;
+
+      /**
+       * Made-up evidence beside the recorded requests, such as simulated conversations,
+       * each case with its outcome per setting. Never counted with the recorded
+       * requests.
+       */
+      syntheticSets: Array<Result.SyntheticSet>;
+
+      /**
+       * What you get from the move, in four groups: what stays comparable, what is
+       * better, the speed and what is worse. Each with the figure it rests on and where
+       * its evidence is.
+       */
+      takeaways: Array<Result.Takeaway>;
 
       /**
        * The verdict, its headline and its paragraph. `recommendedCandidateId` is null
@@ -409,6 +567,48 @@ export namespace ModelMigrationCreateResponse {
     }
 
     export namespace Result {
+      export interface AnswersApplied {
+        answerId: string;
+
+        questionId: string;
+      }
+
+      /**
+       * The question the run answers, and what it ran to answer it. Null when the result
+       * does not carry it.
+       */
+      export interface Brief {
+        question: string;
+
+        ran: Array<Brief.Ran>;
+      }
+
+      export namespace Brief {
+        export interface Ran {
+          statement: string;
+
+          figure?: string;
+        }
+      }
+
+      /**
+       * Caller details replaced in the recordings before they were replayed. Null when
+       * they were replayed as they were.
+       */
+      export interface CallerDetails {
+        kinds: Array<CallerDetails.Kind>;
+
+        replacedValueCount: number;
+      }
+
+      export namespace CallerDetails {
+        export interface Kind {
+          count: number;
+
+          label: string;
+        }
+      }
+
       export interface Candidate {
         id: string;
 
@@ -460,6 +660,86 @@ export namespace ModelMigrationCreateResponse {
           settings: string;
 
           measuredAsCandidateId?: string;
+        }
+      }
+
+      export interface Change {
+        id: string;
+
+        alsoPromptIds: Array<string>;
+
+        brokenRequestCount: number;
+
+        diff: Array<Change.Diff>;
+
+        fixedRequestCount: number;
+
+        number: number | null;
+
+        partId: string;
+
+        promptId: string;
+
+        reason: string;
+
+        requestIds: Array<string>;
+
+        status: 'KEPT' | 'DISCARDED';
+
+        title: string;
+
+        candidateId?: string;
+
+        effect?: Change.Effect;
+
+        example?: Change.Example;
+
+        summary?: string;
+
+        syntheticEffect?: Change.SyntheticEffect;
+      }
+
+      export namespace Change {
+        export interface Diff {
+          kind: 'SKIP' | 'CONTEXT' | 'ADD' | 'REMOVE';
+
+          text: string;
+        }
+
+        export interface Effect {
+          after: number;
+
+          before: number;
+
+          checkId: string;
+
+          of: number;
+        }
+
+        export interface Example {
+          after: string;
+
+          before: string;
+
+          caseId?: string;
+
+          conversationNumber?: number;
+
+          requestId?: string;
+
+          syntheticSetId?: string;
+
+          turnNumber?: number;
+        }
+
+        export interface SyntheticEffect {
+          after: number;
+
+          before: number;
+
+          of: number;
+
+          syntheticSetId: string;
         }
       }
 
@@ -537,10 +817,138 @@ export namespace ModelMigrationCreateResponse {
         }
       }
 
+      export interface CoverageGap {
+        detail: string;
+
+        title: string;
+      }
+
       export interface CurrentModel {
         label: string;
 
         model: string;
+      }
+
+      export interface DecisionOutcome {
+        partVerdicts: Array<DecisionOutcome.PartVerdict>;
+
+        syntheticOverrides: Array<DecisionOutcome.SyntheticOverride>;
+
+        verdict: DecisionOutcome.Verdict;
+
+        when: { [key: string]: string };
+
+        changeIds?: Array<string>;
+
+        highlightIds?: Array<string>;
+
+        takeaways?: Array<DecisionOutcome.Takeaway>;
+      }
+
+      export namespace DecisionOutcome {
+        export interface PartVerdict {
+          partId: string;
+
+          verdict: PartVerdict.Verdict;
+        }
+
+        export namespace PartVerdict {
+          export interface Verdict {
+            label: string;
+
+            outcome:
+              | 'SAFE'
+              | 'SAFE_WITH_CHANGES'
+              | 'NEEDS_CHANGES'
+              | 'NOT_SAFE'
+              | 'NOT_FINISHED'
+              | 'TOO_FEW'
+              | 'NOT_CHECKED'
+              | 'NEEDS_DECISION';
+
+            note?: string;
+          }
+        }
+
+        export interface SyntheticOverride {
+          candidateId: string | null;
+
+          metRunCount: number;
+
+          runCount: number;
+
+          syntheticSetId: string;
+
+          variant: 'UNCHANGED' | 'WITH_CHANGES';
+
+          promptSet?: string;
+        }
+
+        export interface Verdict {
+          headline: string;
+
+          indicative: boolean;
+
+          outcome: 'SAFE' | 'SAFE_WITH_CHANGES' | 'NEEDS_CHANGES' | 'NEEDS_DECISION' | 'NOT_SAFE';
+
+          recommendedCandidateId: string | null;
+
+          summary: string;
+
+          summaryLine?: string;
+        }
+
+        export interface Takeaway {
+          group: 'COMPARABLE' | 'BETTER' | 'SPEED' | 'WORSE';
+
+          statement: string;
+
+          evidence?: Takeaway.Evidence;
+
+          figure?: string;
+        }
+
+        export namespace Takeaway {
+          export interface Evidence {
+            kind: 'PART' | 'SYNTHETIC_SET' | 'CANDIDATE' | 'PROMPT' | 'SPEED' | 'COVERAGE';
+
+            id?: string;
+          }
+        }
+      }
+
+      export interface Highlight {
+        detail: string;
+
+        requests: Array<Highlight.Request>;
+
+        syntheticSetIds: Array<string>;
+
+        title: string;
+
+        id?: string;
+
+        candidateId?: string;
+
+        kind?: 'WORSE' | 'TO_KNOW';
+
+        partId?: string;
+      }
+
+      export namespace Highlight {
+        export interface Request {
+          conversationNumber: number;
+
+          promptId: string;
+
+          requestId: string;
+
+          title: string;
+
+          turnNumber: number | null;
+
+          note?: string;
+        }
       }
 
       /**
@@ -552,6 +960,14 @@ export namespace ModelMigrationCreateResponse {
         shortByAtLeast: number;
 
         shortByAtMostShare: number;
+      }
+
+      export interface NextStep {
+        detail: string;
+
+        title: string;
+
+        beforeMove?: boolean;
       }
 
       export interface OpenQuestion {
@@ -615,6 +1031,53 @@ export namespace ModelMigrationCreateResponse {
           turnNumber: number | null;
 
           note?: string;
+        }
+      }
+
+      export interface OtherRequestCount {
+        candidateId: string;
+
+        different: number;
+
+        fixed: number;
+
+        notRun: number;
+
+        notSettled: number;
+
+        same: number;
+
+        total: number;
+      }
+
+      /**
+       * The limit on an answer's length: the limits the recordings carry, and per
+       * setting how many requests were tested with a higher one or cut by it. Null for a
+       * result that does not carry it.
+       */
+      export interface OutputLimit {
+        engineTokens: number;
+
+        recordedLimits: Array<OutputLimit.RecordedLimit>;
+
+        settings: Array<OutputLimit.Setting>;
+      }
+
+      export namespace OutputLimit {
+        export interface RecordedLimit {
+          requestCount: number;
+
+          tokens: number;
+        }
+
+        export interface Setting {
+          candidateId: string;
+
+          cutByTestCount: number;
+
+          endedAtRecordedLimitCount: number;
+
+          raisedRequestCount: number;
         }
       }
 
@@ -697,6 +1160,366 @@ export namespace ModelMigrationCreateResponse {
             | 'NEEDS_DECISION';
 
           note?: string;
+        }
+      }
+
+      export interface Prompt {
+        id: string;
+
+        changeCount: number;
+
+        indicative: boolean;
+
+        kind: 'AGENT' | 'ROUTER' | 'SHARED' | 'GUARD' | 'SIGNAL' | 'OTHER' | 'FILLER';
+
+        name: string;
+
+        requestCount: number;
+
+        settledCount: number;
+
+        verdict: Prompt.Verdict;
+
+        after?: string;
+
+        before?: string;
+
+        description?: string;
+
+        sharedByCount?: number;
+
+        speedIndicative?: boolean;
+
+        speedTimedRequestCount?: number;
+      }
+
+      export namespace Prompt {
+        export interface Verdict {
+          label: string;
+
+          outcome:
+            | 'SAFE'
+            | 'SAFE_WITH_CHANGES'
+            | 'NEEDS_CHANGES'
+            | 'NOT_SAFE'
+            | 'NOT_FINISHED'
+            | 'TOO_FEW'
+            | 'NOT_CHECKED'
+            | 'NEEDS_DECISION';
+
+          note?: string;
+        }
+      }
+
+      /**
+       * The recorded requests counted by status: the same, different, fixed by a change,
+       * not settled (the model in use did not repeat its recorded answer every time) and
+       * not run. For the setting `statusCandidateId` names; see there for when it is
+       * null.
+       */
+      export interface RequestCounts {
+        different: number;
+
+        fixed: number;
+
+        notRun: number;
+
+        notSettled: number;
+
+        same: number;
+
+        total: number;
+      }
+
+      /**
+       * How the comparison was made: runs per request, the time limit, the recordings
+       * and the method notes.
+       */
+      export interface Run {
+        candidateRunCount: number;
+
+        controlRunCount: number;
+
+        mayChange: Array<'AGENT_PROMPTS' | 'SHARED_RULES' | 'SURROUNDING_PROMPTS' | 'TOOL_DESCRIPTIONS'>;
+
+        recordings: Run.Recordings;
+
+        speedBudgetRatio: number;
+
+        candidateSettings?: string;
+
+        judge?: Run.Judge;
+
+        methodNotes?: Array<Run.MethodNote>;
+      }
+
+      export namespace Run {
+        export interface Recordings {
+          conversationCount: number;
+
+          requestCount: number;
+
+          source: 'TRACES' | 'UPLOAD' | 'HOSTED_AGENT';
+
+          firstRecordedOn?: string;
+
+          lastRecordedOn?: string;
+
+          modality?: 'VOICE' | 'CHAT';
+        }
+
+        export interface Judge {
+          label: string;
+
+          model: string;
+
+          settings?: string;
+        }
+
+        export interface MethodNote {
+          detail: string;
+
+          title: string;
+        }
+      }
+
+      /**
+       * Each setting's time against the model in use's on the same requests, per
+       * measure, warm and cold. Null when nothing was timed.
+       */
+      export interface Speed {
+        budgetRatio: number;
+
+        measures: Array<Speed.Measure>;
+
+        notes: Array<string>;
+
+        primaryMeasureId: string;
+
+        rows: Array<Speed.Row>;
+
+        verdict: Speed.Verdict;
+      }
+
+      export namespace Speed {
+        export interface Measure {
+          id: string;
+
+          currentColdSeconds: number | null;
+
+          currentWarmSeconds: number | null;
+
+          label: string;
+
+          detail?: string;
+        }
+
+        export interface Row {
+          cachedInputShare: number | null;
+
+          candidateId: string | null;
+
+          overBudget: boolean;
+
+          roundTrips: number | null;
+
+          roundTripsLevel: 'OK' | 'LOW' | 'BAD' | null;
+
+          timings: Array<Row.Timing>;
+
+          variant: 'UNCHANGED' | 'WITH_CHANGES';
+        }
+
+        export namespace Row {
+          export interface Timing {
+            cold: Timing.Cold | null;
+
+            level: 'OK' | 'LOW' | 'BAD' | null;
+
+            measureId: string;
+
+            warm: Timing.Warm | null;
+
+            baseColdSeconds?: number;
+
+            baseWarmSeconds?: number;
+
+            coldTimedRequestCount?: number;
+
+            timedRequestCount?: number;
+          }
+
+          export namespace Timing {
+            export interface Cold {
+              median: number;
+
+              p10: number;
+
+              p90: number;
+            }
+
+            export interface Warm {
+              median: number;
+
+              p10: number;
+
+              p90: number;
+            }
+          }
+        }
+
+        export interface Verdict {
+          label: string;
+
+          outcome:
+            | 'SAFE'
+            | 'SAFE_WITH_CHANGES'
+            | 'NEEDS_CHANGES'
+            | 'NOT_SAFE'
+            | 'NOT_FINISHED'
+            | 'TOO_FEW'
+            | 'NOT_CHECKED'
+            | 'NEEDS_DECISION';
+
+          note?: string;
+        }
+      }
+
+      /**
+       * What the run cost you, in total and per stage.
+       */
+      export interface Spend {
+        /**
+         * The spending cap. Null when the run had none. In millionths of a dollar.
+         */
+        capUsdMicros: number | null;
+
+        /**
+         * The part of `spentUsdMicros` charged at the most, for calls whose cost could not
+         * be known. In millionths of a dollar. Null when the result does not say.
+         */
+        estimatedSpentUsdMicros: number | null;
+
+        modelCallCount: number;
+
+        /**
+         * What the run cost you. In millionths of a dollar.
+         */
+        spentUsdMicros: number;
+
+        stages: Array<Spend.Stage>;
+      }
+
+      export namespace Spend {
+        export interface Stage {
+          estimatedSpentUsdMicros: number | null;
+
+          label: string;
+
+          modelCallCount: number;
+
+          /**
+           * What this stage cost you. In millionths of a dollar.
+           */
+          spentUsdMicros: number;
+        }
+      }
+
+      export interface SyntheticSet {
+        id: string;
+
+        cases: Array<SyntheticSet.Case>;
+
+        detail: string;
+
+        kind: 'PROBE' | 'SIMULATION';
+
+        partIds: Array<string>;
+
+        promptIds: Array<string>;
+
+        results: Array<SyntheticSet.Result>;
+
+        title: string;
+
+        basedOn?: SyntheticSet.BasedOn;
+      }
+
+      export namespace SyntheticSet {
+        export interface Case {
+          id: string;
+
+          expected: string;
+
+          title: string;
+
+          group?: string;
+        }
+
+        export interface Result {
+          candidateId: string | null;
+
+          outcomes: Array<Result.Outcome>;
+
+          variant: 'UNCHANGED' | 'WITH_CHANGES';
+
+          otherModel?: Result.OtherModel;
+
+          promptSet?: string;
+        }
+
+        export namespace Result {
+          export interface Outcome {
+            caseId: string;
+
+            met: boolean | null;
+
+            did?: string;
+
+            metRunCount?: number;
+
+            runCount?: number;
+          }
+
+          export interface OtherModel {
+            label: string;
+
+            model: string;
+
+            settings?: string;
+          }
+        }
+
+        export interface BasedOn {
+          conversationNumber: number;
+
+          promptId: string;
+
+          requestId: string;
+
+          title: string;
+
+          turnNumber: number | null;
+
+          note?: string;
+        }
+      }
+
+      export interface Takeaway {
+        group: 'COMPARABLE' | 'BETTER' | 'SPEED' | 'WORSE';
+
+        statement: string;
+
+        evidence?: Takeaway.Evidence;
+
+        figure?: string;
+      }
+
+      export namespace Takeaway {
+        export interface Evidence {
+          kind: 'PART' | 'SYNTHETIC_SET' | 'CANDIDATE' | 'PROMPT' | 'SPEED' | 'COVERAGE';
+
+          id?: string;
         }
       }
 
@@ -1201,6 +2024,12 @@ export namespace ModelMigrationListResponse {
     name: string;
 
     /**
+     * The model each recorded name Roark does not know was run as, where one was named
+     * at the start.
+     */
+    namedModels: Array<Data.NamedModel>;
+
+    /**
      * The model the result points to. Null when it names none, and while there is no
      * result.
      */
@@ -1258,6 +2087,12 @@ export namespace ModelMigrationListResponse {
       model: string;
 
       reasoningEffort: string | null;
+    }
+
+    export interface NamedModel {
+      model: string;
+
+      recordedName: string;
     }
   }
 
@@ -1338,6 +2173,12 @@ export namespace ModelMigrationCancelResponse {
     name: string;
 
     /**
+     * The model each recorded name Roark does not know was run as, where one was named
+     * at the start.
+     */
+    namedModels: Array<Data.NamedModel>;
+
+    /**
      * The model the result points to. Null when it names none, and while there is no
      * result.
      */
@@ -1407,14 +2248,43 @@ export namespace ModelMigrationCancelResponse {
       reasoningEffort: string | null;
     }
 
+    export interface NamedModel {
+      model: string;
+
+      recordedName: string;
+    }
+
     /**
      * The result of a model migration
      */
     export interface Result {
       /**
+       * The answers given on an earlier result that this one was run with.
+       */
+      answersApplied: Array<Result.AnswersApplied>;
+
+      /**
+       * The question the run answers, and what it ran to answer it. Null when the result
+       * does not carry it.
+       */
+      brief: Result.Brief | null;
+
+      /**
+       * Caller details replaced in the recordings before they were replayed. Null when
+       * they were replayed as they were.
+       */
+      callerDetails: Result.CallerDetails | null;
+
+      /**
        * Each setting compared, with its outcome.
        */
       candidates: Array<Result.Candidate>;
+
+      /**
+       * Prompt changes written in the run: those kept, in order, then those dropped,
+       * each with why.
+       */
+      changes: Array<Result.Change>;
 
       /**
        * The model in use against itself and each setting, in total and per prompt. Null
@@ -1422,12 +2292,34 @@ export namespace ModelMigrationCancelResponse {
        */
       comparison: Result.Comparison | null;
 
+      /**
+       * What the run could not test, and why.
+       */
+      coverageGaps: Array<Result.CoverageGap>;
+
       currentModel: Result.CurrentModel;
+
+      /**
+       * The result for each combination of answers to the open questions that is already
+       * known.
+       */
+      decisionOutcomes: Array<Result.DecisionOutcome>;
 
       /**
        * Null for an imported result, which says what it rests on in its own words.
        */
       evidence: 'RECORDED_REQUESTS_ONLY' | 'RECORDED_REQUESTS_AND_SIMULATION' | null;
+
+      /**
+       * When the result was written (ISO 8601).
+       */
+      finishedAt: string;
+
+      /**
+       * Findings worth reading first, each with the part, the setting and the requests
+       * it rests on.
+       */
+      highlights: Array<Result.Highlight>;
 
       /**
        * What a level means. OK: the same on every settled request. LOW: short by at most
@@ -1437,10 +2329,27 @@ export namespace ModelMigrationCancelResponse {
       levelRule: Result.LevelRule | null;
 
       /**
+       * What to do next, each marked when it is to do before the move.
+       */
+      nextSteps: Array<Result.NextStep>;
+
+      /**
        * What only you can decide, each with its possible answers and what follows from
        * each. Answer them on the result page.
        */
       openQuestions: Array<Result.OpenQuestion>;
+
+      /**
+       * The same counts for the other settings, when the result counts them one by one.
+       */
+      otherRequestCounts: Array<Result.OtherRequestCount>;
+
+      /**
+       * The limit on an answer's length: the limits the recordings carry, and per
+       * setting how many requests were tested with a higher one or cut by it. Null for a
+       * result that does not carry it.
+       */
+      outputLimit: Result.OutputLimit | null;
 
       /**
        * Each part of the pipeline (an agent, the router, a kind of behaviour) with its
@@ -1450,9 +2359,89 @@ export namespace ModelMigrationCancelResponse {
       parts: Array<Result.Part>;
 
       /**
+       * MEASURED: the settings were compared as they are. REWRITTEN: prompt changes were
+       * written and tested too.
+       */
+      phase: 'MEASURED' | 'REWRITTEN';
+
+      /**
+       * Each prompt in the recordings, with its kind, its request counts and its
+       * verdict.
+       */
+      prompts: Array<Result.Prompt>;
+
+      /**
+       * The recorded requests counted by status: the same, different, fixed by a change,
+       * not settled (the model in use did not repeat its recorded answer every time) and
+       * not run. For the setting `statusCandidateId` names; see there for when it is
+       * null.
+       */
+      requestCounts: Result.RequestCounts;
+
+      /**
        * Names this result. It changes when the result is replaced.
        */
       resultVersion: string;
+
+      /**
+       * How the comparison was made: runs per request, the time limit, the recordings
+       * and the method notes.
+       */
+      run: Result.Run;
+
+      /**
+       * Each setting's time against the model in use's on the same requests, per
+       * measure, warm and cold. Null when nothing was timed.
+       */
+      speed: Result.Speed | null;
+
+      /**
+       * What the run cost you, in total and per stage.
+       */
+      spend: Result.Spend;
+
+      /**
+       * When the run started. Null when the result does not say (ISO 8601).
+       */
+      startedAt: string | null;
+
+      /**
+       * Who started the run. Null when the result does not say.
+       */
+      startedByName: string | null;
+
+      /**
+       * COMPLETED: every planned call was made. STOPPED_AT_SPEND_CAP: the run stopped
+       * before that and the result was written from what it had; `statusNote` says how
+       * it stopped.
+       */
+      status: 'COMPLETED' | 'STOPPED_AT_SPEND_CAP';
+
+      /**
+       * The setting `requestCounts` is counted for. Null: the result names none. A run
+       * Roark made then counts a request as the same only when every setting was; an
+       * imported result may count one setting without saying which.
+       */
+      statusCandidateId: string | null;
+
+      /**
+       * How a run that stopped short stopped. Null when it did not.
+       */
+      statusNote: string | null;
+
+      /**
+       * Made-up evidence beside the recorded requests, such as simulated conversations,
+       * each case with its outcome per setting. Never counted with the recorded
+       * requests.
+       */
+      syntheticSets: Array<Result.SyntheticSet>;
+
+      /**
+       * What you get from the move, in four groups: what stays comparable, what is
+       * better, the speed and what is worse. Each with the figure it rests on and where
+       * its evidence is.
+       */
+      takeaways: Array<Result.Takeaway>;
 
       /**
        * The verdict, its headline and its paragraph. `recommendedCandidateId` is null
@@ -1463,6 +2452,48 @@ export namespace ModelMigrationCancelResponse {
     }
 
     export namespace Result {
+      export interface AnswersApplied {
+        answerId: string;
+
+        questionId: string;
+      }
+
+      /**
+       * The question the run answers, and what it ran to answer it. Null when the result
+       * does not carry it.
+       */
+      export interface Brief {
+        question: string;
+
+        ran: Array<Brief.Ran>;
+      }
+
+      export namespace Brief {
+        export interface Ran {
+          statement: string;
+
+          figure?: string;
+        }
+      }
+
+      /**
+       * Caller details replaced in the recordings before they were replayed. Null when
+       * they were replayed as they were.
+       */
+      export interface CallerDetails {
+        kinds: Array<CallerDetails.Kind>;
+
+        replacedValueCount: number;
+      }
+
+      export namespace CallerDetails {
+        export interface Kind {
+          count: number;
+
+          label: string;
+        }
+      }
+
       export interface Candidate {
         id: string;
 
@@ -1514,6 +2545,86 @@ export namespace ModelMigrationCancelResponse {
           settings: string;
 
           measuredAsCandidateId?: string;
+        }
+      }
+
+      export interface Change {
+        id: string;
+
+        alsoPromptIds: Array<string>;
+
+        brokenRequestCount: number;
+
+        diff: Array<Change.Diff>;
+
+        fixedRequestCount: number;
+
+        number: number | null;
+
+        partId: string;
+
+        promptId: string;
+
+        reason: string;
+
+        requestIds: Array<string>;
+
+        status: 'KEPT' | 'DISCARDED';
+
+        title: string;
+
+        candidateId?: string;
+
+        effect?: Change.Effect;
+
+        example?: Change.Example;
+
+        summary?: string;
+
+        syntheticEffect?: Change.SyntheticEffect;
+      }
+
+      export namespace Change {
+        export interface Diff {
+          kind: 'SKIP' | 'CONTEXT' | 'ADD' | 'REMOVE';
+
+          text: string;
+        }
+
+        export interface Effect {
+          after: number;
+
+          before: number;
+
+          checkId: string;
+
+          of: number;
+        }
+
+        export interface Example {
+          after: string;
+
+          before: string;
+
+          caseId?: string;
+
+          conversationNumber?: number;
+
+          requestId?: string;
+
+          syntheticSetId?: string;
+
+          turnNumber?: number;
+        }
+
+        export interface SyntheticEffect {
+          after: number;
+
+          before: number;
+
+          of: number;
+
+          syntheticSetId: string;
         }
       }
 
@@ -1591,10 +2702,138 @@ export namespace ModelMigrationCancelResponse {
         }
       }
 
+      export interface CoverageGap {
+        detail: string;
+
+        title: string;
+      }
+
       export interface CurrentModel {
         label: string;
 
         model: string;
+      }
+
+      export interface DecisionOutcome {
+        partVerdicts: Array<DecisionOutcome.PartVerdict>;
+
+        syntheticOverrides: Array<DecisionOutcome.SyntheticOverride>;
+
+        verdict: DecisionOutcome.Verdict;
+
+        when: { [key: string]: string };
+
+        changeIds?: Array<string>;
+
+        highlightIds?: Array<string>;
+
+        takeaways?: Array<DecisionOutcome.Takeaway>;
+      }
+
+      export namespace DecisionOutcome {
+        export interface PartVerdict {
+          partId: string;
+
+          verdict: PartVerdict.Verdict;
+        }
+
+        export namespace PartVerdict {
+          export interface Verdict {
+            label: string;
+
+            outcome:
+              | 'SAFE'
+              | 'SAFE_WITH_CHANGES'
+              | 'NEEDS_CHANGES'
+              | 'NOT_SAFE'
+              | 'NOT_FINISHED'
+              | 'TOO_FEW'
+              | 'NOT_CHECKED'
+              | 'NEEDS_DECISION';
+
+            note?: string;
+          }
+        }
+
+        export interface SyntheticOverride {
+          candidateId: string | null;
+
+          metRunCount: number;
+
+          runCount: number;
+
+          syntheticSetId: string;
+
+          variant: 'UNCHANGED' | 'WITH_CHANGES';
+
+          promptSet?: string;
+        }
+
+        export interface Verdict {
+          headline: string;
+
+          indicative: boolean;
+
+          outcome: 'SAFE' | 'SAFE_WITH_CHANGES' | 'NEEDS_CHANGES' | 'NEEDS_DECISION' | 'NOT_SAFE';
+
+          recommendedCandidateId: string | null;
+
+          summary: string;
+
+          summaryLine?: string;
+        }
+
+        export interface Takeaway {
+          group: 'COMPARABLE' | 'BETTER' | 'SPEED' | 'WORSE';
+
+          statement: string;
+
+          evidence?: Takeaway.Evidence;
+
+          figure?: string;
+        }
+
+        export namespace Takeaway {
+          export interface Evidence {
+            kind: 'PART' | 'SYNTHETIC_SET' | 'CANDIDATE' | 'PROMPT' | 'SPEED' | 'COVERAGE';
+
+            id?: string;
+          }
+        }
+      }
+
+      export interface Highlight {
+        detail: string;
+
+        requests: Array<Highlight.Request>;
+
+        syntheticSetIds: Array<string>;
+
+        title: string;
+
+        id?: string;
+
+        candidateId?: string;
+
+        kind?: 'WORSE' | 'TO_KNOW';
+
+        partId?: string;
+      }
+
+      export namespace Highlight {
+        export interface Request {
+          conversationNumber: number;
+
+          promptId: string;
+
+          requestId: string;
+
+          title: string;
+
+          turnNumber: number | null;
+
+          note?: string;
+        }
       }
 
       /**
@@ -1606,6 +2845,14 @@ export namespace ModelMigrationCancelResponse {
         shortByAtLeast: number;
 
         shortByAtMostShare: number;
+      }
+
+      export interface NextStep {
+        detail: string;
+
+        title: string;
+
+        beforeMove?: boolean;
       }
 
       export interface OpenQuestion {
@@ -1669,6 +2916,53 @@ export namespace ModelMigrationCancelResponse {
           turnNumber: number | null;
 
           note?: string;
+        }
+      }
+
+      export interface OtherRequestCount {
+        candidateId: string;
+
+        different: number;
+
+        fixed: number;
+
+        notRun: number;
+
+        notSettled: number;
+
+        same: number;
+
+        total: number;
+      }
+
+      /**
+       * The limit on an answer's length: the limits the recordings carry, and per
+       * setting how many requests were tested with a higher one or cut by it. Null for a
+       * result that does not carry it.
+       */
+      export interface OutputLimit {
+        engineTokens: number;
+
+        recordedLimits: Array<OutputLimit.RecordedLimit>;
+
+        settings: Array<OutputLimit.Setting>;
+      }
+
+      export namespace OutputLimit {
+        export interface RecordedLimit {
+          requestCount: number;
+
+          tokens: number;
+        }
+
+        export interface Setting {
+          candidateId: string;
+
+          cutByTestCount: number;
+
+          endedAtRecordedLimitCount: number;
+
+          raisedRequestCount: number;
         }
       }
 
@@ -1751,6 +3045,366 @@ export namespace ModelMigrationCancelResponse {
             | 'NEEDS_DECISION';
 
           note?: string;
+        }
+      }
+
+      export interface Prompt {
+        id: string;
+
+        changeCount: number;
+
+        indicative: boolean;
+
+        kind: 'AGENT' | 'ROUTER' | 'SHARED' | 'GUARD' | 'SIGNAL' | 'OTHER' | 'FILLER';
+
+        name: string;
+
+        requestCount: number;
+
+        settledCount: number;
+
+        verdict: Prompt.Verdict;
+
+        after?: string;
+
+        before?: string;
+
+        description?: string;
+
+        sharedByCount?: number;
+
+        speedIndicative?: boolean;
+
+        speedTimedRequestCount?: number;
+      }
+
+      export namespace Prompt {
+        export interface Verdict {
+          label: string;
+
+          outcome:
+            | 'SAFE'
+            | 'SAFE_WITH_CHANGES'
+            | 'NEEDS_CHANGES'
+            | 'NOT_SAFE'
+            | 'NOT_FINISHED'
+            | 'TOO_FEW'
+            | 'NOT_CHECKED'
+            | 'NEEDS_DECISION';
+
+          note?: string;
+        }
+      }
+
+      /**
+       * The recorded requests counted by status: the same, different, fixed by a change,
+       * not settled (the model in use did not repeat its recorded answer every time) and
+       * not run. For the setting `statusCandidateId` names; see there for when it is
+       * null.
+       */
+      export interface RequestCounts {
+        different: number;
+
+        fixed: number;
+
+        notRun: number;
+
+        notSettled: number;
+
+        same: number;
+
+        total: number;
+      }
+
+      /**
+       * How the comparison was made: runs per request, the time limit, the recordings
+       * and the method notes.
+       */
+      export interface Run {
+        candidateRunCount: number;
+
+        controlRunCount: number;
+
+        mayChange: Array<'AGENT_PROMPTS' | 'SHARED_RULES' | 'SURROUNDING_PROMPTS' | 'TOOL_DESCRIPTIONS'>;
+
+        recordings: Run.Recordings;
+
+        speedBudgetRatio: number;
+
+        candidateSettings?: string;
+
+        judge?: Run.Judge;
+
+        methodNotes?: Array<Run.MethodNote>;
+      }
+
+      export namespace Run {
+        export interface Recordings {
+          conversationCount: number;
+
+          requestCount: number;
+
+          source: 'TRACES' | 'UPLOAD' | 'HOSTED_AGENT';
+
+          firstRecordedOn?: string;
+
+          lastRecordedOn?: string;
+
+          modality?: 'VOICE' | 'CHAT';
+        }
+
+        export interface Judge {
+          label: string;
+
+          model: string;
+
+          settings?: string;
+        }
+
+        export interface MethodNote {
+          detail: string;
+
+          title: string;
+        }
+      }
+
+      /**
+       * Each setting's time against the model in use's on the same requests, per
+       * measure, warm and cold. Null when nothing was timed.
+       */
+      export interface Speed {
+        budgetRatio: number;
+
+        measures: Array<Speed.Measure>;
+
+        notes: Array<string>;
+
+        primaryMeasureId: string;
+
+        rows: Array<Speed.Row>;
+
+        verdict: Speed.Verdict;
+      }
+
+      export namespace Speed {
+        export interface Measure {
+          id: string;
+
+          currentColdSeconds: number | null;
+
+          currentWarmSeconds: number | null;
+
+          label: string;
+
+          detail?: string;
+        }
+
+        export interface Row {
+          cachedInputShare: number | null;
+
+          candidateId: string | null;
+
+          overBudget: boolean;
+
+          roundTrips: number | null;
+
+          roundTripsLevel: 'OK' | 'LOW' | 'BAD' | null;
+
+          timings: Array<Row.Timing>;
+
+          variant: 'UNCHANGED' | 'WITH_CHANGES';
+        }
+
+        export namespace Row {
+          export interface Timing {
+            cold: Timing.Cold | null;
+
+            level: 'OK' | 'LOW' | 'BAD' | null;
+
+            measureId: string;
+
+            warm: Timing.Warm | null;
+
+            baseColdSeconds?: number;
+
+            baseWarmSeconds?: number;
+
+            coldTimedRequestCount?: number;
+
+            timedRequestCount?: number;
+          }
+
+          export namespace Timing {
+            export interface Cold {
+              median: number;
+
+              p10: number;
+
+              p90: number;
+            }
+
+            export interface Warm {
+              median: number;
+
+              p10: number;
+
+              p90: number;
+            }
+          }
+        }
+
+        export interface Verdict {
+          label: string;
+
+          outcome:
+            | 'SAFE'
+            | 'SAFE_WITH_CHANGES'
+            | 'NEEDS_CHANGES'
+            | 'NOT_SAFE'
+            | 'NOT_FINISHED'
+            | 'TOO_FEW'
+            | 'NOT_CHECKED'
+            | 'NEEDS_DECISION';
+
+          note?: string;
+        }
+      }
+
+      /**
+       * What the run cost you, in total and per stage.
+       */
+      export interface Spend {
+        /**
+         * The spending cap. Null when the run had none. In millionths of a dollar.
+         */
+        capUsdMicros: number | null;
+
+        /**
+         * The part of `spentUsdMicros` charged at the most, for calls whose cost could not
+         * be known. In millionths of a dollar. Null when the result does not say.
+         */
+        estimatedSpentUsdMicros: number | null;
+
+        modelCallCount: number;
+
+        /**
+         * What the run cost you. In millionths of a dollar.
+         */
+        spentUsdMicros: number;
+
+        stages: Array<Spend.Stage>;
+      }
+
+      export namespace Spend {
+        export interface Stage {
+          estimatedSpentUsdMicros: number | null;
+
+          label: string;
+
+          modelCallCount: number;
+
+          /**
+           * What this stage cost you. In millionths of a dollar.
+           */
+          spentUsdMicros: number;
+        }
+      }
+
+      export interface SyntheticSet {
+        id: string;
+
+        cases: Array<SyntheticSet.Case>;
+
+        detail: string;
+
+        kind: 'PROBE' | 'SIMULATION';
+
+        partIds: Array<string>;
+
+        promptIds: Array<string>;
+
+        results: Array<SyntheticSet.Result>;
+
+        title: string;
+
+        basedOn?: SyntheticSet.BasedOn;
+      }
+
+      export namespace SyntheticSet {
+        export interface Case {
+          id: string;
+
+          expected: string;
+
+          title: string;
+
+          group?: string;
+        }
+
+        export interface Result {
+          candidateId: string | null;
+
+          outcomes: Array<Result.Outcome>;
+
+          variant: 'UNCHANGED' | 'WITH_CHANGES';
+
+          otherModel?: Result.OtherModel;
+
+          promptSet?: string;
+        }
+
+        export namespace Result {
+          export interface Outcome {
+            caseId: string;
+
+            met: boolean | null;
+
+            did?: string;
+
+            metRunCount?: number;
+
+            runCount?: number;
+          }
+
+          export interface OtherModel {
+            label: string;
+
+            model: string;
+
+            settings?: string;
+          }
+        }
+
+        export interface BasedOn {
+          conversationNumber: number;
+
+          promptId: string;
+
+          requestId: string;
+
+          title: string;
+
+          turnNumber: number | null;
+
+          note?: string;
+        }
+      }
+
+      export interface Takeaway {
+        group: 'COMPARABLE' | 'BETTER' | 'SPEED' | 'WORSE';
+
+        statement: string;
+
+        evidence?: Takeaway.Evidence;
+
+        figure?: string;
+      }
+
+      export namespace Takeaway {
+        export interface Evidence {
+          kind: 'PART' | 'SYNTHETIC_SET' | 'CANDIDATE' | 'PROMPT' | 'SPEED' | 'COVERAGE';
+
+          id?: string;
         }
       }
 
@@ -2253,6 +3907,12 @@ export namespace ModelMigrationContinueRunResponse {
     name: string;
 
     /**
+     * The model each recorded name Roark does not know was run as, where one was named
+     * at the start.
+     */
+    namedModels: Array<Data.NamedModel>;
+
+    /**
      * The model the result points to. Null when it names none, and while there is no
      * result.
      */
@@ -2322,14 +3982,43 @@ export namespace ModelMigrationContinueRunResponse {
       reasoningEffort: string | null;
     }
 
+    export interface NamedModel {
+      model: string;
+
+      recordedName: string;
+    }
+
     /**
      * The result of a model migration
      */
     export interface Result {
       /**
+       * The answers given on an earlier result that this one was run with.
+       */
+      answersApplied: Array<Result.AnswersApplied>;
+
+      /**
+       * The question the run answers, and what it ran to answer it. Null when the result
+       * does not carry it.
+       */
+      brief: Result.Brief | null;
+
+      /**
+       * Caller details replaced in the recordings before they were replayed. Null when
+       * they were replayed as they were.
+       */
+      callerDetails: Result.CallerDetails | null;
+
+      /**
        * Each setting compared, with its outcome.
        */
       candidates: Array<Result.Candidate>;
+
+      /**
+       * Prompt changes written in the run: those kept, in order, then those dropped,
+       * each with why.
+       */
+      changes: Array<Result.Change>;
 
       /**
        * The model in use against itself and each setting, in total and per prompt. Null
@@ -2337,12 +4026,34 @@ export namespace ModelMigrationContinueRunResponse {
        */
       comparison: Result.Comparison | null;
 
+      /**
+       * What the run could not test, and why.
+       */
+      coverageGaps: Array<Result.CoverageGap>;
+
       currentModel: Result.CurrentModel;
+
+      /**
+       * The result for each combination of answers to the open questions that is already
+       * known.
+       */
+      decisionOutcomes: Array<Result.DecisionOutcome>;
 
       /**
        * Null for an imported result, which says what it rests on in its own words.
        */
       evidence: 'RECORDED_REQUESTS_ONLY' | 'RECORDED_REQUESTS_AND_SIMULATION' | null;
+
+      /**
+       * When the result was written (ISO 8601).
+       */
+      finishedAt: string;
+
+      /**
+       * Findings worth reading first, each with the part, the setting and the requests
+       * it rests on.
+       */
+      highlights: Array<Result.Highlight>;
 
       /**
        * What a level means. OK: the same on every settled request. LOW: short by at most
@@ -2352,10 +4063,27 @@ export namespace ModelMigrationContinueRunResponse {
       levelRule: Result.LevelRule | null;
 
       /**
+       * What to do next, each marked when it is to do before the move.
+       */
+      nextSteps: Array<Result.NextStep>;
+
+      /**
        * What only you can decide, each with its possible answers and what follows from
        * each. Answer them on the result page.
        */
       openQuestions: Array<Result.OpenQuestion>;
+
+      /**
+       * The same counts for the other settings, when the result counts them one by one.
+       */
+      otherRequestCounts: Array<Result.OtherRequestCount>;
+
+      /**
+       * The limit on an answer's length: the limits the recordings carry, and per
+       * setting how many requests were tested with a higher one or cut by it. Null for a
+       * result that does not carry it.
+       */
+      outputLimit: Result.OutputLimit | null;
 
       /**
        * Each part of the pipeline (an agent, the router, a kind of behaviour) with its
@@ -2365,9 +4093,89 @@ export namespace ModelMigrationContinueRunResponse {
       parts: Array<Result.Part>;
 
       /**
+       * MEASURED: the settings were compared as they are. REWRITTEN: prompt changes were
+       * written and tested too.
+       */
+      phase: 'MEASURED' | 'REWRITTEN';
+
+      /**
+       * Each prompt in the recordings, with its kind, its request counts and its
+       * verdict.
+       */
+      prompts: Array<Result.Prompt>;
+
+      /**
+       * The recorded requests counted by status: the same, different, fixed by a change,
+       * not settled (the model in use did not repeat its recorded answer every time) and
+       * not run. For the setting `statusCandidateId` names; see there for when it is
+       * null.
+       */
+      requestCounts: Result.RequestCounts;
+
+      /**
        * Names this result. It changes when the result is replaced.
        */
       resultVersion: string;
+
+      /**
+       * How the comparison was made: runs per request, the time limit, the recordings
+       * and the method notes.
+       */
+      run: Result.Run;
+
+      /**
+       * Each setting's time against the model in use's on the same requests, per
+       * measure, warm and cold. Null when nothing was timed.
+       */
+      speed: Result.Speed | null;
+
+      /**
+       * What the run cost you, in total and per stage.
+       */
+      spend: Result.Spend;
+
+      /**
+       * When the run started. Null when the result does not say (ISO 8601).
+       */
+      startedAt: string | null;
+
+      /**
+       * Who started the run. Null when the result does not say.
+       */
+      startedByName: string | null;
+
+      /**
+       * COMPLETED: every planned call was made. STOPPED_AT_SPEND_CAP: the run stopped
+       * before that and the result was written from what it had; `statusNote` says how
+       * it stopped.
+       */
+      status: 'COMPLETED' | 'STOPPED_AT_SPEND_CAP';
+
+      /**
+       * The setting `requestCounts` is counted for. Null: the result names none. A run
+       * Roark made then counts a request as the same only when every setting was; an
+       * imported result may count one setting without saying which.
+       */
+      statusCandidateId: string | null;
+
+      /**
+       * How a run that stopped short stopped. Null when it did not.
+       */
+      statusNote: string | null;
+
+      /**
+       * Made-up evidence beside the recorded requests, such as simulated conversations,
+       * each case with its outcome per setting. Never counted with the recorded
+       * requests.
+       */
+      syntheticSets: Array<Result.SyntheticSet>;
+
+      /**
+       * What you get from the move, in four groups: what stays comparable, what is
+       * better, the speed and what is worse. Each with the figure it rests on and where
+       * its evidence is.
+       */
+      takeaways: Array<Result.Takeaway>;
 
       /**
        * The verdict, its headline and its paragraph. `recommendedCandidateId` is null
@@ -2378,6 +4186,48 @@ export namespace ModelMigrationContinueRunResponse {
     }
 
     export namespace Result {
+      export interface AnswersApplied {
+        answerId: string;
+
+        questionId: string;
+      }
+
+      /**
+       * The question the run answers, and what it ran to answer it. Null when the result
+       * does not carry it.
+       */
+      export interface Brief {
+        question: string;
+
+        ran: Array<Brief.Ran>;
+      }
+
+      export namespace Brief {
+        export interface Ran {
+          statement: string;
+
+          figure?: string;
+        }
+      }
+
+      /**
+       * Caller details replaced in the recordings before they were replayed. Null when
+       * they were replayed as they were.
+       */
+      export interface CallerDetails {
+        kinds: Array<CallerDetails.Kind>;
+
+        replacedValueCount: number;
+      }
+
+      export namespace CallerDetails {
+        export interface Kind {
+          count: number;
+
+          label: string;
+        }
+      }
+
       export interface Candidate {
         id: string;
 
@@ -2429,6 +4279,86 @@ export namespace ModelMigrationContinueRunResponse {
           settings: string;
 
           measuredAsCandidateId?: string;
+        }
+      }
+
+      export interface Change {
+        id: string;
+
+        alsoPromptIds: Array<string>;
+
+        brokenRequestCount: number;
+
+        diff: Array<Change.Diff>;
+
+        fixedRequestCount: number;
+
+        number: number | null;
+
+        partId: string;
+
+        promptId: string;
+
+        reason: string;
+
+        requestIds: Array<string>;
+
+        status: 'KEPT' | 'DISCARDED';
+
+        title: string;
+
+        candidateId?: string;
+
+        effect?: Change.Effect;
+
+        example?: Change.Example;
+
+        summary?: string;
+
+        syntheticEffect?: Change.SyntheticEffect;
+      }
+
+      export namespace Change {
+        export interface Diff {
+          kind: 'SKIP' | 'CONTEXT' | 'ADD' | 'REMOVE';
+
+          text: string;
+        }
+
+        export interface Effect {
+          after: number;
+
+          before: number;
+
+          checkId: string;
+
+          of: number;
+        }
+
+        export interface Example {
+          after: string;
+
+          before: string;
+
+          caseId?: string;
+
+          conversationNumber?: number;
+
+          requestId?: string;
+
+          syntheticSetId?: string;
+
+          turnNumber?: number;
+        }
+
+        export interface SyntheticEffect {
+          after: number;
+
+          before: number;
+
+          of: number;
+
+          syntheticSetId: string;
         }
       }
 
@@ -2506,10 +4436,138 @@ export namespace ModelMigrationContinueRunResponse {
         }
       }
 
+      export interface CoverageGap {
+        detail: string;
+
+        title: string;
+      }
+
       export interface CurrentModel {
         label: string;
 
         model: string;
+      }
+
+      export interface DecisionOutcome {
+        partVerdicts: Array<DecisionOutcome.PartVerdict>;
+
+        syntheticOverrides: Array<DecisionOutcome.SyntheticOverride>;
+
+        verdict: DecisionOutcome.Verdict;
+
+        when: { [key: string]: string };
+
+        changeIds?: Array<string>;
+
+        highlightIds?: Array<string>;
+
+        takeaways?: Array<DecisionOutcome.Takeaway>;
+      }
+
+      export namespace DecisionOutcome {
+        export interface PartVerdict {
+          partId: string;
+
+          verdict: PartVerdict.Verdict;
+        }
+
+        export namespace PartVerdict {
+          export interface Verdict {
+            label: string;
+
+            outcome:
+              | 'SAFE'
+              | 'SAFE_WITH_CHANGES'
+              | 'NEEDS_CHANGES'
+              | 'NOT_SAFE'
+              | 'NOT_FINISHED'
+              | 'TOO_FEW'
+              | 'NOT_CHECKED'
+              | 'NEEDS_DECISION';
+
+            note?: string;
+          }
+        }
+
+        export interface SyntheticOverride {
+          candidateId: string | null;
+
+          metRunCount: number;
+
+          runCount: number;
+
+          syntheticSetId: string;
+
+          variant: 'UNCHANGED' | 'WITH_CHANGES';
+
+          promptSet?: string;
+        }
+
+        export interface Verdict {
+          headline: string;
+
+          indicative: boolean;
+
+          outcome: 'SAFE' | 'SAFE_WITH_CHANGES' | 'NEEDS_CHANGES' | 'NEEDS_DECISION' | 'NOT_SAFE';
+
+          recommendedCandidateId: string | null;
+
+          summary: string;
+
+          summaryLine?: string;
+        }
+
+        export interface Takeaway {
+          group: 'COMPARABLE' | 'BETTER' | 'SPEED' | 'WORSE';
+
+          statement: string;
+
+          evidence?: Takeaway.Evidence;
+
+          figure?: string;
+        }
+
+        export namespace Takeaway {
+          export interface Evidence {
+            kind: 'PART' | 'SYNTHETIC_SET' | 'CANDIDATE' | 'PROMPT' | 'SPEED' | 'COVERAGE';
+
+            id?: string;
+          }
+        }
+      }
+
+      export interface Highlight {
+        detail: string;
+
+        requests: Array<Highlight.Request>;
+
+        syntheticSetIds: Array<string>;
+
+        title: string;
+
+        id?: string;
+
+        candidateId?: string;
+
+        kind?: 'WORSE' | 'TO_KNOW';
+
+        partId?: string;
+      }
+
+      export namespace Highlight {
+        export interface Request {
+          conversationNumber: number;
+
+          promptId: string;
+
+          requestId: string;
+
+          title: string;
+
+          turnNumber: number | null;
+
+          note?: string;
+        }
       }
 
       /**
@@ -2521,6 +4579,14 @@ export namespace ModelMigrationContinueRunResponse {
         shortByAtLeast: number;
 
         shortByAtMostShare: number;
+      }
+
+      export interface NextStep {
+        detail: string;
+
+        title: string;
+
+        beforeMove?: boolean;
       }
 
       export interface OpenQuestion {
@@ -2584,6 +4650,53 @@ export namespace ModelMigrationContinueRunResponse {
           turnNumber: number | null;
 
           note?: string;
+        }
+      }
+
+      export interface OtherRequestCount {
+        candidateId: string;
+
+        different: number;
+
+        fixed: number;
+
+        notRun: number;
+
+        notSettled: number;
+
+        same: number;
+
+        total: number;
+      }
+
+      /**
+       * The limit on an answer's length: the limits the recordings carry, and per
+       * setting how many requests were tested with a higher one or cut by it. Null for a
+       * result that does not carry it.
+       */
+      export interface OutputLimit {
+        engineTokens: number;
+
+        recordedLimits: Array<OutputLimit.RecordedLimit>;
+
+        settings: Array<OutputLimit.Setting>;
+      }
+
+      export namespace OutputLimit {
+        export interface RecordedLimit {
+          requestCount: number;
+
+          tokens: number;
+        }
+
+        export interface Setting {
+          candidateId: string;
+
+          cutByTestCount: number;
+
+          endedAtRecordedLimitCount: number;
+
+          raisedRequestCount: number;
         }
       }
 
@@ -2666,6 +4779,366 @@ export namespace ModelMigrationContinueRunResponse {
             | 'NEEDS_DECISION';
 
           note?: string;
+        }
+      }
+
+      export interface Prompt {
+        id: string;
+
+        changeCount: number;
+
+        indicative: boolean;
+
+        kind: 'AGENT' | 'ROUTER' | 'SHARED' | 'GUARD' | 'SIGNAL' | 'OTHER' | 'FILLER';
+
+        name: string;
+
+        requestCount: number;
+
+        settledCount: number;
+
+        verdict: Prompt.Verdict;
+
+        after?: string;
+
+        before?: string;
+
+        description?: string;
+
+        sharedByCount?: number;
+
+        speedIndicative?: boolean;
+
+        speedTimedRequestCount?: number;
+      }
+
+      export namespace Prompt {
+        export interface Verdict {
+          label: string;
+
+          outcome:
+            | 'SAFE'
+            | 'SAFE_WITH_CHANGES'
+            | 'NEEDS_CHANGES'
+            | 'NOT_SAFE'
+            | 'NOT_FINISHED'
+            | 'TOO_FEW'
+            | 'NOT_CHECKED'
+            | 'NEEDS_DECISION';
+
+          note?: string;
+        }
+      }
+
+      /**
+       * The recorded requests counted by status: the same, different, fixed by a change,
+       * not settled (the model in use did not repeat its recorded answer every time) and
+       * not run. For the setting `statusCandidateId` names; see there for when it is
+       * null.
+       */
+      export interface RequestCounts {
+        different: number;
+
+        fixed: number;
+
+        notRun: number;
+
+        notSettled: number;
+
+        same: number;
+
+        total: number;
+      }
+
+      /**
+       * How the comparison was made: runs per request, the time limit, the recordings
+       * and the method notes.
+       */
+      export interface Run {
+        candidateRunCount: number;
+
+        controlRunCount: number;
+
+        mayChange: Array<'AGENT_PROMPTS' | 'SHARED_RULES' | 'SURROUNDING_PROMPTS' | 'TOOL_DESCRIPTIONS'>;
+
+        recordings: Run.Recordings;
+
+        speedBudgetRatio: number;
+
+        candidateSettings?: string;
+
+        judge?: Run.Judge;
+
+        methodNotes?: Array<Run.MethodNote>;
+      }
+
+      export namespace Run {
+        export interface Recordings {
+          conversationCount: number;
+
+          requestCount: number;
+
+          source: 'TRACES' | 'UPLOAD' | 'HOSTED_AGENT';
+
+          firstRecordedOn?: string;
+
+          lastRecordedOn?: string;
+
+          modality?: 'VOICE' | 'CHAT';
+        }
+
+        export interface Judge {
+          label: string;
+
+          model: string;
+
+          settings?: string;
+        }
+
+        export interface MethodNote {
+          detail: string;
+
+          title: string;
+        }
+      }
+
+      /**
+       * Each setting's time against the model in use's on the same requests, per
+       * measure, warm and cold. Null when nothing was timed.
+       */
+      export interface Speed {
+        budgetRatio: number;
+
+        measures: Array<Speed.Measure>;
+
+        notes: Array<string>;
+
+        primaryMeasureId: string;
+
+        rows: Array<Speed.Row>;
+
+        verdict: Speed.Verdict;
+      }
+
+      export namespace Speed {
+        export interface Measure {
+          id: string;
+
+          currentColdSeconds: number | null;
+
+          currentWarmSeconds: number | null;
+
+          label: string;
+
+          detail?: string;
+        }
+
+        export interface Row {
+          cachedInputShare: number | null;
+
+          candidateId: string | null;
+
+          overBudget: boolean;
+
+          roundTrips: number | null;
+
+          roundTripsLevel: 'OK' | 'LOW' | 'BAD' | null;
+
+          timings: Array<Row.Timing>;
+
+          variant: 'UNCHANGED' | 'WITH_CHANGES';
+        }
+
+        export namespace Row {
+          export interface Timing {
+            cold: Timing.Cold | null;
+
+            level: 'OK' | 'LOW' | 'BAD' | null;
+
+            measureId: string;
+
+            warm: Timing.Warm | null;
+
+            baseColdSeconds?: number;
+
+            baseWarmSeconds?: number;
+
+            coldTimedRequestCount?: number;
+
+            timedRequestCount?: number;
+          }
+
+          export namespace Timing {
+            export interface Cold {
+              median: number;
+
+              p10: number;
+
+              p90: number;
+            }
+
+            export interface Warm {
+              median: number;
+
+              p10: number;
+
+              p90: number;
+            }
+          }
+        }
+
+        export interface Verdict {
+          label: string;
+
+          outcome:
+            | 'SAFE'
+            | 'SAFE_WITH_CHANGES'
+            | 'NEEDS_CHANGES'
+            | 'NOT_SAFE'
+            | 'NOT_FINISHED'
+            | 'TOO_FEW'
+            | 'NOT_CHECKED'
+            | 'NEEDS_DECISION';
+
+          note?: string;
+        }
+      }
+
+      /**
+       * What the run cost you, in total and per stage.
+       */
+      export interface Spend {
+        /**
+         * The spending cap. Null when the run had none. In millionths of a dollar.
+         */
+        capUsdMicros: number | null;
+
+        /**
+         * The part of `spentUsdMicros` charged at the most, for calls whose cost could not
+         * be known. In millionths of a dollar. Null when the result does not say.
+         */
+        estimatedSpentUsdMicros: number | null;
+
+        modelCallCount: number;
+
+        /**
+         * What the run cost you. In millionths of a dollar.
+         */
+        spentUsdMicros: number;
+
+        stages: Array<Spend.Stage>;
+      }
+
+      export namespace Spend {
+        export interface Stage {
+          estimatedSpentUsdMicros: number | null;
+
+          label: string;
+
+          modelCallCount: number;
+
+          /**
+           * What this stage cost you. In millionths of a dollar.
+           */
+          spentUsdMicros: number;
+        }
+      }
+
+      export interface SyntheticSet {
+        id: string;
+
+        cases: Array<SyntheticSet.Case>;
+
+        detail: string;
+
+        kind: 'PROBE' | 'SIMULATION';
+
+        partIds: Array<string>;
+
+        promptIds: Array<string>;
+
+        results: Array<SyntheticSet.Result>;
+
+        title: string;
+
+        basedOn?: SyntheticSet.BasedOn;
+      }
+
+      export namespace SyntheticSet {
+        export interface Case {
+          id: string;
+
+          expected: string;
+
+          title: string;
+
+          group?: string;
+        }
+
+        export interface Result {
+          candidateId: string | null;
+
+          outcomes: Array<Result.Outcome>;
+
+          variant: 'UNCHANGED' | 'WITH_CHANGES';
+
+          otherModel?: Result.OtherModel;
+
+          promptSet?: string;
+        }
+
+        export namespace Result {
+          export interface Outcome {
+            caseId: string;
+
+            met: boolean | null;
+
+            did?: string;
+
+            metRunCount?: number;
+
+            runCount?: number;
+          }
+
+          export interface OtherModel {
+            label: string;
+
+            model: string;
+
+            settings?: string;
+          }
+        }
+
+        export interface BasedOn {
+          conversationNumber: number;
+
+          promptId: string;
+
+          requestId: string;
+
+          title: string;
+
+          turnNumber: number | null;
+
+          note?: string;
+        }
+      }
+
+      export interface Takeaway {
+        group: 'COMPARABLE' | 'BETTER' | 'SPEED' | 'WORSE';
+
+        statement: string;
+
+        evidence?: Takeaway.Evidence;
+
+        figure?: string;
+      }
+
+      export namespace Takeaway {
+        export interface Evidence {
+          kind: 'PART' | 'SYNTHETIC_SET' | 'CANDIDATE' | 'PROMPT' | 'SPEED' | 'COVERAGE';
+
+          id?: string;
         }
       }
 
@@ -3242,10 +5715,17 @@ export namespace ModelMigrationEstimateResponse {
     totalLowUsdMicros: number | null;
 
     /**
-     * Requests recorded under a name Roark does not know, run on the model named in
-     * use.
+     * Requests recorded under a name Roark does not know, run as the model
+     * `namedModels` names for it, else as `currentModel`.
      */
     unknownRecordedNames: Array<Data.UnknownRecordedName>;
+
+    /**
+     * Recorded names Roark does not know that `namedModels` does not name, in
+     * alphabetical order. Their requests run as `currentModel`: name them to run them
+     * as another model.
+     */
+    unnamedRecordedNames: Array<string>;
 
     /**
      * Requests recorded on a model Roark has no price for. A start is refused.
@@ -3503,6 +5983,11 @@ export namespace ModelMigrationEstimateResponse {
     }
 
     export interface UnknownRecordedName {
+      /**
+       * The model its requests run as.
+       */
+      model: string;
+
       promptKey: string;
 
       recordedName: string;
@@ -3579,6 +6064,12 @@ export namespace ModelMigrationFinishResponse {
     name: string;
 
     /**
+     * The model each recorded name Roark does not know was run as, where one was named
+     * at the start.
+     */
+    namedModels: Array<Data.NamedModel>;
+
+    /**
      * The model the result points to. Null when it names none, and while there is no
      * result.
      */
@@ -3648,14 +6139,43 @@ export namespace ModelMigrationFinishResponse {
       reasoningEffort: string | null;
     }
 
+    export interface NamedModel {
+      model: string;
+
+      recordedName: string;
+    }
+
     /**
      * The result of a model migration
      */
     export interface Result {
       /**
+       * The answers given on an earlier result that this one was run with.
+       */
+      answersApplied: Array<Result.AnswersApplied>;
+
+      /**
+       * The question the run answers, and what it ran to answer it. Null when the result
+       * does not carry it.
+       */
+      brief: Result.Brief | null;
+
+      /**
+       * Caller details replaced in the recordings before they were replayed. Null when
+       * they were replayed as they were.
+       */
+      callerDetails: Result.CallerDetails | null;
+
+      /**
        * Each setting compared, with its outcome.
        */
       candidates: Array<Result.Candidate>;
+
+      /**
+       * Prompt changes written in the run: those kept, in order, then those dropped,
+       * each with why.
+       */
+      changes: Array<Result.Change>;
 
       /**
        * The model in use against itself and each setting, in total and per prompt. Null
@@ -3663,12 +6183,34 @@ export namespace ModelMigrationFinishResponse {
        */
       comparison: Result.Comparison | null;
 
+      /**
+       * What the run could not test, and why.
+       */
+      coverageGaps: Array<Result.CoverageGap>;
+
       currentModel: Result.CurrentModel;
+
+      /**
+       * The result for each combination of answers to the open questions that is already
+       * known.
+       */
+      decisionOutcomes: Array<Result.DecisionOutcome>;
 
       /**
        * Null for an imported result, which says what it rests on in its own words.
        */
       evidence: 'RECORDED_REQUESTS_ONLY' | 'RECORDED_REQUESTS_AND_SIMULATION' | null;
+
+      /**
+       * When the result was written (ISO 8601).
+       */
+      finishedAt: string;
+
+      /**
+       * Findings worth reading first, each with the part, the setting and the requests
+       * it rests on.
+       */
+      highlights: Array<Result.Highlight>;
 
       /**
        * What a level means. OK: the same on every settled request. LOW: short by at most
@@ -3678,10 +6220,27 @@ export namespace ModelMigrationFinishResponse {
       levelRule: Result.LevelRule | null;
 
       /**
+       * What to do next, each marked when it is to do before the move.
+       */
+      nextSteps: Array<Result.NextStep>;
+
+      /**
        * What only you can decide, each with its possible answers and what follows from
        * each. Answer them on the result page.
        */
       openQuestions: Array<Result.OpenQuestion>;
+
+      /**
+       * The same counts for the other settings, when the result counts them one by one.
+       */
+      otherRequestCounts: Array<Result.OtherRequestCount>;
+
+      /**
+       * The limit on an answer's length: the limits the recordings carry, and per
+       * setting how many requests were tested with a higher one or cut by it. Null for a
+       * result that does not carry it.
+       */
+      outputLimit: Result.OutputLimit | null;
 
       /**
        * Each part of the pipeline (an agent, the router, a kind of behaviour) with its
@@ -3691,9 +6250,89 @@ export namespace ModelMigrationFinishResponse {
       parts: Array<Result.Part>;
 
       /**
+       * MEASURED: the settings were compared as they are. REWRITTEN: prompt changes were
+       * written and tested too.
+       */
+      phase: 'MEASURED' | 'REWRITTEN';
+
+      /**
+       * Each prompt in the recordings, with its kind, its request counts and its
+       * verdict.
+       */
+      prompts: Array<Result.Prompt>;
+
+      /**
+       * The recorded requests counted by status: the same, different, fixed by a change,
+       * not settled (the model in use did not repeat its recorded answer every time) and
+       * not run. For the setting `statusCandidateId` names; see there for when it is
+       * null.
+       */
+      requestCounts: Result.RequestCounts;
+
+      /**
        * Names this result. It changes when the result is replaced.
        */
       resultVersion: string;
+
+      /**
+       * How the comparison was made: runs per request, the time limit, the recordings
+       * and the method notes.
+       */
+      run: Result.Run;
+
+      /**
+       * Each setting's time against the model in use's on the same requests, per
+       * measure, warm and cold. Null when nothing was timed.
+       */
+      speed: Result.Speed | null;
+
+      /**
+       * What the run cost you, in total and per stage.
+       */
+      spend: Result.Spend;
+
+      /**
+       * When the run started. Null when the result does not say (ISO 8601).
+       */
+      startedAt: string | null;
+
+      /**
+       * Who started the run. Null when the result does not say.
+       */
+      startedByName: string | null;
+
+      /**
+       * COMPLETED: every planned call was made. STOPPED_AT_SPEND_CAP: the run stopped
+       * before that and the result was written from what it had; `statusNote` says how
+       * it stopped.
+       */
+      status: 'COMPLETED' | 'STOPPED_AT_SPEND_CAP';
+
+      /**
+       * The setting `requestCounts` is counted for. Null: the result names none. A run
+       * Roark made then counts a request as the same only when every setting was; an
+       * imported result may count one setting without saying which.
+       */
+      statusCandidateId: string | null;
+
+      /**
+       * How a run that stopped short stopped. Null when it did not.
+       */
+      statusNote: string | null;
+
+      /**
+       * Made-up evidence beside the recorded requests, such as simulated conversations,
+       * each case with its outcome per setting. Never counted with the recorded
+       * requests.
+       */
+      syntheticSets: Array<Result.SyntheticSet>;
+
+      /**
+       * What you get from the move, in four groups: what stays comparable, what is
+       * better, the speed and what is worse. Each with the figure it rests on and where
+       * its evidence is.
+       */
+      takeaways: Array<Result.Takeaway>;
 
       /**
        * The verdict, its headline and its paragraph. `recommendedCandidateId` is null
@@ -3704,6 +6343,48 @@ export namespace ModelMigrationFinishResponse {
     }
 
     export namespace Result {
+      export interface AnswersApplied {
+        answerId: string;
+
+        questionId: string;
+      }
+
+      /**
+       * The question the run answers, and what it ran to answer it. Null when the result
+       * does not carry it.
+       */
+      export interface Brief {
+        question: string;
+
+        ran: Array<Brief.Ran>;
+      }
+
+      export namespace Brief {
+        export interface Ran {
+          statement: string;
+
+          figure?: string;
+        }
+      }
+
+      /**
+       * Caller details replaced in the recordings before they were replayed. Null when
+       * they were replayed as they were.
+       */
+      export interface CallerDetails {
+        kinds: Array<CallerDetails.Kind>;
+
+        replacedValueCount: number;
+      }
+
+      export namespace CallerDetails {
+        export interface Kind {
+          count: number;
+
+          label: string;
+        }
+      }
+
       export interface Candidate {
         id: string;
 
@@ -3755,6 +6436,86 @@ export namespace ModelMigrationFinishResponse {
           settings: string;
 
           measuredAsCandidateId?: string;
+        }
+      }
+
+      export interface Change {
+        id: string;
+
+        alsoPromptIds: Array<string>;
+
+        brokenRequestCount: number;
+
+        diff: Array<Change.Diff>;
+
+        fixedRequestCount: number;
+
+        number: number | null;
+
+        partId: string;
+
+        promptId: string;
+
+        reason: string;
+
+        requestIds: Array<string>;
+
+        status: 'KEPT' | 'DISCARDED';
+
+        title: string;
+
+        candidateId?: string;
+
+        effect?: Change.Effect;
+
+        example?: Change.Example;
+
+        summary?: string;
+
+        syntheticEffect?: Change.SyntheticEffect;
+      }
+
+      export namespace Change {
+        export interface Diff {
+          kind: 'SKIP' | 'CONTEXT' | 'ADD' | 'REMOVE';
+
+          text: string;
+        }
+
+        export interface Effect {
+          after: number;
+
+          before: number;
+
+          checkId: string;
+
+          of: number;
+        }
+
+        export interface Example {
+          after: string;
+
+          before: string;
+
+          caseId?: string;
+
+          conversationNumber?: number;
+
+          requestId?: string;
+
+          syntheticSetId?: string;
+
+          turnNumber?: number;
+        }
+
+        export interface SyntheticEffect {
+          after: number;
+
+          before: number;
+
+          of: number;
+
+          syntheticSetId: string;
         }
       }
 
@@ -3832,10 +6593,138 @@ export namespace ModelMigrationFinishResponse {
         }
       }
 
+      export interface CoverageGap {
+        detail: string;
+
+        title: string;
+      }
+
       export interface CurrentModel {
         label: string;
 
         model: string;
+      }
+
+      export interface DecisionOutcome {
+        partVerdicts: Array<DecisionOutcome.PartVerdict>;
+
+        syntheticOverrides: Array<DecisionOutcome.SyntheticOverride>;
+
+        verdict: DecisionOutcome.Verdict;
+
+        when: { [key: string]: string };
+
+        changeIds?: Array<string>;
+
+        highlightIds?: Array<string>;
+
+        takeaways?: Array<DecisionOutcome.Takeaway>;
+      }
+
+      export namespace DecisionOutcome {
+        export interface PartVerdict {
+          partId: string;
+
+          verdict: PartVerdict.Verdict;
+        }
+
+        export namespace PartVerdict {
+          export interface Verdict {
+            label: string;
+
+            outcome:
+              | 'SAFE'
+              | 'SAFE_WITH_CHANGES'
+              | 'NEEDS_CHANGES'
+              | 'NOT_SAFE'
+              | 'NOT_FINISHED'
+              | 'TOO_FEW'
+              | 'NOT_CHECKED'
+              | 'NEEDS_DECISION';
+
+            note?: string;
+          }
+        }
+
+        export interface SyntheticOverride {
+          candidateId: string | null;
+
+          metRunCount: number;
+
+          runCount: number;
+
+          syntheticSetId: string;
+
+          variant: 'UNCHANGED' | 'WITH_CHANGES';
+
+          promptSet?: string;
+        }
+
+        export interface Verdict {
+          headline: string;
+
+          indicative: boolean;
+
+          outcome: 'SAFE' | 'SAFE_WITH_CHANGES' | 'NEEDS_CHANGES' | 'NEEDS_DECISION' | 'NOT_SAFE';
+
+          recommendedCandidateId: string | null;
+
+          summary: string;
+
+          summaryLine?: string;
+        }
+
+        export interface Takeaway {
+          group: 'COMPARABLE' | 'BETTER' | 'SPEED' | 'WORSE';
+
+          statement: string;
+
+          evidence?: Takeaway.Evidence;
+
+          figure?: string;
+        }
+
+        export namespace Takeaway {
+          export interface Evidence {
+            kind: 'PART' | 'SYNTHETIC_SET' | 'CANDIDATE' | 'PROMPT' | 'SPEED' | 'COVERAGE';
+
+            id?: string;
+          }
+        }
+      }
+
+      export interface Highlight {
+        detail: string;
+
+        requests: Array<Highlight.Request>;
+
+        syntheticSetIds: Array<string>;
+
+        title: string;
+
+        id?: string;
+
+        candidateId?: string;
+
+        kind?: 'WORSE' | 'TO_KNOW';
+
+        partId?: string;
+      }
+
+      export namespace Highlight {
+        export interface Request {
+          conversationNumber: number;
+
+          promptId: string;
+
+          requestId: string;
+
+          title: string;
+
+          turnNumber: number | null;
+
+          note?: string;
+        }
       }
 
       /**
@@ -3847,6 +6736,14 @@ export namespace ModelMigrationFinishResponse {
         shortByAtLeast: number;
 
         shortByAtMostShare: number;
+      }
+
+      export interface NextStep {
+        detail: string;
+
+        title: string;
+
+        beforeMove?: boolean;
       }
 
       export interface OpenQuestion {
@@ -3910,6 +6807,53 @@ export namespace ModelMigrationFinishResponse {
           turnNumber: number | null;
 
           note?: string;
+        }
+      }
+
+      export interface OtherRequestCount {
+        candidateId: string;
+
+        different: number;
+
+        fixed: number;
+
+        notRun: number;
+
+        notSettled: number;
+
+        same: number;
+
+        total: number;
+      }
+
+      /**
+       * The limit on an answer's length: the limits the recordings carry, and per
+       * setting how many requests were tested with a higher one or cut by it. Null for a
+       * result that does not carry it.
+       */
+      export interface OutputLimit {
+        engineTokens: number;
+
+        recordedLimits: Array<OutputLimit.RecordedLimit>;
+
+        settings: Array<OutputLimit.Setting>;
+      }
+
+      export namespace OutputLimit {
+        export interface RecordedLimit {
+          requestCount: number;
+
+          tokens: number;
+        }
+
+        export interface Setting {
+          candidateId: string;
+
+          cutByTestCount: number;
+
+          endedAtRecordedLimitCount: number;
+
+          raisedRequestCount: number;
         }
       }
 
@@ -3992,6 +6936,366 @@ export namespace ModelMigrationFinishResponse {
             | 'NEEDS_DECISION';
 
           note?: string;
+        }
+      }
+
+      export interface Prompt {
+        id: string;
+
+        changeCount: number;
+
+        indicative: boolean;
+
+        kind: 'AGENT' | 'ROUTER' | 'SHARED' | 'GUARD' | 'SIGNAL' | 'OTHER' | 'FILLER';
+
+        name: string;
+
+        requestCount: number;
+
+        settledCount: number;
+
+        verdict: Prompt.Verdict;
+
+        after?: string;
+
+        before?: string;
+
+        description?: string;
+
+        sharedByCount?: number;
+
+        speedIndicative?: boolean;
+
+        speedTimedRequestCount?: number;
+      }
+
+      export namespace Prompt {
+        export interface Verdict {
+          label: string;
+
+          outcome:
+            | 'SAFE'
+            | 'SAFE_WITH_CHANGES'
+            | 'NEEDS_CHANGES'
+            | 'NOT_SAFE'
+            | 'NOT_FINISHED'
+            | 'TOO_FEW'
+            | 'NOT_CHECKED'
+            | 'NEEDS_DECISION';
+
+          note?: string;
+        }
+      }
+
+      /**
+       * The recorded requests counted by status: the same, different, fixed by a change,
+       * not settled (the model in use did not repeat its recorded answer every time) and
+       * not run. For the setting `statusCandidateId` names; see there for when it is
+       * null.
+       */
+      export interface RequestCounts {
+        different: number;
+
+        fixed: number;
+
+        notRun: number;
+
+        notSettled: number;
+
+        same: number;
+
+        total: number;
+      }
+
+      /**
+       * How the comparison was made: runs per request, the time limit, the recordings
+       * and the method notes.
+       */
+      export interface Run {
+        candidateRunCount: number;
+
+        controlRunCount: number;
+
+        mayChange: Array<'AGENT_PROMPTS' | 'SHARED_RULES' | 'SURROUNDING_PROMPTS' | 'TOOL_DESCRIPTIONS'>;
+
+        recordings: Run.Recordings;
+
+        speedBudgetRatio: number;
+
+        candidateSettings?: string;
+
+        judge?: Run.Judge;
+
+        methodNotes?: Array<Run.MethodNote>;
+      }
+
+      export namespace Run {
+        export interface Recordings {
+          conversationCount: number;
+
+          requestCount: number;
+
+          source: 'TRACES' | 'UPLOAD' | 'HOSTED_AGENT';
+
+          firstRecordedOn?: string;
+
+          lastRecordedOn?: string;
+
+          modality?: 'VOICE' | 'CHAT';
+        }
+
+        export interface Judge {
+          label: string;
+
+          model: string;
+
+          settings?: string;
+        }
+
+        export interface MethodNote {
+          detail: string;
+
+          title: string;
+        }
+      }
+
+      /**
+       * Each setting's time against the model in use's on the same requests, per
+       * measure, warm and cold. Null when nothing was timed.
+       */
+      export interface Speed {
+        budgetRatio: number;
+
+        measures: Array<Speed.Measure>;
+
+        notes: Array<string>;
+
+        primaryMeasureId: string;
+
+        rows: Array<Speed.Row>;
+
+        verdict: Speed.Verdict;
+      }
+
+      export namespace Speed {
+        export interface Measure {
+          id: string;
+
+          currentColdSeconds: number | null;
+
+          currentWarmSeconds: number | null;
+
+          label: string;
+
+          detail?: string;
+        }
+
+        export interface Row {
+          cachedInputShare: number | null;
+
+          candidateId: string | null;
+
+          overBudget: boolean;
+
+          roundTrips: number | null;
+
+          roundTripsLevel: 'OK' | 'LOW' | 'BAD' | null;
+
+          timings: Array<Row.Timing>;
+
+          variant: 'UNCHANGED' | 'WITH_CHANGES';
+        }
+
+        export namespace Row {
+          export interface Timing {
+            cold: Timing.Cold | null;
+
+            level: 'OK' | 'LOW' | 'BAD' | null;
+
+            measureId: string;
+
+            warm: Timing.Warm | null;
+
+            baseColdSeconds?: number;
+
+            baseWarmSeconds?: number;
+
+            coldTimedRequestCount?: number;
+
+            timedRequestCount?: number;
+          }
+
+          export namespace Timing {
+            export interface Cold {
+              median: number;
+
+              p10: number;
+
+              p90: number;
+            }
+
+            export interface Warm {
+              median: number;
+
+              p10: number;
+
+              p90: number;
+            }
+          }
+        }
+
+        export interface Verdict {
+          label: string;
+
+          outcome:
+            | 'SAFE'
+            | 'SAFE_WITH_CHANGES'
+            | 'NEEDS_CHANGES'
+            | 'NOT_SAFE'
+            | 'NOT_FINISHED'
+            | 'TOO_FEW'
+            | 'NOT_CHECKED'
+            | 'NEEDS_DECISION';
+
+          note?: string;
+        }
+      }
+
+      /**
+       * What the run cost you, in total and per stage.
+       */
+      export interface Spend {
+        /**
+         * The spending cap. Null when the run had none. In millionths of a dollar.
+         */
+        capUsdMicros: number | null;
+
+        /**
+         * The part of `spentUsdMicros` charged at the most, for calls whose cost could not
+         * be known. In millionths of a dollar. Null when the result does not say.
+         */
+        estimatedSpentUsdMicros: number | null;
+
+        modelCallCount: number;
+
+        /**
+         * What the run cost you. In millionths of a dollar.
+         */
+        spentUsdMicros: number;
+
+        stages: Array<Spend.Stage>;
+      }
+
+      export namespace Spend {
+        export interface Stage {
+          estimatedSpentUsdMicros: number | null;
+
+          label: string;
+
+          modelCallCount: number;
+
+          /**
+           * What this stage cost you. In millionths of a dollar.
+           */
+          spentUsdMicros: number;
+        }
+      }
+
+      export interface SyntheticSet {
+        id: string;
+
+        cases: Array<SyntheticSet.Case>;
+
+        detail: string;
+
+        kind: 'PROBE' | 'SIMULATION';
+
+        partIds: Array<string>;
+
+        promptIds: Array<string>;
+
+        results: Array<SyntheticSet.Result>;
+
+        title: string;
+
+        basedOn?: SyntheticSet.BasedOn;
+      }
+
+      export namespace SyntheticSet {
+        export interface Case {
+          id: string;
+
+          expected: string;
+
+          title: string;
+
+          group?: string;
+        }
+
+        export interface Result {
+          candidateId: string | null;
+
+          outcomes: Array<Result.Outcome>;
+
+          variant: 'UNCHANGED' | 'WITH_CHANGES';
+
+          otherModel?: Result.OtherModel;
+
+          promptSet?: string;
+        }
+
+        export namespace Result {
+          export interface Outcome {
+            caseId: string;
+
+            met: boolean | null;
+
+            did?: string;
+
+            metRunCount?: number;
+
+            runCount?: number;
+          }
+
+          export interface OtherModel {
+            label: string;
+
+            model: string;
+
+            settings?: string;
+          }
+        }
+
+        export interface BasedOn {
+          conversationNumber: number;
+
+          promptId: string;
+
+          requestId: string;
+
+          title: string;
+
+          turnNumber: number | null;
+
+          note?: string;
+        }
+      }
+
+      export interface Takeaway {
+        group: 'COMPARABLE' | 'BETTER' | 'SPEED' | 'WORSE';
+
+        statement: string;
+
+        evidence?: Takeaway.Evidence;
+
+        figure?: string;
+      }
+
+      export namespace Takeaway {
+        export interface Evidence {
+          kind: 'PART' | 'SYNTHETIC_SET' | 'CANDIDATE' | 'PROMPT' | 'SPEED' | 'COVERAGE';
+
+          id?: string;
         }
       }
 
@@ -4494,6 +7798,12 @@ export namespace ModelMigrationGetByIDResponse {
     name: string;
 
     /**
+     * The model each recorded name Roark does not know was run as, where one was named
+     * at the start.
+     */
+    namedModels: Array<Data.NamedModel>;
+
+    /**
      * The model the result points to. Null when it names none, and while there is no
      * result.
      */
@@ -4563,14 +7873,43 @@ export namespace ModelMigrationGetByIDResponse {
       reasoningEffort: string | null;
     }
 
+    export interface NamedModel {
+      model: string;
+
+      recordedName: string;
+    }
+
     /**
      * The result of a model migration
      */
     export interface Result {
       /**
+       * The answers given on an earlier result that this one was run with.
+       */
+      answersApplied: Array<Result.AnswersApplied>;
+
+      /**
+       * The question the run answers, and what it ran to answer it. Null when the result
+       * does not carry it.
+       */
+      brief: Result.Brief | null;
+
+      /**
+       * Caller details replaced in the recordings before they were replayed. Null when
+       * they were replayed as they were.
+       */
+      callerDetails: Result.CallerDetails | null;
+
+      /**
        * Each setting compared, with its outcome.
        */
       candidates: Array<Result.Candidate>;
+
+      /**
+       * Prompt changes written in the run: those kept, in order, then those dropped,
+       * each with why.
+       */
+      changes: Array<Result.Change>;
 
       /**
        * The model in use against itself and each setting, in total and per prompt. Null
@@ -4578,12 +7917,34 @@ export namespace ModelMigrationGetByIDResponse {
        */
       comparison: Result.Comparison | null;
 
+      /**
+       * What the run could not test, and why.
+       */
+      coverageGaps: Array<Result.CoverageGap>;
+
       currentModel: Result.CurrentModel;
+
+      /**
+       * The result for each combination of answers to the open questions that is already
+       * known.
+       */
+      decisionOutcomes: Array<Result.DecisionOutcome>;
 
       /**
        * Null for an imported result, which says what it rests on in its own words.
        */
       evidence: 'RECORDED_REQUESTS_ONLY' | 'RECORDED_REQUESTS_AND_SIMULATION' | null;
+
+      /**
+       * When the result was written (ISO 8601).
+       */
+      finishedAt: string;
+
+      /**
+       * Findings worth reading first, each with the part, the setting and the requests
+       * it rests on.
+       */
+      highlights: Array<Result.Highlight>;
 
       /**
        * What a level means. OK: the same on every settled request. LOW: short by at most
@@ -4593,10 +7954,27 @@ export namespace ModelMigrationGetByIDResponse {
       levelRule: Result.LevelRule | null;
 
       /**
+       * What to do next, each marked when it is to do before the move.
+       */
+      nextSteps: Array<Result.NextStep>;
+
+      /**
        * What only you can decide, each with its possible answers and what follows from
        * each. Answer them on the result page.
        */
       openQuestions: Array<Result.OpenQuestion>;
+
+      /**
+       * The same counts for the other settings, when the result counts them one by one.
+       */
+      otherRequestCounts: Array<Result.OtherRequestCount>;
+
+      /**
+       * The limit on an answer's length: the limits the recordings carry, and per
+       * setting how many requests were tested with a higher one or cut by it. Null for a
+       * result that does not carry it.
+       */
+      outputLimit: Result.OutputLimit | null;
 
       /**
        * Each part of the pipeline (an agent, the router, a kind of behaviour) with its
@@ -4606,9 +7984,89 @@ export namespace ModelMigrationGetByIDResponse {
       parts: Array<Result.Part>;
 
       /**
+       * MEASURED: the settings were compared as they are. REWRITTEN: prompt changes were
+       * written and tested too.
+       */
+      phase: 'MEASURED' | 'REWRITTEN';
+
+      /**
+       * Each prompt in the recordings, with its kind, its request counts and its
+       * verdict.
+       */
+      prompts: Array<Result.Prompt>;
+
+      /**
+       * The recorded requests counted by status: the same, different, fixed by a change,
+       * not settled (the model in use did not repeat its recorded answer every time) and
+       * not run. For the setting `statusCandidateId` names; see there for when it is
+       * null.
+       */
+      requestCounts: Result.RequestCounts;
+
+      /**
        * Names this result. It changes when the result is replaced.
        */
       resultVersion: string;
+
+      /**
+       * How the comparison was made: runs per request, the time limit, the recordings
+       * and the method notes.
+       */
+      run: Result.Run;
+
+      /**
+       * Each setting's time against the model in use's on the same requests, per
+       * measure, warm and cold. Null when nothing was timed.
+       */
+      speed: Result.Speed | null;
+
+      /**
+       * What the run cost you, in total and per stage.
+       */
+      spend: Result.Spend;
+
+      /**
+       * When the run started. Null when the result does not say (ISO 8601).
+       */
+      startedAt: string | null;
+
+      /**
+       * Who started the run. Null when the result does not say.
+       */
+      startedByName: string | null;
+
+      /**
+       * COMPLETED: every planned call was made. STOPPED_AT_SPEND_CAP: the run stopped
+       * before that and the result was written from what it had; `statusNote` says how
+       * it stopped.
+       */
+      status: 'COMPLETED' | 'STOPPED_AT_SPEND_CAP';
+
+      /**
+       * The setting `requestCounts` is counted for. Null: the result names none. A run
+       * Roark made then counts a request as the same only when every setting was; an
+       * imported result may count one setting without saying which.
+       */
+      statusCandidateId: string | null;
+
+      /**
+       * How a run that stopped short stopped. Null when it did not.
+       */
+      statusNote: string | null;
+
+      /**
+       * Made-up evidence beside the recorded requests, such as simulated conversations,
+       * each case with its outcome per setting. Never counted with the recorded
+       * requests.
+       */
+      syntheticSets: Array<Result.SyntheticSet>;
+
+      /**
+       * What you get from the move, in four groups: what stays comparable, what is
+       * better, the speed and what is worse. Each with the figure it rests on and where
+       * its evidence is.
+       */
+      takeaways: Array<Result.Takeaway>;
 
       /**
        * The verdict, its headline and its paragraph. `recommendedCandidateId` is null
@@ -4619,6 +8077,48 @@ export namespace ModelMigrationGetByIDResponse {
     }
 
     export namespace Result {
+      export interface AnswersApplied {
+        answerId: string;
+
+        questionId: string;
+      }
+
+      /**
+       * The question the run answers, and what it ran to answer it. Null when the result
+       * does not carry it.
+       */
+      export interface Brief {
+        question: string;
+
+        ran: Array<Brief.Ran>;
+      }
+
+      export namespace Brief {
+        export interface Ran {
+          statement: string;
+
+          figure?: string;
+        }
+      }
+
+      /**
+       * Caller details replaced in the recordings before they were replayed. Null when
+       * they were replayed as they were.
+       */
+      export interface CallerDetails {
+        kinds: Array<CallerDetails.Kind>;
+
+        replacedValueCount: number;
+      }
+
+      export namespace CallerDetails {
+        export interface Kind {
+          count: number;
+
+          label: string;
+        }
+      }
+
       export interface Candidate {
         id: string;
 
@@ -4670,6 +8170,86 @@ export namespace ModelMigrationGetByIDResponse {
           settings: string;
 
           measuredAsCandidateId?: string;
+        }
+      }
+
+      export interface Change {
+        id: string;
+
+        alsoPromptIds: Array<string>;
+
+        brokenRequestCount: number;
+
+        diff: Array<Change.Diff>;
+
+        fixedRequestCount: number;
+
+        number: number | null;
+
+        partId: string;
+
+        promptId: string;
+
+        reason: string;
+
+        requestIds: Array<string>;
+
+        status: 'KEPT' | 'DISCARDED';
+
+        title: string;
+
+        candidateId?: string;
+
+        effect?: Change.Effect;
+
+        example?: Change.Example;
+
+        summary?: string;
+
+        syntheticEffect?: Change.SyntheticEffect;
+      }
+
+      export namespace Change {
+        export interface Diff {
+          kind: 'SKIP' | 'CONTEXT' | 'ADD' | 'REMOVE';
+
+          text: string;
+        }
+
+        export interface Effect {
+          after: number;
+
+          before: number;
+
+          checkId: string;
+
+          of: number;
+        }
+
+        export interface Example {
+          after: string;
+
+          before: string;
+
+          caseId?: string;
+
+          conversationNumber?: number;
+
+          requestId?: string;
+
+          syntheticSetId?: string;
+
+          turnNumber?: number;
+        }
+
+        export interface SyntheticEffect {
+          after: number;
+
+          before: number;
+
+          of: number;
+
+          syntheticSetId: string;
         }
       }
 
@@ -4747,10 +8327,138 @@ export namespace ModelMigrationGetByIDResponse {
         }
       }
 
+      export interface CoverageGap {
+        detail: string;
+
+        title: string;
+      }
+
       export interface CurrentModel {
         label: string;
 
         model: string;
+      }
+
+      export interface DecisionOutcome {
+        partVerdicts: Array<DecisionOutcome.PartVerdict>;
+
+        syntheticOverrides: Array<DecisionOutcome.SyntheticOverride>;
+
+        verdict: DecisionOutcome.Verdict;
+
+        when: { [key: string]: string };
+
+        changeIds?: Array<string>;
+
+        highlightIds?: Array<string>;
+
+        takeaways?: Array<DecisionOutcome.Takeaway>;
+      }
+
+      export namespace DecisionOutcome {
+        export interface PartVerdict {
+          partId: string;
+
+          verdict: PartVerdict.Verdict;
+        }
+
+        export namespace PartVerdict {
+          export interface Verdict {
+            label: string;
+
+            outcome:
+              | 'SAFE'
+              | 'SAFE_WITH_CHANGES'
+              | 'NEEDS_CHANGES'
+              | 'NOT_SAFE'
+              | 'NOT_FINISHED'
+              | 'TOO_FEW'
+              | 'NOT_CHECKED'
+              | 'NEEDS_DECISION';
+
+            note?: string;
+          }
+        }
+
+        export interface SyntheticOverride {
+          candidateId: string | null;
+
+          metRunCount: number;
+
+          runCount: number;
+
+          syntheticSetId: string;
+
+          variant: 'UNCHANGED' | 'WITH_CHANGES';
+
+          promptSet?: string;
+        }
+
+        export interface Verdict {
+          headline: string;
+
+          indicative: boolean;
+
+          outcome: 'SAFE' | 'SAFE_WITH_CHANGES' | 'NEEDS_CHANGES' | 'NEEDS_DECISION' | 'NOT_SAFE';
+
+          recommendedCandidateId: string | null;
+
+          summary: string;
+
+          summaryLine?: string;
+        }
+
+        export interface Takeaway {
+          group: 'COMPARABLE' | 'BETTER' | 'SPEED' | 'WORSE';
+
+          statement: string;
+
+          evidence?: Takeaway.Evidence;
+
+          figure?: string;
+        }
+
+        export namespace Takeaway {
+          export interface Evidence {
+            kind: 'PART' | 'SYNTHETIC_SET' | 'CANDIDATE' | 'PROMPT' | 'SPEED' | 'COVERAGE';
+
+            id?: string;
+          }
+        }
+      }
+
+      export interface Highlight {
+        detail: string;
+
+        requests: Array<Highlight.Request>;
+
+        syntheticSetIds: Array<string>;
+
+        title: string;
+
+        id?: string;
+
+        candidateId?: string;
+
+        kind?: 'WORSE' | 'TO_KNOW';
+
+        partId?: string;
+      }
+
+      export namespace Highlight {
+        export interface Request {
+          conversationNumber: number;
+
+          promptId: string;
+
+          requestId: string;
+
+          title: string;
+
+          turnNumber: number | null;
+
+          note?: string;
+        }
       }
 
       /**
@@ -4762,6 +8470,14 @@ export namespace ModelMigrationGetByIDResponse {
         shortByAtLeast: number;
 
         shortByAtMostShare: number;
+      }
+
+      export interface NextStep {
+        detail: string;
+
+        title: string;
+
+        beforeMove?: boolean;
       }
 
       export interface OpenQuestion {
@@ -4825,6 +8541,53 @@ export namespace ModelMigrationGetByIDResponse {
           turnNumber: number | null;
 
           note?: string;
+        }
+      }
+
+      export interface OtherRequestCount {
+        candidateId: string;
+
+        different: number;
+
+        fixed: number;
+
+        notRun: number;
+
+        notSettled: number;
+
+        same: number;
+
+        total: number;
+      }
+
+      /**
+       * The limit on an answer's length: the limits the recordings carry, and per
+       * setting how many requests were tested with a higher one or cut by it. Null for a
+       * result that does not carry it.
+       */
+      export interface OutputLimit {
+        engineTokens: number;
+
+        recordedLimits: Array<OutputLimit.RecordedLimit>;
+
+        settings: Array<OutputLimit.Setting>;
+      }
+
+      export namespace OutputLimit {
+        export interface RecordedLimit {
+          requestCount: number;
+
+          tokens: number;
+        }
+
+        export interface Setting {
+          candidateId: string;
+
+          cutByTestCount: number;
+
+          endedAtRecordedLimitCount: number;
+
+          raisedRequestCount: number;
         }
       }
 
@@ -4907,6 +8670,366 @@ export namespace ModelMigrationGetByIDResponse {
             | 'NEEDS_DECISION';
 
           note?: string;
+        }
+      }
+
+      export interface Prompt {
+        id: string;
+
+        changeCount: number;
+
+        indicative: boolean;
+
+        kind: 'AGENT' | 'ROUTER' | 'SHARED' | 'GUARD' | 'SIGNAL' | 'OTHER' | 'FILLER';
+
+        name: string;
+
+        requestCount: number;
+
+        settledCount: number;
+
+        verdict: Prompt.Verdict;
+
+        after?: string;
+
+        before?: string;
+
+        description?: string;
+
+        sharedByCount?: number;
+
+        speedIndicative?: boolean;
+
+        speedTimedRequestCount?: number;
+      }
+
+      export namespace Prompt {
+        export interface Verdict {
+          label: string;
+
+          outcome:
+            | 'SAFE'
+            | 'SAFE_WITH_CHANGES'
+            | 'NEEDS_CHANGES'
+            | 'NOT_SAFE'
+            | 'NOT_FINISHED'
+            | 'TOO_FEW'
+            | 'NOT_CHECKED'
+            | 'NEEDS_DECISION';
+
+          note?: string;
+        }
+      }
+
+      /**
+       * The recorded requests counted by status: the same, different, fixed by a change,
+       * not settled (the model in use did not repeat its recorded answer every time) and
+       * not run. For the setting `statusCandidateId` names; see there for when it is
+       * null.
+       */
+      export interface RequestCounts {
+        different: number;
+
+        fixed: number;
+
+        notRun: number;
+
+        notSettled: number;
+
+        same: number;
+
+        total: number;
+      }
+
+      /**
+       * How the comparison was made: runs per request, the time limit, the recordings
+       * and the method notes.
+       */
+      export interface Run {
+        candidateRunCount: number;
+
+        controlRunCount: number;
+
+        mayChange: Array<'AGENT_PROMPTS' | 'SHARED_RULES' | 'SURROUNDING_PROMPTS' | 'TOOL_DESCRIPTIONS'>;
+
+        recordings: Run.Recordings;
+
+        speedBudgetRatio: number;
+
+        candidateSettings?: string;
+
+        judge?: Run.Judge;
+
+        methodNotes?: Array<Run.MethodNote>;
+      }
+
+      export namespace Run {
+        export interface Recordings {
+          conversationCount: number;
+
+          requestCount: number;
+
+          source: 'TRACES' | 'UPLOAD' | 'HOSTED_AGENT';
+
+          firstRecordedOn?: string;
+
+          lastRecordedOn?: string;
+
+          modality?: 'VOICE' | 'CHAT';
+        }
+
+        export interface Judge {
+          label: string;
+
+          model: string;
+
+          settings?: string;
+        }
+
+        export interface MethodNote {
+          detail: string;
+
+          title: string;
+        }
+      }
+
+      /**
+       * Each setting's time against the model in use's on the same requests, per
+       * measure, warm and cold. Null when nothing was timed.
+       */
+      export interface Speed {
+        budgetRatio: number;
+
+        measures: Array<Speed.Measure>;
+
+        notes: Array<string>;
+
+        primaryMeasureId: string;
+
+        rows: Array<Speed.Row>;
+
+        verdict: Speed.Verdict;
+      }
+
+      export namespace Speed {
+        export interface Measure {
+          id: string;
+
+          currentColdSeconds: number | null;
+
+          currentWarmSeconds: number | null;
+
+          label: string;
+
+          detail?: string;
+        }
+
+        export interface Row {
+          cachedInputShare: number | null;
+
+          candidateId: string | null;
+
+          overBudget: boolean;
+
+          roundTrips: number | null;
+
+          roundTripsLevel: 'OK' | 'LOW' | 'BAD' | null;
+
+          timings: Array<Row.Timing>;
+
+          variant: 'UNCHANGED' | 'WITH_CHANGES';
+        }
+
+        export namespace Row {
+          export interface Timing {
+            cold: Timing.Cold | null;
+
+            level: 'OK' | 'LOW' | 'BAD' | null;
+
+            measureId: string;
+
+            warm: Timing.Warm | null;
+
+            baseColdSeconds?: number;
+
+            baseWarmSeconds?: number;
+
+            coldTimedRequestCount?: number;
+
+            timedRequestCount?: number;
+          }
+
+          export namespace Timing {
+            export interface Cold {
+              median: number;
+
+              p10: number;
+
+              p90: number;
+            }
+
+            export interface Warm {
+              median: number;
+
+              p10: number;
+
+              p90: number;
+            }
+          }
+        }
+
+        export interface Verdict {
+          label: string;
+
+          outcome:
+            | 'SAFE'
+            | 'SAFE_WITH_CHANGES'
+            | 'NEEDS_CHANGES'
+            | 'NOT_SAFE'
+            | 'NOT_FINISHED'
+            | 'TOO_FEW'
+            | 'NOT_CHECKED'
+            | 'NEEDS_DECISION';
+
+          note?: string;
+        }
+      }
+
+      /**
+       * What the run cost you, in total and per stage.
+       */
+      export interface Spend {
+        /**
+         * The spending cap. Null when the run had none. In millionths of a dollar.
+         */
+        capUsdMicros: number | null;
+
+        /**
+         * The part of `spentUsdMicros` charged at the most, for calls whose cost could not
+         * be known. In millionths of a dollar. Null when the result does not say.
+         */
+        estimatedSpentUsdMicros: number | null;
+
+        modelCallCount: number;
+
+        /**
+         * What the run cost you. In millionths of a dollar.
+         */
+        spentUsdMicros: number;
+
+        stages: Array<Spend.Stage>;
+      }
+
+      export namespace Spend {
+        export interface Stage {
+          estimatedSpentUsdMicros: number | null;
+
+          label: string;
+
+          modelCallCount: number;
+
+          /**
+           * What this stage cost you. In millionths of a dollar.
+           */
+          spentUsdMicros: number;
+        }
+      }
+
+      export interface SyntheticSet {
+        id: string;
+
+        cases: Array<SyntheticSet.Case>;
+
+        detail: string;
+
+        kind: 'PROBE' | 'SIMULATION';
+
+        partIds: Array<string>;
+
+        promptIds: Array<string>;
+
+        results: Array<SyntheticSet.Result>;
+
+        title: string;
+
+        basedOn?: SyntheticSet.BasedOn;
+      }
+
+      export namespace SyntheticSet {
+        export interface Case {
+          id: string;
+
+          expected: string;
+
+          title: string;
+
+          group?: string;
+        }
+
+        export interface Result {
+          candidateId: string | null;
+
+          outcomes: Array<Result.Outcome>;
+
+          variant: 'UNCHANGED' | 'WITH_CHANGES';
+
+          otherModel?: Result.OtherModel;
+
+          promptSet?: string;
+        }
+
+        export namespace Result {
+          export interface Outcome {
+            caseId: string;
+
+            met: boolean | null;
+
+            did?: string;
+
+            metRunCount?: number;
+
+            runCount?: number;
+          }
+
+          export interface OtherModel {
+            label: string;
+
+            model: string;
+
+            settings?: string;
+          }
+        }
+
+        export interface BasedOn {
+          conversationNumber: number;
+
+          promptId: string;
+
+          requestId: string;
+
+          title: string;
+
+          turnNumber: number | null;
+
+          note?: string;
+        }
+      }
+
+      export interface Takeaway {
+        group: 'COMPARABLE' | 'BETTER' | 'SPEED' | 'WORSE';
+
+        statement: string;
+
+        evidence?: Takeaway.Evidence;
+
+        figure?: string;
+      }
+
+      export namespace Takeaway {
+        export interface Evidence {
+          kind: 'PART' | 'SYNTHETIC_SET' | 'CANDIDATE' | 'PROMPT' | 'SPEED' | 'COVERAGE';
+
+          id?: string;
         }
       }
 
@@ -5465,6 +9588,12 @@ export namespace ModelMigrationUpdateSpendCapResponse {
     name: string;
 
     /**
+     * The model each recorded name Roark does not know was run as, where one was named
+     * at the start.
+     */
+    namedModels: Array<Data.NamedModel>;
+
+    /**
      * The model the result points to. Null when it names none, and while there is no
      * result.
      */
@@ -5534,14 +9663,43 @@ export namespace ModelMigrationUpdateSpendCapResponse {
       reasoningEffort: string | null;
     }
 
+    export interface NamedModel {
+      model: string;
+
+      recordedName: string;
+    }
+
     /**
      * The result of a model migration
      */
     export interface Result {
       /**
+       * The answers given on an earlier result that this one was run with.
+       */
+      answersApplied: Array<Result.AnswersApplied>;
+
+      /**
+       * The question the run answers, and what it ran to answer it. Null when the result
+       * does not carry it.
+       */
+      brief: Result.Brief | null;
+
+      /**
+       * Caller details replaced in the recordings before they were replayed. Null when
+       * they were replayed as they were.
+       */
+      callerDetails: Result.CallerDetails | null;
+
+      /**
        * Each setting compared, with its outcome.
        */
       candidates: Array<Result.Candidate>;
+
+      /**
+       * Prompt changes written in the run: those kept, in order, then those dropped,
+       * each with why.
+       */
+      changes: Array<Result.Change>;
 
       /**
        * The model in use against itself and each setting, in total and per prompt. Null
@@ -5549,12 +9707,34 @@ export namespace ModelMigrationUpdateSpendCapResponse {
        */
       comparison: Result.Comparison | null;
 
+      /**
+       * What the run could not test, and why.
+       */
+      coverageGaps: Array<Result.CoverageGap>;
+
       currentModel: Result.CurrentModel;
+
+      /**
+       * The result for each combination of answers to the open questions that is already
+       * known.
+       */
+      decisionOutcomes: Array<Result.DecisionOutcome>;
 
       /**
        * Null for an imported result, which says what it rests on in its own words.
        */
       evidence: 'RECORDED_REQUESTS_ONLY' | 'RECORDED_REQUESTS_AND_SIMULATION' | null;
+
+      /**
+       * When the result was written (ISO 8601).
+       */
+      finishedAt: string;
+
+      /**
+       * Findings worth reading first, each with the part, the setting and the requests
+       * it rests on.
+       */
+      highlights: Array<Result.Highlight>;
 
       /**
        * What a level means. OK: the same on every settled request. LOW: short by at most
@@ -5564,10 +9744,27 @@ export namespace ModelMigrationUpdateSpendCapResponse {
       levelRule: Result.LevelRule | null;
 
       /**
+       * What to do next, each marked when it is to do before the move.
+       */
+      nextSteps: Array<Result.NextStep>;
+
+      /**
        * What only you can decide, each with its possible answers and what follows from
        * each. Answer them on the result page.
        */
       openQuestions: Array<Result.OpenQuestion>;
+
+      /**
+       * The same counts for the other settings, when the result counts them one by one.
+       */
+      otherRequestCounts: Array<Result.OtherRequestCount>;
+
+      /**
+       * The limit on an answer's length: the limits the recordings carry, and per
+       * setting how many requests were tested with a higher one or cut by it. Null for a
+       * result that does not carry it.
+       */
+      outputLimit: Result.OutputLimit | null;
 
       /**
        * Each part of the pipeline (an agent, the router, a kind of behaviour) with its
@@ -5577,9 +9774,89 @@ export namespace ModelMigrationUpdateSpendCapResponse {
       parts: Array<Result.Part>;
 
       /**
+       * MEASURED: the settings were compared as they are. REWRITTEN: prompt changes were
+       * written and tested too.
+       */
+      phase: 'MEASURED' | 'REWRITTEN';
+
+      /**
+       * Each prompt in the recordings, with its kind, its request counts and its
+       * verdict.
+       */
+      prompts: Array<Result.Prompt>;
+
+      /**
+       * The recorded requests counted by status: the same, different, fixed by a change,
+       * not settled (the model in use did not repeat its recorded answer every time) and
+       * not run. For the setting `statusCandidateId` names; see there for when it is
+       * null.
+       */
+      requestCounts: Result.RequestCounts;
+
+      /**
        * Names this result. It changes when the result is replaced.
        */
       resultVersion: string;
+
+      /**
+       * How the comparison was made: runs per request, the time limit, the recordings
+       * and the method notes.
+       */
+      run: Result.Run;
+
+      /**
+       * Each setting's time against the model in use's on the same requests, per
+       * measure, warm and cold. Null when nothing was timed.
+       */
+      speed: Result.Speed | null;
+
+      /**
+       * What the run cost you, in total and per stage.
+       */
+      spend: Result.Spend;
+
+      /**
+       * When the run started. Null when the result does not say (ISO 8601).
+       */
+      startedAt: string | null;
+
+      /**
+       * Who started the run. Null when the result does not say.
+       */
+      startedByName: string | null;
+
+      /**
+       * COMPLETED: every planned call was made. STOPPED_AT_SPEND_CAP: the run stopped
+       * before that and the result was written from what it had; `statusNote` says how
+       * it stopped.
+       */
+      status: 'COMPLETED' | 'STOPPED_AT_SPEND_CAP';
+
+      /**
+       * The setting `requestCounts` is counted for. Null: the result names none. A run
+       * Roark made then counts a request as the same only when every setting was; an
+       * imported result may count one setting without saying which.
+       */
+      statusCandidateId: string | null;
+
+      /**
+       * How a run that stopped short stopped. Null when it did not.
+       */
+      statusNote: string | null;
+
+      /**
+       * Made-up evidence beside the recorded requests, such as simulated conversations,
+       * each case with its outcome per setting. Never counted with the recorded
+       * requests.
+       */
+      syntheticSets: Array<Result.SyntheticSet>;
+
+      /**
+       * What you get from the move, in four groups: what stays comparable, what is
+       * better, the speed and what is worse. Each with the figure it rests on and where
+       * its evidence is.
+       */
+      takeaways: Array<Result.Takeaway>;
 
       /**
        * The verdict, its headline and its paragraph. `recommendedCandidateId` is null
@@ -5590,6 +9867,48 @@ export namespace ModelMigrationUpdateSpendCapResponse {
     }
 
     export namespace Result {
+      export interface AnswersApplied {
+        answerId: string;
+
+        questionId: string;
+      }
+
+      /**
+       * The question the run answers, and what it ran to answer it. Null when the result
+       * does not carry it.
+       */
+      export interface Brief {
+        question: string;
+
+        ran: Array<Brief.Ran>;
+      }
+
+      export namespace Brief {
+        export interface Ran {
+          statement: string;
+
+          figure?: string;
+        }
+      }
+
+      /**
+       * Caller details replaced in the recordings before they were replayed. Null when
+       * they were replayed as they were.
+       */
+      export interface CallerDetails {
+        kinds: Array<CallerDetails.Kind>;
+
+        replacedValueCount: number;
+      }
+
+      export namespace CallerDetails {
+        export interface Kind {
+          count: number;
+
+          label: string;
+        }
+      }
+
       export interface Candidate {
         id: string;
 
@@ -5641,6 +9960,86 @@ export namespace ModelMigrationUpdateSpendCapResponse {
           settings: string;
 
           measuredAsCandidateId?: string;
+        }
+      }
+
+      export interface Change {
+        id: string;
+
+        alsoPromptIds: Array<string>;
+
+        brokenRequestCount: number;
+
+        diff: Array<Change.Diff>;
+
+        fixedRequestCount: number;
+
+        number: number | null;
+
+        partId: string;
+
+        promptId: string;
+
+        reason: string;
+
+        requestIds: Array<string>;
+
+        status: 'KEPT' | 'DISCARDED';
+
+        title: string;
+
+        candidateId?: string;
+
+        effect?: Change.Effect;
+
+        example?: Change.Example;
+
+        summary?: string;
+
+        syntheticEffect?: Change.SyntheticEffect;
+      }
+
+      export namespace Change {
+        export interface Diff {
+          kind: 'SKIP' | 'CONTEXT' | 'ADD' | 'REMOVE';
+
+          text: string;
+        }
+
+        export interface Effect {
+          after: number;
+
+          before: number;
+
+          checkId: string;
+
+          of: number;
+        }
+
+        export interface Example {
+          after: string;
+
+          before: string;
+
+          caseId?: string;
+
+          conversationNumber?: number;
+
+          requestId?: string;
+
+          syntheticSetId?: string;
+
+          turnNumber?: number;
+        }
+
+        export interface SyntheticEffect {
+          after: number;
+
+          before: number;
+
+          of: number;
+
+          syntheticSetId: string;
         }
       }
 
@@ -5718,10 +10117,138 @@ export namespace ModelMigrationUpdateSpendCapResponse {
         }
       }
 
+      export interface CoverageGap {
+        detail: string;
+
+        title: string;
+      }
+
       export interface CurrentModel {
         label: string;
 
         model: string;
+      }
+
+      export interface DecisionOutcome {
+        partVerdicts: Array<DecisionOutcome.PartVerdict>;
+
+        syntheticOverrides: Array<DecisionOutcome.SyntheticOverride>;
+
+        verdict: DecisionOutcome.Verdict;
+
+        when: { [key: string]: string };
+
+        changeIds?: Array<string>;
+
+        highlightIds?: Array<string>;
+
+        takeaways?: Array<DecisionOutcome.Takeaway>;
+      }
+
+      export namespace DecisionOutcome {
+        export interface PartVerdict {
+          partId: string;
+
+          verdict: PartVerdict.Verdict;
+        }
+
+        export namespace PartVerdict {
+          export interface Verdict {
+            label: string;
+
+            outcome:
+              | 'SAFE'
+              | 'SAFE_WITH_CHANGES'
+              | 'NEEDS_CHANGES'
+              | 'NOT_SAFE'
+              | 'NOT_FINISHED'
+              | 'TOO_FEW'
+              | 'NOT_CHECKED'
+              | 'NEEDS_DECISION';
+
+            note?: string;
+          }
+        }
+
+        export interface SyntheticOverride {
+          candidateId: string | null;
+
+          metRunCount: number;
+
+          runCount: number;
+
+          syntheticSetId: string;
+
+          variant: 'UNCHANGED' | 'WITH_CHANGES';
+
+          promptSet?: string;
+        }
+
+        export interface Verdict {
+          headline: string;
+
+          indicative: boolean;
+
+          outcome: 'SAFE' | 'SAFE_WITH_CHANGES' | 'NEEDS_CHANGES' | 'NEEDS_DECISION' | 'NOT_SAFE';
+
+          recommendedCandidateId: string | null;
+
+          summary: string;
+
+          summaryLine?: string;
+        }
+
+        export interface Takeaway {
+          group: 'COMPARABLE' | 'BETTER' | 'SPEED' | 'WORSE';
+
+          statement: string;
+
+          evidence?: Takeaway.Evidence;
+
+          figure?: string;
+        }
+
+        export namespace Takeaway {
+          export interface Evidence {
+            kind: 'PART' | 'SYNTHETIC_SET' | 'CANDIDATE' | 'PROMPT' | 'SPEED' | 'COVERAGE';
+
+            id?: string;
+          }
+        }
+      }
+
+      export interface Highlight {
+        detail: string;
+
+        requests: Array<Highlight.Request>;
+
+        syntheticSetIds: Array<string>;
+
+        title: string;
+
+        id?: string;
+
+        candidateId?: string;
+
+        kind?: 'WORSE' | 'TO_KNOW';
+
+        partId?: string;
+      }
+
+      export namespace Highlight {
+        export interface Request {
+          conversationNumber: number;
+
+          promptId: string;
+
+          requestId: string;
+
+          title: string;
+
+          turnNumber: number | null;
+
+          note?: string;
+        }
       }
 
       /**
@@ -5733,6 +10260,14 @@ export namespace ModelMigrationUpdateSpendCapResponse {
         shortByAtLeast: number;
 
         shortByAtMostShare: number;
+      }
+
+      export interface NextStep {
+        detail: string;
+
+        title: string;
+
+        beforeMove?: boolean;
       }
 
       export interface OpenQuestion {
@@ -5796,6 +10331,53 @@ export namespace ModelMigrationUpdateSpendCapResponse {
           turnNumber: number | null;
 
           note?: string;
+        }
+      }
+
+      export interface OtherRequestCount {
+        candidateId: string;
+
+        different: number;
+
+        fixed: number;
+
+        notRun: number;
+
+        notSettled: number;
+
+        same: number;
+
+        total: number;
+      }
+
+      /**
+       * The limit on an answer's length: the limits the recordings carry, and per
+       * setting how many requests were tested with a higher one or cut by it. Null for a
+       * result that does not carry it.
+       */
+      export interface OutputLimit {
+        engineTokens: number;
+
+        recordedLimits: Array<OutputLimit.RecordedLimit>;
+
+        settings: Array<OutputLimit.Setting>;
+      }
+
+      export namespace OutputLimit {
+        export interface RecordedLimit {
+          requestCount: number;
+
+          tokens: number;
+        }
+
+        export interface Setting {
+          candidateId: string;
+
+          cutByTestCount: number;
+
+          endedAtRecordedLimitCount: number;
+
+          raisedRequestCount: number;
         }
       }
 
@@ -5878,6 +10460,366 @@ export namespace ModelMigrationUpdateSpendCapResponse {
             | 'NEEDS_DECISION';
 
           note?: string;
+        }
+      }
+
+      export interface Prompt {
+        id: string;
+
+        changeCount: number;
+
+        indicative: boolean;
+
+        kind: 'AGENT' | 'ROUTER' | 'SHARED' | 'GUARD' | 'SIGNAL' | 'OTHER' | 'FILLER';
+
+        name: string;
+
+        requestCount: number;
+
+        settledCount: number;
+
+        verdict: Prompt.Verdict;
+
+        after?: string;
+
+        before?: string;
+
+        description?: string;
+
+        sharedByCount?: number;
+
+        speedIndicative?: boolean;
+
+        speedTimedRequestCount?: number;
+      }
+
+      export namespace Prompt {
+        export interface Verdict {
+          label: string;
+
+          outcome:
+            | 'SAFE'
+            | 'SAFE_WITH_CHANGES'
+            | 'NEEDS_CHANGES'
+            | 'NOT_SAFE'
+            | 'NOT_FINISHED'
+            | 'TOO_FEW'
+            | 'NOT_CHECKED'
+            | 'NEEDS_DECISION';
+
+          note?: string;
+        }
+      }
+
+      /**
+       * The recorded requests counted by status: the same, different, fixed by a change,
+       * not settled (the model in use did not repeat its recorded answer every time) and
+       * not run. For the setting `statusCandidateId` names; see there for when it is
+       * null.
+       */
+      export interface RequestCounts {
+        different: number;
+
+        fixed: number;
+
+        notRun: number;
+
+        notSettled: number;
+
+        same: number;
+
+        total: number;
+      }
+
+      /**
+       * How the comparison was made: runs per request, the time limit, the recordings
+       * and the method notes.
+       */
+      export interface Run {
+        candidateRunCount: number;
+
+        controlRunCount: number;
+
+        mayChange: Array<'AGENT_PROMPTS' | 'SHARED_RULES' | 'SURROUNDING_PROMPTS' | 'TOOL_DESCRIPTIONS'>;
+
+        recordings: Run.Recordings;
+
+        speedBudgetRatio: number;
+
+        candidateSettings?: string;
+
+        judge?: Run.Judge;
+
+        methodNotes?: Array<Run.MethodNote>;
+      }
+
+      export namespace Run {
+        export interface Recordings {
+          conversationCount: number;
+
+          requestCount: number;
+
+          source: 'TRACES' | 'UPLOAD' | 'HOSTED_AGENT';
+
+          firstRecordedOn?: string;
+
+          lastRecordedOn?: string;
+
+          modality?: 'VOICE' | 'CHAT';
+        }
+
+        export interface Judge {
+          label: string;
+
+          model: string;
+
+          settings?: string;
+        }
+
+        export interface MethodNote {
+          detail: string;
+
+          title: string;
+        }
+      }
+
+      /**
+       * Each setting's time against the model in use's on the same requests, per
+       * measure, warm and cold. Null when nothing was timed.
+       */
+      export interface Speed {
+        budgetRatio: number;
+
+        measures: Array<Speed.Measure>;
+
+        notes: Array<string>;
+
+        primaryMeasureId: string;
+
+        rows: Array<Speed.Row>;
+
+        verdict: Speed.Verdict;
+      }
+
+      export namespace Speed {
+        export interface Measure {
+          id: string;
+
+          currentColdSeconds: number | null;
+
+          currentWarmSeconds: number | null;
+
+          label: string;
+
+          detail?: string;
+        }
+
+        export interface Row {
+          cachedInputShare: number | null;
+
+          candidateId: string | null;
+
+          overBudget: boolean;
+
+          roundTrips: number | null;
+
+          roundTripsLevel: 'OK' | 'LOW' | 'BAD' | null;
+
+          timings: Array<Row.Timing>;
+
+          variant: 'UNCHANGED' | 'WITH_CHANGES';
+        }
+
+        export namespace Row {
+          export interface Timing {
+            cold: Timing.Cold | null;
+
+            level: 'OK' | 'LOW' | 'BAD' | null;
+
+            measureId: string;
+
+            warm: Timing.Warm | null;
+
+            baseColdSeconds?: number;
+
+            baseWarmSeconds?: number;
+
+            coldTimedRequestCount?: number;
+
+            timedRequestCount?: number;
+          }
+
+          export namespace Timing {
+            export interface Cold {
+              median: number;
+
+              p10: number;
+
+              p90: number;
+            }
+
+            export interface Warm {
+              median: number;
+
+              p10: number;
+
+              p90: number;
+            }
+          }
+        }
+
+        export interface Verdict {
+          label: string;
+
+          outcome:
+            | 'SAFE'
+            | 'SAFE_WITH_CHANGES'
+            | 'NEEDS_CHANGES'
+            | 'NOT_SAFE'
+            | 'NOT_FINISHED'
+            | 'TOO_FEW'
+            | 'NOT_CHECKED'
+            | 'NEEDS_DECISION';
+
+          note?: string;
+        }
+      }
+
+      /**
+       * What the run cost you, in total and per stage.
+       */
+      export interface Spend {
+        /**
+         * The spending cap. Null when the run had none. In millionths of a dollar.
+         */
+        capUsdMicros: number | null;
+
+        /**
+         * The part of `spentUsdMicros` charged at the most, for calls whose cost could not
+         * be known. In millionths of a dollar. Null when the result does not say.
+         */
+        estimatedSpentUsdMicros: number | null;
+
+        modelCallCount: number;
+
+        /**
+         * What the run cost you. In millionths of a dollar.
+         */
+        spentUsdMicros: number;
+
+        stages: Array<Spend.Stage>;
+      }
+
+      export namespace Spend {
+        export interface Stage {
+          estimatedSpentUsdMicros: number | null;
+
+          label: string;
+
+          modelCallCount: number;
+
+          /**
+           * What this stage cost you. In millionths of a dollar.
+           */
+          spentUsdMicros: number;
+        }
+      }
+
+      export interface SyntheticSet {
+        id: string;
+
+        cases: Array<SyntheticSet.Case>;
+
+        detail: string;
+
+        kind: 'PROBE' | 'SIMULATION';
+
+        partIds: Array<string>;
+
+        promptIds: Array<string>;
+
+        results: Array<SyntheticSet.Result>;
+
+        title: string;
+
+        basedOn?: SyntheticSet.BasedOn;
+      }
+
+      export namespace SyntheticSet {
+        export interface Case {
+          id: string;
+
+          expected: string;
+
+          title: string;
+
+          group?: string;
+        }
+
+        export interface Result {
+          candidateId: string | null;
+
+          outcomes: Array<Result.Outcome>;
+
+          variant: 'UNCHANGED' | 'WITH_CHANGES';
+
+          otherModel?: Result.OtherModel;
+
+          promptSet?: string;
+        }
+
+        export namespace Result {
+          export interface Outcome {
+            caseId: string;
+
+            met: boolean | null;
+
+            did?: string;
+
+            metRunCount?: number;
+
+            runCount?: number;
+          }
+
+          export interface OtherModel {
+            label: string;
+
+            model: string;
+
+            settings?: string;
+          }
+        }
+
+        export interface BasedOn {
+          conversationNumber: number;
+
+          promptId: string;
+
+          requestId: string;
+
+          title: string;
+
+          turnNumber: number | null;
+
+          note?: string;
+        }
+      }
+
+      export interface Takeaway {
+        group: 'COMPARABLE' | 'BETTER' | 'SPEED' | 'WORSE';
+
+        statement: string;
+
+        evidence?: Takeaway.Evidence;
+
+        figure?: string;
+      }
+
+      export namespace Takeaway {
+        export interface Evidence {
+          kind: 'PART' | 'SYNTHETIC_SET' | 'CANDIDATE' | 'PROMPT' | 'SPEED' | 'COVERAGE';
+
+          id?: string;
         }
       }
 
@@ -6323,7 +11265,7 @@ export namespace ModelMigrationUpdateSpendCapResponse {
 
 export interface ModelMigrationCreateParams {
   /**
-   * One to six settings, each a different model or a different reasoning effort.
+   * One to 13 settings, each a different model or a different reasoning effort.
    */
   candidates: Array<ModelMigrationCreateParams.Candidate>;
 
@@ -6364,6 +11306,13 @@ export interface ModelMigrationCreateParams {
    * charged.
    */
   spendCapUsdMicros: number;
+
+  /**
+   * The model each recorded name Roark does not know stands for: each name once, at
+   * most 50. A name left out runs as `currentModel` and is listed in the estimate's
+   * `unnamedRecordedNames`.
+   */
+  namedModels?: Array<ModelMigrationCreateParams.NamedModel>;
 }
 
 export namespace ModelMigrationCreateParams {
@@ -6407,6 +11356,24 @@ export namespace ModelMigrationCreateParams {
      */
     reasoningEffortPerPrompt: 'YES' | 'NO' | 'NOT_KNOWN';
   }
+
+  /**
+   * The model a recorded name stands for, when the file names no model Roark knows,
+   * such as a deployment name.
+   */
+  export interface NamedModel {
+    /**
+     * The provider's name for the model it stands for, one the models list says
+     * `canBeCurrent`.
+     */
+    model: string;
+
+    /**
+     * A recorded name from the estimate's `unnamedRecordedNames`, as the file spells
+     * it.
+     */
+    recordedName: string;
+  }
 }
 
 export interface ModelMigrationListParams {
@@ -6432,7 +11399,7 @@ export interface ModelMigrationContinueRunParams {
 
 export interface ModelMigrationEstimateParams {
   /**
-   * One to six settings, each a different model or a different reasoning effort.
+   * One to 13 settings, each a different model or a different reasoning effort.
    */
   candidates: Array<ModelMigrationEstimateParams.Candidate>;
 
@@ -6453,6 +11420,13 @@ export interface ModelMigrationEstimateParams {
    * A set of recorded requests whose status is READY.
    */
   replaySetId: string;
+
+  /**
+   * The model each recorded name Roark does not know stands for: each name once, at
+   * most 50. A name left out runs as `currentModel` and is listed in the estimate's
+   * `unnamedRecordedNames`.
+   */
+  namedModels?: Array<ModelMigrationEstimateParams.NamedModel>;
 }
 
 export namespace ModelMigrationEstimateParams {
@@ -6495,6 +11469,24 @@ export namespace ModelMigrationEstimateParams {
      * Can reasoning effort be set for each prompt on its own?
      */
     reasoningEffortPerPrompt: 'YES' | 'NO' | 'NOT_KNOWN';
+  }
+
+  /**
+   * The model a recorded name stands for, when the file names no model Roark knows,
+   * such as a deployment name.
+   */
+  export interface NamedModel {
+    /**
+     * The provider's name for the model it stands for, one the models list says
+     * `canBeCurrent`.
+     */
+    model: string;
+
+    /**
+     * A recorded name from the estimate's `unnamedRecordedNames`, as the file spells
+     * it.
+     */
+    recordedName: string;
   }
 }
 

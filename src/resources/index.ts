@@ -12,6 +12,7 @@ export {
   type AgentListParams,
   type AgentBuildParams,
 } from './agent';
+export { AgentAutoimproveSuite, type AgentAutoimproveSuiteGetResponse } from './agent-autoimprove-suite';
 export {
   AgentConfig,
   type ManagedAgentConfigRevision,

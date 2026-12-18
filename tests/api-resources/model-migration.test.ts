@@ -36,6 +36,7 @@ describe('resource modelMigration', () => {
       platformAnswers: { apiFamilyMayChange: 'YES', reasoningEffortPerPrompt: 'YES' },
       replaySetId: 'replaySetId',
       spendCapUsdMicros: 120000000,
+      namedModels: [{ model: 'gpt-4.1', recordedName: 'quillmere-prod-deployment' }],
     });
   });
 
@@ -113,6 +114,7 @@ describe('resource modelMigration', () => {
       currentModel: 'gpt-4.1',
       platformAnswers: { apiFamilyMayChange: 'YES', reasoningEffortPerPrompt: 'YES' },
       replaySetId: 'replaySetId',
+      namedModels: [{ model: 'gpt-4.1', recordedName: 'quillmere-prod-deployment' }],
     });
   });
 
