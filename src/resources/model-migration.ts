@@ -2496,9 +2496,20 @@ export namespace ModelMigrationCreateResponse {
         candidateIndex: number | null;
 
         /**
-         * The provider's own code or type for the refusal. Never its message.
+         * The provider's own code or type for the refusal.
          */
         errorClass: string | null;
+
+        /**
+         * The provider's message about the refusal, with every value it quoted from the
+         * request but the parameter, and every link, taken out.
+         */
+        message: string | null;
+
+        /**
+         * The request parameter the provider names in its refusal.
+         */
+        param: string | null;
 
         /**
          * The prompt's place in `prompts`, from 0.
@@ -4853,9 +4864,20 @@ export namespace ModelMigrationAnswerQuestionResponse {
         candidateIndex: number | null;
 
         /**
-         * The provider's own code or type for the refusal. Never its message.
+         * The provider's own code or type for the refusal.
          */
         errorClass: string | null;
+
+        /**
+         * The provider's message about the refusal, with every value it quoted from the
+         * request but the parameter, and every link, taken out.
+         */
+        message: string | null;
+
+        /**
+         * The request parameter the provider names in its refusal.
+         */
+        param: string | null;
 
         /**
          * The prompt's place in `prompts`, from 0.
@@ -7057,9 +7079,20 @@ export namespace ModelMigrationCancelResponse {
         candidateIndex: number | null;
 
         /**
-         * The provider's own code or type for the refusal. Never its message.
+         * The provider's own code or type for the refusal.
          */
         errorClass: string | null;
+
+        /**
+         * The provider's message about the refusal, with every value it quoted from the
+         * request but the parameter, and every link, taken out.
+         */
+        message: string | null;
+
+        /**
+         * The request parameter the provider names in its refusal.
+         */
+        param: string | null;
 
         /**
          * The prompt's place in `prompts`, from 0.
@@ -9261,9 +9294,20 @@ export namespace ModelMigrationClearAnswerResponse {
         candidateIndex: number | null;
 
         /**
-         * The provider's own code or type for the refusal. Never its message.
+         * The provider's own code or type for the refusal.
          */
         errorClass: string | null;
+
+        /**
+         * The provider's message about the refusal, with every value it quoted from the
+         * request but the parameter, and every link, taken out.
+         */
+        message: string | null;
+
+        /**
+         * The request parameter the provider names in its refusal.
+         */
+        param: string | null;
 
         /**
          * The prompt's place in `prompts`, from 0.
@@ -11465,9 +11509,20 @@ export namespace ModelMigrationContinueRunResponse {
         candidateIndex: number | null;
 
         /**
-         * The provider's own code or type for the refusal. Never its message.
+         * The provider's own code or type for the refusal.
          */
         errorClass: string | null;
+
+        /**
+         * The provider's message about the refusal, with every value it quoted from the
+         * request but the parameter, and every link, taken out.
+         */
+        message: string | null;
+
+        /**
+         * The request parameter the provider names in its refusal.
+         */
+        param: string | null;
 
         /**
          * The prompt's place in `prompts`, from 0.
@@ -14327,9 +14382,20 @@ export namespace ModelMigrationFinishResponse {
         candidateIndex: number | null;
 
         /**
-         * The provider's own code or type for the refusal. Never its message.
+         * The provider's own code or type for the refusal.
          */
         errorClass: string | null;
+
+        /**
+         * The provider's message about the refusal, with every value it quoted from the
+         * request but the parameter, and every link, taken out.
+         */
+        message: string | null;
+
+        /**
+         * The request parameter the provider names in its refusal.
+         */
+        param: string | null;
 
         /**
          * The prompt's place in `prompts`, from 0.
@@ -16531,9 +16597,20 @@ export namespace ModelMigrationGetByIDResponse {
         candidateIndex: number | null;
 
         /**
-         * The provider's own code or type for the refusal. Never its message.
+         * The provider's own code or type for the refusal.
          */
         errorClass: string | null;
+
+        /**
+         * The provider's message about the refusal, with every value it quoted from the
+         * request but the parameter, and every link, taken out.
+         */
+        message: string | null;
+
+        /**
+         * The request parameter the provider names in its refusal.
+         */
+        param: string | null;
 
         /**
          * The prompt's place in `prompts`, from 0.
@@ -18797,9 +18874,20 @@ export namespace ModelMigrationUpdateSpendCapResponse {
         candidateIndex: number | null;
 
         /**
-         * The provider's own code or type for the refusal. Never its message.
+         * The provider's own code or type for the refusal.
          */
         errorClass: string | null;
+
+        /**
+         * The provider's message about the refusal, with every value it quoted from the
+         * request but the parameter, and every link, taken out.
+         */
+        message: string | null;
+
+        /**
+         * The request parameter the provider names in its refusal.
+         */
+        param: string | null;
 
         /**
          * The prompt's place in `prompts`, from 0.
