@@ -275,7 +275,9 @@ export namespace ModelMigrationCreateResponse {
     finishedAt: string | null;
 
     /**
-     * The verdict in one sentence. Null while there is no result.
+     * The verdict in one sentence. While a re-run you started plays the answer the
+     * verdict waits on, it reads "Re-running with your answer." Null while there is no
+     * result.
      */
     headline: string | null;
 
@@ -1791,6 +1793,7 @@ export namespace ModelMigrationCreateResponse {
           | 'PROMPT_NOT_COMPARED'
           | 'AGENTS_NOT_HANDED_OVER'
           | 'TOO_MANY_GUESSES'
+          | 'DOCUMENTED_PROMPT_NOT_BUILT'
           | null;
 
         probes?: EstimateAtStart.Probes | null;
@@ -1885,7 +1888,7 @@ export namespace ModelMigrationCreateResponse {
 
         baselineSource: 'RECORDED' | 'CUSTOMER_STATEMENT';
 
-        notComparedReason: 'NO_PRICE' | 'NO_ACCESS' | 'NO_USABLE_REQUESTS' | null;
+        notComparedReason: 'NO_PRICE' | 'NO_ACCESS' | 'NO_USABLE_REQUESTS' | 'NOT_RECORDED' | null;
 
         promptKey: string;
       }
@@ -2106,7 +2109,9 @@ export namespace ModelMigrationListResponse {
     finishedAt: string | null;
 
     /**
-     * The verdict in one sentence. Null while there is no result.
+     * The verdict in one sentence. While a re-run you started plays the answer the
+     * verdict waits on, it reads "Re-running with your answer." Null while there is no
+     * result.
      */
     headline: string | null;
 
@@ -2255,7 +2260,9 @@ export namespace ModelMigrationCancelResponse {
     finishedAt: string | null;
 
     /**
-     * The verdict in one sentence. Null while there is no result.
+     * The verdict in one sentence. While a re-run you started plays the answer the
+     * verdict waits on, it reads "Re-running with your answer." Null while there is no
+     * result.
      */
     headline: string | null;
 
@@ -3771,6 +3778,7 @@ export namespace ModelMigrationCancelResponse {
           | 'PROMPT_NOT_COMPARED'
           | 'AGENTS_NOT_HANDED_OVER'
           | 'TOO_MANY_GUESSES'
+          | 'DOCUMENTED_PROMPT_NOT_BUILT'
           | null;
 
         probes?: EstimateAtStart.Probes | null;
@@ -3865,7 +3873,7 @@ export namespace ModelMigrationCancelResponse {
 
         baselineSource: 'RECORDED' | 'CUSTOMER_STATEMENT';
 
-        notComparedReason: 'NO_PRICE' | 'NO_ACCESS' | 'NO_USABLE_REQUESTS' | null;
+        notComparedReason: 'NO_PRICE' | 'NO_ACCESS' | 'NO_USABLE_REQUESTS' | 'NOT_RECORDED' | null;
 
         promptKey: string;
       }
@@ -4084,7 +4092,9 @@ export namespace ModelMigrationContinueRunResponse {
     finishedAt: string | null;
 
     /**
-     * The verdict in one sentence. Null while there is no result.
+     * The verdict in one sentence. While a re-run you started plays the answer the
+     * verdict waits on, it reads "Re-running with your answer." Null while there is no
+     * result.
      */
     headline: string | null;
 
@@ -5600,6 +5610,7 @@ export namespace ModelMigrationContinueRunResponse {
           | 'PROMPT_NOT_COMPARED'
           | 'AGENTS_NOT_HANDED_OVER'
           | 'TOO_MANY_GUESSES'
+          | 'DOCUMENTED_PROMPT_NOT_BUILT'
           | null;
 
         probes?: EstimateAtStart.Probes | null;
@@ -5694,7 +5705,7 @@ export namespace ModelMigrationContinueRunResponse {
 
         baselineSource: 'RECORDED' | 'CUSTOMER_STATEMENT';
 
-        notComparedReason: 'NO_PRICE' | 'NO_ACCESS' | 'NO_USABLE_REQUESTS' | null;
+        notComparedReason: 'NO_PRICE' | 'NO_ACCESS' | 'NO_USABLE_REQUESTS' | 'NOT_RECORDED' | null;
 
         promptKey: string;
       }
@@ -5917,6 +5928,12 @@ export namespace ModelMigrationEstimateResponse {
     creditCap: Data.CreditCap | null;
 
     /**
+     * Set when `notSimulatedReason` is `DOCUMENTED_PROMPT_NOT_BUILT`: the agent prompt
+     * that could not be built and the one reason. Null otherwise.
+     */
+    documentedNotBuilt: Data.DocumentedNotBuilt | null;
+
+    /**
      * Model cost of the whole run, high. In millionths of a dollar.
      */
     modelCostHighUsdMicros: number;
@@ -5942,8 +5959,10 @@ export namespace ModelMigrationEstimateResponse {
      * `AGENTS_NOT_HANDED_OVER`: several agent prompts, no router, and no tool to hand
      * the conversation between them. `TOO_MANY_GUESSES`: the recordings leave more
      * points to confirm than a run takes answers for (50), so `simulationQuestions` is
-     * empty and none can be confirmed. Null when it may simulate, and for a project
-     * whose runs do not simulate.
+     * empty and none can be confirmed. `DOCUMENTED_PROMPT_NOT_BUILT`: an agent prompt
+     * has no recordings and its prompt could not be built from your documents;
+     * `documentedNotBuilt` says which and why. Null when it may simulate, and for a
+     * project whose runs do not simulate.
      */
     notSimulatedReason:
       | 'HELPER_PROMPT'
@@ -5952,6 +5971,7 @@ export namespace ModelMigrationEstimateResponse {
       | 'PROMPT_NOT_COMPARED'
       | 'AGENTS_NOT_HANDED_OVER'
       | 'TOO_MANY_GUESSES'
+      | 'DOCUMENTED_PROMPT_NOT_BUILT'
       | null;
 
     passes: Data.Passes;
@@ -6012,6 +6032,14 @@ export namespace ModelMigrationEstimateResponse {
      * run would not simulate, and for a project whose runs do not simulate.
      */
     simulationQuestions: Array<Data.SimulationQuestion>;
+
+    /**
+     * True when `simulation` is set but checking the set for simulated conversations
+     * did not finish, so the estimate cannot say whether a run plays them: the run
+     * decides when it starts, and its result says if it played none. False otherwise,
+     * and for a project whose runs do not simulate.
+     */
+    simulationUnchecked: boolean;
 
     /**
      * The cost per kind of call.
@@ -6098,6 +6126,28 @@ export namespace ModelMigrationEstimateResponse {
           | 'PROBE'
           | 'QUESTION_FINDING';
       }
+    }
+
+    /**
+     * Set when `notSimulatedReason` is `DOCUMENTED_PROMPT_NOT_BUILT`: the agent prompt
+     * that could not be built and the one reason. Null otherwise.
+     */
+    export interface DocumentedNotBuilt {
+      /**
+       * `PROMPT_TEXT`: its prompt is not in your documents. `VALUES`: its prompt needs
+       * values that none of your recorded requests gives.
+       */
+      missing: 'PROMPT_TEXT' | 'VALUES';
+
+      /**
+       * The agent prompt with no recordings.
+       */
+      promptKey: string;
+
+      /**
+       * `VALUES`: the values its prompt needs, at most five. Empty otherwise.
+       */
+      values: Array<string>;
     }
 
     /**
@@ -6206,7 +6256,7 @@ export namespace ModelMigrationEstimateResponse {
       /**
        * Set when Roark cannot run that model: the prompt is left out of the run.
        */
-      problem: 'NO_PRICE' | 'NO_ACCESS' | 'NO_USABLE_REQUESTS' | null;
+      problem: 'NO_PRICE' | 'NO_ACCESS' | 'NO_USABLE_REQUESTS' | 'NOT_RECORDED' | null;
 
       promptKey: string;
 
@@ -6515,7 +6565,9 @@ export namespace ModelMigrationFinishResponse {
     finishedAt: string | null;
 
     /**
-     * The verdict in one sentence. Null while there is no result.
+     * The verdict in one sentence. While a re-run you started plays the answer the
+     * verdict waits on, it reads "Re-running with your answer." Null while there is no
+     * result.
      */
     headline: string | null;
 
@@ -8031,6 +8083,7 @@ export namespace ModelMigrationFinishResponse {
           | 'PROMPT_NOT_COMPARED'
           | 'AGENTS_NOT_HANDED_OVER'
           | 'TOO_MANY_GUESSES'
+          | 'DOCUMENTED_PROMPT_NOT_BUILT'
           | null;
 
         probes?: EstimateAtStart.Probes | null;
@@ -8125,7 +8178,7 @@ export namespace ModelMigrationFinishResponse {
 
         baselineSource: 'RECORDED' | 'CUSTOMER_STATEMENT';
 
-        notComparedReason: 'NO_PRICE' | 'NO_ACCESS' | 'NO_USABLE_REQUESTS' | null;
+        notComparedReason: 'NO_PRICE' | 'NO_ACCESS' | 'NO_USABLE_REQUESTS' | 'NOT_RECORDED' | null;
 
         promptKey: string;
       }
@@ -8344,7 +8397,9 @@ export namespace ModelMigrationGetByIDResponse {
     finishedAt: string | null;
 
     /**
-     * The verdict in one sentence. Null while there is no result.
+     * The verdict in one sentence. While a re-run you started plays the answer the
+     * verdict waits on, it reads "Re-running with your answer." Null while there is no
+     * result.
      */
     headline: string | null;
 
@@ -9860,6 +9915,7 @@ export namespace ModelMigrationGetByIDResponse {
           | 'PROMPT_NOT_COMPARED'
           | 'AGENTS_NOT_HANDED_OVER'
           | 'TOO_MANY_GUESSES'
+          | 'DOCUMENTED_PROMPT_NOT_BUILT'
           | null;
 
         probes?: EstimateAtStart.Probes | null;
@@ -9954,7 +10010,7 @@ export namespace ModelMigrationGetByIDResponse {
 
         baselineSource: 'RECORDED' | 'CUSTOMER_STATEMENT';
 
-        notComparedReason: 'NO_PRICE' | 'NO_ACCESS' | 'NO_USABLE_REQUESTS' | null;
+        notComparedReason: 'NO_PRICE' | 'NO_ACCESS' | 'NO_USABLE_REQUESTS' | 'NOT_RECORDED' | null;
 
         promptKey: string;
       }
@@ -10229,7 +10285,9 @@ export namespace ModelMigrationUpdateSpendCapResponse {
     finishedAt: string | null;
 
     /**
-     * The verdict in one sentence. Null while there is no result.
+     * The verdict in one sentence. While a re-run you started plays the answer the
+     * verdict waits on, it reads "Re-running with your answer." Null while there is no
+     * result.
      */
     headline: string | null;
 
@@ -11745,6 +11803,7 @@ export namespace ModelMigrationUpdateSpendCapResponse {
           | 'PROMPT_NOT_COMPARED'
           | 'AGENTS_NOT_HANDED_OVER'
           | 'TOO_MANY_GUESSES'
+          | 'DOCUMENTED_PROMPT_NOT_BUILT'
           | null;
 
         probes?: EstimateAtStart.Probes | null;
@@ -11839,7 +11898,7 @@ export namespace ModelMigrationUpdateSpendCapResponse {
 
         baselineSource: 'RECORDED' | 'CUSTOMER_STATEMENT';
 
-        notComparedReason: 'NO_PRICE' | 'NO_ACCESS' | 'NO_USABLE_REQUESTS' | null;
+        notComparedReason: 'NO_PRICE' | 'NO_ACCESS' | 'NO_USABLE_REQUESTS' | 'NOT_RECORDED' | null;
 
         promptKey: string;
       }
