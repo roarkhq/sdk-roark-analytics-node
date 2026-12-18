@@ -1052,7 +1052,10 @@ export namespace ModelMigrationCreateResponse {
             | 'SCENARIOS_WRITTEN'
             | 'SCENARIOS_DROPPED_UNUSABLE'
             | 'SCENARIOS_DROPPED_DRY_RUN'
-            | 'PROMPTS_WITHOUT_SCENARIOS';
+            | 'PROMPTS_WITHOUT_SCENARIOS'
+            | 'CHANGES_TRIED'
+            | 'CHANGES_KEPT'
+            | 'CHANGES_DROPPED';
 
           value: number;
         }
@@ -2089,7 +2092,10 @@ export namespace ModelMigrationCancelResponse {
             | 'SCENARIOS_WRITTEN'
             | 'SCENARIOS_DROPPED_UNUSABLE'
             | 'SCENARIOS_DROPPED_DRY_RUN'
-            | 'PROMPTS_WITHOUT_SCENARIOS';
+            | 'PROMPTS_WITHOUT_SCENARIOS'
+            | 'CHANGES_TRIED'
+            | 'CHANGES_KEPT'
+            | 'CHANGES_DROPPED';
 
           value: number;
         }
@@ -2993,7 +2999,10 @@ export namespace ModelMigrationContinueRunResponse {
             | 'SCENARIOS_WRITTEN'
             | 'SCENARIOS_DROPPED_UNUSABLE'
             | 'SCENARIOS_DROPPED_DRY_RUN'
-            | 'PROMPTS_WITHOUT_SCENARIOS';
+            | 'PROMPTS_WITHOUT_SCENARIOS'
+            | 'CHANGES_TRIED'
+            | 'CHANGES_KEPT'
+            | 'CHANGES_DROPPED';
 
           value: number;
         }
@@ -4302,7 +4311,10 @@ export namespace ModelMigrationFinishResponse {
             | 'SCENARIOS_WRITTEN'
             | 'SCENARIOS_DROPPED_UNUSABLE'
             | 'SCENARIOS_DROPPED_DRY_RUN'
-            | 'PROMPTS_WITHOUT_SCENARIOS';
+            | 'PROMPTS_WITHOUT_SCENARIOS'
+            | 'CHANGES_TRIED'
+            | 'CHANGES_KEPT'
+            | 'CHANGES_DROPPED';
 
           value: number;
         }
@@ -5206,7 +5218,10 @@ export namespace ModelMigrationGetByIDResponse {
             | 'SCENARIOS_WRITTEN'
             | 'SCENARIOS_DROPPED_UNUSABLE'
             | 'SCENARIOS_DROPPED_DRY_RUN'
-            | 'PROMPTS_WITHOUT_SCENARIOS';
+            | 'PROMPTS_WITHOUT_SCENARIOS'
+            | 'CHANGES_TRIED'
+            | 'CHANGES_KEPT'
+            | 'CHANGES_DROPPED';
 
           value: number;
         }
@@ -6166,7 +6181,10 @@ export namespace ModelMigrationUpdateSpendCapResponse {
             | 'SCENARIOS_WRITTEN'
             | 'SCENARIOS_DROPPED_UNUSABLE'
             | 'SCENARIOS_DROPPED_DRY_RUN'
-            | 'PROMPTS_WITHOUT_SCENARIOS';
+            | 'PROMPTS_WITHOUT_SCENARIOS'
+            | 'CHANGES_TRIED'
+            | 'CHANGES_KEPT'
+            | 'CHANGES_DROPPED';
 
           value: number;
         }
