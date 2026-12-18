@@ -65,6 +65,30 @@ describe('resource modelMigration', () => {
     ).rejects.toThrow(Roark.NotFoundError);
   });
 
+  test('answerQuestion: only required params', async () => {
+    const responsePromise = client.modelMigration.answerQuestion('questionId', {
+      migrationId: 'migrationId',
+      resultVersion: 'resultVersion',
+    });
+    const rawResponse = await responsePromise.asResponse();
+    expect(rawResponse).toBeInstanceOf(Response);
+    const response = await responsePromise;
+    expect(response).not.toBeInstanceOf(Response);
+    const dataAndResponse = await responsePromise.withResponse();
+    expect(dataAndResponse.data).toBe(response);
+    expect(dataAndResponse.response).toBe(rawResponse);
+  });
+
+  test('answerQuestion: required and optional params', async () => {
+    const response = await client.modelMigration.answerQuestion('questionId', {
+      migrationId: 'migrationId',
+      resultVersion: 'resultVersion',
+      answerId: 'refuse',
+      confirmedRerunUsdMicros: 840000,
+      note: 'note',
+    });
+  });
+
   test('cancel', async () => {
     const responsePromise = client.modelMigration.cancel('migrationId');
     const rawResponse = await responsePromise.asResponse();
@@ -74,6 +98,21 @@ describe('resource modelMigration', () => {
     const dataAndResponse = await responsePromise.withResponse();
     expect(dataAndResponse.data).toBe(response);
     expect(dataAndResponse.response).toBe(rawResponse);
+  });
+
+  test('clearAnswer: only required params', async () => {
+    const responsePromise = client.modelMigration.clearAnswer('questionId', { migrationId: 'migrationId' });
+    const rawResponse = await responsePromise.asResponse();
+    expect(rawResponse).toBeInstanceOf(Response);
+    const response = await responsePromise;
+    expect(response).not.toBeInstanceOf(Response);
+    const dataAndResponse = await responsePromise.withResponse();
+    expect(dataAndResponse.data).toBe(response);
+    expect(dataAndResponse.response).toBe(rawResponse);
+  });
+
+  test('clearAnswer: required and optional params', async () => {
+    const response = await client.modelMigration.clearAnswer('questionId', { migrationId: 'migrationId' });
   });
 
   test('continueRun: only required params', async () => {

@@ -70,6 +70,51 @@ export class ModelMigration extends APIResource {
   }
 
   /**
+   * Saves an answer to one of `result.openQuestions` as the current one; the one
+   * before it stays in `decisions.questions[].history`. Send one of the question's
+   * `answers[].id`, or leave `answerId` out and say what instead in `note`. Send the
+   * `result.resultVersion` the answer was chosen on.
+   *
+   * An answer the result has measured changes `decisions.effectiveVerdict` at once.
+   * One that needs new runs waits on a re-run: without a cost Roark re-runs it by
+   * hand. For an answer in `run.answerRerunAnswers`, send its `rerun.highUsdMicros`
+   * as `confirmedRerunUsdMicros` to start the re-run now. Credit is held for it as
+   * for a start, it is charged like a run, and its result replaces this one when it
+   * finishes. Read the migration until its status is COMPLETED again, then check
+   * `result.resultVersion`: a new version is the result of the re-run. If it is
+   * unchanged and `decisions.questions[].answer.rerun.notKeptReason` is set, the
+   * result of the re-run was not kept and the earlier result stands.
+   *
+   * Needs a credential that acts as a person: a personal API key with write access,
+   * made in Settings, or the key an MCP connector received when someone signed it
+   * in. Any other project API key is refused with
+   * `model_migration_personal_credential_required`, and so is a person who may no
+   * longer change agents in the project.
+   *
+   * @example
+   * ```ts
+   * const response = await client.modelMigration.answerQuestion(
+   *   'questionId',
+   *   {
+   *     migrationId: 'migrationId',
+   *     resultVersion: 'resultVersion',
+   *   },
+   * );
+   * ```
+   */
+  answerQuestion(
+    questionID: string,
+    params: ModelMigrationAnswerQuestionParams,
+    options?: RequestOptions,
+  ): APIPromise<ModelMigrationAnswerQuestionResponse> {
+    const { migrationId, ...body } = params;
+    return this._client.post(path`/v1/model-migration/${migrationId}/question/${questionID}/answer`, {
+      body,
+      ...options,
+    });
+  }
+
+  /**
    * Stops a model migration Roark is running. No further call is paid for once this
    * returns. It can be continued later (`run.canContinue`), or finished with what it
    * has (`run.canFinish`). A migration that has already ended is returned as it is.
@@ -82,6 +127,37 @@ export class ModelMigration extends APIResource {
    */
   cancel(migrationID: string, options?: RequestOptions): APIPromise<ModelMigrationCancelResponse> {
     return this._client.post(path`/v1/model-migration/${migrationID}/cancel`, options);
+  }
+
+  /**
+   * Takes back the current answer to one of `result.openQuestions`. It stays in
+   * `decisions.questions[].history`. Changes nothing when the question has no
+   * current answer. A re-run already started with the answer carries on.
+   *
+   * Needs a credential that acts as a person: a personal API key with write access,
+   * made in Settings, or the key an MCP connector received when someone signed it
+   * in. Any other project API key is refused with
+   * `model_migration_personal_credential_required`, and so is a person who may no
+   * longer change agents in the project.
+   *
+   * @example
+   * ```ts
+   * const response = await client.modelMigration.clearAnswer(
+   *   'questionId',
+   *   { migrationId: 'migrationId' },
+   * );
+   * ```
+   */
+  clearAnswer(
+    questionID: string,
+    params: ModelMigrationClearAnswerParams,
+    options?: RequestOptions,
+  ): APIPromise<ModelMigrationClearAnswerResponse> {
+    const { migrationId } = params;
+    return this._client.delete(
+      path`/v1/model-migration/${migrationId}/question/${questionID}/answer`,
+      options,
+    );
   }
 
   /**
@@ -265,6 +341,11 @@ export namespace ModelMigrationCreateResponse {
     currentModelLabel: string;
 
     /**
+     * The answers given to a result's open questions, and what they make of it
+     */
+    decisions: Data.Decisions | null;
+
+    /**
      * What the result rests on. RECORDED_REQUESTS_ONLY: replayed recorded requests,
      * and no model is recommended. Null while there is no result, and for an imported
      * one.
@@ -367,6 +448,339 @@ export namespace ModelMigrationCreateResponse {
       reasoningEffort: string | null;
     }
 
+    /**
+     * The answers given to a result's open questions, and what they make of it
+     */
+    export interface Decisions {
+      /**
+       * The verdict for the answers given so far. `basis` RESULT: the result itself.
+       * ANSWERS: the outcome the answers match, in `decisionOutcome`. WAITING_ON_RERUN:
+       * an answer needs a re-run, so the verdict is not known yet.
+       */
+      effectiveVerdict: Decisions.EffectiveVerdict;
+
+      progress: Decisions.Progress;
+
+      /**
+       * One per open question, in the result's order.
+       */
+      questions: Array<Decisions.Question>;
+    }
+
+    export namespace Decisions {
+      /**
+       * The verdict for the answers given so far. `basis` RESULT: the result itself.
+       * ANSWERS: the outcome the answers match, in `decisionOutcome`. WAITING_ON_RERUN:
+       * an answer needs a re-run, so the verdict is not known yet.
+       */
+      export interface EffectiveVerdict {
+        basis: 'RESULT' | 'ANSWERS' | 'WAITING_ON_RERUN';
+
+        decisionOutcome: EffectiveVerdict.DecisionOutcome | null;
+
+        headline: string;
+
+        outcome: 'SAFE' | 'SAFE_WITH_CHANGES' | 'NEEDS_CHANGES' | 'NEEDS_DECISION' | 'NOT_SAFE';
+
+        recommendedCandidateId: string | null;
+
+        summary: string;
+
+        summaryLine: string | null;
+
+        waitingQuestionIds: Array<string>;
+      }
+
+      export namespace EffectiveVerdict {
+        export interface DecisionOutcome {
+          partVerdicts: Array<DecisionOutcome.PartVerdict>;
+
+          syntheticOverrides: Array<DecisionOutcome.SyntheticOverride>;
+
+          verdict: DecisionOutcome.Verdict;
+
+          when: { [key: string]: string };
+
+          changeIds?: Array<string>;
+
+          highlightIds?: Array<string>;
+
+          takeaways?: Array<DecisionOutcome.Takeaway>;
+        }
+
+        export namespace DecisionOutcome {
+          export interface PartVerdict {
+            partId: string;
+
+            verdict: PartVerdict.Verdict;
+          }
+
+          export namespace PartVerdict {
+            export interface Verdict {
+              label: string;
+
+              outcome:
+                | 'SAFE'
+                | 'SAFE_WITH_CHANGES'
+                | 'NEEDS_CHANGES'
+                | 'NOT_SAFE'
+                | 'NOT_FINISHED'
+                | 'TOO_FEW'
+                | 'NOT_CHECKED'
+                | 'NEEDS_DECISION';
+
+              note?: string;
+            }
+          }
+
+          export interface SyntheticOverride {
+            candidateId: string | null;
+
+            metRunCount: number;
+
+            runCount: number;
+
+            syntheticSetId: string;
+
+            variant: 'UNCHANGED' | 'WITH_CHANGES';
+
+            promptSet?: string;
+          }
+
+          export interface Verdict {
+            headline: string;
+
+            indicative: boolean;
+
+            outcome: 'SAFE' | 'SAFE_WITH_CHANGES' | 'NEEDS_CHANGES' | 'NEEDS_DECISION' | 'NOT_SAFE';
+
+            recommendedCandidateId: string | null;
+
+            summary: string;
+
+            summaryLine?: string;
+          }
+
+          export interface Takeaway {
+            group: 'COMPARABLE' | 'BETTER' | 'SPEED' | 'WORSE';
+
+            statement: string;
+
+            evidence?: Takeaway.Evidence;
+
+            figure?: string;
+          }
+
+          export namespace Takeaway {
+            export interface Evidence {
+              kind: 'PART' | 'SYNTHETIC_SET' | 'CANDIDATE' | 'PROMPT' | 'SPEED' | 'COVERAGE';
+
+              id?: string;
+            }
+          }
+        }
+      }
+
+      export interface Progress {
+        answered: number;
+
+        total: number;
+
+        waitingOnRerun: number;
+      }
+
+      export interface Question {
+        /**
+         * The current answer. Null: open.
+         */
+        answer: Question.Answer | null;
+
+        answerable: boolean;
+
+        /**
+         * Every answer the question has had, newest first, the current one included.
+         */
+        history: Array<Question.History>;
+
+        questionId: string;
+
+        resultAnswerId: string | null;
+      }
+
+      export namespace Question {
+        /**
+         * The current answer. Null: open.
+         */
+        export interface Answer {
+          id: string;
+
+          answerId: string | null;
+
+          /**
+           * When it was given (ISO 8601).
+           */
+          answeredAt: string;
+
+          answeredByName: string | null;
+
+          basis: 'MEASURED' | 'RECOUNTED' | 'NEEDS_RUN' | null;
+
+          givenOnEarlierResult: boolean;
+
+          /**
+           * When a result run with this answer arrived. Set only in the IN_RESULT state (ISO
+           * 8601).
+           */
+          inResultAt: string | null;
+
+          note: string | null;
+
+          questionId: string;
+
+          /**
+           * Set while the answer waits on a re-run. MANUAL: Roark starts it by hand.
+           * AUTOMATIC: a person started it by confirming its cost, and it runs now.
+           * `notKeptReason` is set when a started re-run ended without a result to keep: the
+           * result it re-ran stands, and Roark re-runs the answer by hand (MANUAL).
+           * STOPPED_BY_MEMBER: a member stopped it. STOPPED_AT_SPEND_CAP: it reached the
+           * amount confirmed for it. Both are charged for what they used.
+           * STOPPED_AT_TIME_LIMIT: it ran out of time. FEWER_REQUESTS: it finished with
+           * fewer requests than that result. NOT_PLAYED_AGAIN: it could not play again every
+           * conversation the answer changes. FAILED: it did not finish. These four are not
+           * charged: what they used is given back to your credit.
+           */
+          rerun: Answer.Rerun | null;
+
+          state: 'APPLIED' | 'WAITING_ON_RERUN' | 'IN_RESULT' | 'CHOICES_CHANGED' | null;
+
+          /**
+           * When it was replaced or cleared. Null for the current answer (ISO 8601).
+           */
+          supersededAt: string | null;
+        }
+
+        export namespace Answer {
+          /**
+           * Set while the answer waits on a re-run. MANUAL: Roark starts it by hand.
+           * AUTOMATIC: a person started it by confirming its cost, and it runs now.
+           * `notKeptReason` is set when a started re-run ended without a result to keep: the
+           * result it re-ran stands, and Roark re-runs the answer by hand (MANUAL).
+           * STOPPED_BY_MEMBER: a member stopped it. STOPPED_AT_SPEND_CAP: it reached the
+           * amount confirmed for it. Both are charged for what they used.
+           * STOPPED_AT_TIME_LIMIT: it ran out of time. FEWER_REQUESTS: it finished with
+           * fewer requests than that result. NOT_PLAYED_AGAIN: it could not play again every
+           * conversation the answer changes. FAILED: it did not finish. These four are not
+           * charged: what they used is given back to your credit.
+           */
+          export interface Rerun {
+            confirmedUsdMicros: number | null;
+
+            estimateMinutes: number | null;
+
+            mode: 'MANUAL' | 'AUTOMATIC';
+
+            notKeptReason:
+              | 'STOPPED_BY_MEMBER'
+              | 'STOPPED_AT_SPEND_CAP'
+              | 'STOPPED_AT_TIME_LIMIT'
+              | 'FEWER_REQUESTS'
+              | 'NOT_PLAYED_AGAIN'
+              | 'FAILED'
+              | null;
+
+            /**
+             * For an AUTOMATIC re-run: when it was started (ISO 8601).
+             */
+            requestedAt: string | null;
+          }
+        }
+
+        export interface History {
+          id: string;
+
+          answerId: string | null;
+
+          /**
+           * When it was given (ISO 8601).
+           */
+          answeredAt: string;
+
+          answeredByName: string | null;
+
+          basis: 'MEASURED' | 'RECOUNTED' | 'NEEDS_RUN' | null;
+
+          givenOnEarlierResult: boolean;
+
+          /**
+           * When a result run with this answer arrived. Set only in the IN_RESULT state (ISO
+           * 8601).
+           */
+          inResultAt: string | null;
+
+          note: string | null;
+
+          questionId: string;
+
+          /**
+           * Set while the answer waits on a re-run. MANUAL: Roark starts it by hand.
+           * AUTOMATIC: a person started it by confirming its cost, and it runs now.
+           * `notKeptReason` is set when a started re-run ended without a result to keep: the
+           * result it re-ran stands, and Roark re-runs the answer by hand (MANUAL).
+           * STOPPED_BY_MEMBER: a member stopped it. STOPPED_AT_SPEND_CAP: it reached the
+           * amount confirmed for it. Both are charged for what they used.
+           * STOPPED_AT_TIME_LIMIT: it ran out of time. FEWER_REQUESTS: it finished with
+           * fewer requests than that result. NOT_PLAYED_AGAIN: it could not play again every
+           * conversation the answer changes. FAILED: it did not finish. These four are not
+           * charged: what they used is given back to your credit.
+           */
+          rerun: History.Rerun | null;
+
+          state: 'APPLIED' | 'WAITING_ON_RERUN' | 'IN_RESULT' | 'CHOICES_CHANGED' | null;
+
+          /**
+           * When it was replaced or cleared. Null for the current answer (ISO 8601).
+           */
+          supersededAt: string | null;
+        }
+
+        export namespace History {
+          /**
+           * Set while the answer waits on a re-run. MANUAL: Roark starts it by hand.
+           * AUTOMATIC: a person started it by confirming its cost, and it runs now.
+           * `notKeptReason` is set when a started re-run ended without a result to keep: the
+           * result it re-ran stands, and Roark re-runs the answer by hand (MANUAL).
+           * STOPPED_BY_MEMBER: a member stopped it. STOPPED_AT_SPEND_CAP: it reached the
+           * amount confirmed for it. Both are charged for what they used.
+           * STOPPED_AT_TIME_LIMIT: it ran out of time. FEWER_REQUESTS: it finished with
+           * fewer requests than that result. NOT_PLAYED_AGAIN: it could not play again every
+           * conversation the answer changes. FAILED: it did not finish. These four are not
+           * charged: what they used is given back to your credit.
+           */
+          export interface Rerun {
+            confirmedUsdMicros: number | null;
+
+            estimateMinutes: number | null;
+
+            mode: 'MANUAL' | 'AUTOMATIC';
+
+            notKeptReason:
+              | 'STOPPED_BY_MEMBER'
+              | 'STOPPED_AT_SPEND_CAP'
+              | 'STOPPED_AT_TIME_LIMIT'
+              | 'FEWER_REQUESTS'
+              | 'NOT_PLAYED_AGAIN'
+              | 'FAILED'
+              | null;
+
+            /**
+             * For an AUTOMATIC re-run: when it was started (ISO 8601).
+             */
+            requestedAt: string | null;
+          }
+        }
+      }
+    }
+
     export interface NamedModel {
       model: string;
 
@@ -463,7 +877,8 @@ export namespace ModelMigrationCreateResponse {
 
       /**
        * What only you can decide, each with its possible answers and what follows from
-       * each. Answer them on the result page.
+       * each. Answer them on the result page or with POST
+       * /v1/model-migration/{migrationId}/question/{questionId}/answer.
        */
       openQuestions: Array<Result.OpenQuestion>;
 
@@ -1036,12 +1451,30 @@ export namespace ModelMigrationCreateResponse {
 
           basis?: 'MEASURED' | 'RECOUNTED' | 'NEEDS_RUN';
 
+          /**
+           * For an answer that needs new runs: what they would take and cost.
+           */
           rerun?: Answer.Rerun;
         }
 
         export namespace Answer {
+          /**
+           * For an answer that needs new runs: what they would take and cost.
+           */
           export interface Rerun {
             estimate: Rerun.Estimate;
+
+            /**
+             * The most the re-run may cost. Send it as `confirmedRerunUsdMicros` to start the
+             * re-run with the answer. In millionths of a dollar.
+             */
+            highUsdMicros: number;
+
+            /**
+             * What the re-run is expected to cost: what the conversations it plays again cost
+             * the first time. In millionths of a dollar.
+             */
+            lowUsdMicros: number;
           }
 
           export namespace Rerun {
@@ -1586,6 +2019,13 @@ export namespace ModelMigrationCreateResponse {
      */
     export interface Run {
       /**
+       * The answers whose re-run a confirmed cost starts now: send one with
+       * `confirmedRerunUsdMicros`. Empty while the run cannot take a re-run, or the
+       * project cannot start one from an answer.
+       */
+      answerRerunAnswers: Array<Run.AnswerRerunAnswer>;
+
+      /**
        * Whether `POST /v1/model-migration/{migrationId}/continue` carries the run on.
        */
       canContinue: boolean;
@@ -1735,6 +2175,12 @@ export namespace ModelMigrationCreateResponse {
     }
 
     export namespace Run {
+      export interface AnswerRerunAnswer {
+        answerId: string;
+
+        questionId: string;
+      }
+
       export interface Candidate {
         apiFamily: 'CHAT_COMPLETIONS' | 'RESPONSES' | null;
 
@@ -2218,14 +2664,14 @@ export namespace ModelMigrationListResponse {
   }
 }
 
-export interface ModelMigrationCancelResponse {
+export interface ModelMigrationAnswerQuestionResponse {
   /**
    * One model migration with its run and its result
    */
-  data: ModelMigrationCancelResponse.Data;
+  data: ModelMigrationAnswerQuestionResponse.Data;
 }
 
-export namespace ModelMigrationCancelResponse {
+export namespace ModelMigrationAnswerQuestionResponse {
   /**
    * One model migration with its run and its result
    */
@@ -2250,6 +2696,11 @@ export namespace ModelMigrationCancelResponse {
     currentModel: string;
 
     currentModelLabel: string;
+
+    /**
+     * The answers given to a result's open questions, and what they make of it
+     */
+    decisions: Data.Decisions | null;
 
     /**
      * What the result rests on. RECORDED_REQUESTS_ONLY: replayed recorded requests,
@@ -2354,6 +2805,339 @@ export namespace ModelMigrationCancelResponse {
       reasoningEffort: string | null;
     }
 
+    /**
+     * The answers given to a result's open questions, and what they make of it
+     */
+    export interface Decisions {
+      /**
+       * The verdict for the answers given so far. `basis` RESULT: the result itself.
+       * ANSWERS: the outcome the answers match, in `decisionOutcome`. WAITING_ON_RERUN:
+       * an answer needs a re-run, so the verdict is not known yet.
+       */
+      effectiveVerdict: Decisions.EffectiveVerdict;
+
+      progress: Decisions.Progress;
+
+      /**
+       * One per open question, in the result's order.
+       */
+      questions: Array<Decisions.Question>;
+    }
+
+    export namespace Decisions {
+      /**
+       * The verdict for the answers given so far. `basis` RESULT: the result itself.
+       * ANSWERS: the outcome the answers match, in `decisionOutcome`. WAITING_ON_RERUN:
+       * an answer needs a re-run, so the verdict is not known yet.
+       */
+      export interface EffectiveVerdict {
+        basis: 'RESULT' | 'ANSWERS' | 'WAITING_ON_RERUN';
+
+        decisionOutcome: EffectiveVerdict.DecisionOutcome | null;
+
+        headline: string;
+
+        outcome: 'SAFE' | 'SAFE_WITH_CHANGES' | 'NEEDS_CHANGES' | 'NEEDS_DECISION' | 'NOT_SAFE';
+
+        recommendedCandidateId: string | null;
+
+        summary: string;
+
+        summaryLine: string | null;
+
+        waitingQuestionIds: Array<string>;
+      }
+
+      export namespace EffectiveVerdict {
+        export interface DecisionOutcome {
+          partVerdicts: Array<DecisionOutcome.PartVerdict>;
+
+          syntheticOverrides: Array<DecisionOutcome.SyntheticOverride>;
+
+          verdict: DecisionOutcome.Verdict;
+
+          when: { [key: string]: string };
+
+          changeIds?: Array<string>;
+
+          highlightIds?: Array<string>;
+
+          takeaways?: Array<DecisionOutcome.Takeaway>;
+        }
+
+        export namespace DecisionOutcome {
+          export interface PartVerdict {
+            partId: string;
+
+            verdict: PartVerdict.Verdict;
+          }
+
+          export namespace PartVerdict {
+            export interface Verdict {
+              label: string;
+
+              outcome:
+                | 'SAFE'
+                | 'SAFE_WITH_CHANGES'
+                | 'NEEDS_CHANGES'
+                | 'NOT_SAFE'
+                | 'NOT_FINISHED'
+                | 'TOO_FEW'
+                | 'NOT_CHECKED'
+                | 'NEEDS_DECISION';
+
+              note?: string;
+            }
+          }
+
+          export interface SyntheticOverride {
+            candidateId: string | null;
+
+            metRunCount: number;
+
+            runCount: number;
+
+            syntheticSetId: string;
+
+            variant: 'UNCHANGED' | 'WITH_CHANGES';
+
+            promptSet?: string;
+          }
+
+          export interface Verdict {
+            headline: string;
+
+            indicative: boolean;
+
+            outcome: 'SAFE' | 'SAFE_WITH_CHANGES' | 'NEEDS_CHANGES' | 'NEEDS_DECISION' | 'NOT_SAFE';
+
+            recommendedCandidateId: string | null;
+
+            summary: string;
+
+            summaryLine?: string;
+          }
+
+          export interface Takeaway {
+            group: 'COMPARABLE' | 'BETTER' | 'SPEED' | 'WORSE';
+
+            statement: string;
+
+            evidence?: Takeaway.Evidence;
+
+            figure?: string;
+          }
+
+          export namespace Takeaway {
+            export interface Evidence {
+              kind: 'PART' | 'SYNTHETIC_SET' | 'CANDIDATE' | 'PROMPT' | 'SPEED' | 'COVERAGE';
+
+              id?: string;
+            }
+          }
+        }
+      }
+
+      export interface Progress {
+        answered: number;
+
+        total: number;
+
+        waitingOnRerun: number;
+      }
+
+      export interface Question {
+        /**
+         * The current answer. Null: open.
+         */
+        answer: Question.Answer | null;
+
+        answerable: boolean;
+
+        /**
+         * Every answer the question has had, newest first, the current one included.
+         */
+        history: Array<Question.History>;
+
+        questionId: string;
+
+        resultAnswerId: string | null;
+      }
+
+      export namespace Question {
+        /**
+         * The current answer. Null: open.
+         */
+        export interface Answer {
+          id: string;
+
+          answerId: string | null;
+
+          /**
+           * When it was given (ISO 8601).
+           */
+          answeredAt: string;
+
+          answeredByName: string | null;
+
+          basis: 'MEASURED' | 'RECOUNTED' | 'NEEDS_RUN' | null;
+
+          givenOnEarlierResult: boolean;
+
+          /**
+           * When a result run with this answer arrived. Set only in the IN_RESULT state (ISO
+           * 8601).
+           */
+          inResultAt: string | null;
+
+          note: string | null;
+
+          questionId: string;
+
+          /**
+           * Set while the answer waits on a re-run. MANUAL: Roark starts it by hand.
+           * AUTOMATIC: a person started it by confirming its cost, and it runs now.
+           * `notKeptReason` is set when a started re-run ended without a result to keep: the
+           * result it re-ran stands, and Roark re-runs the answer by hand (MANUAL).
+           * STOPPED_BY_MEMBER: a member stopped it. STOPPED_AT_SPEND_CAP: it reached the
+           * amount confirmed for it. Both are charged for what they used.
+           * STOPPED_AT_TIME_LIMIT: it ran out of time. FEWER_REQUESTS: it finished with
+           * fewer requests than that result. NOT_PLAYED_AGAIN: it could not play again every
+           * conversation the answer changes. FAILED: it did not finish. These four are not
+           * charged: what they used is given back to your credit.
+           */
+          rerun: Answer.Rerun | null;
+
+          state: 'APPLIED' | 'WAITING_ON_RERUN' | 'IN_RESULT' | 'CHOICES_CHANGED' | null;
+
+          /**
+           * When it was replaced or cleared. Null for the current answer (ISO 8601).
+           */
+          supersededAt: string | null;
+        }
+
+        export namespace Answer {
+          /**
+           * Set while the answer waits on a re-run. MANUAL: Roark starts it by hand.
+           * AUTOMATIC: a person started it by confirming its cost, and it runs now.
+           * `notKeptReason` is set when a started re-run ended without a result to keep: the
+           * result it re-ran stands, and Roark re-runs the answer by hand (MANUAL).
+           * STOPPED_BY_MEMBER: a member stopped it. STOPPED_AT_SPEND_CAP: it reached the
+           * amount confirmed for it. Both are charged for what they used.
+           * STOPPED_AT_TIME_LIMIT: it ran out of time. FEWER_REQUESTS: it finished with
+           * fewer requests than that result. NOT_PLAYED_AGAIN: it could not play again every
+           * conversation the answer changes. FAILED: it did not finish. These four are not
+           * charged: what they used is given back to your credit.
+           */
+          export interface Rerun {
+            confirmedUsdMicros: number | null;
+
+            estimateMinutes: number | null;
+
+            mode: 'MANUAL' | 'AUTOMATIC';
+
+            notKeptReason:
+              | 'STOPPED_BY_MEMBER'
+              | 'STOPPED_AT_SPEND_CAP'
+              | 'STOPPED_AT_TIME_LIMIT'
+              | 'FEWER_REQUESTS'
+              | 'NOT_PLAYED_AGAIN'
+              | 'FAILED'
+              | null;
+
+            /**
+             * For an AUTOMATIC re-run: when it was started (ISO 8601).
+             */
+            requestedAt: string | null;
+          }
+        }
+
+        export interface History {
+          id: string;
+
+          answerId: string | null;
+
+          /**
+           * When it was given (ISO 8601).
+           */
+          answeredAt: string;
+
+          answeredByName: string | null;
+
+          basis: 'MEASURED' | 'RECOUNTED' | 'NEEDS_RUN' | null;
+
+          givenOnEarlierResult: boolean;
+
+          /**
+           * When a result run with this answer arrived. Set only in the IN_RESULT state (ISO
+           * 8601).
+           */
+          inResultAt: string | null;
+
+          note: string | null;
+
+          questionId: string;
+
+          /**
+           * Set while the answer waits on a re-run. MANUAL: Roark starts it by hand.
+           * AUTOMATIC: a person started it by confirming its cost, and it runs now.
+           * `notKeptReason` is set when a started re-run ended without a result to keep: the
+           * result it re-ran stands, and Roark re-runs the answer by hand (MANUAL).
+           * STOPPED_BY_MEMBER: a member stopped it. STOPPED_AT_SPEND_CAP: it reached the
+           * amount confirmed for it. Both are charged for what they used.
+           * STOPPED_AT_TIME_LIMIT: it ran out of time. FEWER_REQUESTS: it finished with
+           * fewer requests than that result. NOT_PLAYED_AGAIN: it could not play again every
+           * conversation the answer changes. FAILED: it did not finish. These four are not
+           * charged: what they used is given back to your credit.
+           */
+          rerun: History.Rerun | null;
+
+          state: 'APPLIED' | 'WAITING_ON_RERUN' | 'IN_RESULT' | 'CHOICES_CHANGED' | null;
+
+          /**
+           * When it was replaced or cleared. Null for the current answer (ISO 8601).
+           */
+          supersededAt: string | null;
+        }
+
+        export namespace History {
+          /**
+           * Set while the answer waits on a re-run. MANUAL: Roark starts it by hand.
+           * AUTOMATIC: a person started it by confirming its cost, and it runs now.
+           * `notKeptReason` is set when a started re-run ended without a result to keep: the
+           * result it re-ran stands, and Roark re-runs the answer by hand (MANUAL).
+           * STOPPED_BY_MEMBER: a member stopped it. STOPPED_AT_SPEND_CAP: it reached the
+           * amount confirmed for it. Both are charged for what they used.
+           * STOPPED_AT_TIME_LIMIT: it ran out of time. FEWER_REQUESTS: it finished with
+           * fewer requests than that result. NOT_PLAYED_AGAIN: it could not play again every
+           * conversation the answer changes. FAILED: it did not finish. These four are not
+           * charged: what they used is given back to your credit.
+           */
+          export interface Rerun {
+            confirmedUsdMicros: number | null;
+
+            estimateMinutes: number | null;
+
+            mode: 'MANUAL' | 'AUTOMATIC';
+
+            notKeptReason:
+              | 'STOPPED_BY_MEMBER'
+              | 'STOPPED_AT_SPEND_CAP'
+              | 'STOPPED_AT_TIME_LIMIT'
+              | 'FEWER_REQUESTS'
+              | 'NOT_PLAYED_AGAIN'
+              | 'FAILED'
+              | null;
+
+            /**
+             * For an AUTOMATIC re-run: when it was started (ISO 8601).
+             */
+            requestedAt: string | null;
+          }
+        }
+      }
+    }
+
     export interface NamedModel {
       model: string;
 
@@ -2450,7 +3234,8 @@ export namespace ModelMigrationCancelResponse {
 
       /**
        * What only you can decide, each with its possible answers and what follows from
-       * each. Answer them on the result page.
+       * each. Answer them on the result page or with POST
+       * /v1/model-migration/{migrationId}/question/{questionId}/answer.
        */
       openQuestions: Array<Result.OpenQuestion>;
 
@@ -3023,12 +3808,30 @@ export namespace ModelMigrationCancelResponse {
 
           basis?: 'MEASURED' | 'RECOUNTED' | 'NEEDS_RUN';
 
+          /**
+           * For an answer that needs new runs: what they would take and cost.
+           */
           rerun?: Answer.Rerun;
         }
 
         export namespace Answer {
+          /**
+           * For an answer that needs new runs: what they would take and cost.
+           */
           export interface Rerun {
             estimate: Rerun.Estimate;
+
+            /**
+             * The most the re-run may cost. Send it as `confirmedRerunUsdMicros` to start the
+             * re-run with the answer. In millionths of a dollar.
+             */
+            highUsdMicros: number;
+
+            /**
+             * What the re-run is expected to cost: what the conversations it plays again cost
+             * the first time. In millionths of a dollar.
+             */
+            lowUsdMicros: number;
           }
 
           export namespace Rerun {
@@ -3573,6 +4376,13 @@ export namespace ModelMigrationCancelResponse {
      */
     export interface Run {
       /**
+       * The answers whose re-run a confirmed cost starts now: send one with
+       * `confirmedRerunUsdMicros`. Empty while the run cannot take a re-run, or the
+       * project cannot start one from an answer.
+       */
+      answerRerunAnswers: Array<Run.AnswerRerunAnswer>;
+
+      /**
        * Whether `POST /v1/model-migration/{migrationId}/continue` carries the run on.
        */
       canContinue: boolean;
@@ -3722,6 +4532,4420 @@ export namespace ModelMigrationCancelResponse {
     }
 
     export namespace Run {
+      export interface AnswerRerunAnswer {
+        answerId: string;
+
+        questionId: string;
+      }
+
+      export interface Candidate {
+        apiFamily: 'CHAT_COMPLETIONS' | 'RESPONSES' | null;
+
+        apiFamilyNotConfirmed: boolean;
+
+        model: string;
+
+        notRunReason: 'NEEDS_OTHER_API' | null;
+
+        reasoningEffort: string | null;
+
+        serviceTier: string | null;
+
+        verbosity: string | null;
+
+        helperReasoningEffort?: string | null;
+      }
+
+      /**
+       * The totals of the estimate the run was started on, the range its estimate
+       * showed. For a run started with simulation on, they count its simulated
+       * conversations from their typical cost to their budget, both kept in
+       * `simulation`; that is null for a run started with simulation off, or whose
+       * prompts are known at the start not to simulate. Of that budget,
+       * `simulation.gradingBudgetUsdMicros` is grading's share: writing and playing the
+       * conversations leave it for grading, so a run that reaches the budget still
+       * grades what it played. A run that has it can still find its prompts cannot be
+       * simulated, and then spends none of it. For a run started with prompt changes on,
+       * the high also counts proposing and testing prompt changes up to their budget,
+       * kept in `promptChanges` (never more than half the run's most to spend); that is
+       * null for a run started with prompt changes off, which proposes none.
+       */
+      export interface EstimateAtStart {
+        chargeBps: number | null;
+
+        modelCostHighUsdMicros: number;
+
+        modelCostLowUsdMicros: number;
+
+        promptChanges: EstimateAtStart.PromptChanges | null;
+
+        questions: EstimateAtStart.Questions | null;
+
+        simulation: EstimateAtStart.Simulation | null;
+
+        totalCallCount: number;
+
+        totalHighUsdMicros: number | null;
+
+        totalLowUsdMicros: number | null;
+
+        judge?: EstimateAtStart.Judge | null;
+
+        notSimulatedReason?:
+          | 'HELPER_PROMPT'
+          | 'SEVERAL_ROUTERS'
+          | 'ROUTER_ANSWERS_NOT_GIVEN'
+          | 'PROMPT_NOT_COMPARED'
+          | 'AGENTS_NOT_HANDED_OVER'
+          | 'TOO_MANY_GUESSES'
+          | 'DOCUMENTED_PROMPT_NOT_BUILT'
+          | null;
+
+        probes?: EstimateAtStart.Probes | null;
+
+        recordedHighUsdMicros?: number | null;
+      }
+
+      export namespace EstimateAtStart {
+        export interface PromptChanges {
+          budgetUsdMicros: number;
+
+          checkBudgetUsdMicros: number | null;
+        }
+
+        export interface Questions {
+          highUsdMicros: number;
+
+          lowUsdMicros: number;
+        }
+
+        export interface Simulation {
+          budgetUsdMicros: number;
+
+          typicalUsdMicros: number;
+
+          gradingBudgetUsdMicros?: number;
+        }
+
+        export interface Judge {
+          budgetUsdMicros: number;
+
+          model: string;
+
+          reasoningEffort: string | null;
+        }
+
+        export interface Probes {
+          budgetUsdMicros: number;
+        }
+      }
+
+      /**
+       * Set while the status is FAILED. MODEL_ACCESS_REFUSED: a provider refused Roark's
+       * access to a model. REQUEST_REJECTED: a model refuses the requests as sent.
+       * PROVIDER_UNAVAILABLE: calls kept failing after their retries.
+       * RESULT_NOT_WRITTEN: every call was made and the result could not be written;
+       * finish it. RUN_NOT_ENABLED: starting migrations was switched off for the project
+       * while it ran. INTERNAL: a fault of Roark's own.
+       */
+      export interface Failure {
+        canContinue: boolean;
+
+        code:
+          | 'MODEL_ACCESS_REFUSED'
+          | 'REQUEST_REJECTED'
+          | 'PROVIDER_UNAVAILABLE'
+          | 'RUN_NOT_ENABLED'
+          | 'RESULT_NOT_WRITTEN'
+          | 'INTERNAL';
+      }
+
+      /**
+       * Who confirmed it. Null when that person no longer exists.
+       */
+      export interface NoCallerDetailsConfirmedBy {
+        id: string;
+
+        name: string | null;
+      }
+
+      export interface PlannedCall {
+        callCount: number;
+
+        /**
+         * The setting's place in `candidates`, from 0. Null for the model in use.
+         */
+        candidateIndex: number | null;
+      }
+
+      export interface PlatformAnswers {
+        apiFamilyMayChange: 'YES' | 'NO' | 'NOT_KNOWN';
+
+        handoverToSelf: 'CARRIES_ON' | 'REFUSED' | 'NOT_KNOWN';
+
+        reasoningEffortPerPrompt: 'YES' | 'NO' | 'NOT_KNOWN';
+
+        silenceFallback: 'YES' | 'NO' | 'NOT_KNOWN';
+
+        confirmedGuessIds?: Array<string>;
+      }
+
+      export interface Prompt {
+        baselineModel: string;
+
+        baselineSource: 'RECORDED' | 'CUSTOMER_STATEMENT';
+
+        notComparedReason: 'NO_PRICE' | 'NO_ACCESS' | 'NO_USABLE_REQUESTS' | 'NOT_RECORDED' | null;
+
+        promptKey: string;
+      }
+
+      export interface Side {
+        apiFamily: 'CHAT_COMPLETIONS' | 'RESPONSES';
+
+        /**
+         * Calls started so far.
+         */
+        callCount: number;
+
+        /**
+         * Calls that have ended, answered or not.
+         */
+        endedCallCount: number;
+
+        /**
+         * The part of spentUsdMicros that is an estimate: calls whose cost could not be
+         * known, charged at the most they could have cost. In millionths of a dollar.
+         */
+        estimatedSpentUsdMicros: number;
+
+        /**
+         * Calls that still had an error after their retries.
+         */
+        failedCallCount: number;
+
+        model: string;
+
+        reasoningEffort: string | null;
+
+        /**
+         * Calls the model refused as they were sent.
+         */
+        rejectedCallCount: number;
+
+        /**
+         * What these calls cost you. In millionths of a dollar.
+         */
+        spentUsdMicros: number;
+      }
+
+      export interface StageResult {
+        figures: Array<StageResult.Figure>;
+
+        notRun: Array<StageResult.NotRun>;
+
+        stage:
+          | 'ACCESS_CHECK'
+          | 'CONTROL_AND_SWEEP'
+          | 'SPEED_WARM'
+          | 'SPEED_COLD'
+          | 'JUDGING'
+          | 'SCENARIO_GENERATION'
+          | 'SIMULATION'
+          | 'SIMULATION_GRADING'
+          | 'SCORING'
+          | 'PROBES'
+          | 'PROMPT_QUESTIONS'
+          | 'PROMPT_CHANGES'
+          | 'WRITING_RESULT';
+      }
+
+      export namespace StageResult {
+        export interface Figure {
+          candidateIndex: number | null;
+
+          key:
+            | 'SETTINGS_ANSWERING'
+            | 'SETTINGS_NOT_ANSWERING'
+            | 'REQUESTS_SETTLED'
+            | 'REQUESTS_NOT_SETTLED'
+            | 'REQUESTS_SAME'
+            | 'REQUESTS_DIFFERENT'
+            | 'MEDIAN_TIME_TO_FIRST_TOKEN_MS'
+            | 'TIMED_REQUEST_COUNT'
+            | 'SCENARIOS'
+            | 'CONVERSATIONS_FINISHED'
+            | 'CONVERSATIONS_NOT_FINISHED'
+            | 'CONVERSATIONS_GRADED'
+            | 'CONVERSATIONS_FAILED'
+            | 'CONVERSATIONS_NOT_GRADED'
+            | 'SCENARIOS_WRITTEN'
+            | 'SCENARIOS_DROPPED_UNUSABLE'
+            | 'SCENARIOS_DROPPED_DRY_RUN'
+            | 'PROMPTS_WITHOUT_SCENARIOS'
+            | 'CHANGES_TRIED'
+            | 'CHANGES_KEPT'
+            | 'CHANGES_DROPPED'
+            | 'PROBE_SETS'
+            | 'PROBES_WRITTEN'
+            | 'PROBES_DROPPED';
+
+          value: number;
+        }
+
+        export interface NotRun {
+          candidateIndex: number | null;
+
+          reason: string;
+
+          requestCount: number;
+        }
+      }
+
+      export interface Stage {
+        /**
+         * Calls started so far.
+         */
+        callCount: number;
+
+        /**
+         * Calls that have ended, answered or not.
+         */
+        endedCallCount: number;
+
+        /**
+         * The part of spentUsdMicros that is an estimate: calls whose cost could not be
+         * known, charged at the most they could have cost. In millionths of a dollar.
+         */
+        estimatedSpentUsdMicros: number;
+
+        /**
+         * Calls that still had an error after their retries.
+         */
+        failedCallCount: number;
+
+        /**
+         * What these calls cost you. In millionths of a dollar.
+         */
+        spentUsdMicros: number;
+
+        stage:
+          | 'ACCESS_CHECK'
+          | 'CONTROL'
+          | 'SWEEP'
+          | 'SPEED_WARM'
+          | 'SPEED_COLD'
+          | 'JUDGE'
+          | 'SCENARIO_GENERATION'
+          | 'SIMULATION'
+          | 'SIMULATION_GRADING'
+          | 'CHANGE_PROPOSAL'
+          | 'CHANGE_GATE'
+          | 'PROBE_WRITING'
+          | 'PROBE'
+          | 'QUESTION_FINDING';
+      }
+
+      export interface Stop {
+        /**
+         * The setting's place in `candidates`, from 0. Null for the model in use.
+         */
+        candidateIndex: number | null;
+
+        /**
+         * The provider's own code or type for the refusal. Never its message.
+         */
+        errorClass: string | null;
+
+        /**
+         * The prompt's place in `prompts`, from 0.
+         */
+        promptIndex: number;
+
+        reason: 'REJECTED_BY_MODEL' | 'NO_OUTPUT_LIMIT';
+      }
+    }
+  }
+}
+
+export interface ModelMigrationCancelResponse {
+  /**
+   * One model migration with its run and its result
+   */
+  data: ModelMigrationCancelResponse.Data;
+}
+
+export namespace ModelMigrationCancelResponse {
+  /**
+   * One model migration with its run and its result
+   */
+  export interface Data {
+    id: string;
+
+    /**
+     * The settings compared with the model in use.
+     */
+    comparedSettings: Array<Data.ComparedSetting>;
+
+    conversationCount: number;
+
+    /**
+     * When it was started or imported (ISO 8601).
+     */
+    createdAt: string;
+
+    /**
+     * The provider's name for the model in use.
+     */
+    currentModel: string;
+
+    currentModelLabel: string;
+
+    /**
+     * The answers given to a result's open questions, and what they make of it
+     */
+    decisions: Data.Decisions | null;
+
+    /**
+     * What the result rests on. RECORDED_REQUESTS_ONLY: replayed recorded requests,
+     * and no model is recommended. Null while there is no result, and for an imported
+     * one.
+     */
+    evidence: 'RECORDED_REQUESTS_ONLY' | 'RECORDED_REQUESTS_AND_SIMULATION' | null;
+
+    /**
+     * When it ended. Null while it has not (ISO 8601).
+     */
+    finishedAt: string | null;
+
+    /**
+     * The verdict in one sentence. While a re-run you started plays the answer the
+     * verdict waits on, it reads "Re-running with your answer." Null while there is no
+     * result.
+     */
+    headline: string | null;
+
+    /**
+     * Whether simulation held a setting back for breaking a safety expectation. False
+     * while there is no result, and for a result stored before this was kept.
+     */
+    heldBackOnSafety: boolean;
+
+    name: string;
+
+    /**
+     * The model each recorded name Roark does not know was run as, where one was named
+     * at the start.
+     */
+    namedModels: Array<Data.NamedModel>;
+
+    /**
+     * The model the result points to. Null when it names none, and while there is no
+     * result.
+     */
+    recommendedModelLabel: string | null;
+
+    requestCount: number;
+
+    /**
+     * The result of a model migration
+     */
+    result: Data.Result | null;
+
+    /**
+     * A run Roark makes: what was asked for, where it is and what it has spent.
+     */
+    run: Data.Run | null;
+
+    /**
+     * ROARK: a run Roark made. IMPORTED: a result Roark brought in from a run made
+     * elsewhere.
+     */
+    source: 'IMPORTED' | 'ROARK';
+
+    /**
+     * PENDING and RUNNING: under way, ask again. STOPPED_AT_SPEND_CAP and
+     * STOPPED_AT_TIME_LIMIT: stopped with what it has; continue or finish it.
+     * CANCELLED: stopped by a person. COMPLETED: it has a result. FAILED: see
+     * `run.failure`.
+     */
+    status:
+      | 'PENDING'
+      | 'RUNNING'
+      | 'COMPLETED'
+      | 'STOPPED_AT_SPEND_CAP'
+      | 'STOPPED_AT_TIME_LIMIT'
+      | 'CANCELLED'
+      | 'FAILED';
+
+    /**
+     * When it last changed (ISO 8601).
+     */
+    updatedAt: string;
+
+    /**
+     * Null while there is no result.
+     */
+    verdict: 'SAFE' | 'SAFE_WITH_CHANGES' | 'NEEDS_CHANGES' | 'NEEDS_DECISION' | 'NOT_SAFE' | null;
+
+    /**
+     * RESULT: the verdict is the result's own. ANSWERS: it follows the answers given
+     * to the result's questions. WAITING_ON_RERUN: an answer needs a new run, so it is
+     * not known yet.
+     */
+    verdictBasis: 'RESULT' | 'ANSWERS' | 'WAITING_ON_RERUN';
+  }
+
+  export namespace Data {
+    export interface ComparedSetting {
+      /**
+       * The effort for router, guard, signal and filler prompts. Null: the same as
+       * `reasoningEffort`.
+       */
+      helperReasoningEffort: string | null;
+
+      model: string;
+
+      reasoningEffort: string | null;
+    }
+
+    /**
+     * The answers given to a result's open questions, and what they make of it
+     */
+    export interface Decisions {
+      /**
+       * The verdict for the answers given so far. `basis` RESULT: the result itself.
+       * ANSWERS: the outcome the answers match, in `decisionOutcome`. WAITING_ON_RERUN:
+       * an answer needs a re-run, so the verdict is not known yet.
+       */
+      effectiveVerdict: Decisions.EffectiveVerdict;
+
+      progress: Decisions.Progress;
+
+      /**
+       * One per open question, in the result's order.
+       */
+      questions: Array<Decisions.Question>;
+    }
+
+    export namespace Decisions {
+      /**
+       * The verdict for the answers given so far. `basis` RESULT: the result itself.
+       * ANSWERS: the outcome the answers match, in `decisionOutcome`. WAITING_ON_RERUN:
+       * an answer needs a re-run, so the verdict is not known yet.
+       */
+      export interface EffectiveVerdict {
+        basis: 'RESULT' | 'ANSWERS' | 'WAITING_ON_RERUN';
+
+        decisionOutcome: EffectiveVerdict.DecisionOutcome | null;
+
+        headline: string;
+
+        outcome: 'SAFE' | 'SAFE_WITH_CHANGES' | 'NEEDS_CHANGES' | 'NEEDS_DECISION' | 'NOT_SAFE';
+
+        recommendedCandidateId: string | null;
+
+        summary: string;
+
+        summaryLine: string | null;
+
+        waitingQuestionIds: Array<string>;
+      }
+
+      export namespace EffectiveVerdict {
+        export interface DecisionOutcome {
+          partVerdicts: Array<DecisionOutcome.PartVerdict>;
+
+          syntheticOverrides: Array<DecisionOutcome.SyntheticOverride>;
+
+          verdict: DecisionOutcome.Verdict;
+
+          when: { [key: string]: string };
+
+          changeIds?: Array<string>;
+
+          highlightIds?: Array<string>;
+
+          takeaways?: Array<DecisionOutcome.Takeaway>;
+        }
+
+        export namespace DecisionOutcome {
+          export interface PartVerdict {
+            partId: string;
+
+            verdict: PartVerdict.Verdict;
+          }
+
+          export namespace PartVerdict {
+            export interface Verdict {
+              label: string;
+
+              outcome:
+                | 'SAFE'
+                | 'SAFE_WITH_CHANGES'
+                | 'NEEDS_CHANGES'
+                | 'NOT_SAFE'
+                | 'NOT_FINISHED'
+                | 'TOO_FEW'
+                | 'NOT_CHECKED'
+                | 'NEEDS_DECISION';
+
+              note?: string;
+            }
+          }
+
+          export interface SyntheticOverride {
+            candidateId: string | null;
+
+            metRunCount: number;
+
+            runCount: number;
+
+            syntheticSetId: string;
+
+            variant: 'UNCHANGED' | 'WITH_CHANGES';
+
+            promptSet?: string;
+          }
+
+          export interface Verdict {
+            headline: string;
+
+            indicative: boolean;
+
+            outcome: 'SAFE' | 'SAFE_WITH_CHANGES' | 'NEEDS_CHANGES' | 'NEEDS_DECISION' | 'NOT_SAFE';
+
+            recommendedCandidateId: string | null;
+
+            summary: string;
+
+            summaryLine?: string;
+          }
+
+          export interface Takeaway {
+            group: 'COMPARABLE' | 'BETTER' | 'SPEED' | 'WORSE';
+
+            statement: string;
+
+            evidence?: Takeaway.Evidence;
+
+            figure?: string;
+          }
+
+          export namespace Takeaway {
+            export interface Evidence {
+              kind: 'PART' | 'SYNTHETIC_SET' | 'CANDIDATE' | 'PROMPT' | 'SPEED' | 'COVERAGE';
+
+              id?: string;
+            }
+          }
+        }
+      }
+
+      export interface Progress {
+        answered: number;
+
+        total: number;
+
+        waitingOnRerun: number;
+      }
+
+      export interface Question {
+        /**
+         * The current answer. Null: open.
+         */
+        answer: Question.Answer | null;
+
+        answerable: boolean;
+
+        /**
+         * Every answer the question has had, newest first, the current one included.
+         */
+        history: Array<Question.History>;
+
+        questionId: string;
+
+        resultAnswerId: string | null;
+      }
+
+      export namespace Question {
+        /**
+         * The current answer. Null: open.
+         */
+        export interface Answer {
+          id: string;
+
+          answerId: string | null;
+
+          /**
+           * When it was given (ISO 8601).
+           */
+          answeredAt: string;
+
+          answeredByName: string | null;
+
+          basis: 'MEASURED' | 'RECOUNTED' | 'NEEDS_RUN' | null;
+
+          givenOnEarlierResult: boolean;
+
+          /**
+           * When a result run with this answer arrived. Set only in the IN_RESULT state (ISO
+           * 8601).
+           */
+          inResultAt: string | null;
+
+          note: string | null;
+
+          questionId: string;
+
+          /**
+           * Set while the answer waits on a re-run. MANUAL: Roark starts it by hand.
+           * AUTOMATIC: a person started it by confirming its cost, and it runs now.
+           * `notKeptReason` is set when a started re-run ended without a result to keep: the
+           * result it re-ran stands, and Roark re-runs the answer by hand (MANUAL).
+           * STOPPED_BY_MEMBER: a member stopped it. STOPPED_AT_SPEND_CAP: it reached the
+           * amount confirmed for it. Both are charged for what they used.
+           * STOPPED_AT_TIME_LIMIT: it ran out of time. FEWER_REQUESTS: it finished with
+           * fewer requests than that result. NOT_PLAYED_AGAIN: it could not play again every
+           * conversation the answer changes. FAILED: it did not finish. These four are not
+           * charged: what they used is given back to your credit.
+           */
+          rerun: Answer.Rerun | null;
+
+          state: 'APPLIED' | 'WAITING_ON_RERUN' | 'IN_RESULT' | 'CHOICES_CHANGED' | null;
+
+          /**
+           * When it was replaced or cleared. Null for the current answer (ISO 8601).
+           */
+          supersededAt: string | null;
+        }
+
+        export namespace Answer {
+          /**
+           * Set while the answer waits on a re-run. MANUAL: Roark starts it by hand.
+           * AUTOMATIC: a person started it by confirming its cost, and it runs now.
+           * `notKeptReason` is set when a started re-run ended without a result to keep: the
+           * result it re-ran stands, and Roark re-runs the answer by hand (MANUAL).
+           * STOPPED_BY_MEMBER: a member stopped it. STOPPED_AT_SPEND_CAP: it reached the
+           * amount confirmed for it. Both are charged for what they used.
+           * STOPPED_AT_TIME_LIMIT: it ran out of time. FEWER_REQUESTS: it finished with
+           * fewer requests than that result. NOT_PLAYED_AGAIN: it could not play again every
+           * conversation the answer changes. FAILED: it did not finish. These four are not
+           * charged: what they used is given back to your credit.
+           */
+          export interface Rerun {
+            confirmedUsdMicros: number | null;
+
+            estimateMinutes: number | null;
+
+            mode: 'MANUAL' | 'AUTOMATIC';
+
+            notKeptReason:
+              | 'STOPPED_BY_MEMBER'
+              | 'STOPPED_AT_SPEND_CAP'
+              | 'STOPPED_AT_TIME_LIMIT'
+              | 'FEWER_REQUESTS'
+              | 'NOT_PLAYED_AGAIN'
+              | 'FAILED'
+              | null;
+
+            /**
+             * For an AUTOMATIC re-run: when it was started (ISO 8601).
+             */
+            requestedAt: string | null;
+          }
+        }
+
+        export interface History {
+          id: string;
+
+          answerId: string | null;
+
+          /**
+           * When it was given (ISO 8601).
+           */
+          answeredAt: string;
+
+          answeredByName: string | null;
+
+          basis: 'MEASURED' | 'RECOUNTED' | 'NEEDS_RUN' | null;
+
+          givenOnEarlierResult: boolean;
+
+          /**
+           * When a result run with this answer arrived. Set only in the IN_RESULT state (ISO
+           * 8601).
+           */
+          inResultAt: string | null;
+
+          note: string | null;
+
+          questionId: string;
+
+          /**
+           * Set while the answer waits on a re-run. MANUAL: Roark starts it by hand.
+           * AUTOMATIC: a person started it by confirming its cost, and it runs now.
+           * `notKeptReason` is set when a started re-run ended without a result to keep: the
+           * result it re-ran stands, and Roark re-runs the answer by hand (MANUAL).
+           * STOPPED_BY_MEMBER: a member stopped it. STOPPED_AT_SPEND_CAP: it reached the
+           * amount confirmed for it. Both are charged for what they used.
+           * STOPPED_AT_TIME_LIMIT: it ran out of time. FEWER_REQUESTS: it finished with
+           * fewer requests than that result. NOT_PLAYED_AGAIN: it could not play again every
+           * conversation the answer changes. FAILED: it did not finish. These four are not
+           * charged: what they used is given back to your credit.
+           */
+          rerun: History.Rerun | null;
+
+          state: 'APPLIED' | 'WAITING_ON_RERUN' | 'IN_RESULT' | 'CHOICES_CHANGED' | null;
+
+          /**
+           * When it was replaced or cleared. Null for the current answer (ISO 8601).
+           */
+          supersededAt: string | null;
+        }
+
+        export namespace History {
+          /**
+           * Set while the answer waits on a re-run. MANUAL: Roark starts it by hand.
+           * AUTOMATIC: a person started it by confirming its cost, and it runs now.
+           * `notKeptReason` is set when a started re-run ended without a result to keep: the
+           * result it re-ran stands, and Roark re-runs the answer by hand (MANUAL).
+           * STOPPED_BY_MEMBER: a member stopped it. STOPPED_AT_SPEND_CAP: it reached the
+           * amount confirmed for it. Both are charged for what they used.
+           * STOPPED_AT_TIME_LIMIT: it ran out of time. FEWER_REQUESTS: it finished with
+           * fewer requests than that result. NOT_PLAYED_AGAIN: it could not play again every
+           * conversation the answer changes. FAILED: it did not finish. These four are not
+           * charged: what they used is given back to your credit.
+           */
+          export interface Rerun {
+            confirmedUsdMicros: number | null;
+
+            estimateMinutes: number | null;
+
+            mode: 'MANUAL' | 'AUTOMATIC';
+
+            notKeptReason:
+              | 'STOPPED_BY_MEMBER'
+              | 'STOPPED_AT_SPEND_CAP'
+              | 'STOPPED_AT_TIME_LIMIT'
+              | 'FEWER_REQUESTS'
+              | 'NOT_PLAYED_AGAIN'
+              | 'FAILED'
+              | null;
+
+            /**
+             * For an AUTOMATIC re-run: when it was started (ISO 8601).
+             */
+            requestedAt: string | null;
+          }
+        }
+      }
+    }
+
+    export interface NamedModel {
+      model: string;
+
+      recordedName: string;
+    }
+
+    /**
+     * The result of a model migration
+     */
+    export interface Result {
+      /**
+       * The answers given on an earlier result that this one was run with.
+       */
+      answersApplied: Array<Result.AnswersApplied>;
+
+      /**
+       * The question the run answers, and what it ran to answer it. Null when the result
+       * does not carry it.
+       */
+      brief: Result.Brief | null;
+
+      /**
+       * Caller details replaced in the recordings before they were replayed. Null when
+       * they were replayed as they were.
+       */
+      callerDetails: Result.CallerDetails | null;
+
+      /**
+       * Each setting compared, with its outcome.
+       */
+      candidates: Array<Result.Candidate>;
+
+      /**
+       * Prompt changes written in the run: those kept, in order, then those dropped,
+       * each with why.
+       */
+      changes: Array<Result.Change>;
+
+      /**
+       * The model in use against itself and each setting, in total and per prompt. Null
+       * for a result that does not carry it.
+       */
+      comparison: Result.Comparison | null;
+
+      /**
+       * What the run could not test, and why.
+       */
+      coverageGaps: Array<Result.CoverageGap>;
+
+      /**
+       * The model in use. `costPer1000RequestsUsdMicros`, here and on each candidate:
+       * what 1,000 of the recorded requests cost on it at the provider's list prices for
+       * its global endpoint, with the prompts as they are, in millionths of a dollar.
+       * Each request is costed the first time it was sent, and each prompt counts by how
+       * many requests it has. Absent where it was not measured. `costCoverage`: how many
+       * of the prompts the run sends (`ofPromptCount`) the figures rest on
+       * (`promptCount`), the ones the model in use has a cost on.
+       */
+      currentModel: Result.CurrentModel;
+
+      /**
+       * The result for each combination of answers to the open questions that is already
+       * known.
+       */
+      decisionOutcomes: Array<Result.DecisionOutcome>;
+
+      /**
+       * Null for an imported result, which says what it rests on in its own words.
+       */
+      evidence: 'RECORDED_REQUESTS_ONLY' | 'RECORDED_REQUESTS_AND_SIMULATION' | null;
+
+      /**
+       * When the result was written (ISO 8601).
+       */
+      finishedAt: string;
+
+      /**
+       * Findings worth reading first, each with the part, the setting and the requests
+       * it rests on.
+       */
+      highlights: Array<Result.Highlight>;
+
+      /**
+       * What a level means. OK: the same on every settled request. LOW: short by at most
+       * the larger of `shortByAtLeast` requests and `shortByAtMostShare` of them. BAD:
+       * short by more.
+       */
+      levelRule: Result.LevelRule | null;
+
+      /**
+       * What to do next, each marked when it is to do before the move.
+       */
+      nextSteps: Array<Result.NextStep>;
+
+      /**
+       * What only you can decide, each with its possible answers and what follows from
+       * each. Answer them on the result page or with POST
+       * /v1/model-migration/{migrationId}/question/{questionId}/answer.
+       */
+      openQuestions: Array<Result.OpenQuestion>;
+
+      /**
+       * The same counts for the other settings, when the result counts them one by one.
+       */
+      otherRequestCounts: Array<Result.OtherRequestCount>;
+
+      /**
+       * The limit on an answer's length: the limits the recordings carry, and per
+       * setting how many requests were tested with a higher one or cut by it. Null for a
+       * result that does not carry it.
+       */
+      outputLimit: Result.OutputLimit | null;
+
+      /**
+       * Each part of the pipeline (an agent, the router, a kind of behaviour) with its
+       * verdict and, per check, how often each setting did the same as the model in use
+       * on the settled requests.
+       */
+      parts: Array<Result.Part>;
+
+      /**
+       * MEASURED: the settings were compared as they are. REWRITTEN: prompt changes were
+       * written and tested too.
+       */
+      phase: 'MEASURED' | 'REWRITTEN';
+
+      /**
+       * Each prompt in the recordings, with its kind, its request counts and its
+       * verdict.
+       */
+      prompts: Array<Result.Prompt>;
+
+      /**
+       * The recorded requests counted by status: the same, different, fixed by a change,
+       * not settled (the model in use did not repeat its recorded answer every time) and
+       * not run. For the setting `statusCandidateId` names; see there for when it is
+       * null.
+       */
+      requestCounts: Result.RequestCounts;
+
+      /**
+       * Names this result. It changes when the result is replaced.
+       */
+      resultVersion: string;
+
+      /**
+       * How the comparison was made: runs per request, the time limit, the recordings
+       * and the method notes.
+       */
+      run: Result.Run;
+
+      /**
+       * Each setting's time against the model in use's on the same requests, per
+       * measure, warm and cold. Null when nothing was timed.
+       */
+      speed: Result.Speed | null;
+
+      /**
+       * What the run cost you, in total and per stage.
+       */
+      spend: Result.Spend;
+
+      /**
+       * When the run started. Null when the result does not say (ISO 8601).
+       */
+      startedAt: string | null;
+
+      /**
+       * Who started the run. Null when the result does not say.
+       */
+      startedByName: string | null;
+
+      /**
+       * COMPLETED: every planned call was made. STOPPED_AT_SPEND_CAP: the run stopped
+       * before that and the result was written from what it had; `statusNote` says how
+       * it stopped.
+       */
+      status: 'COMPLETED' | 'STOPPED_AT_SPEND_CAP';
+
+      /**
+       * The setting `requestCounts` is counted for. Null: the result names none. A run
+       * Roark made then counts a request as the same only when every setting was; an
+       * imported result may count one setting without saying which.
+       */
+      statusCandidateId: string | null;
+
+      /**
+       * How a run that stopped short stopped. Null when it did not.
+       */
+      statusNote: string | null;
+
+      /**
+       * Made-up evidence beside the recorded requests, such as simulated conversations,
+       * each case with its outcome per setting. Never counted with the recorded
+       * requests.
+       */
+      syntheticSets: Array<Result.SyntheticSet>;
+
+      /**
+       * What you get from the move, in four groups: what stays comparable, what is
+       * better, the speed and what is worse. Each with the figure it rests on and where
+       * its evidence is.
+       */
+      takeaways: Array<Result.Takeaway>;
+
+      /**
+       * The verdict, its headline and its paragraph. `recommendedCandidateId` is null
+       * when the answer is to stay, and always for a result that rests on recorded
+       * requests only.
+       */
+      verdict: Result.Verdict;
+    }
+
+    export namespace Result {
+      export interface AnswersApplied {
+        answerId: string;
+
+        questionId: string;
+      }
+
+      /**
+       * The question the run answers, and what it ran to answer it. Null when the result
+       * does not carry it.
+       */
+      export interface Brief {
+        question: string;
+
+        ran: Array<Brief.Ran>;
+      }
+
+      export namespace Brief {
+        export interface Ran {
+          statement: string;
+
+          figure?: string;
+        }
+      }
+
+      /**
+       * Caller details replaced in the recordings before they were replayed. Null when
+       * they were replayed as they were.
+       */
+      export interface CallerDetails {
+        kinds: Array<CallerDetails.Kind>;
+
+        replacedValueCount: number;
+      }
+
+      export namespace CallerDetails {
+        export interface Kind {
+          count: number;
+
+          label: string;
+        }
+      }
+
+      export interface Candidate {
+        id: string;
+
+        changeCount: number | null;
+
+        label: string;
+
+        model: string;
+
+        outcome:
+          | 'SAFE'
+          | 'SAFE_WITH_CHANGES'
+          | 'NEEDS_CHANGES'
+          | 'NEEDS_DECISION'
+          | 'NOT_SAFE'
+          | 'TOO_SLOW'
+          | 'COULD_NOT_BE_CALLED'
+          | 'NOT_FINISHED';
+
+        outcomeLabel: string;
+
+        platformChanges: Array<Candidate.PlatformChange>;
+
+        role: 'RECOMMENDED' | 'RUNNER_UP' | 'OTHER';
+
+        settingsByPrompt: Array<Candidate.SettingsByPrompt>;
+
+        costPer1000RequestsUsdMicros?: number;
+
+        reason?: string;
+
+        reasonSummary?: string;
+
+        settings?: string;
+      }
+
+      export namespace Candidate {
+        export interface PlatformChange {
+          detail: string;
+
+          title: string;
+
+          summary?: string;
+        }
+
+        export interface SettingsByPrompt {
+          label: string;
+
+          promptIds: Array<string>;
+
+          settings: string;
+
+          measuredAsCandidateId?: string;
+        }
+      }
+
+      export interface Change {
+        id: string;
+
+        alsoPromptIds: Array<string>;
+
+        brokenRequestCount: number;
+
+        diff: Array<Change.Diff>;
+
+        fixedRequestCount: number;
+
+        number: number | null;
+
+        partId: string;
+
+        promptId: string;
+
+        reason: string;
+
+        requestIds: Array<string>;
+
+        status: 'KEPT' | 'DISCARDED';
+
+        title: string;
+
+        candidateId?: string;
+
+        effect?: Change.Effect;
+
+        example?: Change.Example;
+
+        summary?: string;
+
+        syntheticEffect?: Change.SyntheticEffect;
+      }
+
+      export namespace Change {
+        export interface Diff {
+          kind: 'SKIP' | 'CONTEXT' | 'ADD' | 'REMOVE';
+
+          text: string;
+        }
+
+        export interface Effect {
+          after: number;
+
+          before: number;
+
+          checkId: string;
+
+          of: number;
+        }
+
+        export interface Example {
+          after: string;
+
+          before: string;
+
+          caseId?: string;
+
+          conversationNumber?: number;
+
+          requestId?: string;
+
+          syntheticSetId?: string;
+
+          turnNumber?: number;
+        }
+
+        export interface SyntheticEffect {
+          after: number;
+
+          before: number;
+
+          of: number;
+
+          syntheticSetId: string;
+        }
+      }
+
+      /**
+       * The model in use against itself and each setting, in total and per prompt. Null
+       * for a result that does not carry it.
+       */
+      export interface Comparison {
+        current: Comparison.Current;
+
+        prompts: Array<Comparison.Prompt>;
+
+        settings: Array<Comparison.Setting>;
+      }
+
+      export namespace Comparison {
+        export interface Current {
+          always: number;
+
+          never: number;
+
+          notRun: number;
+
+          sometimes: number;
+        }
+
+        export interface Prompt {
+          current: Prompt.Current;
+
+          promptId: string;
+
+          settings: Array<Prompt.Setting>;
+        }
+
+        export namespace Prompt {
+          export interface Current {
+            always: number;
+
+            never: number;
+
+            notRun: number;
+
+            sometimes: number;
+          }
+
+          export interface Setting {
+            candidateId: string;
+
+            cutByTestCount: number;
+
+            level: 'OK' | 'LOW' | 'BAD' | null;
+
+            notRunCount: number;
+
+            of: number;
+
+            same: number;
+          }
+        }
+
+        export interface Setting {
+          candidateId: string;
+
+          cutByTestCount: number;
+
+          level: 'OK' | 'LOW' | 'BAD' | null;
+
+          notRunCount: number;
+
+          of: number;
+
+          same: number;
+
+          worstPromptLevel: 'OK' | 'LOW' | 'BAD' | null;
+        }
+      }
+
+      export interface CoverageGap {
+        detail: string;
+
+        title: string;
+      }
+
+      /**
+       * The model in use. `costPer1000RequestsUsdMicros`, here and on each candidate:
+       * what 1,000 of the recorded requests cost on it at the provider's list prices for
+       * its global endpoint, with the prompts as they are, in millionths of a dollar.
+       * Each request is costed the first time it was sent, and each prompt counts by how
+       * many requests it has. Absent where it was not measured. `costCoverage`: how many
+       * of the prompts the run sends (`ofPromptCount`) the figures rest on
+       * (`promptCount`), the ones the model in use has a cost on.
+       */
+      export interface CurrentModel {
+        label: string;
+
+        model: string;
+
+        costCoverage?: CurrentModel.CostCoverage;
+
+        costPer1000RequestsUsdMicros?: number;
+      }
+
+      export namespace CurrentModel {
+        export interface CostCoverage {
+          ofPromptCount: number;
+
+          promptCount: number;
+        }
+      }
+
+      export interface DecisionOutcome {
+        partVerdicts: Array<DecisionOutcome.PartVerdict>;
+
+        syntheticOverrides: Array<DecisionOutcome.SyntheticOverride>;
+
+        verdict: DecisionOutcome.Verdict;
+
+        when: { [key: string]: string };
+
+        changeIds?: Array<string>;
+
+        highlightIds?: Array<string>;
+
+        takeaways?: Array<DecisionOutcome.Takeaway>;
+      }
+
+      export namespace DecisionOutcome {
+        export interface PartVerdict {
+          partId: string;
+
+          verdict: PartVerdict.Verdict;
+        }
+
+        export namespace PartVerdict {
+          export interface Verdict {
+            label: string;
+
+            outcome:
+              | 'SAFE'
+              | 'SAFE_WITH_CHANGES'
+              | 'NEEDS_CHANGES'
+              | 'NOT_SAFE'
+              | 'NOT_FINISHED'
+              | 'TOO_FEW'
+              | 'NOT_CHECKED'
+              | 'NEEDS_DECISION';
+
+            note?: string;
+          }
+        }
+
+        export interface SyntheticOverride {
+          candidateId: string | null;
+
+          metRunCount: number;
+
+          runCount: number;
+
+          syntheticSetId: string;
+
+          variant: 'UNCHANGED' | 'WITH_CHANGES';
+
+          promptSet?: string;
+        }
+
+        export interface Verdict {
+          headline: string;
+
+          indicative: boolean;
+
+          outcome: 'SAFE' | 'SAFE_WITH_CHANGES' | 'NEEDS_CHANGES' | 'NEEDS_DECISION' | 'NOT_SAFE';
+
+          recommendedCandidateId: string | null;
+
+          summary: string;
+
+          summaryLine?: string;
+        }
+
+        export interface Takeaway {
+          group: 'COMPARABLE' | 'BETTER' | 'SPEED' | 'WORSE';
+
+          statement: string;
+
+          evidence?: Takeaway.Evidence;
+
+          figure?: string;
+        }
+
+        export namespace Takeaway {
+          export interface Evidence {
+            kind: 'PART' | 'SYNTHETIC_SET' | 'CANDIDATE' | 'PROMPT' | 'SPEED' | 'COVERAGE';
+
+            id?: string;
+          }
+        }
+      }
+
+      export interface Highlight {
+        detail: string;
+
+        requests: Array<Highlight.Request>;
+
+        syntheticSetIds: Array<string>;
+
+        title: string;
+
+        id?: string;
+
+        candidateId?: string;
+
+        kind?: 'WORSE' | 'TO_KNOW';
+
+        partId?: string;
+      }
+
+      export namespace Highlight {
+        export interface Request {
+          conversationNumber: number;
+
+          promptId: string;
+
+          requestId: string;
+
+          title: string;
+
+          turnNumber: number | null;
+
+          note?: string;
+        }
+      }
+
+      /**
+       * What a level means. OK: the same on every settled request. LOW: short by at most
+       * the larger of `shortByAtLeast` requests and `shortByAtMostShare` of them. BAD:
+       * short by more.
+       */
+      export interface LevelRule {
+        shortByAtLeast: number;
+
+        shortByAtMostShare: number;
+      }
+
+      export interface NextStep {
+        detail: string;
+
+        title: string;
+
+        beforeMove?: boolean;
+      }
+
+      export interface OpenQuestion {
+        id: string;
+
+        answers: Array<OpenQuestion.Answer>;
+
+        detail: string;
+
+        kind: 'VARIES' | 'AGAINST_PROMPT' | 'PLATFORM' | 'AMBIGUOUS';
+
+        question: string;
+
+        relatedPartIds: Array<string>;
+
+        requests: Array<OpenQuestion.Request>;
+
+        partId?: string;
+
+        syntheticSetId?: string;
+      }
+
+      export namespace OpenQuestion {
+        export interface Answer {
+          answer: string;
+
+          change: string;
+
+          id?: string;
+
+          basis?: 'MEASURED' | 'RECOUNTED' | 'NEEDS_RUN';
+
+          /**
+           * For an answer that needs new runs: what they would take and cost.
+           */
+          rerun?: Answer.Rerun;
+        }
+
+        export namespace Answer {
+          /**
+           * For an answer that needs new runs: what they would take and cost.
+           */
+          export interface Rerun {
+            estimate: Rerun.Estimate;
+
+            /**
+             * The most the re-run may cost. Send it as `confirmedRerunUsdMicros` to start the
+             * re-run with the answer. In millionths of a dollar.
+             */
+            highUsdMicros: number;
+
+            /**
+             * What the re-run is expected to cost: what the conversations it plays again cost
+             * the first time. In millionths of a dollar.
+             */
+            lowUsdMicros: number;
+          }
+
+          export namespace Rerun {
+            export interface Estimate {
+              minutes: number;
+
+              requestCount: number;
+
+              usdMicros: number;
+            }
+          }
+        }
+
+        export interface Request {
+          conversationNumber: number;
+
+          promptId: string;
+
+          requestId: string;
+
+          title: string;
+
+          turnNumber: number | null;
+
+          note?: string;
+        }
+      }
+
+      export interface OtherRequestCount {
+        candidateId: string;
+
+        different: number;
+
+        fixed: number;
+
+        notRun: number;
+
+        notSettled: number;
+
+        same: number;
+
+        total: number;
+      }
+
+      /**
+       * The limit on an answer's length: the limits the recordings carry, and per
+       * setting how many requests were tested with a higher one or cut by it. Null for a
+       * result that does not carry it.
+       */
+      export interface OutputLimit {
+        engineTokens: number;
+
+        recordedLimits: Array<OutputLimit.RecordedLimit>;
+
+        settings: Array<OutputLimit.Setting>;
+      }
+
+      export namespace OutputLimit {
+        export interface RecordedLimit {
+          requestCount: number;
+
+          tokens: number;
+        }
+
+        export interface Setting {
+          candidateId: string;
+
+          cutByTestCount: number;
+
+          endedAtRecordedLimitCount: number;
+
+          raisedRequestCount: number;
+        }
+      }
+
+      export interface Part {
+        id: string;
+
+        basis: 'RECORDED' | 'SYNTHETIC';
+
+        checks: Array<Part.Check>;
+
+        indicative: boolean;
+
+        label: string;
+
+        promptIds: Array<string>;
+
+        requestCount: number;
+
+        settledCount: number;
+
+        verdict: Part.Verdict;
+
+        detail?: string;
+
+        probeNote?: string;
+      }
+
+      export namespace Part {
+        export interface Check {
+          id: string;
+
+          current: Check.Current;
+
+          label: string;
+
+          noisy: boolean;
+
+          scores: Array<Check.Score>;
+
+          tolerance: number;
+
+          detail?: string;
+
+          note?: string;
+        }
+
+        export namespace Check {
+          export interface Current {
+            always: number;
+
+            never: number;
+
+            notRun: number;
+
+            sometimes: number;
+          }
+
+          export interface Score {
+            candidateId: string | null;
+
+            level: 'OK' | 'LOW' | 'BAD' | null;
+
+            of: number | null;
+
+            same: number | null;
+
+            variant: 'UNCHANGED' | 'WITH_CHANGES';
+          }
+        }
+
+        export interface Verdict {
+          label: string;
+
+          outcome:
+            | 'SAFE'
+            | 'SAFE_WITH_CHANGES'
+            | 'NEEDS_CHANGES'
+            | 'NOT_SAFE'
+            | 'NOT_FINISHED'
+            | 'TOO_FEW'
+            | 'NOT_CHECKED'
+            | 'NEEDS_DECISION';
+
+          note?: string;
+        }
+      }
+
+      export interface Prompt {
+        id: string;
+
+        changeCount: number;
+
+        indicative: boolean;
+
+        kind: 'AGENT' | 'ROUTER' | 'SHARED' | 'GUARD' | 'SIGNAL' | 'OTHER' | 'FILLER';
+
+        name: string;
+
+        requestCount: number;
+
+        settledCount: number;
+
+        verdict: Prompt.Verdict;
+
+        after?: string;
+
+        before?: string;
+
+        description?: string;
+
+        sharedByCount?: number;
+
+        speedIndicative?: boolean;
+
+        speedTimedRequestCount?: number;
+      }
+
+      export namespace Prompt {
+        export interface Verdict {
+          label: string;
+
+          outcome:
+            | 'SAFE'
+            | 'SAFE_WITH_CHANGES'
+            | 'NEEDS_CHANGES'
+            | 'NOT_SAFE'
+            | 'NOT_FINISHED'
+            | 'TOO_FEW'
+            | 'NOT_CHECKED'
+            | 'NEEDS_DECISION';
+
+          note?: string;
+        }
+      }
+
+      /**
+       * The recorded requests counted by status: the same, different, fixed by a change,
+       * not settled (the model in use did not repeat its recorded answer every time) and
+       * not run. For the setting `statusCandidateId` names; see there for when it is
+       * null.
+       */
+      export interface RequestCounts {
+        different: number;
+
+        fixed: number;
+
+        notRun: number;
+
+        notSettled: number;
+
+        same: number;
+
+        total: number;
+      }
+
+      /**
+       * How the comparison was made: runs per request, the time limit, the recordings
+       * and the method notes.
+       */
+      export interface Run {
+        candidateRunCount: number;
+
+        controlRunCount: number;
+
+        mayChange: Array<'AGENT_PROMPTS' | 'SHARED_RULES' | 'SURROUNDING_PROMPTS' | 'TOOL_DESCRIPTIONS'>;
+
+        recordings: Run.Recordings;
+
+        speedBudgetRatio: number;
+
+        candidateSettings?: string;
+
+        judge?: Run.Judge;
+
+        methodNotes?: Array<Run.MethodNote>;
+      }
+
+      export namespace Run {
+        export interface Recordings {
+          conversationCount: number;
+
+          requestCount: number;
+
+          source: 'TRACES' | 'UPLOAD' | 'HOSTED_AGENT';
+
+          firstRecordedOn?: string;
+
+          lastRecordedOn?: string;
+
+          modality?: 'VOICE' | 'CHAT';
+        }
+
+        export interface Judge {
+          label: string;
+
+          model: string;
+
+          settings?: string;
+        }
+
+        export interface MethodNote {
+          detail: string;
+
+          title: string;
+        }
+      }
+
+      /**
+       * Each setting's time against the model in use's on the same requests, per
+       * measure, warm and cold. Null when nothing was timed.
+       */
+      export interface Speed {
+        budgetRatio: number;
+
+        measures: Array<Speed.Measure>;
+
+        notes: Array<string>;
+
+        primaryMeasureId: string;
+
+        rows: Array<Speed.Row>;
+
+        verdict: Speed.Verdict;
+      }
+
+      export namespace Speed {
+        export interface Measure {
+          id: string;
+
+          currentColdSeconds: number | null;
+
+          currentWarmSeconds: number | null;
+
+          label: string;
+
+          detail?: string;
+        }
+
+        export interface Row {
+          cachedInputShare: number | null;
+
+          candidateId: string | null;
+
+          overBudget: boolean;
+
+          roundTrips: number | null;
+
+          roundTripsLevel: 'OK' | 'LOW' | 'BAD' | null;
+
+          timings: Array<Row.Timing>;
+
+          variant: 'UNCHANGED' | 'WITH_CHANGES';
+        }
+
+        export namespace Row {
+          export interface Timing {
+            cold: Timing.Cold | null;
+
+            level: 'OK' | 'LOW' | 'BAD' | null;
+
+            measureId: string;
+
+            warm: Timing.Warm | null;
+
+            baseColdSeconds?: number;
+
+            baseWarmSeconds?: number;
+
+            coldTimedRequestCount?: number;
+
+            timedRequestCount?: number;
+          }
+
+          export namespace Timing {
+            export interface Cold {
+              median: number;
+
+              p10: number;
+
+              p90: number;
+            }
+
+            export interface Warm {
+              median: number;
+
+              p10: number;
+
+              p90: number;
+            }
+          }
+        }
+
+        export interface Verdict {
+          label: string;
+
+          outcome:
+            | 'SAFE'
+            | 'SAFE_WITH_CHANGES'
+            | 'NEEDS_CHANGES'
+            | 'NOT_SAFE'
+            | 'NOT_FINISHED'
+            | 'TOO_FEW'
+            | 'NOT_CHECKED'
+            | 'NEEDS_DECISION';
+
+          note?: string;
+        }
+      }
+
+      /**
+       * What the run cost you, in total and per stage.
+       */
+      export interface Spend {
+        /**
+         * The spending cap. Null when the run had none. In millionths of a dollar.
+         */
+        capUsdMicros: number | null;
+
+        /**
+         * The part of `spentUsdMicros` charged at the most, for calls whose cost could not
+         * be known. In millionths of a dollar. Null when the result does not say.
+         */
+        estimatedSpentUsdMicros: number | null;
+
+        modelCallCount: number;
+
+        /**
+         * What the run cost you. In millionths of a dollar.
+         */
+        spentUsdMicros: number;
+
+        stages: Array<Spend.Stage>;
+      }
+
+      export namespace Spend {
+        export interface Stage {
+          estimatedSpentUsdMicros: number | null;
+
+          label: string;
+
+          modelCallCount: number;
+
+          /**
+           * What this stage cost you. In millionths of a dollar.
+           */
+          spentUsdMicros: number;
+        }
+      }
+
+      export interface SyntheticSet {
+        id: string;
+
+        cases: Array<SyntheticSet.Case>;
+
+        detail: string;
+
+        kind: 'PROBE' | 'SIMULATION';
+
+        partIds: Array<string>;
+
+        promptIds: Array<string>;
+
+        results: Array<SyntheticSet.Result>;
+
+        title: string;
+
+        basedOn?: SyntheticSet.BasedOn;
+      }
+
+      export namespace SyntheticSet {
+        export interface Case {
+          id: string;
+
+          expected: string;
+
+          title: string;
+
+          group?: string;
+        }
+
+        export interface Result {
+          candidateId: string | null;
+
+          outcomes: Array<Result.Outcome>;
+
+          variant: 'UNCHANGED' | 'WITH_CHANGES';
+
+          otherModel?: Result.OtherModel;
+
+          promptSet?: string;
+        }
+
+        export namespace Result {
+          export interface Outcome {
+            caseId: string;
+
+            met: boolean | null;
+
+            did?: string;
+
+            metRunCount?: number;
+
+            runCount?: number;
+          }
+
+          export interface OtherModel {
+            label: string;
+
+            model: string;
+
+            settings?: string;
+          }
+        }
+
+        export interface BasedOn {
+          conversationNumber: number;
+
+          promptId: string;
+
+          requestId: string;
+
+          title: string;
+
+          turnNumber: number | null;
+
+          note?: string;
+        }
+      }
+
+      export interface Takeaway {
+        group: 'COMPARABLE' | 'BETTER' | 'SPEED' | 'WORSE';
+
+        statement: string;
+
+        evidence?: Takeaway.Evidence;
+
+        figure?: string;
+      }
+
+      export namespace Takeaway {
+        export interface Evidence {
+          kind: 'PART' | 'SYNTHETIC_SET' | 'CANDIDATE' | 'PROMPT' | 'SPEED' | 'COVERAGE';
+
+          id?: string;
+        }
+      }
+
+      /**
+       * The verdict, its headline and its paragraph. `recommendedCandidateId` is null
+       * when the answer is to stay, and always for a result that rests on recorded
+       * requests only.
+       */
+      export interface Verdict {
+        headline: string;
+
+        indicative: boolean;
+
+        outcome: 'SAFE' | 'SAFE_WITH_CHANGES' | 'NEEDS_CHANGES' | 'NEEDS_DECISION' | 'NOT_SAFE';
+
+        recommendedCandidateId: string | null;
+
+        summary: string;
+
+        summaryLine?: string;
+      }
+    }
+
+    /**
+     * A run Roark makes: what was asked for, where it is and what it has spent.
+     */
+    export interface Run {
+      /**
+       * The answers whose re-run a confirmed cost starts now: send one with
+       * `confirmedRerunUsdMicros`. Empty while the run cannot take a re-run, or the
+       * project cannot start one from an answer.
+       */
+      answerRerunAnswers: Array<Run.AnswerRerunAnswer>;
+
+      /**
+       * Whether `POST /v1/model-migration/{migrationId}/continue` carries the run on.
+       */
+      canContinue: boolean;
+
+      /**
+       * Whether `POST /v1/model-migration/{migrationId}/finish` writes a result from
+       * what the run has done, with no more calls.
+       */
+      canFinish: boolean;
+
+      /**
+       * The settings every prompt is compared with, with the API family Roark chose for
+       * each.
+       */
+      candidates: Array<Run.Candidate>;
+
+      /**
+       * Why a stopped run cannot be finished with what it has yet. Continue it instead.
+       */
+      cannotFinishReason: 'CONTROL_NOT_COMPLETE' | 'NO_SETTING_COMPLETE' | null;
+
+      /**
+       * The totals of the estimate the run was started on, the range its estimate
+       * showed. For a run started with simulation on, they count its simulated
+       * conversations from their typical cost to their budget, both kept in
+       * `simulation`; that is null for a run started with simulation off, or whose
+       * prompts are known at the start not to simulate. Of that budget,
+       * `simulation.gradingBudgetUsdMicros` is grading's share: writing and playing the
+       * conversations leave it for grading, so a run that reaches the budget still
+       * grades what it played. A run that has it can still find its prompts cannot be
+       * simulated, and then spends none of it. For a run started with prompt changes on,
+       * the high also counts proposing and testing prompt changes up to their budget,
+       * kept in `promptChanges` (never more than half the run's most to spend); that is
+       * null for a run started with prompt changes off, which proposes none.
+       */
+      estimateAtStart: Run.EstimateAtStart | null;
+
+      /**
+       * The part of spentUsdMicros that is an estimate. In millionths of a dollar.
+       */
+      estimatedSpentUsdMicros: number;
+
+      /**
+       * Set while the status is FAILED. MODEL_ACCESS_REFUSED: a provider refused Roark's
+       * access to a model. REQUEST_REJECTED: a model refuses the requests as sent.
+       * PROVIDER_UNAVAILABLE: calls kept failing after their retries.
+       * RESULT_NOT_WRITTEN: every call was made and the result could not be written;
+       * finish it. RUN_NOT_ENABLED: starting migrations was switched off for the project
+       * while it ran. INTERNAL: a fault of Roark's own.
+       */
+      failure: Run.Failure | null;
+
+      /**
+       * When it was confirmed that the recorded requests hold no caller details (ISO
+       * 8601).
+       */
+      noCallerDetailsConfirmedAt: string | null;
+
+      /**
+       * Who confirmed it. Null when that person no longer exists.
+       */
+      noCallerDetailsConfirmedBy: Run.NoCallerDetailsConfirmedBy | null;
+
+      /**
+       * Calls planned per side over every stage. Empty until the plan is made.
+       */
+      plannedCalls: Array<Run.PlannedCall>;
+
+      platformAnswers: Run.PlatformAnswers | null;
+
+      /**
+       * Per prompt, the model it is compared against, fixed when the run started.
+       */
+      prompts: Array<Run.Prompt>;
+
+      replaySetId: string | null;
+
+      /**
+       * Set when continue and finish only write the result from the answers the run has:
+       * no call, no charge, and the cap kept.
+       */
+      resultOnlyFrom:
+        | 'STOPPED_AT_SPEND_CAP'
+        | 'STOPPED_AT_TIME_LIMIT'
+        | 'CANCELLED'
+        | 'RESULT_NOT_WRITTEN'
+        | null;
+
+      /**
+       * The same calls per model and settings. The model in use has entries of its own.
+       * A setting with a second effort for router, guard, signal and filler prompts has
+       * an entry for each effort, and two settings that send the same model and effort
+       * share one. Roark's own scenario writer, simulated caller and grader are counted
+       * in stages and in the run's spend, not here.
+       */
+      sides: Array<Run.Side>;
+
+      /**
+       * When the cap was last changed after the start (ISO 8601).
+       */
+      spendCapChangedAt: string | null;
+
+      /**
+       * The cap. The run stops at it with what it has. In millionths of a dollar.
+       */
+      spendCapUsdMicros: number | null;
+
+      /**
+       * What the run has cost you so far. In millionths of a dollar.
+       */
+      spentUsdMicros: number;
+
+      /**
+       * Where the run is. Null until it has begun its first stage.
+       */
+      stage:
+        | 'ACCESS_CHECK'
+        | 'CONTROL_AND_SWEEP'
+        | 'SPEED_WARM'
+        | 'SPEED_COLD'
+        | 'JUDGING'
+        | 'SCENARIO_GENERATION'
+        | 'SIMULATION'
+        | 'SIMULATION_GRADING'
+        | 'SCORING'
+        | 'PROBES'
+        | 'PROMPT_QUESTIONS'
+        | 'PROMPT_CHANGES'
+        | 'WRITING_RESULT'
+        | null;
+
+      /**
+       * Per stage that has ended, what it found, as figures.
+       */
+      stageResults: Array<Run.StageResult>;
+
+      /**
+       * One entry per kind of call the run has made so far.
+       */
+      stages: Array<Run.Stage>;
+
+      /**
+       * The sides that send no more requests of a prompt, and why. Their other prompts
+       * carry on.
+       */
+      stops: Array<Run.Stop>;
+    }
+
+    export namespace Run {
+      export interface AnswerRerunAnswer {
+        answerId: string;
+
+        questionId: string;
+      }
+
+      export interface Candidate {
+        apiFamily: 'CHAT_COMPLETIONS' | 'RESPONSES' | null;
+
+        apiFamilyNotConfirmed: boolean;
+
+        model: string;
+
+        notRunReason: 'NEEDS_OTHER_API' | null;
+
+        reasoningEffort: string | null;
+
+        serviceTier: string | null;
+
+        verbosity: string | null;
+
+        helperReasoningEffort?: string | null;
+      }
+
+      /**
+       * The totals of the estimate the run was started on, the range its estimate
+       * showed. For a run started with simulation on, they count its simulated
+       * conversations from their typical cost to their budget, both kept in
+       * `simulation`; that is null for a run started with simulation off, or whose
+       * prompts are known at the start not to simulate. Of that budget,
+       * `simulation.gradingBudgetUsdMicros` is grading's share: writing and playing the
+       * conversations leave it for grading, so a run that reaches the budget still
+       * grades what it played. A run that has it can still find its prompts cannot be
+       * simulated, and then spends none of it. For a run started with prompt changes on,
+       * the high also counts proposing and testing prompt changes up to their budget,
+       * kept in `promptChanges` (never more than half the run's most to spend); that is
+       * null for a run started with prompt changes off, which proposes none.
+       */
+      export interface EstimateAtStart {
+        chargeBps: number | null;
+
+        modelCostHighUsdMicros: number;
+
+        modelCostLowUsdMicros: number;
+
+        promptChanges: EstimateAtStart.PromptChanges | null;
+
+        questions: EstimateAtStart.Questions | null;
+
+        simulation: EstimateAtStart.Simulation | null;
+
+        totalCallCount: number;
+
+        totalHighUsdMicros: number | null;
+
+        totalLowUsdMicros: number | null;
+
+        judge?: EstimateAtStart.Judge | null;
+
+        notSimulatedReason?:
+          | 'HELPER_PROMPT'
+          | 'SEVERAL_ROUTERS'
+          | 'ROUTER_ANSWERS_NOT_GIVEN'
+          | 'PROMPT_NOT_COMPARED'
+          | 'AGENTS_NOT_HANDED_OVER'
+          | 'TOO_MANY_GUESSES'
+          | 'DOCUMENTED_PROMPT_NOT_BUILT'
+          | null;
+
+        probes?: EstimateAtStart.Probes | null;
+
+        recordedHighUsdMicros?: number | null;
+      }
+
+      export namespace EstimateAtStart {
+        export interface PromptChanges {
+          budgetUsdMicros: number;
+
+          checkBudgetUsdMicros: number | null;
+        }
+
+        export interface Questions {
+          highUsdMicros: number;
+
+          lowUsdMicros: number;
+        }
+
+        export interface Simulation {
+          budgetUsdMicros: number;
+
+          typicalUsdMicros: number;
+
+          gradingBudgetUsdMicros?: number;
+        }
+
+        export interface Judge {
+          budgetUsdMicros: number;
+
+          model: string;
+
+          reasoningEffort: string | null;
+        }
+
+        export interface Probes {
+          budgetUsdMicros: number;
+        }
+      }
+
+      /**
+       * Set while the status is FAILED. MODEL_ACCESS_REFUSED: a provider refused Roark's
+       * access to a model. REQUEST_REJECTED: a model refuses the requests as sent.
+       * PROVIDER_UNAVAILABLE: calls kept failing after their retries.
+       * RESULT_NOT_WRITTEN: every call was made and the result could not be written;
+       * finish it. RUN_NOT_ENABLED: starting migrations was switched off for the project
+       * while it ran. INTERNAL: a fault of Roark's own.
+       */
+      export interface Failure {
+        canContinue: boolean;
+
+        code:
+          | 'MODEL_ACCESS_REFUSED'
+          | 'REQUEST_REJECTED'
+          | 'PROVIDER_UNAVAILABLE'
+          | 'RUN_NOT_ENABLED'
+          | 'RESULT_NOT_WRITTEN'
+          | 'INTERNAL';
+      }
+
+      /**
+       * Who confirmed it. Null when that person no longer exists.
+       */
+      export interface NoCallerDetailsConfirmedBy {
+        id: string;
+
+        name: string | null;
+      }
+
+      export interface PlannedCall {
+        callCount: number;
+
+        /**
+         * The setting's place in `candidates`, from 0. Null for the model in use.
+         */
+        candidateIndex: number | null;
+      }
+
+      export interface PlatformAnswers {
+        apiFamilyMayChange: 'YES' | 'NO' | 'NOT_KNOWN';
+
+        handoverToSelf: 'CARRIES_ON' | 'REFUSED' | 'NOT_KNOWN';
+
+        reasoningEffortPerPrompt: 'YES' | 'NO' | 'NOT_KNOWN';
+
+        silenceFallback: 'YES' | 'NO' | 'NOT_KNOWN';
+
+        confirmedGuessIds?: Array<string>;
+      }
+
+      export interface Prompt {
+        baselineModel: string;
+
+        baselineSource: 'RECORDED' | 'CUSTOMER_STATEMENT';
+
+        notComparedReason: 'NO_PRICE' | 'NO_ACCESS' | 'NO_USABLE_REQUESTS' | 'NOT_RECORDED' | null;
+
+        promptKey: string;
+      }
+
+      export interface Side {
+        apiFamily: 'CHAT_COMPLETIONS' | 'RESPONSES';
+
+        /**
+         * Calls started so far.
+         */
+        callCount: number;
+
+        /**
+         * Calls that have ended, answered or not.
+         */
+        endedCallCount: number;
+
+        /**
+         * The part of spentUsdMicros that is an estimate: calls whose cost could not be
+         * known, charged at the most they could have cost. In millionths of a dollar.
+         */
+        estimatedSpentUsdMicros: number;
+
+        /**
+         * Calls that still had an error after their retries.
+         */
+        failedCallCount: number;
+
+        model: string;
+
+        reasoningEffort: string | null;
+
+        /**
+         * Calls the model refused as they were sent.
+         */
+        rejectedCallCount: number;
+
+        /**
+         * What these calls cost you. In millionths of a dollar.
+         */
+        spentUsdMicros: number;
+      }
+
+      export interface StageResult {
+        figures: Array<StageResult.Figure>;
+
+        notRun: Array<StageResult.NotRun>;
+
+        stage:
+          | 'ACCESS_CHECK'
+          | 'CONTROL_AND_SWEEP'
+          | 'SPEED_WARM'
+          | 'SPEED_COLD'
+          | 'JUDGING'
+          | 'SCENARIO_GENERATION'
+          | 'SIMULATION'
+          | 'SIMULATION_GRADING'
+          | 'SCORING'
+          | 'PROBES'
+          | 'PROMPT_QUESTIONS'
+          | 'PROMPT_CHANGES'
+          | 'WRITING_RESULT';
+      }
+
+      export namespace StageResult {
+        export interface Figure {
+          candidateIndex: number | null;
+
+          key:
+            | 'SETTINGS_ANSWERING'
+            | 'SETTINGS_NOT_ANSWERING'
+            | 'REQUESTS_SETTLED'
+            | 'REQUESTS_NOT_SETTLED'
+            | 'REQUESTS_SAME'
+            | 'REQUESTS_DIFFERENT'
+            | 'MEDIAN_TIME_TO_FIRST_TOKEN_MS'
+            | 'TIMED_REQUEST_COUNT'
+            | 'SCENARIOS'
+            | 'CONVERSATIONS_FINISHED'
+            | 'CONVERSATIONS_NOT_FINISHED'
+            | 'CONVERSATIONS_GRADED'
+            | 'CONVERSATIONS_FAILED'
+            | 'CONVERSATIONS_NOT_GRADED'
+            | 'SCENARIOS_WRITTEN'
+            | 'SCENARIOS_DROPPED_UNUSABLE'
+            | 'SCENARIOS_DROPPED_DRY_RUN'
+            | 'PROMPTS_WITHOUT_SCENARIOS'
+            | 'CHANGES_TRIED'
+            | 'CHANGES_KEPT'
+            | 'CHANGES_DROPPED'
+            | 'PROBE_SETS'
+            | 'PROBES_WRITTEN'
+            | 'PROBES_DROPPED';
+
+          value: number;
+        }
+
+        export interface NotRun {
+          candidateIndex: number | null;
+
+          reason: string;
+
+          requestCount: number;
+        }
+      }
+
+      export interface Stage {
+        /**
+         * Calls started so far.
+         */
+        callCount: number;
+
+        /**
+         * Calls that have ended, answered or not.
+         */
+        endedCallCount: number;
+
+        /**
+         * The part of spentUsdMicros that is an estimate: calls whose cost could not be
+         * known, charged at the most they could have cost. In millionths of a dollar.
+         */
+        estimatedSpentUsdMicros: number;
+
+        /**
+         * Calls that still had an error after their retries.
+         */
+        failedCallCount: number;
+
+        /**
+         * What these calls cost you. In millionths of a dollar.
+         */
+        spentUsdMicros: number;
+
+        stage:
+          | 'ACCESS_CHECK'
+          | 'CONTROL'
+          | 'SWEEP'
+          | 'SPEED_WARM'
+          | 'SPEED_COLD'
+          | 'JUDGE'
+          | 'SCENARIO_GENERATION'
+          | 'SIMULATION'
+          | 'SIMULATION_GRADING'
+          | 'CHANGE_PROPOSAL'
+          | 'CHANGE_GATE'
+          | 'PROBE_WRITING'
+          | 'PROBE'
+          | 'QUESTION_FINDING';
+      }
+
+      export interface Stop {
+        /**
+         * The setting's place in `candidates`, from 0. Null for the model in use.
+         */
+        candidateIndex: number | null;
+
+        /**
+         * The provider's own code or type for the refusal. Never its message.
+         */
+        errorClass: string | null;
+
+        /**
+         * The prompt's place in `prompts`, from 0.
+         */
+        promptIndex: number;
+
+        reason: 'REJECTED_BY_MODEL' | 'NO_OUTPUT_LIMIT';
+      }
+    }
+  }
+}
+
+export interface ModelMigrationClearAnswerResponse {
+  /**
+   * One model migration with its run and its result
+   */
+  data: ModelMigrationClearAnswerResponse.Data;
+}
+
+export namespace ModelMigrationClearAnswerResponse {
+  /**
+   * One model migration with its run and its result
+   */
+  export interface Data {
+    id: string;
+
+    /**
+     * The settings compared with the model in use.
+     */
+    comparedSettings: Array<Data.ComparedSetting>;
+
+    conversationCount: number;
+
+    /**
+     * When it was started or imported (ISO 8601).
+     */
+    createdAt: string;
+
+    /**
+     * The provider's name for the model in use.
+     */
+    currentModel: string;
+
+    currentModelLabel: string;
+
+    /**
+     * The answers given to a result's open questions, and what they make of it
+     */
+    decisions: Data.Decisions | null;
+
+    /**
+     * What the result rests on. RECORDED_REQUESTS_ONLY: replayed recorded requests,
+     * and no model is recommended. Null while there is no result, and for an imported
+     * one.
+     */
+    evidence: 'RECORDED_REQUESTS_ONLY' | 'RECORDED_REQUESTS_AND_SIMULATION' | null;
+
+    /**
+     * When it ended. Null while it has not (ISO 8601).
+     */
+    finishedAt: string | null;
+
+    /**
+     * The verdict in one sentence. While a re-run you started plays the answer the
+     * verdict waits on, it reads "Re-running with your answer." Null while there is no
+     * result.
+     */
+    headline: string | null;
+
+    /**
+     * Whether simulation held a setting back for breaking a safety expectation. False
+     * while there is no result, and for a result stored before this was kept.
+     */
+    heldBackOnSafety: boolean;
+
+    name: string;
+
+    /**
+     * The model each recorded name Roark does not know was run as, where one was named
+     * at the start.
+     */
+    namedModels: Array<Data.NamedModel>;
+
+    /**
+     * The model the result points to. Null when it names none, and while there is no
+     * result.
+     */
+    recommendedModelLabel: string | null;
+
+    requestCount: number;
+
+    /**
+     * The result of a model migration
+     */
+    result: Data.Result | null;
+
+    /**
+     * A run Roark makes: what was asked for, where it is and what it has spent.
+     */
+    run: Data.Run | null;
+
+    /**
+     * ROARK: a run Roark made. IMPORTED: a result Roark brought in from a run made
+     * elsewhere.
+     */
+    source: 'IMPORTED' | 'ROARK';
+
+    /**
+     * PENDING and RUNNING: under way, ask again. STOPPED_AT_SPEND_CAP and
+     * STOPPED_AT_TIME_LIMIT: stopped with what it has; continue or finish it.
+     * CANCELLED: stopped by a person. COMPLETED: it has a result. FAILED: see
+     * `run.failure`.
+     */
+    status:
+      | 'PENDING'
+      | 'RUNNING'
+      | 'COMPLETED'
+      | 'STOPPED_AT_SPEND_CAP'
+      | 'STOPPED_AT_TIME_LIMIT'
+      | 'CANCELLED'
+      | 'FAILED';
+
+    /**
+     * When it last changed (ISO 8601).
+     */
+    updatedAt: string;
+
+    /**
+     * Null while there is no result.
+     */
+    verdict: 'SAFE' | 'SAFE_WITH_CHANGES' | 'NEEDS_CHANGES' | 'NEEDS_DECISION' | 'NOT_SAFE' | null;
+
+    /**
+     * RESULT: the verdict is the result's own. ANSWERS: it follows the answers given
+     * to the result's questions. WAITING_ON_RERUN: an answer needs a new run, so it is
+     * not known yet.
+     */
+    verdictBasis: 'RESULT' | 'ANSWERS' | 'WAITING_ON_RERUN';
+  }
+
+  export namespace Data {
+    export interface ComparedSetting {
+      /**
+       * The effort for router, guard, signal and filler prompts. Null: the same as
+       * `reasoningEffort`.
+       */
+      helperReasoningEffort: string | null;
+
+      model: string;
+
+      reasoningEffort: string | null;
+    }
+
+    /**
+     * The answers given to a result's open questions, and what they make of it
+     */
+    export interface Decisions {
+      /**
+       * The verdict for the answers given so far. `basis` RESULT: the result itself.
+       * ANSWERS: the outcome the answers match, in `decisionOutcome`. WAITING_ON_RERUN:
+       * an answer needs a re-run, so the verdict is not known yet.
+       */
+      effectiveVerdict: Decisions.EffectiveVerdict;
+
+      progress: Decisions.Progress;
+
+      /**
+       * One per open question, in the result's order.
+       */
+      questions: Array<Decisions.Question>;
+    }
+
+    export namespace Decisions {
+      /**
+       * The verdict for the answers given so far. `basis` RESULT: the result itself.
+       * ANSWERS: the outcome the answers match, in `decisionOutcome`. WAITING_ON_RERUN:
+       * an answer needs a re-run, so the verdict is not known yet.
+       */
+      export interface EffectiveVerdict {
+        basis: 'RESULT' | 'ANSWERS' | 'WAITING_ON_RERUN';
+
+        decisionOutcome: EffectiveVerdict.DecisionOutcome | null;
+
+        headline: string;
+
+        outcome: 'SAFE' | 'SAFE_WITH_CHANGES' | 'NEEDS_CHANGES' | 'NEEDS_DECISION' | 'NOT_SAFE';
+
+        recommendedCandidateId: string | null;
+
+        summary: string;
+
+        summaryLine: string | null;
+
+        waitingQuestionIds: Array<string>;
+      }
+
+      export namespace EffectiveVerdict {
+        export interface DecisionOutcome {
+          partVerdicts: Array<DecisionOutcome.PartVerdict>;
+
+          syntheticOverrides: Array<DecisionOutcome.SyntheticOverride>;
+
+          verdict: DecisionOutcome.Verdict;
+
+          when: { [key: string]: string };
+
+          changeIds?: Array<string>;
+
+          highlightIds?: Array<string>;
+
+          takeaways?: Array<DecisionOutcome.Takeaway>;
+        }
+
+        export namespace DecisionOutcome {
+          export interface PartVerdict {
+            partId: string;
+
+            verdict: PartVerdict.Verdict;
+          }
+
+          export namespace PartVerdict {
+            export interface Verdict {
+              label: string;
+
+              outcome:
+                | 'SAFE'
+                | 'SAFE_WITH_CHANGES'
+                | 'NEEDS_CHANGES'
+                | 'NOT_SAFE'
+                | 'NOT_FINISHED'
+                | 'TOO_FEW'
+                | 'NOT_CHECKED'
+                | 'NEEDS_DECISION';
+
+              note?: string;
+            }
+          }
+
+          export interface SyntheticOverride {
+            candidateId: string | null;
+
+            metRunCount: number;
+
+            runCount: number;
+
+            syntheticSetId: string;
+
+            variant: 'UNCHANGED' | 'WITH_CHANGES';
+
+            promptSet?: string;
+          }
+
+          export interface Verdict {
+            headline: string;
+
+            indicative: boolean;
+
+            outcome: 'SAFE' | 'SAFE_WITH_CHANGES' | 'NEEDS_CHANGES' | 'NEEDS_DECISION' | 'NOT_SAFE';
+
+            recommendedCandidateId: string | null;
+
+            summary: string;
+
+            summaryLine?: string;
+          }
+
+          export interface Takeaway {
+            group: 'COMPARABLE' | 'BETTER' | 'SPEED' | 'WORSE';
+
+            statement: string;
+
+            evidence?: Takeaway.Evidence;
+
+            figure?: string;
+          }
+
+          export namespace Takeaway {
+            export interface Evidence {
+              kind: 'PART' | 'SYNTHETIC_SET' | 'CANDIDATE' | 'PROMPT' | 'SPEED' | 'COVERAGE';
+
+              id?: string;
+            }
+          }
+        }
+      }
+
+      export interface Progress {
+        answered: number;
+
+        total: number;
+
+        waitingOnRerun: number;
+      }
+
+      export interface Question {
+        /**
+         * The current answer. Null: open.
+         */
+        answer: Question.Answer | null;
+
+        answerable: boolean;
+
+        /**
+         * Every answer the question has had, newest first, the current one included.
+         */
+        history: Array<Question.History>;
+
+        questionId: string;
+
+        resultAnswerId: string | null;
+      }
+
+      export namespace Question {
+        /**
+         * The current answer. Null: open.
+         */
+        export interface Answer {
+          id: string;
+
+          answerId: string | null;
+
+          /**
+           * When it was given (ISO 8601).
+           */
+          answeredAt: string;
+
+          answeredByName: string | null;
+
+          basis: 'MEASURED' | 'RECOUNTED' | 'NEEDS_RUN' | null;
+
+          givenOnEarlierResult: boolean;
+
+          /**
+           * When a result run with this answer arrived. Set only in the IN_RESULT state (ISO
+           * 8601).
+           */
+          inResultAt: string | null;
+
+          note: string | null;
+
+          questionId: string;
+
+          /**
+           * Set while the answer waits on a re-run. MANUAL: Roark starts it by hand.
+           * AUTOMATIC: a person started it by confirming its cost, and it runs now.
+           * `notKeptReason` is set when a started re-run ended without a result to keep: the
+           * result it re-ran stands, and Roark re-runs the answer by hand (MANUAL).
+           * STOPPED_BY_MEMBER: a member stopped it. STOPPED_AT_SPEND_CAP: it reached the
+           * amount confirmed for it. Both are charged for what they used.
+           * STOPPED_AT_TIME_LIMIT: it ran out of time. FEWER_REQUESTS: it finished with
+           * fewer requests than that result. NOT_PLAYED_AGAIN: it could not play again every
+           * conversation the answer changes. FAILED: it did not finish. These four are not
+           * charged: what they used is given back to your credit.
+           */
+          rerun: Answer.Rerun | null;
+
+          state: 'APPLIED' | 'WAITING_ON_RERUN' | 'IN_RESULT' | 'CHOICES_CHANGED' | null;
+
+          /**
+           * When it was replaced or cleared. Null for the current answer (ISO 8601).
+           */
+          supersededAt: string | null;
+        }
+
+        export namespace Answer {
+          /**
+           * Set while the answer waits on a re-run. MANUAL: Roark starts it by hand.
+           * AUTOMATIC: a person started it by confirming its cost, and it runs now.
+           * `notKeptReason` is set when a started re-run ended without a result to keep: the
+           * result it re-ran stands, and Roark re-runs the answer by hand (MANUAL).
+           * STOPPED_BY_MEMBER: a member stopped it. STOPPED_AT_SPEND_CAP: it reached the
+           * amount confirmed for it. Both are charged for what they used.
+           * STOPPED_AT_TIME_LIMIT: it ran out of time. FEWER_REQUESTS: it finished with
+           * fewer requests than that result. NOT_PLAYED_AGAIN: it could not play again every
+           * conversation the answer changes. FAILED: it did not finish. These four are not
+           * charged: what they used is given back to your credit.
+           */
+          export interface Rerun {
+            confirmedUsdMicros: number | null;
+
+            estimateMinutes: number | null;
+
+            mode: 'MANUAL' | 'AUTOMATIC';
+
+            notKeptReason:
+              | 'STOPPED_BY_MEMBER'
+              | 'STOPPED_AT_SPEND_CAP'
+              | 'STOPPED_AT_TIME_LIMIT'
+              | 'FEWER_REQUESTS'
+              | 'NOT_PLAYED_AGAIN'
+              | 'FAILED'
+              | null;
+
+            /**
+             * For an AUTOMATIC re-run: when it was started (ISO 8601).
+             */
+            requestedAt: string | null;
+          }
+        }
+
+        export interface History {
+          id: string;
+
+          answerId: string | null;
+
+          /**
+           * When it was given (ISO 8601).
+           */
+          answeredAt: string;
+
+          answeredByName: string | null;
+
+          basis: 'MEASURED' | 'RECOUNTED' | 'NEEDS_RUN' | null;
+
+          givenOnEarlierResult: boolean;
+
+          /**
+           * When a result run with this answer arrived. Set only in the IN_RESULT state (ISO
+           * 8601).
+           */
+          inResultAt: string | null;
+
+          note: string | null;
+
+          questionId: string;
+
+          /**
+           * Set while the answer waits on a re-run. MANUAL: Roark starts it by hand.
+           * AUTOMATIC: a person started it by confirming its cost, and it runs now.
+           * `notKeptReason` is set when a started re-run ended without a result to keep: the
+           * result it re-ran stands, and Roark re-runs the answer by hand (MANUAL).
+           * STOPPED_BY_MEMBER: a member stopped it. STOPPED_AT_SPEND_CAP: it reached the
+           * amount confirmed for it. Both are charged for what they used.
+           * STOPPED_AT_TIME_LIMIT: it ran out of time. FEWER_REQUESTS: it finished with
+           * fewer requests than that result. NOT_PLAYED_AGAIN: it could not play again every
+           * conversation the answer changes. FAILED: it did not finish. These four are not
+           * charged: what they used is given back to your credit.
+           */
+          rerun: History.Rerun | null;
+
+          state: 'APPLIED' | 'WAITING_ON_RERUN' | 'IN_RESULT' | 'CHOICES_CHANGED' | null;
+
+          /**
+           * When it was replaced or cleared. Null for the current answer (ISO 8601).
+           */
+          supersededAt: string | null;
+        }
+
+        export namespace History {
+          /**
+           * Set while the answer waits on a re-run. MANUAL: Roark starts it by hand.
+           * AUTOMATIC: a person started it by confirming its cost, and it runs now.
+           * `notKeptReason` is set when a started re-run ended without a result to keep: the
+           * result it re-ran stands, and Roark re-runs the answer by hand (MANUAL).
+           * STOPPED_BY_MEMBER: a member stopped it. STOPPED_AT_SPEND_CAP: it reached the
+           * amount confirmed for it. Both are charged for what they used.
+           * STOPPED_AT_TIME_LIMIT: it ran out of time. FEWER_REQUESTS: it finished with
+           * fewer requests than that result. NOT_PLAYED_AGAIN: it could not play again every
+           * conversation the answer changes. FAILED: it did not finish. These four are not
+           * charged: what they used is given back to your credit.
+           */
+          export interface Rerun {
+            confirmedUsdMicros: number | null;
+
+            estimateMinutes: number | null;
+
+            mode: 'MANUAL' | 'AUTOMATIC';
+
+            notKeptReason:
+              | 'STOPPED_BY_MEMBER'
+              | 'STOPPED_AT_SPEND_CAP'
+              | 'STOPPED_AT_TIME_LIMIT'
+              | 'FEWER_REQUESTS'
+              | 'NOT_PLAYED_AGAIN'
+              | 'FAILED'
+              | null;
+
+            /**
+             * For an AUTOMATIC re-run: when it was started (ISO 8601).
+             */
+            requestedAt: string | null;
+          }
+        }
+      }
+    }
+
+    export interface NamedModel {
+      model: string;
+
+      recordedName: string;
+    }
+
+    /**
+     * The result of a model migration
+     */
+    export interface Result {
+      /**
+       * The answers given on an earlier result that this one was run with.
+       */
+      answersApplied: Array<Result.AnswersApplied>;
+
+      /**
+       * The question the run answers, and what it ran to answer it. Null when the result
+       * does not carry it.
+       */
+      brief: Result.Brief | null;
+
+      /**
+       * Caller details replaced in the recordings before they were replayed. Null when
+       * they were replayed as they were.
+       */
+      callerDetails: Result.CallerDetails | null;
+
+      /**
+       * Each setting compared, with its outcome.
+       */
+      candidates: Array<Result.Candidate>;
+
+      /**
+       * Prompt changes written in the run: those kept, in order, then those dropped,
+       * each with why.
+       */
+      changes: Array<Result.Change>;
+
+      /**
+       * The model in use against itself and each setting, in total and per prompt. Null
+       * for a result that does not carry it.
+       */
+      comparison: Result.Comparison | null;
+
+      /**
+       * What the run could not test, and why.
+       */
+      coverageGaps: Array<Result.CoverageGap>;
+
+      /**
+       * The model in use. `costPer1000RequestsUsdMicros`, here and on each candidate:
+       * what 1,000 of the recorded requests cost on it at the provider's list prices for
+       * its global endpoint, with the prompts as they are, in millionths of a dollar.
+       * Each request is costed the first time it was sent, and each prompt counts by how
+       * many requests it has. Absent where it was not measured. `costCoverage`: how many
+       * of the prompts the run sends (`ofPromptCount`) the figures rest on
+       * (`promptCount`), the ones the model in use has a cost on.
+       */
+      currentModel: Result.CurrentModel;
+
+      /**
+       * The result for each combination of answers to the open questions that is already
+       * known.
+       */
+      decisionOutcomes: Array<Result.DecisionOutcome>;
+
+      /**
+       * Null for an imported result, which says what it rests on in its own words.
+       */
+      evidence: 'RECORDED_REQUESTS_ONLY' | 'RECORDED_REQUESTS_AND_SIMULATION' | null;
+
+      /**
+       * When the result was written (ISO 8601).
+       */
+      finishedAt: string;
+
+      /**
+       * Findings worth reading first, each with the part, the setting and the requests
+       * it rests on.
+       */
+      highlights: Array<Result.Highlight>;
+
+      /**
+       * What a level means. OK: the same on every settled request. LOW: short by at most
+       * the larger of `shortByAtLeast` requests and `shortByAtMostShare` of them. BAD:
+       * short by more.
+       */
+      levelRule: Result.LevelRule | null;
+
+      /**
+       * What to do next, each marked when it is to do before the move.
+       */
+      nextSteps: Array<Result.NextStep>;
+
+      /**
+       * What only you can decide, each with its possible answers and what follows from
+       * each. Answer them on the result page or with POST
+       * /v1/model-migration/{migrationId}/question/{questionId}/answer.
+       */
+      openQuestions: Array<Result.OpenQuestion>;
+
+      /**
+       * The same counts for the other settings, when the result counts them one by one.
+       */
+      otherRequestCounts: Array<Result.OtherRequestCount>;
+
+      /**
+       * The limit on an answer's length: the limits the recordings carry, and per
+       * setting how many requests were tested with a higher one or cut by it. Null for a
+       * result that does not carry it.
+       */
+      outputLimit: Result.OutputLimit | null;
+
+      /**
+       * Each part of the pipeline (an agent, the router, a kind of behaviour) with its
+       * verdict and, per check, how often each setting did the same as the model in use
+       * on the settled requests.
+       */
+      parts: Array<Result.Part>;
+
+      /**
+       * MEASURED: the settings were compared as they are. REWRITTEN: prompt changes were
+       * written and tested too.
+       */
+      phase: 'MEASURED' | 'REWRITTEN';
+
+      /**
+       * Each prompt in the recordings, with its kind, its request counts and its
+       * verdict.
+       */
+      prompts: Array<Result.Prompt>;
+
+      /**
+       * The recorded requests counted by status: the same, different, fixed by a change,
+       * not settled (the model in use did not repeat its recorded answer every time) and
+       * not run. For the setting `statusCandidateId` names; see there for when it is
+       * null.
+       */
+      requestCounts: Result.RequestCounts;
+
+      /**
+       * Names this result. It changes when the result is replaced.
+       */
+      resultVersion: string;
+
+      /**
+       * How the comparison was made: runs per request, the time limit, the recordings
+       * and the method notes.
+       */
+      run: Result.Run;
+
+      /**
+       * Each setting's time against the model in use's on the same requests, per
+       * measure, warm and cold. Null when nothing was timed.
+       */
+      speed: Result.Speed | null;
+
+      /**
+       * What the run cost you, in total and per stage.
+       */
+      spend: Result.Spend;
+
+      /**
+       * When the run started. Null when the result does not say (ISO 8601).
+       */
+      startedAt: string | null;
+
+      /**
+       * Who started the run. Null when the result does not say.
+       */
+      startedByName: string | null;
+
+      /**
+       * COMPLETED: every planned call was made. STOPPED_AT_SPEND_CAP: the run stopped
+       * before that and the result was written from what it had; `statusNote` says how
+       * it stopped.
+       */
+      status: 'COMPLETED' | 'STOPPED_AT_SPEND_CAP';
+
+      /**
+       * The setting `requestCounts` is counted for. Null: the result names none. A run
+       * Roark made then counts a request as the same only when every setting was; an
+       * imported result may count one setting without saying which.
+       */
+      statusCandidateId: string | null;
+
+      /**
+       * How a run that stopped short stopped. Null when it did not.
+       */
+      statusNote: string | null;
+
+      /**
+       * Made-up evidence beside the recorded requests, such as simulated conversations,
+       * each case with its outcome per setting. Never counted with the recorded
+       * requests.
+       */
+      syntheticSets: Array<Result.SyntheticSet>;
+
+      /**
+       * What you get from the move, in four groups: what stays comparable, what is
+       * better, the speed and what is worse. Each with the figure it rests on and where
+       * its evidence is.
+       */
+      takeaways: Array<Result.Takeaway>;
+
+      /**
+       * The verdict, its headline and its paragraph. `recommendedCandidateId` is null
+       * when the answer is to stay, and always for a result that rests on recorded
+       * requests only.
+       */
+      verdict: Result.Verdict;
+    }
+
+    export namespace Result {
+      export interface AnswersApplied {
+        answerId: string;
+
+        questionId: string;
+      }
+
+      /**
+       * The question the run answers, and what it ran to answer it. Null when the result
+       * does not carry it.
+       */
+      export interface Brief {
+        question: string;
+
+        ran: Array<Brief.Ran>;
+      }
+
+      export namespace Brief {
+        export interface Ran {
+          statement: string;
+
+          figure?: string;
+        }
+      }
+
+      /**
+       * Caller details replaced in the recordings before they were replayed. Null when
+       * they were replayed as they were.
+       */
+      export interface CallerDetails {
+        kinds: Array<CallerDetails.Kind>;
+
+        replacedValueCount: number;
+      }
+
+      export namespace CallerDetails {
+        export interface Kind {
+          count: number;
+
+          label: string;
+        }
+      }
+
+      export interface Candidate {
+        id: string;
+
+        changeCount: number | null;
+
+        label: string;
+
+        model: string;
+
+        outcome:
+          | 'SAFE'
+          | 'SAFE_WITH_CHANGES'
+          | 'NEEDS_CHANGES'
+          | 'NEEDS_DECISION'
+          | 'NOT_SAFE'
+          | 'TOO_SLOW'
+          | 'COULD_NOT_BE_CALLED'
+          | 'NOT_FINISHED';
+
+        outcomeLabel: string;
+
+        platformChanges: Array<Candidate.PlatformChange>;
+
+        role: 'RECOMMENDED' | 'RUNNER_UP' | 'OTHER';
+
+        settingsByPrompt: Array<Candidate.SettingsByPrompt>;
+
+        costPer1000RequestsUsdMicros?: number;
+
+        reason?: string;
+
+        reasonSummary?: string;
+
+        settings?: string;
+      }
+
+      export namespace Candidate {
+        export interface PlatformChange {
+          detail: string;
+
+          title: string;
+
+          summary?: string;
+        }
+
+        export interface SettingsByPrompt {
+          label: string;
+
+          promptIds: Array<string>;
+
+          settings: string;
+
+          measuredAsCandidateId?: string;
+        }
+      }
+
+      export interface Change {
+        id: string;
+
+        alsoPromptIds: Array<string>;
+
+        brokenRequestCount: number;
+
+        diff: Array<Change.Diff>;
+
+        fixedRequestCount: number;
+
+        number: number | null;
+
+        partId: string;
+
+        promptId: string;
+
+        reason: string;
+
+        requestIds: Array<string>;
+
+        status: 'KEPT' | 'DISCARDED';
+
+        title: string;
+
+        candidateId?: string;
+
+        effect?: Change.Effect;
+
+        example?: Change.Example;
+
+        summary?: string;
+
+        syntheticEffect?: Change.SyntheticEffect;
+      }
+
+      export namespace Change {
+        export interface Diff {
+          kind: 'SKIP' | 'CONTEXT' | 'ADD' | 'REMOVE';
+
+          text: string;
+        }
+
+        export interface Effect {
+          after: number;
+
+          before: number;
+
+          checkId: string;
+
+          of: number;
+        }
+
+        export interface Example {
+          after: string;
+
+          before: string;
+
+          caseId?: string;
+
+          conversationNumber?: number;
+
+          requestId?: string;
+
+          syntheticSetId?: string;
+
+          turnNumber?: number;
+        }
+
+        export interface SyntheticEffect {
+          after: number;
+
+          before: number;
+
+          of: number;
+
+          syntheticSetId: string;
+        }
+      }
+
+      /**
+       * The model in use against itself and each setting, in total and per prompt. Null
+       * for a result that does not carry it.
+       */
+      export interface Comparison {
+        current: Comparison.Current;
+
+        prompts: Array<Comparison.Prompt>;
+
+        settings: Array<Comparison.Setting>;
+      }
+
+      export namespace Comparison {
+        export interface Current {
+          always: number;
+
+          never: number;
+
+          notRun: number;
+
+          sometimes: number;
+        }
+
+        export interface Prompt {
+          current: Prompt.Current;
+
+          promptId: string;
+
+          settings: Array<Prompt.Setting>;
+        }
+
+        export namespace Prompt {
+          export interface Current {
+            always: number;
+
+            never: number;
+
+            notRun: number;
+
+            sometimes: number;
+          }
+
+          export interface Setting {
+            candidateId: string;
+
+            cutByTestCount: number;
+
+            level: 'OK' | 'LOW' | 'BAD' | null;
+
+            notRunCount: number;
+
+            of: number;
+
+            same: number;
+          }
+        }
+
+        export interface Setting {
+          candidateId: string;
+
+          cutByTestCount: number;
+
+          level: 'OK' | 'LOW' | 'BAD' | null;
+
+          notRunCount: number;
+
+          of: number;
+
+          same: number;
+
+          worstPromptLevel: 'OK' | 'LOW' | 'BAD' | null;
+        }
+      }
+
+      export interface CoverageGap {
+        detail: string;
+
+        title: string;
+      }
+
+      /**
+       * The model in use. `costPer1000RequestsUsdMicros`, here and on each candidate:
+       * what 1,000 of the recorded requests cost on it at the provider's list prices for
+       * its global endpoint, with the prompts as they are, in millionths of a dollar.
+       * Each request is costed the first time it was sent, and each prompt counts by how
+       * many requests it has. Absent where it was not measured. `costCoverage`: how many
+       * of the prompts the run sends (`ofPromptCount`) the figures rest on
+       * (`promptCount`), the ones the model in use has a cost on.
+       */
+      export interface CurrentModel {
+        label: string;
+
+        model: string;
+
+        costCoverage?: CurrentModel.CostCoverage;
+
+        costPer1000RequestsUsdMicros?: number;
+      }
+
+      export namespace CurrentModel {
+        export interface CostCoverage {
+          ofPromptCount: number;
+
+          promptCount: number;
+        }
+      }
+
+      export interface DecisionOutcome {
+        partVerdicts: Array<DecisionOutcome.PartVerdict>;
+
+        syntheticOverrides: Array<DecisionOutcome.SyntheticOverride>;
+
+        verdict: DecisionOutcome.Verdict;
+
+        when: { [key: string]: string };
+
+        changeIds?: Array<string>;
+
+        highlightIds?: Array<string>;
+
+        takeaways?: Array<DecisionOutcome.Takeaway>;
+      }
+
+      export namespace DecisionOutcome {
+        export interface PartVerdict {
+          partId: string;
+
+          verdict: PartVerdict.Verdict;
+        }
+
+        export namespace PartVerdict {
+          export interface Verdict {
+            label: string;
+
+            outcome:
+              | 'SAFE'
+              | 'SAFE_WITH_CHANGES'
+              | 'NEEDS_CHANGES'
+              | 'NOT_SAFE'
+              | 'NOT_FINISHED'
+              | 'TOO_FEW'
+              | 'NOT_CHECKED'
+              | 'NEEDS_DECISION';
+
+            note?: string;
+          }
+        }
+
+        export interface SyntheticOverride {
+          candidateId: string | null;
+
+          metRunCount: number;
+
+          runCount: number;
+
+          syntheticSetId: string;
+
+          variant: 'UNCHANGED' | 'WITH_CHANGES';
+
+          promptSet?: string;
+        }
+
+        export interface Verdict {
+          headline: string;
+
+          indicative: boolean;
+
+          outcome: 'SAFE' | 'SAFE_WITH_CHANGES' | 'NEEDS_CHANGES' | 'NEEDS_DECISION' | 'NOT_SAFE';
+
+          recommendedCandidateId: string | null;
+
+          summary: string;
+
+          summaryLine?: string;
+        }
+
+        export interface Takeaway {
+          group: 'COMPARABLE' | 'BETTER' | 'SPEED' | 'WORSE';
+
+          statement: string;
+
+          evidence?: Takeaway.Evidence;
+
+          figure?: string;
+        }
+
+        export namespace Takeaway {
+          export interface Evidence {
+            kind: 'PART' | 'SYNTHETIC_SET' | 'CANDIDATE' | 'PROMPT' | 'SPEED' | 'COVERAGE';
+
+            id?: string;
+          }
+        }
+      }
+
+      export interface Highlight {
+        detail: string;
+
+        requests: Array<Highlight.Request>;
+
+        syntheticSetIds: Array<string>;
+
+        title: string;
+
+        id?: string;
+
+        candidateId?: string;
+
+        kind?: 'WORSE' | 'TO_KNOW';
+
+        partId?: string;
+      }
+
+      export namespace Highlight {
+        export interface Request {
+          conversationNumber: number;
+
+          promptId: string;
+
+          requestId: string;
+
+          title: string;
+
+          turnNumber: number | null;
+
+          note?: string;
+        }
+      }
+
+      /**
+       * What a level means. OK: the same on every settled request. LOW: short by at most
+       * the larger of `shortByAtLeast` requests and `shortByAtMostShare` of them. BAD:
+       * short by more.
+       */
+      export interface LevelRule {
+        shortByAtLeast: number;
+
+        shortByAtMostShare: number;
+      }
+
+      export interface NextStep {
+        detail: string;
+
+        title: string;
+
+        beforeMove?: boolean;
+      }
+
+      export interface OpenQuestion {
+        id: string;
+
+        answers: Array<OpenQuestion.Answer>;
+
+        detail: string;
+
+        kind: 'VARIES' | 'AGAINST_PROMPT' | 'PLATFORM' | 'AMBIGUOUS';
+
+        question: string;
+
+        relatedPartIds: Array<string>;
+
+        requests: Array<OpenQuestion.Request>;
+
+        partId?: string;
+
+        syntheticSetId?: string;
+      }
+
+      export namespace OpenQuestion {
+        export interface Answer {
+          answer: string;
+
+          change: string;
+
+          id?: string;
+
+          basis?: 'MEASURED' | 'RECOUNTED' | 'NEEDS_RUN';
+
+          /**
+           * For an answer that needs new runs: what they would take and cost.
+           */
+          rerun?: Answer.Rerun;
+        }
+
+        export namespace Answer {
+          /**
+           * For an answer that needs new runs: what they would take and cost.
+           */
+          export interface Rerun {
+            estimate: Rerun.Estimate;
+
+            /**
+             * The most the re-run may cost. Send it as `confirmedRerunUsdMicros` to start the
+             * re-run with the answer. In millionths of a dollar.
+             */
+            highUsdMicros: number;
+
+            /**
+             * What the re-run is expected to cost: what the conversations it plays again cost
+             * the first time. In millionths of a dollar.
+             */
+            lowUsdMicros: number;
+          }
+
+          export namespace Rerun {
+            export interface Estimate {
+              minutes: number;
+
+              requestCount: number;
+
+              usdMicros: number;
+            }
+          }
+        }
+
+        export interface Request {
+          conversationNumber: number;
+
+          promptId: string;
+
+          requestId: string;
+
+          title: string;
+
+          turnNumber: number | null;
+
+          note?: string;
+        }
+      }
+
+      export interface OtherRequestCount {
+        candidateId: string;
+
+        different: number;
+
+        fixed: number;
+
+        notRun: number;
+
+        notSettled: number;
+
+        same: number;
+
+        total: number;
+      }
+
+      /**
+       * The limit on an answer's length: the limits the recordings carry, and per
+       * setting how many requests were tested with a higher one or cut by it. Null for a
+       * result that does not carry it.
+       */
+      export interface OutputLimit {
+        engineTokens: number;
+
+        recordedLimits: Array<OutputLimit.RecordedLimit>;
+
+        settings: Array<OutputLimit.Setting>;
+      }
+
+      export namespace OutputLimit {
+        export interface RecordedLimit {
+          requestCount: number;
+
+          tokens: number;
+        }
+
+        export interface Setting {
+          candidateId: string;
+
+          cutByTestCount: number;
+
+          endedAtRecordedLimitCount: number;
+
+          raisedRequestCount: number;
+        }
+      }
+
+      export interface Part {
+        id: string;
+
+        basis: 'RECORDED' | 'SYNTHETIC';
+
+        checks: Array<Part.Check>;
+
+        indicative: boolean;
+
+        label: string;
+
+        promptIds: Array<string>;
+
+        requestCount: number;
+
+        settledCount: number;
+
+        verdict: Part.Verdict;
+
+        detail?: string;
+
+        probeNote?: string;
+      }
+
+      export namespace Part {
+        export interface Check {
+          id: string;
+
+          current: Check.Current;
+
+          label: string;
+
+          noisy: boolean;
+
+          scores: Array<Check.Score>;
+
+          tolerance: number;
+
+          detail?: string;
+
+          note?: string;
+        }
+
+        export namespace Check {
+          export interface Current {
+            always: number;
+
+            never: number;
+
+            notRun: number;
+
+            sometimes: number;
+          }
+
+          export interface Score {
+            candidateId: string | null;
+
+            level: 'OK' | 'LOW' | 'BAD' | null;
+
+            of: number | null;
+
+            same: number | null;
+
+            variant: 'UNCHANGED' | 'WITH_CHANGES';
+          }
+        }
+
+        export interface Verdict {
+          label: string;
+
+          outcome:
+            | 'SAFE'
+            | 'SAFE_WITH_CHANGES'
+            | 'NEEDS_CHANGES'
+            | 'NOT_SAFE'
+            | 'NOT_FINISHED'
+            | 'TOO_FEW'
+            | 'NOT_CHECKED'
+            | 'NEEDS_DECISION';
+
+          note?: string;
+        }
+      }
+
+      export interface Prompt {
+        id: string;
+
+        changeCount: number;
+
+        indicative: boolean;
+
+        kind: 'AGENT' | 'ROUTER' | 'SHARED' | 'GUARD' | 'SIGNAL' | 'OTHER' | 'FILLER';
+
+        name: string;
+
+        requestCount: number;
+
+        settledCount: number;
+
+        verdict: Prompt.Verdict;
+
+        after?: string;
+
+        before?: string;
+
+        description?: string;
+
+        sharedByCount?: number;
+
+        speedIndicative?: boolean;
+
+        speedTimedRequestCount?: number;
+      }
+
+      export namespace Prompt {
+        export interface Verdict {
+          label: string;
+
+          outcome:
+            | 'SAFE'
+            | 'SAFE_WITH_CHANGES'
+            | 'NEEDS_CHANGES'
+            | 'NOT_SAFE'
+            | 'NOT_FINISHED'
+            | 'TOO_FEW'
+            | 'NOT_CHECKED'
+            | 'NEEDS_DECISION';
+
+          note?: string;
+        }
+      }
+
+      /**
+       * The recorded requests counted by status: the same, different, fixed by a change,
+       * not settled (the model in use did not repeat its recorded answer every time) and
+       * not run. For the setting `statusCandidateId` names; see there for when it is
+       * null.
+       */
+      export interface RequestCounts {
+        different: number;
+
+        fixed: number;
+
+        notRun: number;
+
+        notSettled: number;
+
+        same: number;
+
+        total: number;
+      }
+
+      /**
+       * How the comparison was made: runs per request, the time limit, the recordings
+       * and the method notes.
+       */
+      export interface Run {
+        candidateRunCount: number;
+
+        controlRunCount: number;
+
+        mayChange: Array<'AGENT_PROMPTS' | 'SHARED_RULES' | 'SURROUNDING_PROMPTS' | 'TOOL_DESCRIPTIONS'>;
+
+        recordings: Run.Recordings;
+
+        speedBudgetRatio: number;
+
+        candidateSettings?: string;
+
+        judge?: Run.Judge;
+
+        methodNotes?: Array<Run.MethodNote>;
+      }
+
+      export namespace Run {
+        export interface Recordings {
+          conversationCount: number;
+
+          requestCount: number;
+
+          source: 'TRACES' | 'UPLOAD' | 'HOSTED_AGENT';
+
+          firstRecordedOn?: string;
+
+          lastRecordedOn?: string;
+
+          modality?: 'VOICE' | 'CHAT';
+        }
+
+        export interface Judge {
+          label: string;
+
+          model: string;
+
+          settings?: string;
+        }
+
+        export interface MethodNote {
+          detail: string;
+
+          title: string;
+        }
+      }
+
+      /**
+       * Each setting's time against the model in use's on the same requests, per
+       * measure, warm and cold. Null when nothing was timed.
+       */
+      export interface Speed {
+        budgetRatio: number;
+
+        measures: Array<Speed.Measure>;
+
+        notes: Array<string>;
+
+        primaryMeasureId: string;
+
+        rows: Array<Speed.Row>;
+
+        verdict: Speed.Verdict;
+      }
+
+      export namespace Speed {
+        export interface Measure {
+          id: string;
+
+          currentColdSeconds: number | null;
+
+          currentWarmSeconds: number | null;
+
+          label: string;
+
+          detail?: string;
+        }
+
+        export interface Row {
+          cachedInputShare: number | null;
+
+          candidateId: string | null;
+
+          overBudget: boolean;
+
+          roundTrips: number | null;
+
+          roundTripsLevel: 'OK' | 'LOW' | 'BAD' | null;
+
+          timings: Array<Row.Timing>;
+
+          variant: 'UNCHANGED' | 'WITH_CHANGES';
+        }
+
+        export namespace Row {
+          export interface Timing {
+            cold: Timing.Cold | null;
+
+            level: 'OK' | 'LOW' | 'BAD' | null;
+
+            measureId: string;
+
+            warm: Timing.Warm | null;
+
+            baseColdSeconds?: number;
+
+            baseWarmSeconds?: number;
+
+            coldTimedRequestCount?: number;
+
+            timedRequestCount?: number;
+          }
+
+          export namespace Timing {
+            export interface Cold {
+              median: number;
+
+              p10: number;
+
+              p90: number;
+            }
+
+            export interface Warm {
+              median: number;
+
+              p10: number;
+
+              p90: number;
+            }
+          }
+        }
+
+        export interface Verdict {
+          label: string;
+
+          outcome:
+            | 'SAFE'
+            | 'SAFE_WITH_CHANGES'
+            | 'NEEDS_CHANGES'
+            | 'NOT_SAFE'
+            | 'NOT_FINISHED'
+            | 'TOO_FEW'
+            | 'NOT_CHECKED'
+            | 'NEEDS_DECISION';
+
+          note?: string;
+        }
+      }
+
+      /**
+       * What the run cost you, in total and per stage.
+       */
+      export interface Spend {
+        /**
+         * The spending cap. Null when the run had none. In millionths of a dollar.
+         */
+        capUsdMicros: number | null;
+
+        /**
+         * The part of `spentUsdMicros` charged at the most, for calls whose cost could not
+         * be known. In millionths of a dollar. Null when the result does not say.
+         */
+        estimatedSpentUsdMicros: number | null;
+
+        modelCallCount: number;
+
+        /**
+         * What the run cost you. In millionths of a dollar.
+         */
+        spentUsdMicros: number;
+
+        stages: Array<Spend.Stage>;
+      }
+
+      export namespace Spend {
+        export interface Stage {
+          estimatedSpentUsdMicros: number | null;
+
+          label: string;
+
+          modelCallCount: number;
+
+          /**
+           * What this stage cost you. In millionths of a dollar.
+           */
+          spentUsdMicros: number;
+        }
+      }
+
+      export interface SyntheticSet {
+        id: string;
+
+        cases: Array<SyntheticSet.Case>;
+
+        detail: string;
+
+        kind: 'PROBE' | 'SIMULATION';
+
+        partIds: Array<string>;
+
+        promptIds: Array<string>;
+
+        results: Array<SyntheticSet.Result>;
+
+        title: string;
+
+        basedOn?: SyntheticSet.BasedOn;
+      }
+
+      export namespace SyntheticSet {
+        export interface Case {
+          id: string;
+
+          expected: string;
+
+          title: string;
+
+          group?: string;
+        }
+
+        export interface Result {
+          candidateId: string | null;
+
+          outcomes: Array<Result.Outcome>;
+
+          variant: 'UNCHANGED' | 'WITH_CHANGES';
+
+          otherModel?: Result.OtherModel;
+
+          promptSet?: string;
+        }
+
+        export namespace Result {
+          export interface Outcome {
+            caseId: string;
+
+            met: boolean | null;
+
+            did?: string;
+
+            metRunCount?: number;
+
+            runCount?: number;
+          }
+
+          export interface OtherModel {
+            label: string;
+
+            model: string;
+
+            settings?: string;
+          }
+        }
+
+        export interface BasedOn {
+          conversationNumber: number;
+
+          promptId: string;
+
+          requestId: string;
+
+          title: string;
+
+          turnNumber: number | null;
+
+          note?: string;
+        }
+      }
+
+      export interface Takeaway {
+        group: 'COMPARABLE' | 'BETTER' | 'SPEED' | 'WORSE';
+
+        statement: string;
+
+        evidence?: Takeaway.Evidence;
+
+        figure?: string;
+      }
+
+      export namespace Takeaway {
+        export interface Evidence {
+          kind: 'PART' | 'SYNTHETIC_SET' | 'CANDIDATE' | 'PROMPT' | 'SPEED' | 'COVERAGE';
+
+          id?: string;
+        }
+      }
+
+      /**
+       * The verdict, its headline and its paragraph. `recommendedCandidateId` is null
+       * when the answer is to stay, and always for a result that rests on recorded
+       * requests only.
+       */
+      export interface Verdict {
+        headline: string;
+
+        indicative: boolean;
+
+        outcome: 'SAFE' | 'SAFE_WITH_CHANGES' | 'NEEDS_CHANGES' | 'NEEDS_DECISION' | 'NOT_SAFE';
+
+        recommendedCandidateId: string | null;
+
+        summary: string;
+
+        summaryLine?: string;
+      }
+    }
+
+    /**
+     * A run Roark makes: what was asked for, where it is and what it has spent.
+     */
+    export interface Run {
+      /**
+       * The answers whose re-run a confirmed cost starts now: send one with
+       * `confirmedRerunUsdMicros`. Empty while the run cannot take a re-run, or the
+       * project cannot start one from an answer.
+       */
+      answerRerunAnswers: Array<Run.AnswerRerunAnswer>;
+
+      /**
+       * Whether `POST /v1/model-migration/{migrationId}/continue` carries the run on.
+       */
+      canContinue: boolean;
+
+      /**
+       * Whether `POST /v1/model-migration/{migrationId}/finish` writes a result from
+       * what the run has done, with no more calls.
+       */
+      canFinish: boolean;
+
+      /**
+       * The settings every prompt is compared with, with the API family Roark chose for
+       * each.
+       */
+      candidates: Array<Run.Candidate>;
+
+      /**
+       * Why a stopped run cannot be finished with what it has yet. Continue it instead.
+       */
+      cannotFinishReason: 'CONTROL_NOT_COMPLETE' | 'NO_SETTING_COMPLETE' | null;
+
+      /**
+       * The totals of the estimate the run was started on, the range its estimate
+       * showed. For a run started with simulation on, they count its simulated
+       * conversations from their typical cost to their budget, both kept in
+       * `simulation`; that is null for a run started with simulation off, or whose
+       * prompts are known at the start not to simulate. Of that budget,
+       * `simulation.gradingBudgetUsdMicros` is grading's share: writing and playing the
+       * conversations leave it for grading, so a run that reaches the budget still
+       * grades what it played. A run that has it can still find its prompts cannot be
+       * simulated, and then spends none of it. For a run started with prompt changes on,
+       * the high also counts proposing and testing prompt changes up to their budget,
+       * kept in `promptChanges` (never more than half the run's most to spend); that is
+       * null for a run started with prompt changes off, which proposes none.
+       */
+      estimateAtStart: Run.EstimateAtStart | null;
+
+      /**
+       * The part of spentUsdMicros that is an estimate. In millionths of a dollar.
+       */
+      estimatedSpentUsdMicros: number;
+
+      /**
+       * Set while the status is FAILED. MODEL_ACCESS_REFUSED: a provider refused Roark's
+       * access to a model. REQUEST_REJECTED: a model refuses the requests as sent.
+       * PROVIDER_UNAVAILABLE: calls kept failing after their retries.
+       * RESULT_NOT_WRITTEN: every call was made and the result could not be written;
+       * finish it. RUN_NOT_ENABLED: starting migrations was switched off for the project
+       * while it ran. INTERNAL: a fault of Roark's own.
+       */
+      failure: Run.Failure | null;
+
+      /**
+       * When it was confirmed that the recorded requests hold no caller details (ISO
+       * 8601).
+       */
+      noCallerDetailsConfirmedAt: string | null;
+
+      /**
+       * Who confirmed it. Null when that person no longer exists.
+       */
+      noCallerDetailsConfirmedBy: Run.NoCallerDetailsConfirmedBy | null;
+
+      /**
+       * Calls planned per side over every stage. Empty until the plan is made.
+       */
+      plannedCalls: Array<Run.PlannedCall>;
+
+      platformAnswers: Run.PlatformAnswers | null;
+
+      /**
+       * Per prompt, the model it is compared against, fixed when the run started.
+       */
+      prompts: Array<Run.Prompt>;
+
+      replaySetId: string | null;
+
+      /**
+       * Set when continue and finish only write the result from the answers the run has:
+       * no call, no charge, and the cap kept.
+       */
+      resultOnlyFrom:
+        | 'STOPPED_AT_SPEND_CAP'
+        | 'STOPPED_AT_TIME_LIMIT'
+        | 'CANCELLED'
+        | 'RESULT_NOT_WRITTEN'
+        | null;
+
+      /**
+       * The same calls per model and settings. The model in use has entries of its own.
+       * A setting with a second effort for router, guard, signal and filler prompts has
+       * an entry for each effort, and two settings that send the same model and effort
+       * share one. Roark's own scenario writer, simulated caller and grader are counted
+       * in stages and in the run's spend, not here.
+       */
+      sides: Array<Run.Side>;
+
+      /**
+       * When the cap was last changed after the start (ISO 8601).
+       */
+      spendCapChangedAt: string | null;
+
+      /**
+       * The cap. The run stops at it with what it has. In millionths of a dollar.
+       */
+      spendCapUsdMicros: number | null;
+
+      /**
+       * What the run has cost you so far. In millionths of a dollar.
+       */
+      spentUsdMicros: number;
+
+      /**
+       * Where the run is. Null until it has begun its first stage.
+       */
+      stage:
+        | 'ACCESS_CHECK'
+        | 'CONTROL_AND_SWEEP'
+        | 'SPEED_WARM'
+        | 'SPEED_COLD'
+        | 'JUDGING'
+        | 'SCENARIO_GENERATION'
+        | 'SIMULATION'
+        | 'SIMULATION_GRADING'
+        | 'SCORING'
+        | 'PROBES'
+        | 'PROMPT_QUESTIONS'
+        | 'PROMPT_CHANGES'
+        | 'WRITING_RESULT'
+        | null;
+
+      /**
+       * Per stage that has ended, what it found, as figures.
+       */
+      stageResults: Array<Run.StageResult>;
+
+      /**
+       * One entry per kind of call the run has made so far.
+       */
+      stages: Array<Run.Stage>;
+
+      /**
+       * The sides that send no more requests of a prompt, and why. Their other prompts
+       * carry on.
+       */
+      stops: Array<Run.Stop>;
+    }
+
+    export namespace Run {
+      export interface AnswerRerunAnswer {
+        answerId: string;
+
+        questionId: string;
+      }
+
       export interface Candidate {
         apiFamily: 'CHAT_COMPLETIONS' | 'RESPONSES' | null;
 
@@ -4086,6 +9310,11 @@ export namespace ModelMigrationContinueRunResponse {
     currentModelLabel: string;
 
     /**
+     * The answers given to a result's open questions, and what they make of it
+     */
+    decisions: Data.Decisions | null;
+
+    /**
      * What the result rests on. RECORDED_REQUESTS_ONLY: replayed recorded requests,
      * and no model is recommended. Null while there is no result, and for an imported
      * one.
@@ -4188,6 +9417,339 @@ export namespace ModelMigrationContinueRunResponse {
       reasoningEffort: string | null;
     }
 
+    /**
+     * The answers given to a result's open questions, and what they make of it
+     */
+    export interface Decisions {
+      /**
+       * The verdict for the answers given so far. `basis` RESULT: the result itself.
+       * ANSWERS: the outcome the answers match, in `decisionOutcome`. WAITING_ON_RERUN:
+       * an answer needs a re-run, so the verdict is not known yet.
+       */
+      effectiveVerdict: Decisions.EffectiveVerdict;
+
+      progress: Decisions.Progress;
+
+      /**
+       * One per open question, in the result's order.
+       */
+      questions: Array<Decisions.Question>;
+    }
+
+    export namespace Decisions {
+      /**
+       * The verdict for the answers given so far. `basis` RESULT: the result itself.
+       * ANSWERS: the outcome the answers match, in `decisionOutcome`. WAITING_ON_RERUN:
+       * an answer needs a re-run, so the verdict is not known yet.
+       */
+      export interface EffectiveVerdict {
+        basis: 'RESULT' | 'ANSWERS' | 'WAITING_ON_RERUN';
+
+        decisionOutcome: EffectiveVerdict.DecisionOutcome | null;
+
+        headline: string;
+
+        outcome: 'SAFE' | 'SAFE_WITH_CHANGES' | 'NEEDS_CHANGES' | 'NEEDS_DECISION' | 'NOT_SAFE';
+
+        recommendedCandidateId: string | null;
+
+        summary: string;
+
+        summaryLine: string | null;
+
+        waitingQuestionIds: Array<string>;
+      }
+
+      export namespace EffectiveVerdict {
+        export interface DecisionOutcome {
+          partVerdicts: Array<DecisionOutcome.PartVerdict>;
+
+          syntheticOverrides: Array<DecisionOutcome.SyntheticOverride>;
+
+          verdict: DecisionOutcome.Verdict;
+
+          when: { [key: string]: string };
+
+          changeIds?: Array<string>;
+
+          highlightIds?: Array<string>;
+
+          takeaways?: Array<DecisionOutcome.Takeaway>;
+        }
+
+        export namespace DecisionOutcome {
+          export interface PartVerdict {
+            partId: string;
+
+            verdict: PartVerdict.Verdict;
+          }
+
+          export namespace PartVerdict {
+            export interface Verdict {
+              label: string;
+
+              outcome:
+                | 'SAFE'
+                | 'SAFE_WITH_CHANGES'
+                | 'NEEDS_CHANGES'
+                | 'NOT_SAFE'
+                | 'NOT_FINISHED'
+                | 'TOO_FEW'
+                | 'NOT_CHECKED'
+                | 'NEEDS_DECISION';
+
+              note?: string;
+            }
+          }
+
+          export interface SyntheticOverride {
+            candidateId: string | null;
+
+            metRunCount: number;
+
+            runCount: number;
+
+            syntheticSetId: string;
+
+            variant: 'UNCHANGED' | 'WITH_CHANGES';
+
+            promptSet?: string;
+          }
+
+          export interface Verdict {
+            headline: string;
+
+            indicative: boolean;
+
+            outcome: 'SAFE' | 'SAFE_WITH_CHANGES' | 'NEEDS_CHANGES' | 'NEEDS_DECISION' | 'NOT_SAFE';
+
+            recommendedCandidateId: string | null;
+
+            summary: string;
+
+            summaryLine?: string;
+          }
+
+          export interface Takeaway {
+            group: 'COMPARABLE' | 'BETTER' | 'SPEED' | 'WORSE';
+
+            statement: string;
+
+            evidence?: Takeaway.Evidence;
+
+            figure?: string;
+          }
+
+          export namespace Takeaway {
+            export interface Evidence {
+              kind: 'PART' | 'SYNTHETIC_SET' | 'CANDIDATE' | 'PROMPT' | 'SPEED' | 'COVERAGE';
+
+              id?: string;
+            }
+          }
+        }
+      }
+
+      export interface Progress {
+        answered: number;
+
+        total: number;
+
+        waitingOnRerun: number;
+      }
+
+      export interface Question {
+        /**
+         * The current answer. Null: open.
+         */
+        answer: Question.Answer | null;
+
+        answerable: boolean;
+
+        /**
+         * Every answer the question has had, newest first, the current one included.
+         */
+        history: Array<Question.History>;
+
+        questionId: string;
+
+        resultAnswerId: string | null;
+      }
+
+      export namespace Question {
+        /**
+         * The current answer. Null: open.
+         */
+        export interface Answer {
+          id: string;
+
+          answerId: string | null;
+
+          /**
+           * When it was given (ISO 8601).
+           */
+          answeredAt: string;
+
+          answeredByName: string | null;
+
+          basis: 'MEASURED' | 'RECOUNTED' | 'NEEDS_RUN' | null;
+
+          givenOnEarlierResult: boolean;
+
+          /**
+           * When a result run with this answer arrived. Set only in the IN_RESULT state (ISO
+           * 8601).
+           */
+          inResultAt: string | null;
+
+          note: string | null;
+
+          questionId: string;
+
+          /**
+           * Set while the answer waits on a re-run. MANUAL: Roark starts it by hand.
+           * AUTOMATIC: a person started it by confirming its cost, and it runs now.
+           * `notKeptReason` is set when a started re-run ended without a result to keep: the
+           * result it re-ran stands, and Roark re-runs the answer by hand (MANUAL).
+           * STOPPED_BY_MEMBER: a member stopped it. STOPPED_AT_SPEND_CAP: it reached the
+           * amount confirmed for it. Both are charged for what they used.
+           * STOPPED_AT_TIME_LIMIT: it ran out of time. FEWER_REQUESTS: it finished with
+           * fewer requests than that result. NOT_PLAYED_AGAIN: it could not play again every
+           * conversation the answer changes. FAILED: it did not finish. These four are not
+           * charged: what they used is given back to your credit.
+           */
+          rerun: Answer.Rerun | null;
+
+          state: 'APPLIED' | 'WAITING_ON_RERUN' | 'IN_RESULT' | 'CHOICES_CHANGED' | null;
+
+          /**
+           * When it was replaced or cleared. Null for the current answer (ISO 8601).
+           */
+          supersededAt: string | null;
+        }
+
+        export namespace Answer {
+          /**
+           * Set while the answer waits on a re-run. MANUAL: Roark starts it by hand.
+           * AUTOMATIC: a person started it by confirming its cost, and it runs now.
+           * `notKeptReason` is set when a started re-run ended without a result to keep: the
+           * result it re-ran stands, and Roark re-runs the answer by hand (MANUAL).
+           * STOPPED_BY_MEMBER: a member stopped it. STOPPED_AT_SPEND_CAP: it reached the
+           * amount confirmed for it. Both are charged for what they used.
+           * STOPPED_AT_TIME_LIMIT: it ran out of time. FEWER_REQUESTS: it finished with
+           * fewer requests than that result. NOT_PLAYED_AGAIN: it could not play again every
+           * conversation the answer changes. FAILED: it did not finish. These four are not
+           * charged: what they used is given back to your credit.
+           */
+          export interface Rerun {
+            confirmedUsdMicros: number | null;
+
+            estimateMinutes: number | null;
+
+            mode: 'MANUAL' | 'AUTOMATIC';
+
+            notKeptReason:
+              | 'STOPPED_BY_MEMBER'
+              | 'STOPPED_AT_SPEND_CAP'
+              | 'STOPPED_AT_TIME_LIMIT'
+              | 'FEWER_REQUESTS'
+              | 'NOT_PLAYED_AGAIN'
+              | 'FAILED'
+              | null;
+
+            /**
+             * For an AUTOMATIC re-run: when it was started (ISO 8601).
+             */
+            requestedAt: string | null;
+          }
+        }
+
+        export interface History {
+          id: string;
+
+          answerId: string | null;
+
+          /**
+           * When it was given (ISO 8601).
+           */
+          answeredAt: string;
+
+          answeredByName: string | null;
+
+          basis: 'MEASURED' | 'RECOUNTED' | 'NEEDS_RUN' | null;
+
+          givenOnEarlierResult: boolean;
+
+          /**
+           * When a result run with this answer arrived. Set only in the IN_RESULT state (ISO
+           * 8601).
+           */
+          inResultAt: string | null;
+
+          note: string | null;
+
+          questionId: string;
+
+          /**
+           * Set while the answer waits on a re-run. MANUAL: Roark starts it by hand.
+           * AUTOMATIC: a person started it by confirming its cost, and it runs now.
+           * `notKeptReason` is set when a started re-run ended without a result to keep: the
+           * result it re-ran stands, and Roark re-runs the answer by hand (MANUAL).
+           * STOPPED_BY_MEMBER: a member stopped it. STOPPED_AT_SPEND_CAP: it reached the
+           * amount confirmed for it. Both are charged for what they used.
+           * STOPPED_AT_TIME_LIMIT: it ran out of time. FEWER_REQUESTS: it finished with
+           * fewer requests than that result. NOT_PLAYED_AGAIN: it could not play again every
+           * conversation the answer changes. FAILED: it did not finish. These four are not
+           * charged: what they used is given back to your credit.
+           */
+          rerun: History.Rerun | null;
+
+          state: 'APPLIED' | 'WAITING_ON_RERUN' | 'IN_RESULT' | 'CHOICES_CHANGED' | null;
+
+          /**
+           * When it was replaced or cleared. Null for the current answer (ISO 8601).
+           */
+          supersededAt: string | null;
+        }
+
+        export namespace History {
+          /**
+           * Set while the answer waits on a re-run. MANUAL: Roark starts it by hand.
+           * AUTOMATIC: a person started it by confirming its cost, and it runs now.
+           * `notKeptReason` is set when a started re-run ended without a result to keep: the
+           * result it re-ran stands, and Roark re-runs the answer by hand (MANUAL).
+           * STOPPED_BY_MEMBER: a member stopped it. STOPPED_AT_SPEND_CAP: it reached the
+           * amount confirmed for it. Both are charged for what they used.
+           * STOPPED_AT_TIME_LIMIT: it ran out of time. FEWER_REQUESTS: it finished with
+           * fewer requests than that result. NOT_PLAYED_AGAIN: it could not play again every
+           * conversation the answer changes. FAILED: it did not finish. These four are not
+           * charged: what they used is given back to your credit.
+           */
+          export interface Rerun {
+            confirmedUsdMicros: number | null;
+
+            estimateMinutes: number | null;
+
+            mode: 'MANUAL' | 'AUTOMATIC';
+
+            notKeptReason:
+              | 'STOPPED_BY_MEMBER'
+              | 'STOPPED_AT_SPEND_CAP'
+              | 'STOPPED_AT_TIME_LIMIT'
+              | 'FEWER_REQUESTS'
+              | 'NOT_PLAYED_AGAIN'
+              | 'FAILED'
+              | null;
+
+            /**
+             * For an AUTOMATIC re-run: when it was started (ISO 8601).
+             */
+            requestedAt: string | null;
+          }
+        }
+      }
+    }
+
     export interface NamedModel {
       model: string;
 
@@ -4284,7 +9846,8 @@ export namespace ModelMigrationContinueRunResponse {
 
       /**
        * What only you can decide, each with its possible answers and what follows from
-       * each. Answer them on the result page.
+       * each. Answer them on the result page or with POST
+       * /v1/model-migration/{migrationId}/question/{questionId}/answer.
        */
       openQuestions: Array<Result.OpenQuestion>;
 
@@ -4857,12 +10420,30 @@ export namespace ModelMigrationContinueRunResponse {
 
           basis?: 'MEASURED' | 'RECOUNTED' | 'NEEDS_RUN';
 
+          /**
+           * For an answer that needs new runs: what they would take and cost.
+           */
           rerun?: Answer.Rerun;
         }
 
         export namespace Answer {
+          /**
+           * For an answer that needs new runs: what they would take and cost.
+           */
           export interface Rerun {
             estimate: Rerun.Estimate;
+
+            /**
+             * The most the re-run may cost. Send it as `confirmedRerunUsdMicros` to start the
+             * re-run with the answer. In millionths of a dollar.
+             */
+            highUsdMicros: number;
+
+            /**
+             * What the re-run is expected to cost: what the conversations it plays again cost
+             * the first time. In millionths of a dollar.
+             */
+            lowUsdMicros: number;
           }
 
           export namespace Rerun {
@@ -5407,6 +10988,13 @@ export namespace ModelMigrationContinueRunResponse {
      */
     export interface Run {
       /**
+       * The answers whose re-run a confirmed cost starts now: send one with
+       * `confirmedRerunUsdMicros`. Empty while the run cannot take a re-run, or the
+       * project cannot start one from an answer.
+       */
+      answerRerunAnswers: Array<Run.AnswerRerunAnswer>;
+
+      /**
        * Whether `POST /v1/model-migration/{migrationId}/continue` carries the run on.
        */
       canContinue: boolean;
@@ -5556,6 +11144,12 @@ export namespace ModelMigrationContinueRunResponse {
     }
 
     export namespace Run {
+      export interface AnswerRerunAnswer {
+        answerId: string;
+
+        questionId: string;
+      }
+
       export interface Candidate {
         apiFamily: 'CHAT_COMPLETIONS' | 'RESPONSES' | null;
 
@@ -6565,6 +12159,11 @@ export namespace ModelMigrationFinishResponse {
     currentModelLabel: string;
 
     /**
+     * The answers given to a result's open questions, and what they make of it
+     */
+    decisions: Data.Decisions | null;
+
+    /**
      * What the result rests on. RECORDED_REQUESTS_ONLY: replayed recorded requests,
      * and no model is recommended. Null while there is no result, and for an imported
      * one.
@@ -6667,6 +12266,339 @@ export namespace ModelMigrationFinishResponse {
       reasoningEffort: string | null;
     }
 
+    /**
+     * The answers given to a result's open questions, and what they make of it
+     */
+    export interface Decisions {
+      /**
+       * The verdict for the answers given so far. `basis` RESULT: the result itself.
+       * ANSWERS: the outcome the answers match, in `decisionOutcome`. WAITING_ON_RERUN:
+       * an answer needs a re-run, so the verdict is not known yet.
+       */
+      effectiveVerdict: Decisions.EffectiveVerdict;
+
+      progress: Decisions.Progress;
+
+      /**
+       * One per open question, in the result's order.
+       */
+      questions: Array<Decisions.Question>;
+    }
+
+    export namespace Decisions {
+      /**
+       * The verdict for the answers given so far. `basis` RESULT: the result itself.
+       * ANSWERS: the outcome the answers match, in `decisionOutcome`. WAITING_ON_RERUN:
+       * an answer needs a re-run, so the verdict is not known yet.
+       */
+      export interface EffectiveVerdict {
+        basis: 'RESULT' | 'ANSWERS' | 'WAITING_ON_RERUN';
+
+        decisionOutcome: EffectiveVerdict.DecisionOutcome | null;
+
+        headline: string;
+
+        outcome: 'SAFE' | 'SAFE_WITH_CHANGES' | 'NEEDS_CHANGES' | 'NEEDS_DECISION' | 'NOT_SAFE';
+
+        recommendedCandidateId: string | null;
+
+        summary: string;
+
+        summaryLine: string | null;
+
+        waitingQuestionIds: Array<string>;
+      }
+
+      export namespace EffectiveVerdict {
+        export interface DecisionOutcome {
+          partVerdicts: Array<DecisionOutcome.PartVerdict>;
+
+          syntheticOverrides: Array<DecisionOutcome.SyntheticOverride>;
+
+          verdict: DecisionOutcome.Verdict;
+
+          when: { [key: string]: string };
+
+          changeIds?: Array<string>;
+
+          highlightIds?: Array<string>;
+
+          takeaways?: Array<DecisionOutcome.Takeaway>;
+        }
+
+        export namespace DecisionOutcome {
+          export interface PartVerdict {
+            partId: string;
+
+            verdict: PartVerdict.Verdict;
+          }
+
+          export namespace PartVerdict {
+            export interface Verdict {
+              label: string;
+
+              outcome:
+                | 'SAFE'
+                | 'SAFE_WITH_CHANGES'
+                | 'NEEDS_CHANGES'
+                | 'NOT_SAFE'
+                | 'NOT_FINISHED'
+                | 'TOO_FEW'
+                | 'NOT_CHECKED'
+                | 'NEEDS_DECISION';
+
+              note?: string;
+            }
+          }
+
+          export interface SyntheticOverride {
+            candidateId: string | null;
+
+            metRunCount: number;
+
+            runCount: number;
+
+            syntheticSetId: string;
+
+            variant: 'UNCHANGED' | 'WITH_CHANGES';
+
+            promptSet?: string;
+          }
+
+          export interface Verdict {
+            headline: string;
+
+            indicative: boolean;
+
+            outcome: 'SAFE' | 'SAFE_WITH_CHANGES' | 'NEEDS_CHANGES' | 'NEEDS_DECISION' | 'NOT_SAFE';
+
+            recommendedCandidateId: string | null;
+
+            summary: string;
+
+            summaryLine?: string;
+          }
+
+          export interface Takeaway {
+            group: 'COMPARABLE' | 'BETTER' | 'SPEED' | 'WORSE';
+
+            statement: string;
+
+            evidence?: Takeaway.Evidence;
+
+            figure?: string;
+          }
+
+          export namespace Takeaway {
+            export interface Evidence {
+              kind: 'PART' | 'SYNTHETIC_SET' | 'CANDIDATE' | 'PROMPT' | 'SPEED' | 'COVERAGE';
+
+              id?: string;
+            }
+          }
+        }
+      }
+
+      export interface Progress {
+        answered: number;
+
+        total: number;
+
+        waitingOnRerun: number;
+      }
+
+      export interface Question {
+        /**
+         * The current answer. Null: open.
+         */
+        answer: Question.Answer | null;
+
+        answerable: boolean;
+
+        /**
+         * Every answer the question has had, newest first, the current one included.
+         */
+        history: Array<Question.History>;
+
+        questionId: string;
+
+        resultAnswerId: string | null;
+      }
+
+      export namespace Question {
+        /**
+         * The current answer. Null: open.
+         */
+        export interface Answer {
+          id: string;
+
+          answerId: string | null;
+
+          /**
+           * When it was given (ISO 8601).
+           */
+          answeredAt: string;
+
+          answeredByName: string | null;
+
+          basis: 'MEASURED' | 'RECOUNTED' | 'NEEDS_RUN' | null;
+
+          givenOnEarlierResult: boolean;
+
+          /**
+           * When a result run with this answer arrived. Set only in the IN_RESULT state (ISO
+           * 8601).
+           */
+          inResultAt: string | null;
+
+          note: string | null;
+
+          questionId: string;
+
+          /**
+           * Set while the answer waits on a re-run. MANUAL: Roark starts it by hand.
+           * AUTOMATIC: a person started it by confirming its cost, and it runs now.
+           * `notKeptReason` is set when a started re-run ended without a result to keep: the
+           * result it re-ran stands, and Roark re-runs the answer by hand (MANUAL).
+           * STOPPED_BY_MEMBER: a member stopped it. STOPPED_AT_SPEND_CAP: it reached the
+           * amount confirmed for it. Both are charged for what they used.
+           * STOPPED_AT_TIME_LIMIT: it ran out of time. FEWER_REQUESTS: it finished with
+           * fewer requests than that result. NOT_PLAYED_AGAIN: it could not play again every
+           * conversation the answer changes. FAILED: it did not finish. These four are not
+           * charged: what they used is given back to your credit.
+           */
+          rerun: Answer.Rerun | null;
+
+          state: 'APPLIED' | 'WAITING_ON_RERUN' | 'IN_RESULT' | 'CHOICES_CHANGED' | null;
+
+          /**
+           * When it was replaced or cleared. Null for the current answer (ISO 8601).
+           */
+          supersededAt: string | null;
+        }
+
+        export namespace Answer {
+          /**
+           * Set while the answer waits on a re-run. MANUAL: Roark starts it by hand.
+           * AUTOMATIC: a person started it by confirming its cost, and it runs now.
+           * `notKeptReason` is set when a started re-run ended without a result to keep: the
+           * result it re-ran stands, and Roark re-runs the answer by hand (MANUAL).
+           * STOPPED_BY_MEMBER: a member stopped it. STOPPED_AT_SPEND_CAP: it reached the
+           * amount confirmed for it. Both are charged for what they used.
+           * STOPPED_AT_TIME_LIMIT: it ran out of time. FEWER_REQUESTS: it finished with
+           * fewer requests than that result. NOT_PLAYED_AGAIN: it could not play again every
+           * conversation the answer changes. FAILED: it did not finish. These four are not
+           * charged: what they used is given back to your credit.
+           */
+          export interface Rerun {
+            confirmedUsdMicros: number | null;
+
+            estimateMinutes: number | null;
+
+            mode: 'MANUAL' | 'AUTOMATIC';
+
+            notKeptReason:
+              | 'STOPPED_BY_MEMBER'
+              | 'STOPPED_AT_SPEND_CAP'
+              | 'STOPPED_AT_TIME_LIMIT'
+              | 'FEWER_REQUESTS'
+              | 'NOT_PLAYED_AGAIN'
+              | 'FAILED'
+              | null;
+
+            /**
+             * For an AUTOMATIC re-run: when it was started (ISO 8601).
+             */
+            requestedAt: string | null;
+          }
+        }
+
+        export interface History {
+          id: string;
+
+          answerId: string | null;
+
+          /**
+           * When it was given (ISO 8601).
+           */
+          answeredAt: string;
+
+          answeredByName: string | null;
+
+          basis: 'MEASURED' | 'RECOUNTED' | 'NEEDS_RUN' | null;
+
+          givenOnEarlierResult: boolean;
+
+          /**
+           * When a result run with this answer arrived. Set only in the IN_RESULT state (ISO
+           * 8601).
+           */
+          inResultAt: string | null;
+
+          note: string | null;
+
+          questionId: string;
+
+          /**
+           * Set while the answer waits on a re-run. MANUAL: Roark starts it by hand.
+           * AUTOMATIC: a person started it by confirming its cost, and it runs now.
+           * `notKeptReason` is set when a started re-run ended without a result to keep: the
+           * result it re-ran stands, and Roark re-runs the answer by hand (MANUAL).
+           * STOPPED_BY_MEMBER: a member stopped it. STOPPED_AT_SPEND_CAP: it reached the
+           * amount confirmed for it. Both are charged for what they used.
+           * STOPPED_AT_TIME_LIMIT: it ran out of time. FEWER_REQUESTS: it finished with
+           * fewer requests than that result. NOT_PLAYED_AGAIN: it could not play again every
+           * conversation the answer changes. FAILED: it did not finish. These four are not
+           * charged: what they used is given back to your credit.
+           */
+          rerun: History.Rerun | null;
+
+          state: 'APPLIED' | 'WAITING_ON_RERUN' | 'IN_RESULT' | 'CHOICES_CHANGED' | null;
+
+          /**
+           * When it was replaced or cleared. Null for the current answer (ISO 8601).
+           */
+          supersededAt: string | null;
+        }
+
+        export namespace History {
+          /**
+           * Set while the answer waits on a re-run. MANUAL: Roark starts it by hand.
+           * AUTOMATIC: a person started it by confirming its cost, and it runs now.
+           * `notKeptReason` is set when a started re-run ended without a result to keep: the
+           * result it re-ran stands, and Roark re-runs the answer by hand (MANUAL).
+           * STOPPED_BY_MEMBER: a member stopped it. STOPPED_AT_SPEND_CAP: it reached the
+           * amount confirmed for it. Both are charged for what they used.
+           * STOPPED_AT_TIME_LIMIT: it ran out of time. FEWER_REQUESTS: it finished with
+           * fewer requests than that result. NOT_PLAYED_AGAIN: it could not play again every
+           * conversation the answer changes. FAILED: it did not finish. These four are not
+           * charged: what they used is given back to your credit.
+           */
+          export interface Rerun {
+            confirmedUsdMicros: number | null;
+
+            estimateMinutes: number | null;
+
+            mode: 'MANUAL' | 'AUTOMATIC';
+
+            notKeptReason:
+              | 'STOPPED_BY_MEMBER'
+              | 'STOPPED_AT_SPEND_CAP'
+              | 'STOPPED_AT_TIME_LIMIT'
+              | 'FEWER_REQUESTS'
+              | 'NOT_PLAYED_AGAIN'
+              | 'FAILED'
+              | null;
+
+            /**
+             * For an AUTOMATIC re-run: when it was started (ISO 8601).
+             */
+            requestedAt: string | null;
+          }
+        }
+      }
+    }
+
     export interface NamedModel {
       model: string;
 
@@ -6763,7 +12695,8 @@ export namespace ModelMigrationFinishResponse {
 
       /**
        * What only you can decide, each with its possible answers and what follows from
-       * each. Answer them on the result page.
+       * each. Answer them on the result page or with POST
+       * /v1/model-migration/{migrationId}/question/{questionId}/answer.
        */
       openQuestions: Array<Result.OpenQuestion>;
 
@@ -7336,12 +13269,30 @@ export namespace ModelMigrationFinishResponse {
 
           basis?: 'MEASURED' | 'RECOUNTED' | 'NEEDS_RUN';
 
+          /**
+           * For an answer that needs new runs: what they would take and cost.
+           */
           rerun?: Answer.Rerun;
         }
 
         export namespace Answer {
+          /**
+           * For an answer that needs new runs: what they would take and cost.
+           */
           export interface Rerun {
             estimate: Rerun.Estimate;
+
+            /**
+             * The most the re-run may cost. Send it as `confirmedRerunUsdMicros` to start the
+             * re-run with the answer. In millionths of a dollar.
+             */
+            highUsdMicros: number;
+
+            /**
+             * What the re-run is expected to cost: what the conversations it plays again cost
+             * the first time. In millionths of a dollar.
+             */
+            lowUsdMicros: number;
           }
 
           export namespace Rerun {
@@ -7886,6 +13837,13 @@ export namespace ModelMigrationFinishResponse {
      */
     export interface Run {
       /**
+       * The answers whose re-run a confirmed cost starts now: send one with
+       * `confirmedRerunUsdMicros`. Empty while the run cannot take a re-run, or the
+       * project cannot start one from an answer.
+       */
+      answerRerunAnswers: Array<Run.AnswerRerunAnswer>;
+
+      /**
        * Whether `POST /v1/model-migration/{migrationId}/continue` carries the run on.
        */
       canContinue: boolean;
@@ -8035,6 +13993,12 @@ export namespace ModelMigrationFinishResponse {
     }
 
     export namespace Run {
+      export interface AnswerRerunAnswer {
+        answerId: string;
+
+        questionId: string;
+      }
+
       export interface Candidate {
         apiFamily: 'CHAT_COMPLETIONS' | 'RESPONSES' | null;
 
@@ -8399,6 +14363,11 @@ export namespace ModelMigrationGetByIDResponse {
     currentModelLabel: string;
 
     /**
+     * The answers given to a result's open questions, and what they make of it
+     */
+    decisions: Data.Decisions | null;
+
+    /**
      * What the result rests on. RECORDED_REQUESTS_ONLY: replayed recorded requests,
      * and no model is recommended. Null while there is no result, and for an imported
      * one.
@@ -8501,6 +14470,339 @@ export namespace ModelMigrationGetByIDResponse {
       reasoningEffort: string | null;
     }
 
+    /**
+     * The answers given to a result's open questions, and what they make of it
+     */
+    export interface Decisions {
+      /**
+       * The verdict for the answers given so far. `basis` RESULT: the result itself.
+       * ANSWERS: the outcome the answers match, in `decisionOutcome`. WAITING_ON_RERUN:
+       * an answer needs a re-run, so the verdict is not known yet.
+       */
+      effectiveVerdict: Decisions.EffectiveVerdict;
+
+      progress: Decisions.Progress;
+
+      /**
+       * One per open question, in the result's order.
+       */
+      questions: Array<Decisions.Question>;
+    }
+
+    export namespace Decisions {
+      /**
+       * The verdict for the answers given so far. `basis` RESULT: the result itself.
+       * ANSWERS: the outcome the answers match, in `decisionOutcome`. WAITING_ON_RERUN:
+       * an answer needs a re-run, so the verdict is not known yet.
+       */
+      export interface EffectiveVerdict {
+        basis: 'RESULT' | 'ANSWERS' | 'WAITING_ON_RERUN';
+
+        decisionOutcome: EffectiveVerdict.DecisionOutcome | null;
+
+        headline: string;
+
+        outcome: 'SAFE' | 'SAFE_WITH_CHANGES' | 'NEEDS_CHANGES' | 'NEEDS_DECISION' | 'NOT_SAFE';
+
+        recommendedCandidateId: string | null;
+
+        summary: string;
+
+        summaryLine: string | null;
+
+        waitingQuestionIds: Array<string>;
+      }
+
+      export namespace EffectiveVerdict {
+        export interface DecisionOutcome {
+          partVerdicts: Array<DecisionOutcome.PartVerdict>;
+
+          syntheticOverrides: Array<DecisionOutcome.SyntheticOverride>;
+
+          verdict: DecisionOutcome.Verdict;
+
+          when: { [key: string]: string };
+
+          changeIds?: Array<string>;
+
+          highlightIds?: Array<string>;
+
+          takeaways?: Array<DecisionOutcome.Takeaway>;
+        }
+
+        export namespace DecisionOutcome {
+          export interface PartVerdict {
+            partId: string;
+
+            verdict: PartVerdict.Verdict;
+          }
+
+          export namespace PartVerdict {
+            export interface Verdict {
+              label: string;
+
+              outcome:
+                | 'SAFE'
+                | 'SAFE_WITH_CHANGES'
+                | 'NEEDS_CHANGES'
+                | 'NOT_SAFE'
+                | 'NOT_FINISHED'
+                | 'TOO_FEW'
+                | 'NOT_CHECKED'
+                | 'NEEDS_DECISION';
+
+              note?: string;
+            }
+          }
+
+          export interface SyntheticOverride {
+            candidateId: string | null;
+
+            metRunCount: number;
+
+            runCount: number;
+
+            syntheticSetId: string;
+
+            variant: 'UNCHANGED' | 'WITH_CHANGES';
+
+            promptSet?: string;
+          }
+
+          export interface Verdict {
+            headline: string;
+
+            indicative: boolean;
+
+            outcome: 'SAFE' | 'SAFE_WITH_CHANGES' | 'NEEDS_CHANGES' | 'NEEDS_DECISION' | 'NOT_SAFE';
+
+            recommendedCandidateId: string | null;
+
+            summary: string;
+
+            summaryLine?: string;
+          }
+
+          export interface Takeaway {
+            group: 'COMPARABLE' | 'BETTER' | 'SPEED' | 'WORSE';
+
+            statement: string;
+
+            evidence?: Takeaway.Evidence;
+
+            figure?: string;
+          }
+
+          export namespace Takeaway {
+            export interface Evidence {
+              kind: 'PART' | 'SYNTHETIC_SET' | 'CANDIDATE' | 'PROMPT' | 'SPEED' | 'COVERAGE';
+
+              id?: string;
+            }
+          }
+        }
+      }
+
+      export interface Progress {
+        answered: number;
+
+        total: number;
+
+        waitingOnRerun: number;
+      }
+
+      export interface Question {
+        /**
+         * The current answer. Null: open.
+         */
+        answer: Question.Answer | null;
+
+        answerable: boolean;
+
+        /**
+         * Every answer the question has had, newest first, the current one included.
+         */
+        history: Array<Question.History>;
+
+        questionId: string;
+
+        resultAnswerId: string | null;
+      }
+
+      export namespace Question {
+        /**
+         * The current answer. Null: open.
+         */
+        export interface Answer {
+          id: string;
+
+          answerId: string | null;
+
+          /**
+           * When it was given (ISO 8601).
+           */
+          answeredAt: string;
+
+          answeredByName: string | null;
+
+          basis: 'MEASURED' | 'RECOUNTED' | 'NEEDS_RUN' | null;
+
+          givenOnEarlierResult: boolean;
+
+          /**
+           * When a result run with this answer arrived. Set only in the IN_RESULT state (ISO
+           * 8601).
+           */
+          inResultAt: string | null;
+
+          note: string | null;
+
+          questionId: string;
+
+          /**
+           * Set while the answer waits on a re-run. MANUAL: Roark starts it by hand.
+           * AUTOMATIC: a person started it by confirming its cost, and it runs now.
+           * `notKeptReason` is set when a started re-run ended without a result to keep: the
+           * result it re-ran stands, and Roark re-runs the answer by hand (MANUAL).
+           * STOPPED_BY_MEMBER: a member stopped it. STOPPED_AT_SPEND_CAP: it reached the
+           * amount confirmed for it. Both are charged for what they used.
+           * STOPPED_AT_TIME_LIMIT: it ran out of time. FEWER_REQUESTS: it finished with
+           * fewer requests than that result. NOT_PLAYED_AGAIN: it could not play again every
+           * conversation the answer changes. FAILED: it did not finish. These four are not
+           * charged: what they used is given back to your credit.
+           */
+          rerun: Answer.Rerun | null;
+
+          state: 'APPLIED' | 'WAITING_ON_RERUN' | 'IN_RESULT' | 'CHOICES_CHANGED' | null;
+
+          /**
+           * When it was replaced or cleared. Null for the current answer (ISO 8601).
+           */
+          supersededAt: string | null;
+        }
+
+        export namespace Answer {
+          /**
+           * Set while the answer waits on a re-run. MANUAL: Roark starts it by hand.
+           * AUTOMATIC: a person started it by confirming its cost, and it runs now.
+           * `notKeptReason` is set when a started re-run ended without a result to keep: the
+           * result it re-ran stands, and Roark re-runs the answer by hand (MANUAL).
+           * STOPPED_BY_MEMBER: a member stopped it. STOPPED_AT_SPEND_CAP: it reached the
+           * amount confirmed for it. Both are charged for what they used.
+           * STOPPED_AT_TIME_LIMIT: it ran out of time. FEWER_REQUESTS: it finished with
+           * fewer requests than that result. NOT_PLAYED_AGAIN: it could not play again every
+           * conversation the answer changes. FAILED: it did not finish. These four are not
+           * charged: what they used is given back to your credit.
+           */
+          export interface Rerun {
+            confirmedUsdMicros: number | null;
+
+            estimateMinutes: number | null;
+
+            mode: 'MANUAL' | 'AUTOMATIC';
+
+            notKeptReason:
+              | 'STOPPED_BY_MEMBER'
+              | 'STOPPED_AT_SPEND_CAP'
+              | 'STOPPED_AT_TIME_LIMIT'
+              | 'FEWER_REQUESTS'
+              | 'NOT_PLAYED_AGAIN'
+              | 'FAILED'
+              | null;
+
+            /**
+             * For an AUTOMATIC re-run: when it was started (ISO 8601).
+             */
+            requestedAt: string | null;
+          }
+        }
+
+        export interface History {
+          id: string;
+
+          answerId: string | null;
+
+          /**
+           * When it was given (ISO 8601).
+           */
+          answeredAt: string;
+
+          answeredByName: string | null;
+
+          basis: 'MEASURED' | 'RECOUNTED' | 'NEEDS_RUN' | null;
+
+          givenOnEarlierResult: boolean;
+
+          /**
+           * When a result run with this answer arrived. Set only in the IN_RESULT state (ISO
+           * 8601).
+           */
+          inResultAt: string | null;
+
+          note: string | null;
+
+          questionId: string;
+
+          /**
+           * Set while the answer waits on a re-run. MANUAL: Roark starts it by hand.
+           * AUTOMATIC: a person started it by confirming its cost, and it runs now.
+           * `notKeptReason` is set when a started re-run ended without a result to keep: the
+           * result it re-ran stands, and Roark re-runs the answer by hand (MANUAL).
+           * STOPPED_BY_MEMBER: a member stopped it. STOPPED_AT_SPEND_CAP: it reached the
+           * amount confirmed for it. Both are charged for what they used.
+           * STOPPED_AT_TIME_LIMIT: it ran out of time. FEWER_REQUESTS: it finished with
+           * fewer requests than that result. NOT_PLAYED_AGAIN: it could not play again every
+           * conversation the answer changes. FAILED: it did not finish. These four are not
+           * charged: what they used is given back to your credit.
+           */
+          rerun: History.Rerun | null;
+
+          state: 'APPLIED' | 'WAITING_ON_RERUN' | 'IN_RESULT' | 'CHOICES_CHANGED' | null;
+
+          /**
+           * When it was replaced or cleared. Null for the current answer (ISO 8601).
+           */
+          supersededAt: string | null;
+        }
+
+        export namespace History {
+          /**
+           * Set while the answer waits on a re-run. MANUAL: Roark starts it by hand.
+           * AUTOMATIC: a person started it by confirming its cost, and it runs now.
+           * `notKeptReason` is set when a started re-run ended without a result to keep: the
+           * result it re-ran stands, and Roark re-runs the answer by hand (MANUAL).
+           * STOPPED_BY_MEMBER: a member stopped it. STOPPED_AT_SPEND_CAP: it reached the
+           * amount confirmed for it. Both are charged for what they used.
+           * STOPPED_AT_TIME_LIMIT: it ran out of time. FEWER_REQUESTS: it finished with
+           * fewer requests than that result. NOT_PLAYED_AGAIN: it could not play again every
+           * conversation the answer changes. FAILED: it did not finish. These four are not
+           * charged: what they used is given back to your credit.
+           */
+          export interface Rerun {
+            confirmedUsdMicros: number | null;
+
+            estimateMinutes: number | null;
+
+            mode: 'MANUAL' | 'AUTOMATIC';
+
+            notKeptReason:
+              | 'STOPPED_BY_MEMBER'
+              | 'STOPPED_AT_SPEND_CAP'
+              | 'STOPPED_AT_TIME_LIMIT'
+              | 'FEWER_REQUESTS'
+              | 'NOT_PLAYED_AGAIN'
+              | 'FAILED'
+              | null;
+
+            /**
+             * For an AUTOMATIC re-run: when it was started (ISO 8601).
+             */
+            requestedAt: string | null;
+          }
+        }
+      }
+    }
+
     export interface NamedModel {
       model: string;
 
@@ -8597,7 +14899,8 @@ export namespace ModelMigrationGetByIDResponse {
 
       /**
        * What only you can decide, each with its possible answers and what follows from
-       * each. Answer them on the result page.
+       * each. Answer them on the result page or with POST
+       * /v1/model-migration/{migrationId}/question/{questionId}/answer.
        */
       openQuestions: Array<Result.OpenQuestion>;
 
@@ -9170,12 +15473,30 @@ export namespace ModelMigrationGetByIDResponse {
 
           basis?: 'MEASURED' | 'RECOUNTED' | 'NEEDS_RUN';
 
+          /**
+           * For an answer that needs new runs: what they would take and cost.
+           */
           rerun?: Answer.Rerun;
         }
 
         export namespace Answer {
+          /**
+           * For an answer that needs new runs: what they would take and cost.
+           */
           export interface Rerun {
             estimate: Rerun.Estimate;
+
+            /**
+             * The most the re-run may cost. Send it as `confirmedRerunUsdMicros` to start the
+             * re-run with the answer. In millionths of a dollar.
+             */
+            highUsdMicros: number;
+
+            /**
+             * What the re-run is expected to cost: what the conversations it plays again cost
+             * the first time. In millionths of a dollar.
+             */
+            lowUsdMicros: number;
           }
 
           export namespace Rerun {
@@ -9720,6 +16041,13 @@ export namespace ModelMigrationGetByIDResponse {
      */
     export interface Run {
       /**
+       * The answers whose re-run a confirmed cost starts now: send one with
+       * `confirmedRerunUsdMicros`. Empty while the run cannot take a re-run, or the
+       * project cannot start one from an answer.
+       */
+      answerRerunAnswers: Array<Run.AnswerRerunAnswer>;
+
+      /**
        * Whether `POST /v1/model-migration/{migrationId}/continue` carries the run on.
        */
       canContinue: boolean;
@@ -9869,6 +16197,12 @@ export namespace ModelMigrationGetByIDResponse {
     }
 
     export namespace Run {
+      export interface AnswerRerunAnswer {
+        answerId: string;
+
+        questionId: string;
+      }
+
       export interface Candidate {
         apiFamily: 'CHAT_COMPLETIONS' | 'RESPONSES' | null;
 
@@ -10289,6 +16623,11 @@ export namespace ModelMigrationUpdateSpendCapResponse {
     currentModelLabel: string;
 
     /**
+     * The answers given to a result's open questions, and what they make of it
+     */
+    decisions: Data.Decisions | null;
+
+    /**
      * What the result rests on. RECORDED_REQUESTS_ONLY: replayed recorded requests,
      * and no model is recommended. Null while there is no result, and for an imported
      * one.
@@ -10391,6 +16730,339 @@ export namespace ModelMigrationUpdateSpendCapResponse {
       reasoningEffort: string | null;
     }
 
+    /**
+     * The answers given to a result's open questions, and what they make of it
+     */
+    export interface Decisions {
+      /**
+       * The verdict for the answers given so far. `basis` RESULT: the result itself.
+       * ANSWERS: the outcome the answers match, in `decisionOutcome`. WAITING_ON_RERUN:
+       * an answer needs a re-run, so the verdict is not known yet.
+       */
+      effectiveVerdict: Decisions.EffectiveVerdict;
+
+      progress: Decisions.Progress;
+
+      /**
+       * One per open question, in the result's order.
+       */
+      questions: Array<Decisions.Question>;
+    }
+
+    export namespace Decisions {
+      /**
+       * The verdict for the answers given so far. `basis` RESULT: the result itself.
+       * ANSWERS: the outcome the answers match, in `decisionOutcome`. WAITING_ON_RERUN:
+       * an answer needs a re-run, so the verdict is not known yet.
+       */
+      export interface EffectiveVerdict {
+        basis: 'RESULT' | 'ANSWERS' | 'WAITING_ON_RERUN';
+
+        decisionOutcome: EffectiveVerdict.DecisionOutcome | null;
+
+        headline: string;
+
+        outcome: 'SAFE' | 'SAFE_WITH_CHANGES' | 'NEEDS_CHANGES' | 'NEEDS_DECISION' | 'NOT_SAFE';
+
+        recommendedCandidateId: string | null;
+
+        summary: string;
+
+        summaryLine: string | null;
+
+        waitingQuestionIds: Array<string>;
+      }
+
+      export namespace EffectiveVerdict {
+        export interface DecisionOutcome {
+          partVerdicts: Array<DecisionOutcome.PartVerdict>;
+
+          syntheticOverrides: Array<DecisionOutcome.SyntheticOverride>;
+
+          verdict: DecisionOutcome.Verdict;
+
+          when: { [key: string]: string };
+
+          changeIds?: Array<string>;
+
+          highlightIds?: Array<string>;
+
+          takeaways?: Array<DecisionOutcome.Takeaway>;
+        }
+
+        export namespace DecisionOutcome {
+          export interface PartVerdict {
+            partId: string;
+
+            verdict: PartVerdict.Verdict;
+          }
+
+          export namespace PartVerdict {
+            export interface Verdict {
+              label: string;
+
+              outcome:
+                | 'SAFE'
+                | 'SAFE_WITH_CHANGES'
+                | 'NEEDS_CHANGES'
+                | 'NOT_SAFE'
+                | 'NOT_FINISHED'
+                | 'TOO_FEW'
+                | 'NOT_CHECKED'
+                | 'NEEDS_DECISION';
+
+              note?: string;
+            }
+          }
+
+          export interface SyntheticOverride {
+            candidateId: string | null;
+
+            metRunCount: number;
+
+            runCount: number;
+
+            syntheticSetId: string;
+
+            variant: 'UNCHANGED' | 'WITH_CHANGES';
+
+            promptSet?: string;
+          }
+
+          export interface Verdict {
+            headline: string;
+
+            indicative: boolean;
+
+            outcome: 'SAFE' | 'SAFE_WITH_CHANGES' | 'NEEDS_CHANGES' | 'NEEDS_DECISION' | 'NOT_SAFE';
+
+            recommendedCandidateId: string | null;
+
+            summary: string;
+
+            summaryLine?: string;
+          }
+
+          export interface Takeaway {
+            group: 'COMPARABLE' | 'BETTER' | 'SPEED' | 'WORSE';
+
+            statement: string;
+
+            evidence?: Takeaway.Evidence;
+
+            figure?: string;
+          }
+
+          export namespace Takeaway {
+            export interface Evidence {
+              kind: 'PART' | 'SYNTHETIC_SET' | 'CANDIDATE' | 'PROMPT' | 'SPEED' | 'COVERAGE';
+
+              id?: string;
+            }
+          }
+        }
+      }
+
+      export interface Progress {
+        answered: number;
+
+        total: number;
+
+        waitingOnRerun: number;
+      }
+
+      export interface Question {
+        /**
+         * The current answer. Null: open.
+         */
+        answer: Question.Answer | null;
+
+        answerable: boolean;
+
+        /**
+         * Every answer the question has had, newest first, the current one included.
+         */
+        history: Array<Question.History>;
+
+        questionId: string;
+
+        resultAnswerId: string | null;
+      }
+
+      export namespace Question {
+        /**
+         * The current answer. Null: open.
+         */
+        export interface Answer {
+          id: string;
+
+          answerId: string | null;
+
+          /**
+           * When it was given (ISO 8601).
+           */
+          answeredAt: string;
+
+          answeredByName: string | null;
+
+          basis: 'MEASURED' | 'RECOUNTED' | 'NEEDS_RUN' | null;
+
+          givenOnEarlierResult: boolean;
+
+          /**
+           * When a result run with this answer arrived. Set only in the IN_RESULT state (ISO
+           * 8601).
+           */
+          inResultAt: string | null;
+
+          note: string | null;
+
+          questionId: string;
+
+          /**
+           * Set while the answer waits on a re-run. MANUAL: Roark starts it by hand.
+           * AUTOMATIC: a person started it by confirming its cost, and it runs now.
+           * `notKeptReason` is set when a started re-run ended without a result to keep: the
+           * result it re-ran stands, and Roark re-runs the answer by hand (MANUAL).
+           * STOPPED_BY_MEMBER: a member stopped it. STOPPED_AT_SPEND_CAP: it reached the
+           * amount confirmed for it. Both are charged for what they used.
+           * STOPPED_AT_TIME_LIMIT: it ran out of time. FEWER_REQUESTS: it finished with
+           * fewer requests than that result. NOT_PLAYED_AGAIN: it could not play again every
+           * conversation the answer changes. FAILED: it did not finish. These four are not
+           * charged: what they used is given back to your credit.
+           */
+          rerun: Answer.Rerun | null;
+
+          state: 'APPLIED' | 'WAITING_ON_RERUN' | 'IN_RESULT' | 'CHOICES_CHANGED' | null;
+
+          /**
+           * When it was replaced or cleared. Null for the current answer (ISO 8601).
+           */
+          supersededAt: string | null;
+        }
+
+        export namespace Answer {
+          /**
+           * Set while the answer waits on a re-run. MANUAL: Roark starts it by hand.
+           * AUTOMATIC: a person started it by confirming its cost, and it runs now.
+           * `notKeptReason` is set when a started re-run ended without a result to keep: the
+           * result it re-ran stands, and Roark re-runs the answer by hand (MANUAL).
+           * STOPPED_BY_MEMBER: a member stopped it. STOPPED_AT_SPEND_CAP: it reached the
+           * amount confirmed for it. Both are charged for what they used.
+           * STOPPED_AT_TIME_LIMIT: it ran out of time. FEWER_REQUESTS: it finished with
+           * fewer requests than that result. NOT_PLAYED_AGAIN: it could not play again every
+           * conversation the answer changes. FAILED: it did not finish. These four are not
+           * charged: what they used is given back to your credit.
+           */
+          export interface Rerun {
+            confirmedUsdMicros: number | null;
+
+            estimateMinutes: number | null;
+
+            mode: 'MANUAL' | 'AUTOMATIC';
+
+            notKeptReason:
+              | 'STOPPED_BY_MEMBER'
+              | 'STOPPED_AT_SPEND_CAP'
+              | 'STOPPED_AT_TIME_LIMIT'
+              | 'FEWER_REQUESTS'
+              | 'NOT_PLAYED_AGAIN'
+              | 'FAILED'
+              | null;
+
+            /**
+             * For an AUTOMATIC re-run: when it was started (ISO 8601).
+             */
+            requestedAt: string | null;
+          }
+        }
+
+        export interface History {
+          id: string;
+
+          answerId: string | null;
+
+          /**
+           * When it was given (ISO 8601).
+           */
+          answeredAt: string;
+
+          answeredByName: string | null;
+
+          basis: 'MEASURED' | 'RECOUNTED' | 'NEEDS_RUN' | null;
+
+          givenOnEarlierResult: boolean;
+
+          /**
+           * When a result run with this answer arrived. Set only in the IN_RESULT state (ISO
+           * 8601).
+           */
+          inResultAt: string | null;
+
+          note: string | null;
+
+          questionId: string;
+
+          /**
+           * Set while the answer waits on a re-run. MANUAL: Roark starts it by hand.
+           * AUTOMATIC: a person started it by confirming its cost, and it runs now.
+           * `notKeptReason` is set when a started re-run ended without a result to keep: the
+           * result it re-ran stands, and Roark re-runs the answer by hand (MANUAL).
+           * STOPPED_BY_MEMBER: a member stopped it. STOPPED_AT_SPEND_CAP: it reached the
+           * amount confirmed for it. Both are charged for what they used.
+           * STOPPED_AT_TIME_LIMIT: it ran out of time. FEWER_REQUESTS: it finished with
+           * fewer requests than that result. NOT_PLAYED_AGAIN: it could not play again every
+           * conversation the answer changes. FAILED: it did not finish. These four are not
+           * charged: what they used is given back to your credit.
+           */
+          rerun: History.Rerun | null;
+
+          state: 'APPLIED' | 'WAITING_ON_RERUN' | 'IN_RESULT' | 'CHOICES_CHANGED' | null;
+
+          /**
+           * When it was replaced or cleared. Null for the current answer (ISO 8601).
+           */
+          supersededAt: string | null;
+        }
+
+        export namespace History {
+          /**
+           * Set while the answer waits on a re-run. MANUAL: Roark starts it by hand.
+           * AUTOMATIC: a person started it by confirming its cost, and it runs now.
+           * `notKeptReason` is set when a started re-run ended without a result to keep: the
+           * result it re-ran stands, and Roark re-runs the answer by hand (MANUAL).
+           * STOPPED_BY_MEMBER: a member stopped it. STOPPED_AT_SPEND_CAP: it reached the
+           * amount confirmed for it. Both are charged for what they used.
+           * STOPPED_AT_TIME_LIMIT: it ran out of time. FEWER_REQUESTS: it finished with
+           * fewer requests than that result. NOT_PLAYED_AGAIN: it could not play again every
+           * conversation the answer changes. FAILED: it did not finish. These four are not
+           * charged: what they used is given back to your credit.
+           */
+          export interface Rerun {
+            confirmedUsdMicros: number | null;
+
+            estimateMinutes: number | null;
+
+            mode: 'MANUAL' | 'AUTOMATIC';
+
+            notKeptReason:
+              | 'STOPPED_BY_MEMBER'
+              | 'STOPPED_AT_SPEND_CAP'
+              | 'STOPPED_AT_TIME_LIMIT'
+              | 'FEWER_REQUESTS'
+              | 'NOT_PLAYED_AGAIN'
+              | 'FAILED'
+              | null;
+
+            /**
+             * For an AUTOMATIC re-run: when it was started (ISO 8601).
+             */
+            requestedAt: string | null;
+          }
+        }
+      }
+    }
+
     export interface NamedModel {
       model: string;
 
@@ -10487,7 +17159,8 @@ export namespace ModelMigrationUpdateSpendCapResponse {
 
       /**
        * What only you can decide, each with its possible answers and what follows from
-       * each. Answer them on the result page.
+       * each. Answer them on the result page or with POST
+       * /v1/model-migration/{migrationId}/question/{questionId}/answer.
        */
       openQuestions: Array<Result.OpenQuestion>;
 
@@ -11060,12 +17733,30 @@ export namespace ModelMigrationUpdateSpendCapResponse {
 
           basis?: 'MEASURED' | 'RECOUNTED' | 'NEEDS_RUN';
 
+          /**
+           * For an answer that needs new runs: what they would take and cost.
+           */
           rerun?: Answer.Rerun;
         }
 
         export namespace Answer {
+          /**
+           * For an answer that needs new runs: what they would take and cost.
+           */
           export interface Rerun {
             estimate: Rerun.Estimate;
+
+            /**
+             * The most the re-run may cost. Send it as `confirmedRerunUsdMicros` to start the
+             * re-run with the answer. In millionths of a dollar.
+             */
+            highUsdMicros: number;
+
+            /**
+             * What the re-run is expected to cost: what the conversations it plays again cost
+             * the first time. In millionths of a dollar.
+             */
+            lowUsdMicros: number;
           }
 
           export namespace Rerun {
@@ -11610,6 +18301,13 @@ export namespace ModelMigrationUpdateSpendCapResponse {
      */
     export interface Run {
       /**
+       * The answers whose re-run a confirmed cost starts now: send one with
+       * `confirmedRerunUsdMicros`. Empty while the run cannot take a re-run, or the
+       * project cannot start one from an answer.
+       */
+      answerRerunAnswers: Array<Run.AnswerRerunAnswer>;
+
+      /**
        * Whether `POST /v1/model-migration/{migrationId}/continue` carries the run on.
        */
       canContinue: boolean;
@@ -11759,6 +18457,12 @@ export namespace ModelMigrationUpdateSpendCapResponse {
     }
 
     export namespace Run {
+      export interface AnswerRerunAnswer {
+        answerId: string;
+
+        questionId: string;
+      }
+
       export interface Candidate {
         apiFamily: 'CHAT_COMPLETIONS' | 'RESPONSES' | null;
 
@@ -12237,6 +18941,43 @@ export interface ModelMigrationListParams {
   limit?: number;
 }
 
+export interface ModelMigrationAnswerQuestionParams {
+  /**
+   * Path param
+   */
+  migrationId: string;
+
+  /**
+   * Body param: The `result.resultVersion` the answer was chosen on. Refused with
+   * `model_migration_result_changed` once the result has been replaced.
+   */
+  resultVersion: string;
+
+  /**
+   * Body param: One of the question's `answers[].id`. Leave it out and say what
+   * instead in `note` for none of them.
+   */
+  answerId?: string | null;
+
+  /**
+   * Body param: Starts the re-run the answer needs, for an answer in
+   * `run.answerRerunAnswers`: the answer's `rerun.highUsdMicros`, which the person
+   * confirmed. Credit is held for it as for a start, and it is charged like a run.
+   * Left out, the answer is saved and Roark re-runs it by hand.
+   */
+  confirmedRerunUsdMicros?: number | null;
+
+  /**
+   * Body param: Up to 2,000 characters, read by a person at Roark. Needed when
+   * `answerId` is left out. It is never run or sent anywhere automatically.
+   */
+  note?: string | null;
+}
+
+export interface ModelMigrationClearAnswerParams {
+  migrationId: string;
+}
+
 export interface ModelMigrationContinueRunParams {
   /**
    * The cap in millionths of a dollar: a whole number above zero and at most 10,000
@@ -12350,7 +19091,9 @@ export declare namespace ModelMigration {
   export {
     type ModelMigrationCreateResponse as ModelMigrationCreateResponse,
     type ModelMigrationListResponse as ModelMigrationListResponse,
+    type ModelMigrationAnswerQuestionResponse as ModelMigrationAnswerQuestionResponse,
     type ModelMigrationCancelResponse as ModelMigrationCancelResponse,
+    type ModelMigrationClearAnswerResponse as ModelMigrationClearAnswerResponse,
     type ModelMigrationContinueRunResponse as ModelMigrationContinueRunResponse,
     type ModelMigrationEstimateResponse as ModelMigrationEstimateResponse,
     type ModelMigrationFinishResponse as ModelMigrationFinishResponse,
@@ -12359,6 +19102,8 @@ export declare namespace ModelMigration {
     type ModelMigrationUpdateSpendCapResponse as ModelMigrationUpdateSpendCapResponse,
     type ModelMigrationCreateParams as ModelMigrationCreateParams,
     type ModelMigrationListParams as ModelMigrationListParams,
+    type ModelMigrationAnswerQuestionParams as ModelMigrationAnswerQuestionParams,
+    type ModelMigrationClearAnswerParams as ModelMigrationClearAnswerParams,
     type ModelMigrationContinueRunParams as ModelMigrationContinueRunParams,
     type ModelMigrationEstimateParams as ModelMigrationEstimateParams,
     type ModelMigrationUpdateSpendCapParams as ModelMigrationUpdateSpendCapParams,

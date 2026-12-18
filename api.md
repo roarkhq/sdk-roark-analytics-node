@@ -525,7 +525,9 @@ Types:
 
 - <code><a href="./src/resources/model-migration.ts">ModelMigrationCreateResponse</a></code>
 - <code><a href="./src/resources/model-migration.ts">ModelMigrationListResponse</a></code>
+- <code><a href="./src/resources/model-migration.ts">ModelMigrationAnswerQuestionResponse</a></code>
 - <code><a href="./src/resources/model-migration.ts">ModelMigrationCancelResponse</a></code>
+- <code><a href="./src/resources/model-migration.ts">ModelMigrationClearAnswerResponse</a></code>
 - <code><a href="./src/resources/model-migration.ts">ModelMigrationContinueRunResponse</a></code>
 - <code><a href="./src/resources/model-migration.ts">ModelMigrationEstimateResponse</a></code>
 - <code><a href="./src/resources/model-migration.ts">ModelMigrationFinishResponse</a></code>
@@ -537,7 +539,9 @@ Methods:
 
 - <code title="post /v1/model-migration">client.modelMigration.<a href="./src/resources/model-migration.ts">create</a>({ ...params }) -> ModelMigrationCreateResponse</code>
 - <code title="get /v1/model-migration">client.modelMigration.<a href="./src/resources/model-migration.ts">list</a>({ ...params }) -> ModelMigrationListResponse</code>
+- <code title="post /v1/model-migration/{migrationId}/question/{questionId}/answer">client.modelMigration.<a href="./src/resources/model-migration.ts">answerQuestion</a>(questionID, { ...params }) -> ModelMigrationAnswerQuestionResponse</code>
 - <code title="post /v1/model-migration/{migrationId}/cancel">client.modelMigration.<a href="./src/resources/model-migration.ts">cancel</a>(migrationID) -> ModelMigrationCancelResponse</code>
+- <code title="delete /v1/model-migration/{migrationId}/question/{questionId}/answer">client.modelMigration.<a href="./src/resources/model-migration.ts">clearAnswer</a>(questionID, { ...params }) -> ModelMigrationClearAnswerResponse</code>
 - <code title="post /v1/model-migration/{migrationId}/continue">client.modelMigration.<a href="./src/resources/model-migration.ts">continueRun</a>(migrationID, { ...params }) -> ModelMigrationContinueRunResponse</code>
 - <code title="post /v1/model-migration/estimate">client.modelMigration.<a href="./src/resources/model-migration.ts">estimate</a>({ ...params }) -> ModelMigrationEstimateResponse</code>
 - <code title="post /v1/model-migration/{migrationId}/finish">client.modelMigration.<a href="./src/resources/model-migration.ts">finish</a>(migrationID) -> ModelMigrationFinishResponse</code>
