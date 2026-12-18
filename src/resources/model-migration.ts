@@ -977,7 +977,7 @@ export namespace ModelMigrationCreateResponse {
 
         detail: string;
 
-        kind: 'VARIES' | 'AGAINST_PROMPT' | 'PLATFORM';
+        kind: 'VARIES' | 'AGAINST_PROMPT' | 'PLATFORM' | 'AMBIGUOUS';
 
         question: string;
 
@@ -1676,6 +1676,7 @@ export namespace ModelMigrationCreateResponse {
         | 'SIMULATION_GRADING'
         | 'SCORING'
         | 'PROBES'
+        | 'PROMPT_QUESTIONS'
         | 'PROMPT_CHANGES'
         | 'WRITING_RESULT'
         | null;
@@ -1739,6 +1740,8 @@ export namespace ModelMigrationCreateResponse {
 
         promptChanges: EstimateAtStart.PromptChanges | null;
 
+        questions: EstimateAtStart.Questions | null;
+
         simulation: EstimateAtStart.Simulation | null;
 
         totalCallCount: number;
@@ -1766,6 +1769,12 @@ export namespace ModelMigrationCreateResponse {
           budgetUsdMicros: number;
 
           checkBudgetUsdMicros: number | null;
+        }
+
+        export interface Questions {
+          highUsdMicros: number;
+
+          lowUsdMicros: number;
         }
 
         export interface Simulation {
@@ -1904,6 +1913,7 @@ export namespace ModelMigrationCreateResponse {
           | 'SIMULATION_GRADING'
           | 'SCORING'
           | 'PROBES'
+          | 'PROMPT_QUESTIONS'
           | 'PROMPT_CHANGES'
           | 'WRITING_RESULT';
       }
@@ -1990,7 +2000,8 @@ export namespace ModelMigrationCreateResponse {
           | 'CHANGE_PROPOSAL'
           | 'CHANGE_GATE'
           | 'PROBE_WRITING'
-          | 'PROBE';
+          | 'PROBE'
+          | 'QUESTION_FINDING';
       }
 
       export interface Stop {
@@ -2914,7 +2925,7 @@ export namespace ModelMigrationCancelResponse {
 
         detail: string;
 
-        kind: 'VARIES' | 'AGAINST_PROMPT' | 'PLATFORM';
+        kind: 'VARIES' | 'AGAINST_PROMPT' | 'PLATFORM' | 'AMBIGUOUS';
 
         question: string;
 
@@ -3613,6 +3624,7 @@ export namespace ModelMigrationCancelResponse {
         | 'SIMULATION_GRADING'
         | 'SCORING'
         | 'PROBES'
+        | 'PROMPT_QUESTIONS'
         | 'PROMPT_CHANGES'
         | 'WRITING_RESULT'
         | null;
@@ -3676,6 +3688,8 @@ export namespace ModelMigrationCancelResponse {
 
         promptChanges: EstimateAtStart.PromptChanges | null;
 
+        questions: EstimateAtStart.Questions | null;
+
         simulation: EstimateAtStart.Simulation | null;
 
         totalCallCount: number;
@@ -3703,6 +3717,12 @@ export namespace ModelMigrationCancelResponse {
           budgetUsdMicros: number;
 
           checkBudgetUsdMicros: number | null;
+        }
+
+        export interface Questions {
+          highUsdMicros: number;
+
+          lowUsdMicros: number;
         }
 
         export interface Simulation {
@@ -3841,6 +3861,7 @@ export namespace ModelMigrationCancelResponse {
           | 'SIMULATION_GRADING'
           | 'SCORING'
           | 'PROBES'
+          | 'PROMPT_QUESTIONS'
           | 'PROMPT_CHANGES'
           | 'WRITING_RESULT';
       }
@@ -3927,7 +3948,8 @@ export namespace ModelMigrationCancelResponse {
           | 'CHANGE_PROPOSAL'
           | 'CHANGE_GATE'
           | 'PROBE_WRITING'
-          | 'PROBE';
+          | 'PROBE'
+          | 'QUESTION_FINDING';
       }
 
       export interface Stop {
@@ -4700,7 +4722,7 @@ export namespace ModelMigrationContinueRunResponse {
 
         detail: string;
 
-        kind: 'VARIES' | 'AGAINST_PROMPT' | 'PLATFORM';
+        kind: 'VARIES' | 'AGAINST_PROMPT' | 'PLATFORM' | 'AMBIGUOUS';
 
         question: string;
 
@@ -5399,6 +5421,7 @@ export namespace ModelMigrationContinueRunResponse {
         | 'SIMULATION_GRADING'
         | 'SCORING'
         | 'PROBES'
+        | 'PROMPT_QUESTIONS'
         | 'PROMPT_CHANGES'
         | 'WRITING_RESULT'
         | null;
@@ -5462,6 +5485,8 @@ export namespace ModelMigrationContinueRunResponse {
 
         promptChanges: EstimateAtStart.PromptChanges | null;
 
+        questions: EstimateAtStart.Questions | null;
+
         simulation: EstimateAtStart.Simulation | null;
 
         totalCallCount: number;
@@ -5489,6 +5514,12 @@ export namespace ModelMigrationContinueRunResponse {
           budgetUsdMicros: number;
 
           checkBudgetUsdMicros: number | null;
+        }
+
+        export interface Questions {
+          highUsdMicros: number;
+
+          lowUsdMicros: number;
         }
 
         export interface Simulation {
@@ -5627,6 +5658,7 @@ export namespace ModelMigrationContinueRunResponse {
           | 'SIMULATION_GRADING'
           | 'SCORING'
           | 'PROBES'
+          | 'PROMPT_QUESTIONS'
           | 'PROMPT_CHANGES'
           | 'WRITING_RESULT';
       }
@@ -5713,7 +5745,8 @@ export namespace ModelMigrationContinueRunResponse {
           | 'CHANGE_PROPOSAL'
           | 'CHANGE_GATE'
           | 'PROBE_WRITING'
-          | 'PROBE';
+          | 'PROBE'
+          | 'QUESTION_FINDING';
       }
 
       export interface Stop {
@@ -5966,7 +5999,8 @@ export namespace ModelMigrationEstimateResponse {
           | 'CHANGE_PROPOSAL'
           | 'CHANGE_GATE'
           | 'PROBE_WRITING'
-          | 'PROBE';
+          | 'PROBE'
+          | 'QUESTION_FINDING';
       }
     }
 
@@ -6312,7 +6346,8 @@ export namespace ModelMigrationEstimateResponse {
         | 'CHANGE_PROPOSAL'
         | 'CHANGE_GATE'
         | 'PROBE_WRITING'
-        | 'PROBE';
+        | 'PROBE'
+        | 'QUESTION_FINDING';
     }
 
     export interface UnknownRecordedName {
@@ -7086,7 +7121,7 @@ export namespace ModelMigrationFinishResponse {
 
         detail: string;
 
-        kind: 'VARIES' | 'AGAINST_PROMPT' | 'PLATFORM';
+        kind: 'VARIES' | 'AGAINST_PROMPT' | 'PLATFORM' | 'AMBIGUOUS';
 
         question: string;
 
@@ -7785,6 +7820,7 @@ export namespace ModelMigrationFinishResponse {
         | 'SIMULATION_GRADING'
         | 'SCORING'
         | 'PROBES'
+        | 'PROMPT_QUESTIONS'
         | 'PROMPT_CHANGES'
         | 'WRITING_RESULT'
         | null;
@@ -7848,6 +7884,8 @@ export namespace ModelMigrationFinishResponse {
 
         promptChanges: EstimateAtStart.PromptChanges | null;
 
+        questions: EstimateAtStart.Questions | null;
+
         simulation: EstimateAtStart.Simulation | null;
 
         totalCallCount: number;
@@ -7875,6 +7913,12 @@ export namespace ModelMigrationFinishResponse {
           budgetUsdMicros: number;
 
           checkBudgetUsdMicros: number | null;
+        }
+
+        export interface Questions {
+          highUsdMicros: number;
+
+          lowUsdMicros: number;
         }
 
         export interface Simulation {
@@ -8013,6 +8057,7 @@ export namespace ModelMigrationFinishResponse {
           | 'SIMULATION_GRADING'
           | 'SCORING'
           | 'PROBES'
+          | 'PROMPT_QUESTIONS'
           | 'PROMPT_CHANGES'
           | 'WRITING_RESULT';
       }
@@ -8099,7 +8144,8 @@ export namespace ModelMigrationFinishResponse {
           | 'CHANGE_PROPOSAL'
           | 'CHANGE_GATE'
           | 'PROBE_WRITING'
-          | 'PROBE';
+          | 'PROBE'
+          | 'QUESTION_FINDING';
       }
 
       export interface Stop {
@@ -8872,7 +8918,7 @@ export namespace ModelMigrationGetByIDResponse {
 
         detail: string;
 
-        kind: 'VARIES' | 'AGAINST_PROMPT' | 'PLATFORM';
+        kind: 'VARIES' | 'AGAINST_PROMPT' | 'PLATFORM' | 'AMBIGUOUS';
 
         question: string;
 
@@ -9571,6 +9617,7 @@ export namespace ModelMigrationGetByIDResponse {
         | 'SIMULATION_GRADING'
         | 'SCORING'
         | 'PROBES'
+        | 'PROMPT_QUESTIONS'
         | 'PROMPT_CHANGES'
         | 'WRITING_RESULT'
         | null;
@@ -9634,6 +9681,8 @@ export namespace ModelMigrationGetByIDResponse {
 
         promptChanges: EstimateAtStart.PromptChanges | null;
 
+        questions: EstimateAtStart.Questions | null;
+
         simulation: EstimateAtStart.Simulation | null;
 
         totalCallCount: number;
@@ -9661,6 +9710,12 @@ export namespace ModelMigrationGetByIDResponse {
           budgetUsdMicros: number;
 
           checkBudgetUsdMicros: number | null;
+        }
+
+        export interface Questions {
+          highUsdMicros: number;
+
+          lowUsdMicros: number;
         }
 
         export interface Simulation {
@@ -9799,6 +9854,7 @@ export namespace ModelMigrationGetByIDResponse {
           | 'SIMULATION_GRADING'
           | 'SCORING'
           | 'PROBES'
+          | 'PROMPT_QUESTIONS'
           | 'PROMPT_CHANGES'
           | 'WRITING_RESULT';
       }
@@ -9885,7 +9941,8 @@ export namespace ModelMigrationGetByIDResponse {
           | 'CHANGE_PROPOSAL'
           | 'CHANGE_GATE'
           | 'PROBE_WRITING'
-          | 'PROBE';
+          | 'PROBE'
+          | 'QUESTION_FINDING';
       }
 
       export interface Stop {
@@ -10714,7 +10771,7 @@ export namespace ModelMigrationUpdateSpendCapResponse {
 
         detail: string;
 
-        kind: 'VARIES' | 'AGAINST_PROMPT' | 'PLATFORM';
+        kind: 'VARIES' | 'AGAINST_PROMPT' | 'PLATFORM' | 'AMBIGUOUS';
 
         question: string;
 
@@ -11413,6 +11470,7 @@ export namespace ModelMigrationUpdateSpendCapResponse {
         | 'SIMULATION_GRADING'
         | 'SCORING'
         | 'PROBES'
+        | 'PROMPT_QUESTIONS'
         | 'PROMPT_CHANGES'
         | 'WRITING_RESULT'
         | null;
@@ -11476,6 +11534,8 @@ export namespace ModelMigrationUpdateSpendCapResponse {
 
         promptChanges: EstimateAtStart.PromptChanges | null;
 
+        questions: EstimateAtStart.Questions | null;
+
         simulation: EstimateAtStart.Simulation | null;
 
         totalCallCount: number;
@@ -11503,6 +11563,12 @@ export namespace ModelMigrationUpdateSpendCapResponse {
           budgetUsdMicros: number;
 
           checkBudgetUsdMicros: number | null;
+        }
+
+        export interface Questions {
+          highUsdMicros: number;
+
+          lowUsdMicros: number;
         }
 
         export interface Simulation {
@@ -11641,6 +11707,7 @@ export namespace ModelMigrationUpdateSpendCapResponse {
           | 'SIMULATION_GRADING'
           | 'SCORING'
           | 'PROBES'
+          | 'PROMPT_QUESTIONS'
           | 'PROMPT_CHANGES'
           | 'WRITING_RESULT';
       }
@@ -11727,7 +11794,8 @@ export namespace ModelMigrationUpdateSpendCapResponse {
           | 'CHANGE_PROPOSAL'
           | 'CHANGE_GATE'
           | 'PROBE_WRITING'
-          | 'PROBE';
+          | 'PROBE'
+          | 'QUESTION_FINDING';
       }
 
       export interface Stop {
