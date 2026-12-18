@@ -1580,7 +1580,10 @@ export namespace ModelMigrationCreateResponse {
        * `simulation.gradingBudgetUsdMicros` is grading's share: writing and playing the
        * conversations leave it for grading, so a run that reaches the budget still
        * grades what it played. A run that has it can still find its prompts cannot be
-       * simulated, and then spends none of it.
+       * simulated, and then spends none of it. For a run started with prompt changes on,
+       * the high also counts proposing and testing prompt changes up to their budget,
+       * kept in `promptChanges` (never more than half the run's most to spend); that is
+       * null for a run started with prompt changes off, which proposes none.
        */
       estimateAtStart: Run.EstimateAtStart | null;
 
@@ -1722,7 +1725,10 @@ export namespace ModelMigrationCreateResponse {
        * `simulation.gradingBudgetUsdMicros` is grading's share: writing and playing the
        * conversations leave it for grading, so a run that reaches the budget still
        * grades what it played. A run that has it can still find its prompts cannot be
-       * simulated, and then spends none of it.
+       * simulated, and then spends none of it. For a run started with prompt changes on,
+       * the high also counts proposing and testing prompt changes up to their budget,
+       * kept in `promptChanges` (never more than half the run's most to spend); that is
+       * null for a run started with prompt changes off, which proposes none.
        */
       export interface EstimateAtStart {
         chargeBps: number | null;
@@ -1730,6 +1736,8 @@ export namespace ModelMigrationCreateResponse {
         modelCostHighUsdMicros: number;
 
         modelCostLowUsdMicros: number;
+
+        promptChanges: EstimateAtStart.PromptChanges | null;
 
         simulation: EstimateAtStart.Simulation | null;
 
@@ -1745,6 +1753,12 @@ export namespace ModelMigrationCreateResponse {
       }
 
       export namespace EstimateAtStart {
+        export interface PromptChanges {
+          budgetUsdMicros: number;
+
+          checkBudgetUsdMicros: number | null;
+        }
+
         export interface Simulation {
           budgetUsdMicros: number;
 
@@ -3494,7 +3508,10 @@ export namespace ModelMigrationCancelResponse {
        * `simulation.gradingBudgetUsdMicros` is grading's share: writing and playing the
        * conversations leave it for grading, so a run that reaches the budget still
        * grades what it played. A run that has it can still find its prompts cannot be
-       * simulated, and then spends none of it.
+       * simulated, and then spends none of it. For a run started with prompt changes on,
+       * the high also counts proposing and testing prompt changes up to their budget,
+       * kept in `promptChanges` (never more than half the run's most to spend); that is
+       * null for a run started with prompt changes off, which proposes none.
        */
       estimateAtStart: Run.EstimateAtStart | null;
 
@@ -3636,7 +3653,10 @@ export namespace ModelMigrationCancelResponse {
        * `simulation.gradingBudgetUsdMicros` is grading's share: writing and playing the
        * conversations leave it for grading, so a run that reaches the budget still
        * grades what it played. A run that has it can still find its prompts cannot be
-       * simulated, and then spends none of it.
+       * simulated, and then spends none of it. For a run started with prompt changes on,
+       * the high also counts proposing and testing prompt changes up to their budget,
+       * kept in `promptChanges` (never more than half the run's most to spend); that is
+       * null for a run started with prompt changes off, which proposes none.
        */
       export interface EstimateAtStart {
         chargeBps: number | null;
@@ -3644,6 +3664,8 @@ export namespace ModelMigrationCancelResponse {
         modelCostHighUsdMicros: number;
 
         modelCostLowUsdMicros: number;
+
+        promptChanges: EstimateAtStart.PromptChanges | null;
 
         simulation: EstimateAtStart.Simulation | null;
 
@@ -3659,6 +3681,12 @@ export namespace ModelMigrationCancelResponse {
       }
 
       export namespace EstimateAtStart {
+        export interface PromptChanges {
+          budgetUsdMicros: number;
+
+          checkBudgetUsdMicros: number | null;
+        }
+
         export interface Simulation {
           budgetUsdMicros: number;
 
@@ -5257,7 +5285,10 @@ export namespace ModelMigrationContinueRunResponse {
        * `simulation.gradingBudgetUsdMicros` is grading's share: writing and playing the
        * conversations leave it for grading, so a run that reaches the budget still
        * grades what it played. A run that has it can still find its prompts cannot be
-       * simulated, and then spends none of it.
+       * simulated, and then spends none of it. For a run started with prompt changes on,
+       * the high also counts proposing and testing prompt changes up to their budget,
+       * kept in `promptChanges` (never more than half the run's most to spend); that is
+       * null for a run started with prompt changes off, which proposes none.
        */
       estimateAtStart: Run.EstimateAtStart | null;
 
@@ -5399,7 +5430,10 @@ export namespace ModelMigrationContinueRunResponse {
        * `simulation.gradingBudgetUsdMicros` is grading's share: writing and playing the
        * conversations leave it for grading, so a run that reaches the budget still
        * grades what it played. A run that has it can still find its prompts cannot be
-       * simulated, and then spends none of it.
+       * simulated, and then spends none of it. For a run started with prompt changes on,
+       * the high also counts proposing and testing prompt changes up to their budget,
+       * kept in `promptChanges` (never more than half the run's most to spend); that is
+       * null for a run started with prompt changes off, which proposes none.
        */
       export interface EstimateAtStart {
         chargeBps: number | null;
@@ -5407,6 +5441,8 @@ export namespace ModelMigrationContinueRunResponse {
         modelCostHighUsdMicros: number;
 
         modelCostLowUsdMicros: number;
+
+        promptChanges: EstimateAtStart.PromptChanges | null;
 
         simulation: EstimateAtStart.Simulation | null;
 
@@ -5422,6 +5458,12 @@ export namespace ModelMigrationContinueRunResponse {
       }
 
       export namespace EstimateAtStart {
+        export interface PromptChanges {
+          budgetUsdMicros: number;
+
+          checkBudgetUsdMicros: number | null;
+        }
+
         export interface Simulation {
           budgetUsdMicros: number;
 
@@ -6206,7 +6248,9 @@ export namespace ModelMigrationEstimateResponse {
       /**
        * True for a stage of the simulated conversations: the count is what a typical run
        * makes, the low its typical cost and the high twice that. Those stages share one
-       * budget, their highs summed (`simulation.budgetUsdMicros`).
+       * budget, their highs summed (`simulation.budgetUsdMicros`). Also true for
+       * `CHANGE_GATE` when it plays simulated conversations: the count is its tries at
+       * their most, each conversation at its typical length.
        */
       callCountIsTypical: boolean;
 
@@ -7615,7 +7659,10 @@ export namespace ModelMigrationFinishResponse {
        * `simulation.gradingBudgetUsdMicros` is grading's share: writing and playing the
        * conversations leave it for grading, so a run that reaches the budget still
        * grades what it played. A run that has it can still find its prompts cannot be
-       * simulated, and then spends none of it.
+       * simulated, and then spends none of it. For a run started with prompt changes on,
+       * the high also counts proposing and testing prompt changes up to their budget,
+       * kept in `promptChanges` (never more than half the run's most to spend); that is
+       * null for a run started with prompt changes off, which proposes none.
        */
       estimateAtStart: Run.EstimateAtStart | null;
 
@@ -7757,7 +7804,10 @@ export namespace ModelMigrationFinishResponse {
        * `simulation.gradingBudgetUsdMicros` is grading's share: writing and playing the
        * conversations leave it for grading, so a run that reaches the budget still
        * grades what it played. A run that has it can still find its prompts cannot be
-       * simulated, and then spends none of it.
+       * simulated, and then spends none of it. For a run started with prompt changes on,
+       * the high also counts proposing and testing prompt changes up to their budget,
+       * kept in `promptChanges` (never more than half the run's most to spend); that is
+       * null for a run started with prompt changes off, which proposes none.
        */
       export interface EstimateAtStart {
         chargeBps: number | null;
@@ -7765,6 +7815,8 @@ export namespace ModelMigrationFinishResponse {
         modelCostHighUsdMicros: number;
 
         modelCostLowUsdMicros: number;
+
+        promptChanges: EstimateAtStart.PromptChanges | null;
 
         simulation: EstimateAtStart.Simulation | null;
 
@@ -7780,6 +7832,12 @@ export namespace ModelMigrationFinishResponse {
       }
 
       export namespace EstimateAtStart {
+        export interface PromptChanges {
+          budgetUsdMicros: number;
+
+          checkBudgetUsdMicros: number | null;
+        }
+
         export interface Simulation {
           budgetUsdMicros: number;
 
@@ -9378,7 +9436,10 @@ export namespace ModelMigrationGetByIDResponse {
        * `simulation.gradingBudgetUsdMicros` is grading's share: writing and playing the
        * conversations leave it for grading, so a run that reaches the budget still
        * grades what it played. A run that has it can still find its prompts cannot be
-       * simulated, and then spends none of it.
+       * simulated, and then spends none of it. For a run started with prompt changes on,
+       * the high also counts proposing and testing prompt changes up to their budget,
+       * kept in `promptChanges` (never more than half the run's most to spend); that is
+       * null for a run started with prompt changes off, which proposes none.
        */
       estimateAtStart: Run.EstimateAtStart | null;
 
@@ -9520,7 +9581,10 @@ export namespace ModelMigrationGetByIDResponse {
        * `simulation.gradingBudgetUsdMicros` is grading's share: writing and playing the
        * conversations leave it for grading, so a run that reaches the budget still
        * grades what it played. A run that has it can still find its prompts cannot be
-       * simulated, and then spends none of it.
+       * simulated, and then spends none of it. For a run started with prompt changes on,
+       * the high also counts proposing and testing prompt changes up to their budget,
+       * kept in `promptChanges` (never more than half the run's most to spend); that is
+       * null for a run started with prompt changes off, which proposes none.
        */
       export interface EstimateAtStart {
         chargeBps: number | null;
@@ -9528,6 +9592,8 @@ export namespace ModelMigrationGetByIDResponse {
         modelCostHighUsdMicros: number;
 
         modelCostLowUsdMicros: number;
+
+        promptChanges: EstimateAtStart.PromptChanges | null;
 
         simulation: EstimateAtStart.Simulation | null;
 
@@ -9543,6 +9609,12 @@ export namespace ModelMigrationGetByIDResponse {
       }
 
       export namespace EstimateAtStart {
+        export interface PromptChanges {
+          budgetUsdMicros: number;
+
+          checkBudgetUsdMicros: number | null;
+        }
+
         export interface Simulation {
           budgetUsdMicros: number;
 
@@ -11197,7 +11269,10 @@ export namespace ModelMigrationUpdateSpendCapResponse {
        * `simulation.gradingBudgetUsdMicros` is grading's share: writing and playing the
        * conversations leave it for grading, so a run that reaches the budget still
        * grades what it played. A run that has it can still find its prompts cannot be
-       * simulated, and then spends none of it.
+       * simulated, and then spends none of it. For a run started with prompt changes on,
+       * the high also counts proposing and testing prompt changes up to their budget,
+       * kept in `promptChanges` (never more than half the run's most to spend); that is
+       * null for a run started with prompt changes off, which proposes none.
        */
       estimateAtStart: Run.EstimateAtStart | null;
 
@@ -11339,7 +11414,10 @@ export namespace ModelMigrationUpdateSpendCapResponse {
        * `simulation.gradingBudgetUsdMicros` is grading's share: writing and playing the
        * conversations leave it for grading, so a run that reaches the budget still
        * grades what it played. A run that has it can still find its prompts cannot be
-       * simulated, and then spends none of it.
+       * simulated, and then spends none of it. For a run started with prompt changes on,
+       * the high also counts proposing and testing prompt changes up to their budget,
+       * kept in `promptChanges` (never more than half the run's most to spend); that is
+       * null for a run started with prompt changes off, which proposes none.
        */
       export interface EstimateAtStart {
         chargeBps: number | null;
@@ -11347,6 +11425,8 @@ export namespace ModelMigrationUpdateSpendCapResponse {
         modelCostHighUsdMicros: number;
 
         modelCostLowUsdMicros: number;
+
+        promptChanges: EstimateAtStart.PromptChanges | null;
 
         simulation: EstimateAtStart.Simulation | null;
 
@@ -11362,6 +11442,12 @@ export namespace ModelMigrationUpdateSpendCapResponse {
       }
 
       export namespace EstimateAtStart {
+        export interface PromptChanges {
+          budgetUsdMicros: number;
+
+          checkBudgetUsdMicros: number | null;
+        }
+
         export interface Simulation {
           budgetUsdMicros: number;
 
