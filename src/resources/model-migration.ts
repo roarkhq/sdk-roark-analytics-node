@@ -342,6 +342,12 @@ export namespace ModelMigrationCreateResponse {
 
   export namespace Data {
     export interface ComparedSetting {
+      /**
+       * The effort for router, guard, signal and filler prompts. Null: the same as
+       * `reasoningEffort`.
+       */
+      helperReasoningEffort: string | null;
+
       model: string;
 
       reasoningEffort: string | null;
@@ -806,8 +812,10 @@ export namespace ModelMigrationCreateResponse {
 
       /**
        * The same calls per model and settings. The model in use has entries of its own.
-       * Roark's own scenario writer, simulated caller and grader are counted in stages
-       * and in the run's spend, not here.
+       * A setting with a second effort for router, guard, signal and filler prompts has
+       * an entry for each effort, and two settings that send the same model and effort
+       * share one. Roark's own scenario writer, simulated caller and grader are counted
+       * in stages and in the run's spend, not here.
        */
       sides: Array<Run.Side>;
 
@@ -1241,6 +1249,12 @@ export namespace ModelMigrationListResponse {
 
   export namespace Data {
     export interface ComparedSetting {
+      /**
+       * The effort for router, guard, signal and filler prompts. Null: the same as
+       * `reasoningEffort`.
+       */
+      helperReasoningEffort: string | null;
+
       model: string;
 
       reasoningEffort: string | null;
@@ -1382,6 +1396,12 @@ export namespace ModelMigrationCancelResponse {
 
   export namespace Data {
     export interface ComparedSetting {
+      /**
+       * The effort for router, guard, signal and filler prompts. Null: the same as
+       * `reasoningEffort`.
+       */
+      helperReasoningEffort: string | null;
+
       model: string;
 
       reasoningEffort: string | null;
@@ -1846,8 +1866,10 @@ export namespace ModelMigrationCancelResponse {
 
       /**
        * The same calls per model and settings. The model in use has entries of its own.
-       * Roark's own scenario writer, simulated caller and grader are counted in stages
-       * and in the run's spend, not here.
+       * A setting with a second effort for router, guard, signal and filler prompts has
+       * an entry for each effort, and two settings that send the same model and effort
+       * share one. Roark's own scenario writer, simulated caller and grader are counted
+       * in stages and in the run's spend, not here.
        */
       sides: Array<Run.Side>;
 
@@ -2289,6 +2311,12 @@ export namespace ModelMigrationContinueRunResponse {
 
   export namespace Data {
     export interface ComparedSetting {
+      /**
+       * The effort for router, guard, signal and filler prompts. Null: the same as
+       * `reasoningEffort`.
+       */
+      helperReasoningEffort: string | null;
+
       model: string;
 
       reasoningEffort: string | null;
@@ -2753,8 +2781,10 @@ export namespace ModelMigrationContinueRunResponse {
 
       /**
        * The same calls per model and settings. The model in use has entries of its own.
-       * Roark's own scenario writer, simulated caller and grader are counted in stages
-       * and in the run's spend, not here.
+       * A setting with a second effort for router, guard, signal and filler prompts has
+       * an entry for each effort, and two settings that send the same model and effort
+       * share one. Roark's own scenario writer, simulated caller and grader are counted
+       * in stages and in the run's spend, not here.
        */
       sides: Array<Run.Side>;
 
@@ -3328,6 +3358,12 @@ export namespace ModelMigrationEstimateResponse {
       callCount: number;
 
       /**
+       * The effort for router, guard, signal and filler prompts. Null: the same as
+       * `reasoningEffort`.
+       */
+      helperReasoningEffort: string | null;
+
+      /**
        * What you pay, high: the most it can be charged. Null while Roark's charge is not
        * set. In millionths of a dollar.
        */
@@ -3601,6 +3637,12 @@ export namespace ModelMigrationFinishResponse {
 
   export namespace Data {
     export interface ComparedSetting {
+      /**
+       * The effort for router, guard, signal and filler prompts. Null: the same as
+       * `reasoningEffort`.
+       */
+      helperReasoningEffort: string | null;
+
       model: string;
 
       reasoningEffort: string | null;
@@ -4065,8 +4107,10 @@ export namespace ModelMigrationFinishResponse {
 
       /**
        * The same calls per model and settings. The model in use has entries of its own.
-       * Roark's own scenario writer, simulated caller and grader are counted in stages
-       * and in the run's spend, not here.
+       * A setting with a second effort for router, guard, signal and filler prompts has
+       * an entry for each effort, and two settings that send the same model and effort
+       * share one. Roark's own scenario writer, simulated caller and grader are counted
+       * in stages and in the run's spend, not here.
        */
       sides: Array<Run.Side>;
 
@@ -4508,6 +4552,12 @@ export namespace ModelMigrationGetByIDResponse {
 
   export namespace Data {
     export interface ComparedSetting {
+      /**
+       * The effort for router, guard, signal and filler prompts. Null: the same as
+       * `reasoningEffort`.
+       */
+      helperReasoningEffort: string | null;
+
       model: string;
 
       reasoningEffort: string | null;
@@ -4972,8 +5022,10 @@ export namespace ModelMigrationGetByIDResponse {
 
       /**
        * The same calls per model and settings. The model in use has entries of its own.
-       * Roark's own scenario writer, simulated caller and grader are counted in stages
-       * and in the run's spend, not here.
+       * A setting with a second effort for router, guard, signal and filler prompts has
+       * an entry for each effort, and two settings that send the same model and effort
+       * share one. Roark's own scenario writer, simulated caller and grader are counted
+       * in stages and in the run's spend, not here.
        */
       sides: Array<Run.Side>;
 
@@ -5471,6 +5523,12 @@ export namespace ModelMigrationUpdateSpendCapResponse {
 
   export namespace Data {
     export interface ComparedSetting {
+      /**
+       * The effort for router, guard, signal and filler prompts. Null: the same as
+       * `reasoningEffort`.
+       */
+      helperReasoningEffort: string | null;
+
       model: string;
 
       reasoningEffort: string | null;
@@ -5935,8 +5993,10 @@ export namespace ModelMigrationUpdateSpendCapResponse {
 
       /**
        * The same calls per model and settings. The model in use has entries of its own.
-       * Roark's own scenario writer, simulated caller and grader are counted in stages
-       * and in the run's spend, not here.
+       * A setting with a second effort for router, guard, signal and filler prompts has
+       * an entry for each effort, and two settings that send the same model and effort
+       * share one. Roark's own scenario writer, simulated caller and grader are counted
+       * in stages and in the run's spend, not here.
        */
       sides: Array<Run.Side>;
 
@@ -6318,6 +6378,14 @@ export namespace ModelMigrationCreateParams {
     model: string;
 
     /**
+     * The effort for router, guard, signal and filler prompts, from the same
+     * `reasoningEfforts`. Only where effort can be set for each prompt on its own
+     * (`platformAnswers.reasoningEffortPerPrompt` is `YES`). Left out: the same as
+     * `reasoningEffort`.
+     */
+    helperReasoningEffort?: string | null;
+
+    /**
      * As the provider spells it, such as `low`, from the model's `reasoningEfforts`.
      * Left out: the model's own default, or none for a model that takes none.
      */
@@ -6397,6 +6465,14 @@ export namespace ModelMigrationEstimateParams {
      * The provider's name for the model, as `GET /v1/model-migration/models` lists it.
      */
     model: string;
+
+    /**
+     * The effort for router, guard, signal and filler prompts, from the same
+     * `reasoningEfforts`. Only where effort can be set for each prompt on its own
+     * (`platformAnswers.reasoningEffortPerPrompt` is `YES`). Left out: the same as
+     * `reasoningEffort`.
+     */
+    helperReasoningEffort?: string | null;
 
     /**
      * As the provider spells it, such as `low`, from the model's `reasoningEfforts`.
