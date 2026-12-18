@@ -301,6 +301,8 @@ export namespace ModelMigrationReplaySetCreateResponse {
 
         conversationCount: number;
 
+        documented: boolean;
+
         key: string;
 
         kind: 'AGENT_TURN' | 'ROUTER' | 'GUARD' | 'SIGNAL' | 'OTHER' | 'FILLER' | null;
@@ -630,6 +632,8 @@ export namespace ModelMigrationReplaySetListResponse {
 
       conversationCount: number;
 
+      documented: boolean;
+
       key: string;
 
       kind: 'AGENT_TURN' | 'ROUTER' | 'GUARD' | 'SIGNAL' | 'OTHER' | 'FILLER' | null;
@@ -922,6 +926,8 @@ export namespace ModelMigrationReplaySetGetByIDResponse {
 
       conversationCount: number;
 
+      documented: boolean;
+
       key: string;
 
       kind: 'AGENT_TURN' | 'ROUTER' | 'GUARD' | 'SIGNAL' | 'OTHER' | 'FILLER' | null;
@@ -1213,6 +1219,8 @@ export namespace ModelMigrationReplaySetSubmitResponse {
       baselineRecordedName: string | null;
 
       conversationCount: number;
+
+      documented: boolean;
 
       key: string;
 
