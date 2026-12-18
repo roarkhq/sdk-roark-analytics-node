@@ -5648,8 +5648,10 @@ export namespace ModelMigrationEstimateResponse {
 
     /**
      * Why a run on this set plays no simulated conversations, as far as the set alone
-     * tells. `HELPER_PROMPT`: a guard, signal, filler or other helper prompt takes
-     * part. `SEVERAL_ROUTERS`: more than one router prompt takes part.
+     * tells. `HELPER_PROMPT`: a helper prompt of a kind no simulated conversation
+     * plays takes part, or the recorded requests of a signal do not show how it reads
+     * the conversation or where its answers go; guards and fillers are left out of the
+     * conversation. `SEVERAL_ROUTERS`: more than one router prompt takes part.
      * `ROUTER_ANSWERS_NOT_GIVEN`: some requests of the router do not say which agent
      * each answer leads to. `PROMPT_NOT_COMPARED`: a prompt is left out of the run.
      * `AGENTS_NOT_HANDED_OVER`: several agent prompts, no router, and no tool to hand
