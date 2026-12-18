@@ -1749,6 +1749,15 @@ export namespace ModelMigrationCreateResponse {
 
         judge?: EstimateAtStart.Judge | null;
 
+        notSimulatedReason?:
+          | 'HELPER_PROMPT'
+          | 'SEVERAL_ROUTERS'
+          | 'ROUTER_ANSWERS_NOT_GIVEN'
+          | 'PROMPT_NOT_COMPARED'
+          | 'AGENTS_NOT_HANDED_OVER'
+          | 'TOO_MANY_GUESSES'
+          | null;
+
         probes?: EstimateAtStart.Probes | null;
       }
 
@@ -3677,6 +3686,15 @@ export namespace ModelMigrationCancelResponse {
 
         judge?: EstimateAtStart.Judge | null;
 
+        notSimulatedReason?:
+          | 'HELPER_PROMPT'
+          | 'SEVERAL_ROUTERS'
+          | 'ROUTER_ANSWERS_NOT_GIVEN'
+          | 'PROMPT_NOT_COMPARED'
+          | 'AGENTS_NOT_HANDED_OVER'
+          | 'TOO_MANY_GUESSES'
+          | null;
+
         probes?: EstimateAtStart.Probes | null;
       }
 
@@ -5454,6 +5472,15 @@ export namespace ModelMigrationContinueRunResponse {
 
         judge?: EstimateAtStart.Judge | null;
 
+        notSimulatedReason?:
+          | 'HELPER_PROMPT'
+          | 'SEVERAL_ROUTERS'
+          | 'ROUTER_ANSWERS_NOT_GIVEN'
+          | 'PROMPT_NOT_COMPARED'
+          | 'AGENTS_NOT_HANDED_OVER'
+          | 'TOO_MANY_GUESSES'
+          | null;
+
         probes?: EstimateAtStart.Probes | null;
       }
 
@@ -5784,7 +5811,9 @@ export namespace ModelMigrationEstimateResponse {
      * `ROUTER_ANSWERS_NOT_GIVEN`: some requests of the router do not say which agent
      * each answer leads to. `PROMPT_NOT_COMPARED`: a prompt is left out of the run.
      * `AGENTS_NOT_HANDED_OVER`: several agent prompts, no router, and no tool to hand
-     * the conversation between them. Null when it may simulate, and for a project
+     * the conversation between them. `TOO_MANY_GUESSES`: the recordings leave more
+     * points to confirm than a run takes answers for (50), so `simulationQuestions` is
+     * empty and none can be confirmed. Null when it may simulate, and for a project
      * whose runs do not simulate.
      */
     notSimulatedReason:
@@ -5793,6 +5822,7 @@ export namespace ModelMigrationEstimateResponse {
       | 'ROUTER_ANSWERS_NOT_GIVEN'
       | 'PROMPT_NOT_COMPARED'
       | 'AGENTS_NOT_HANDED_OVER'
+      | 'TOO_MANY_GUESSES'
       | null;
 
     passes: Data.Passes;
@@ -7828,6 +7858,15 @@ export namespace ModelMigrationFinishResponse {
 
         judge?: EstimateAtStart.Judge | null;
 
+        notSimulatedReason?:
+          | 'HELPER_PROMPT'
+          | 'SEVERAL_ROUTERS'
+          | 'ROUTER_ANSWERS_NOT_GIVEN'
+          | 'PROMPT_NOT_COMPARED'
+          | 'AGENTS_NOT_HANDED_OVER'
+          | 'TOO_MANY_GUESSES'
+          | null;
+
         probes?: EstimateAtStart.Probes | null;
       }
 
@@ -9604,6 +9643,15 @@ export namespace ModelMigrationGetByIDResponse {
         totalLowUsdMicros: number | null;
 
         judge?: EstimateAtStart.Judge | null;
+
+        notSimulatedReason?:
+          | 'HELPER_PROMPT'
+          | 'SEVERAL_ROUTERS'
+          | 'ROUTER_ANSWERS_NOT_GIVEN'
+          | 'PROMPT_NOT_COMPARED'
+          | 'AGENTS_NOT_HANDED_OVER'
+          | 'TOO_MANY_GUESSES'
+          | null;
 
         probes?: EstimateAtStart.Probes | null;
       }
@@ -11437,6 +11485,15 @@ export namespace ModelMigrationUpdateSpendCapResponse {
         totalLowUsdMicros: number | null;
 
         judge?: EstimateAtStart.Judge | null;
+
+        notSimulatedReason?:
+          | 'HELPER_PROMPT'
+          | 'SEVERAL_ROUTERS'
+          | 'ROUTER_ANSWERS_NOT_GIVEN'
+          | 'PROMPT_NOT_COMPARED'
+          | 'AGENTS_NOT_HANDED_OVER'
+          | 'TOO_MANY_GUESSES'
+          | null;
 
         probes?: EstimateAtStart.Probes | null;
       }
