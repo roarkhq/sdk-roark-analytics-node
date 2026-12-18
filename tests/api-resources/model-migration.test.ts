@@ -29,7 +29,7 @@ describe('resource modelMigration', () => {
 
   test('create: required and optional params', async () => {
     const response = await client.modelMigration.create({
-      candidates: [{ model: 'gpt-5.1', reasoningEffort: 'low' }],
+      candidates: [{ model: 'gpt-5.1', helperReasoningEffort: 'none', reasoningEffort: 'low' }],
       currentModel: 'gpt-4.1',
       name: 'Move the payments agent',
       noCallerDetailsConfirmed: true,
@@ -109,7 +109,7 @@ describe('resource modelMigration', () => {
 
   test('estimate: required and optional params', async () => {
     const response = await client.modelMigration.estimate({
-      candidates: [{ model: 'gpt-5.1', reasoningEffort: 'low' }],
+      candidates: [{ model: 'gpt-5.1', helperReasoningEffort: 'none', reasoningEffort: 'low' }],
       currentModel: 'gpt-4.1',
       platformAnswers: { apiFamilyMayChange: 'YES', reasoningEffortPerPrompt: 'YES' },
       replaySetId: 'replaySetId',
