@@ -1,4 +1,4 @@
-configured_endpoints: 258
+configured_endpoints: 260
 openapi_spec_url: https://api.roark.ai/doc
-openapi_spec_hash: 8d8dbe3860860ca1ff4efcf48267270e
-config_hash: 507e64190427126c1599d8fea600583e
+openapi_spec_hash: c4b6e9564d8dfc7af75f07040763ecc7
+config_hash: f21f2a311a54832bf532c39f25cb161b

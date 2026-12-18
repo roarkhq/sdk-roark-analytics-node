@@ -209,7 +209,10 @@ export class AutoimproveJob extends APIResource {
 /**
  * One entry in the job's worklog: what Roark did or observed at that step.
  * VALIDATION entries carry the batch's trial count and pass-rate movement;
- * QUESTION entries carry the quick-reply options Roark is waiting on.
+ * QUESTION entries carry the quick-reply options Roark is waiting on, and
+ * questionKind FACT when Roark asks for a fact about the business that no source
+ * states (answer it in your own words: the answer goes into the agent's prompt
+ * through the job's next change); CHANGE entries carry the facts they wrote.
  */
 export interface AutoimproveLogEntry {
   id: string;
@@ -220,6 +223,13 @@ export interface AutoimproveLogEntry {
    * When the entry was written (ISO 8601).
    */
   createdAt: string;
+
+  /**
+   * CHANGE entries: every business fact the change wrote, each with where it came
+   * from. Empty for a change that only tells the agent how to act, for other kinds,
+   * and for changes made before facts were recorded.
+   */
+  facts: Array<AutoimproveLogEntry.Fact>;
 
   kind:
     | 'STARTED'
@@ -251,6 +261,8 @@ export interface AutoimproveLogEntry {
    */
   questionDefault: string | null;
 
+  questionKind: 'FACT' | null;
+
   questionOptions: Array<string> | null;
 
   sentById: string | null;
@@ -262,6 +274,63 @@ export interface AutoimproveLogEntry {
   text: string;
 
   trialCount: number | null;
+}
+
+export namespace AutoimproveLogEntry {
+  /**
+   * A business fact a change wrote into the agent, with the source it rests on.
+   */
+  export interface Fact {
+    /**
+     * The words of the source that state it.
+     */
+    quote: string;
+
+    source: Fact.Source;
+
+    /**
+     * The fact as the change wrote it.
+     */
+    statement: string;
+  }
+
+  export namespace Fact {
+    export interface Source {
+      /**
+       * The worklog entry holding the customer's answer, for a fact they gave. Null
+       * otherwise.
+       */
+      answerLogEntryId: string | null;
+
+      /**
+       * When the customer gave the answer (ISO 8601), for a fact they gave. Null
+       * otherwise.
+       */
+      answeredAt: string | null;
+
+      /**
+       * Where the fact came from: the agent's own prompt, a knowledge base document, a
+       * page of the business website, or the customer's answer to the job's question.
+       */
+      kind: 'AGENT_PROMPT' | 'KNOWLEDGE_BASE' | 'WEBSITE' | 'CUSTOMER_ANSWER';
+
+      /**
+       * The knowledge base document, for a fact read from one. Null otherwise.
+       */
+      knowledgeBaseDocumentId: string | null;
+
+      /**
+       * The page title, the knowledge base document name, or the question the customer
+       * answered.
+       */
+      label: string;
+
+      /**
+       * The website page, for a fact read from the website. Null otherwise.
+       */
+      url: string | null;
+    }
+  }
 }
 
 /**
