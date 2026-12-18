@@ -447,6 +447,19 @@ export namespace AutoimproveJobCreateResponse {
     rolledBackByUserId: string | null;
 
     /**
+     * How many of the Autoimprove suite's cases ran on the changes. Fewer than
+     * savedTestsCasesTotal when the month's suite test calls paid for only some. Null
+     * until the suite ran on the changes.
+     */
+    savedTestsCasesChecked: number | null;
+
+    /**
+     * How many cases the Autoimprove suite held when it ran on the changes. Null until
+     * it ran.
+     */
+    savedTestsCasesTotal: number | null;
+
+    /**
      * When the agent's Autoimprove suite was last run on the job's changes (ISO 8601).
      * Null until it was.
      */
@@ -479,6 +492,12 @@ export namespace AutoimproveJobCreateResponse {
      * job reaches that step.
      */
     savedTestsResult: 'PASSED' | 'REGRESSED' | 'NO_SAVED_TESTS' | 'BUDGET_USED' | 'NO_VERDICT' | null;
+
+    /**
+     * The second try of the suite cases that failed on the changes and passed on the
+     * live agent. Null when no case needed one.
+     */
+    savedTestsRetryRunPlanJobId: string | null;
 
     simCallsUsed: number;
 
@@ -635,6 +654,19 @@ export namespace AutoimproveJobListResponse {
     rolledBackByUserId: string | null;
 
     /**
+     * How many of the Autoimprove suite's cases ran on the changes. Fewer than
+     * savedTestsCasesTotal when the month's suite test calls paid for only some. Null
+     * until the suite ran on the changes.
+     */
+    savedTestsCasesChecked: number | null;
+
+    /**
+     * How many cases the Autoimprove suite held when it ran on the changes. Null until
+     * it ran.
+     */
+    savedTestsCasesTotal: number | null;
+
+    /**
      * When the agent's Autoimprove suite was last run on the job's changes (ISO 8601).
      * Null until it was.
      */
@@ -667,6 +699,12 @@ export namespace AutoimproveJobListResponse {
      * job reaches that step.
      */
     savedTestsResult: 'PASSED' | 'REGRESSED' | 'NO_SAVED_TESTS' | 'BUDGET_USED' | 'NO_VERDICT' | null;
+
+    /**
+     * The second try of the suite cases that failed on the changes and passed on the
+     * live agent. Null when no case needed one.
+     */
+    savedTestsRetryRunPlanJobId: string | null;
 
     simCallsUsed: number;
 
@@ -850,6 +888,19 @@ export namespace AutoimproveJobDismissResponse {
     rolledBackByUserId: string | null;
 
     /**
+     * How many of the Autoimprove suite's cases ran on the changes. Fewer than
+     * savedTestsCasesTotal when the month's suite test calls paid for only some. Null
+     * until the suite ran on the changes.
+     */
+    savedTestsCasesChecked: number | null;
+
+    /**
+     * How many cases the Autoimprove suite held when it ran on the changes. Null until
+     * it ran.
+     */
+    savedTestsCasesTotal: number | null;
+
+    /**
      * When the agent's Autoimprove suite was last run on the job's changes (ISO 8601).
      * Null until it was.
      */
@@ -882,6 +933,12 @@ export namespace AutoimproveJobDismissResponse {
      * job reaches that step.
      */
     savedTestsResult: 'PASSED' | 'REGRESSED' | 'NO_SAVED_TESTS' | 'BUDGET_USED' | 'NO_VERDICT' | null;
+
+    /**
+     * The second try of the suite cases that failed on the changes and passed on the
+     * live agent. Null when no case needed one.
+     */
+    savedTestsRetryRunPlanJobId: string | null;
 
     simCallsUsed: number;
 
@@ -1043,6 +1100,19 @@ export namespace AutoimproveJobGetByIDResponse {
     rolledBackByUserId: string | null;
 
     /**
+     * How many of the Autoimprove suite's cases ran on the changes. Fewer than
+     * savedTestsCasesTotal when the month's suite test calls paid for only some. Null
+     * until the suite ran on the changes.
+     */
+    savedTestsCasesChecked: number | null;
+
+    /**
+     * How many cases the Autoimprove suite held when it ran on the changes. Null until
+     * it ran.
+     */
+    savedTestsCasesTotal: number | null;
+
+    /**
      * When the agent's Autoimprove suite was last run on the job's changes (ISO 8601).
      * Null until it was.
      */
@@ -1075,6 +1145,12 @@ export namespace AutoimproveJobGetByIDResponse {
      * job reaches that step.
      */
     savedTestsResult: 'PASSED' | 'REGRESSED' | 'NO_SAVED_TESTS' | 'BUDGET_USED' | 'NO_VERDICT' | null;
+
+    /**
+     * The second try of the suite cases that failed on the changes and passed on the
+     * live agent. Null when no case needed one.
+     */
+    savedTestsRetryRunPlanJobId: string | null;
 
     simCallsUsed: number;
 
@@ -1238,6 +1314,19 @@ export namespace AutoimproveJobPromoteResponse {
     rolledBackByUserId: string | null;
 
     /**
+     * How many of the Autoimprove suite's cases ran on the changes. Fewer than
+     * savedTestsCasesTotal when the month's suite test calls paid for only some. Null
+     * until the suite ran on the changes.
+     */
+    savedTestsCasesChecked: number | null;
+
+    /**
+     * How many cases the Autoimprove suite held when it ran on the changes. Null until
+     * it ran.
+     */
+    savedTestsCasesTotal: number | null;
+
+    /**
      * When the agent's Autoimprove suite was last run on the job's changes (ISO 8601).
      * Null until it was.
      */
@@ -1270,6 +1359,12 @@ export namespace AutoimproveJobPromoteResponse {
      * job reaches that step.
      */
     savedTestsResult: 'PASSED' | 'REGRESSED' | 'NO_SAVED_TESTS' | 'BUDGET_USED' | 'NO_VERDICT' | null;
+
+    /**
+     * The second try of the suite cases that failed on the changes and passed on the
+     * live agent. Null when no case needed one.
+     */
+    savedTestsRetryRunPlanJobId: string | null;
 
     simCallsUsed: number;
 
@@ -1433,6 +1528,19 @@ export namespace AutoimproveJobRollbackResponse {
     rolledBackByUserId: string | null;
 
     /**
+     * How many of the Autoimprove suite's cases ran on the changes. Fewer than
+     * savedTestsCasesTotal when the month's suite test calls paid for only some. Null
+     * until the suite ran on the changes.
+     */
+    savedTestsCasesChecked: number | null;
+
+    /**
+     * How many cases the Autoimprove suite held when it ran on the changes. Null until
+     * it ran.
+     */
+    savedTestsCasesTotal: number | null;
+
+    /**
      * When the agent's Autoimprove suite was last run on the job's changes (ISO 8601).
      * Null until it was.
      */
@@ -1465,6 +1573,12 @@ export namespace AutoimproveJobRollbackResponse {
      * job reaches that step.
      */
     savedTestsResult: 'PASSED' | 'REGRESSED' | 'NO_SAVED_TESTS' | 'BUDGET_USED' | 'NO_VERDICT' | null;
+
+    /**
+     * The second try of the suite cases that failed on the changes and passed on the
+     * live agent. Null when no case needed one.
+     */
+    savedTestsRetryRunPlanJobId: string | null;
 
     simCallsUsed: number;
 
