@@ -119,8 +119,10 @@ export class ModelMigration extends APIResource {
    * stored.
    *
    * `problems` lists what stops a start; empty means it can start. Use
-   * `totalHighUsdMicros`, the most the run can be charged, as the spending cap
-   * unless you want it to stop sooner.
+   * `totalHighUsdMicros`, the top of the estimate, as the spending cap unless you
+   * want it to stop sooner. A run never spends more than its cap: one that reaches
+   * it stops as `STOPPED_AT_SPEND_CAP`, and carries on from where it stopped when
+   * the cap is raised.
    *
    * @example
    * ```ts
@@ -1797,6 +1799,8 @@ export namespace ModelMigrationCreateResponse {
           | null;
 
         probes?: EstimateAtStart.Probes | null;
+
+        recordedHighUsdMicros?: number | null;
       }
 
       export namespace EstimateAtStart {
@@ -3782,6 +3786,8 @@ export namespace ModelMigrationCancelResponse {
           | null;
 
         probes?: EstimateAtStart.Probes | null;
+
+        recordedHighUsdMicros?: number | null;
       }
 
       export namespace EstimateAtStart {
@@ -5614,6 +5620,8 @@ export namespace ModelMigrationContinueRunResponse {
           | null;
 
         probes?: EstimateAtStart.Probes | null;
+
+        recordedHighUsdMicros?: number | null;
       }
 
       export namespace EstimateAtStart {
@@ -6049,8 +6057,10 @@ export namespace ModelMigrationEstimateResponse {
     totalCallCount: number;
 
     /**
-     * What you pay for the run, high: the most it can be charged, and the cap to start
-     * with. In millionths of a dollar.
+     * What you pay for the run, high: twice the typical cost, more where a setting's
+     * reasoning has not been measured, with room for the calls in flight, and the cap
+     * to start with. A run that reaches its cap stops with what it has and can be
+     * carried on at a higher one. In millionths of a dollar.
      */
     totalHighUsdMicros: number | null;
 
@@ -6157,14 +6167,15 @@ export namespace ModelMigrationEstimateResponse {
       callCount: number;
 
       /**
-       * What you pay, high: the most it can be charged. Null while Roark's charge is not
-       * set. In millionths of a dollar.
+       * What you pay, high: twice the typical cost, more where a setting's reasoning has
+       * not been measured, with room for the calls in flight. Null while Roark's charge
+       * is not set. In millionths of a dollar.
        */
       highUsdMicros: number | null;
 
       /**
-       * What you pay, low. Null while Roark's charge is not set. In millionths of a
-       * dollar.
+       * What you pay, low: the typical cost. Null while Roark's charge is not set. In
+       * millionths of a dollar.
        */
       lowUsdMicros: number | null;
 
@@ -6295,14 +6306,15 @@ export namespace ModelMigrationEstimateResponse {
       helperReasoningEffort: string | null;
 
       /**
-       * What you pay, high: the most it can be charged. Null while Roark's charge is not
-       * set. In millionths of a dollar.
+       * What you pay, high: twice the typical cost, more where a setting's reasoning has
+       * not been measured, with room for the calls in flight. Null while Roark's charge
+       * is not set. In millionths of a dollar.
        */
       highUsdMicros: number | null;
 
       /**
-       * What you pay, low. Null while Roark's charge is not set. In millionths of a
-       * dollar.
+       * What you pay, low: the typical cost. Null while Roark's charge is not set. In
+       * millionths of a dollar.
        */
       lowUsdMicros: number | null;
 
@@ -8087,6 +8099,8 @@ export namespace ModelMigrationFinishResponse {
           | null;
 
         probes?: EstimateAtStart.Probes | null;
+
+        recordedHighUsdMicros?: number | null;
       }
 
       export namespace EstimateAtStart {
@@ -9919,6 +9933,8 @@ export namespace ModelMigrationGetByIDResponse {
           | null;
 
         probes?: EstimateAtStart.Probes | null;
+
+        recordedHighUsdMicros?: number | null;
       }
 
       export namespace EstimateAtStart {
@@ -11807,6 +11823,8 @@ export namespace ModelMigrationUpdateSpendCapResponse {
           | null;
 
         probes?: EstimateAtStart.Probes | null;
+
+        recordedHighUsdMicros?: number | null;
       }
 
       export namespace EstimateAtStart {
@@ -12110,9 +12128,8 @@ export interface ModelMigrationCreateParams {
   /**
    * The most the migration may cost you, in millionths of a dollar: a whole number
    * above zero and at most 10,000 dollars. The migration stops at it with what it
-   * has. Take it from the estimate: `totalHighUsdMicros` is the most the run can be
-   * charged, and `creditCap.capUsdMicros` the most your credit holds when that is
-   * less.
+   * has. Take it from the estimate: `totalHighUsdMicros` is the top of the estimate,
+   * and `creditCap.capUsdMicros` the most your credit holds when that is less.
    */
   spendCapUsdMicros: number;
 

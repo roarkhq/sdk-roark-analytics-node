@@ -1200,6 +1200,20 @@ export namespace LiveReportGetDocumentResponse {
             cueMs: number | null;
 
             personaName: string | null;
+
+            fact?: Call.Fact | null;
+          }
+
+          export namespace Call {
+            export interface Fact {
+              basis: 'CONTRADICTS_GIVEN' | 'CONTRADICTS_CONVERSATION' | 'NOT_GIVEN';
+
+              truthQuote: string | null;
+
+              truthRef: string | null;
+
+              truthSourceKind: 'AGENT_PROMPT' | 'KNOWLEDGE_BASE' | 'TOOL_RESULT' | 'CALLER' | null;
+            }
           }
         }
 
@@ -1463,6 +1477,20 @@ export namespace LiveReportGetDocumentResponse {
           cueMs: number | null;
 
           personaName: string | null;
+
+          fact?: MemberCall.Fact | null;
+        }
+
+        export namespace MemberCall {
+          export interface Fact {
+            basis: 'CONTRADICTS_GIVEN' | 'CONTRADICTS_CONVERSATION' | 'NOT_GIVEN';
+
+            truthQuote: string | null;
+
+            truthRef: string | null;
+
+            truthSourceKind: 'AGENT_PROMPT' | 'KNOWLEDGE_BASE' | 'TOOL_RESULT' | 'CALLER' | null;
+          }
         }
       }
 
@@ -1886,6 +1914,20 @@ export namespace LiveReportListDocumentsResponse {
               cueMs: number | null;
 
               personaName: string | null;
+
+              fact?: Call.Fact | null;
+            }
+
+            export namespace Call {
+              export interface Fact {
+                basis: 'CONTRADICTS_GIVEN' | 'CONTRADICTS_CONVERSATION' | 'NOT_GIVEN';
+
+                truthQuote: string | null;
+
+                truthRef: string | null;
+
+                truthSourceKind: 'AGENT_PROMPT' | 'KNOWLEDGE_BASE' | 'TOOL_RESULT' | 'CALLER' | null;
+              }
             }
           }
 
@@ -2149,6 +2191,20 @@ export namespace LiveReportListDocumentsResponse {
             cueMs: number | null;
 
             personaName: string | null;
+
+            fact?: MemberCall.Fact | null;
+          }
+
+          export namespace MemberCall {
+            export interface Fact {
+              basis: 'CONTRADICTS_GIVEN' | 'CONTRADICTS_CONVERSATION' | 'NOT_GIVEN';
+
+              truthQuote: string | null;
+
+              truthRef: string | null;
+
+              truthSourceKind: 'AGENT_PROMPT' | 'KNOWLEDGE_BASE' | 'TOOL_RESULT' | 'CALLER' | null;
+            }
           }
         }
 
@@ -2533,6 +2589,20 @@ export namespace LiveReportRunResponse {
             cueMs: number | null;
 
             personaName: string | null;
+
+            fact?: Call.Fact | null;
+          }
+
+          export namespace Call {
+            export interface Fact {
+              basis: 'CONTRADICTS_GIVEN' | 'CONTRADICTS_CONVERSATION' | 'NOT_GIVEN';
+
+              truthQuote: string | null;
+
+              truthRef: string | null;
+
+              truthSourceKind: 'AGENT_PROMPT' | 'KNOWLEDGE_BASE' | 'TOOL_RESULT' | 'CALLER' | null;
+            }
           }
         }
 
@@ -2796,6 +2866,20 @@ export namespace LiveReportRunResponse {
           cueMs: number | null;
 
           personaName: string | null;
+
+          fact?: MemberCall.Fact | null;
+        }
+
+        export namespace MemberCall {
+          export interface Fact {
+            basis: 'CONTRADICTS_GIVEN' | 'CONTRADICTS_CONVERSATION' | 'NOT_GIVEN';
+
+            truthQuote: string | null;
+
+            truthRef: string | null;
+
+            truthSourceKind: 'AGENT_PROMPT' | 'KNOWLEDGE_BASE' | 'TOOL_RESULT' | 'CALLER' | null;
+          }
         }
       }
 
