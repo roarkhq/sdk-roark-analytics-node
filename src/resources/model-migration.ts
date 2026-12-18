@@ -954,11 +954,12 @@ export namespace ModelMigrationCreateResponse {
       startedByName: string | null;
 
       /**
-       * COMPLETED: every planned call was made. STOPPED_AT_SPEND_CAP: the run stopped
-       * before that and the result was written from what it had; `statusNote` says how
-       * it stopped.
+       * COMPLETED: every planned call was made. Otherwise the run stopped before that
+       * and the result was written from what it had: STOPPED_AT_SPEND_CAP at its
+       * spending cap, STOPPED_AT_TIME_LIMIT at its time limit, STOPPED_BY_MEMBER because
+       * a member stopped it. `statusNote` says how it stopped.
        */
-      status: 'COMPLETED' | 'STOPPED_AT_SPEND_CAP';
+      status: 'COMPLETED' | 'STOPPED_AT_SPEND_CAP' | 'STOPPED_AT_TIME_LIMIT' | 'STOPPED_BY_MEMBER';
 
       /**
        * The setting `requestCounts` is counted for. Null: the result names none. A run
@@ -1224,6 +1225,8 @@ export namespace ModelMigrationCreateResponse {
 
             notRunCount: number;
 
+            notSettledCount: number;
+
             of: number;
 
             same: number;
@@ -1238,6 +1241,8 @@ export namespace ModelMigrationCreateResponse {
           level: 'OK' | 'LOW' | 'BAD' | null;
 
           notRunCount: number;
+
+          notSettledCount: number;
 
           of: number;
 
@@ -3322,11 +3327,12 @@ export namespace ModelMigrationAnswerQuestionResponse {
       startedByName: string | null;
 
       /**
-       * COMPLETED: every planned call was made. STOPPED_AT_SPEND_CAP: the run stopped
-       * before that and the result was written from what it had; `statusNote` says how
-       * it stopped.
+       * COMPLETED: every planned call was made. Otherwise the run stopped before that
+       * and the result was written from what it had: STOPPED_AT_SPEND_CAP at its
+       * spending cap, STOPPED_AT_TIME_LIMIT at its time limit, STOPPED_BY_MEMBER because
+       * a member stopped it. `statusNote` says how it stopped.
        */
-      status: 'COMPLETED' | 'STOPPED_AT_SPEND_CAP';
+      status: 'COMPLETED' | 'STOPPED_AT_SPEND_CAP' | 'STOPPED_AT_TIME_LIMIT' | 'STOPPED_BY_MEMBER';
 
       /**
        * The setting `requestCounts` is counted for. Null: the result names none. A run
@@ -3592,6 +3598,8 @@ export namespace ModelMigrationAnswerQuestionResponse {
 
             notRunCount: number;
 
+            notSettledCount: number;
+
             of: number;
 
             same: number;
@@ -3606,6 +3614,8 @@ export namespace ModelMigrationAnswerQuestionResponse {
           level: 'OK' | 'LOW' | 'BAD' | null;
 
           notRunCount: number;
+
+          notSettledCount: number;
 
           of: number;
 
@@ -5537,11 +5547,12 @@ export namespace ModelMigrationCancelResponse {
       startedByName: string | null;
 
       /**
-       * COMPLETED: every planned call was made. STOPPED_AT_SPEND_CAP: the run stopped
-       * before that and the result was written from what it had; `statusNote` says how
-       * it stopped.
+       * COMPLETED: every planned call was made. Otherwise the run stopped before that
+       * and the result was written from what it had: STOPPED_AT_SPEND_CAP at its
+       * spending cap, STOPPED_AT_TIME_LIMIT at its time limit, STOPPED_BY_MEMBER because
+       * a member stopped it. `statusNote` says how it stopped.
        */
-      status: 'COMPLETED' | 'STOPPED_AT_SPEND_CAP';
+      status: 'COMPLETED' | 'STOPPED_AT_SPEND_CAP' | 'STOPPED_AT_TIME_LIMIT' | 'STOPPED_BY_MEMBER';
 
       /**
        * The setting `requestCounts` is counted for. Null: the result names none. A run
@@ -5807,6 +5818,8 @@ export namespace ModelMigrationCancelResponse {
 
             notRunCount: number;
 
+            notSettledCount: number;
+
             of: number;
 
             same: number;
@@ -5821,6 +5834,8 @@ export namespace ModelMigrationCancelResponse {
           level: 'OK' | 'LOW' | 'BAD' | null;
 
           notRunCount: number;
+
+          notSettledCount: number;
 
           of: number;
 
@@ -7752,11 +7767,12 @@ export namespace ModelMigrationClearAnswerResponse {
       startedByName: string | null;
 
       /**
-       * COMPLETED: every planned call was made. STOPPED_AT_SPEND_CAP: the run stopped
-       * before that and the result was written from what it had; `statusNote` says how
-       * it stopped.
+       * COMPLETED: every planned call was made. Otherwise the run stopped before that
+       * and the result was written from what it had: STOPPED_AT_SPEND_CAP at its
+       * spending cap, STOPPED_AT_TIME_LIMIT at its time limit, STOPPED_BY_MEMBER because
+       * a member stopped it. `statusNote` says how it stopped.
        */
-      status: 'COMPLETED' | 'STOPPED_AT_SPEND_CAP';
+      status: 'COMPLETED' | 'STOPPED_AT_SPEND_CAP' | 'STOPPED_AT_TIME_LIMIT' | 'STOPPED_BY_MEMBER';
 
       /**
        * The setting `requestCounts` is counted for. Null: the result names none. A run
@@ -8022,6 +8038,8 @@ export namespace ModelMigrationClearAnswerResponse {
 
             notRunCount: number;
 
+            notSettledCount: number;
+
             of: number;
 
             same: number;
@@ -8036,6 +8054,8 @@ export namespace ModelMigrationClearAnswerResponse {
           level: 'OK' | 'LOW' | 'BAD' | null;
 
           notRunCount: number;
+
+          notSettledCount: number;
 
           of: number;
 
@@ -9967,11 +9987,12 @@ export namespace ModelMigrationContinueRunResponse {
       startedByName: string | null;
 
       /**
-       * COMPLETED: every planned call was made. STOPPED_AT_SPEND_CAP: the run stopped
-       * before that and the result was written from what it had; `statusNote` says how
-       * it stopped.
+       * COMPLETED: every planned call was made. Otherwise the run stopped before that
+       * and the result was written from what it had: STOPPED_AT_SPEND_CAP at its
+       * spending cap, STOPPED_AT_TIME_LIMIT at its time limit, STOPPED_BY_MEMBER because
+       * a member stopped it. `statusNote` says how it stopped.
        */
-      status: 'COMPLETED' | 'STOPPED_AT_SPEND_CAP';
+      status: 'COMPLETED' | 'STOPPED_AT_SPEND_CAP' | 'STOPPED_AT_TIME_LIMIT' | 'STOPPED_BY_MEMBER';
 
       /**
        * The setting `requestCounts` is counted for. Null: the result names none. A run
@@ -10237,6 +10258,8 @@ export namespace ModelMigrationContinueRunResponse {
 
             notRunCount: number;
 
+            notSettledCount: number;
+
             of: number;
 
             same: number;
@@ -10251,6 +10274,8 @@ export namespace ModelMigrationContinueRunResponse {
           level: 'OK' | 'LOW' | 'BAD' | null;
 
           notRunCount: number;
+
+          notSettledCount: number;
 
           of: number;
 
@@ -12840,11 +12865,12 @@ export namespace ModelMigrationFinishResponse {
       startedByName: string | null;
 
       /**
-       * COMPLETED: every planned call was made. STOPPED_AT_SPEND_CAP: the run stopped
-       * before that and the result was written from what it had; `statusNote` says how
-       * it stopped.
+       * COMPLETED: every planned call was made. Otherwise the run stopped before that
+       * and the result was written from what it had: STOPPED_AT_SPEND_CAP at its
+       * spending cap, STOPPED_AT_TIME_LIMIT at its time limit, STOPPED_BY_MEMBER because
+       * a member stopped it. `statusNote` says how it stopped.
        */
-      status: 'COMPLETED' | 'STOPPED_AT_SPEND_CAP';
+      status: 'COMPLETED' | 'STOPPED_AT_SPEND_CAP' | 'STOPPED_AT_TIME_LIMIT' | 'STOPPED_BY_MEMBER';
 
       /**
        * The setting `requestCounts` is counted for. Null: the result names none. A run
@@ -13110,6 +13136,8 @@ export namespace ModelMigrationFinishResponse {
 
             notRunCount: number;
 
+            notSettledCount: number;
+
             of: number;
 
             same: number;
@@ -13124,6 +13152,8 @@ export namespace ModelMigrationFinishResponse {
           level: 'OK' | 'LOW' | 'BAD' | null;
 
           notRunCount: number;
+
+          notSettledCount: number;
 
           of: number;
 
@@ -15055,11 +15085,12 @@ export namespace ModelMigrationGetByIDResponse {
       startedByName: string | null;
 
       /**
-       * COMPLETED: every planned call was made. STOPPED_AT_SPEND_CAP: the run stopped
-       * before that and the result was written from what it had; `statusNote` says how
-       * it stopped.
+       * COMPLETED: every planned call was made. Otherwise the run stopped before that
+       * and the result was written from what it had: STOPPED_AT_SPEND_CAP at its
+       * spending cap, STOPPED_AT_TIME_LIMIT at its time limit, STOPPED_BY_MEMBER because
+       * a member stopped it. `statusNote` says how it stopped.
        */
-      status: 'COMPLETED' | 'STOPPED_AT_SPEND_CAP';
+      status: 'COMPLETED' | 'STOPPED_AT_SPEND_CAP' | 'STOPPED_AT_TIME_LIMIT' | 'STOPPED_BY_MEMBER';
 
       /**
        * The setting `requestCounts` is counted for. Null: the result names none. A run
@@ -15325,6 +15356,8 @@ export namespace ModelMigrationGetByIDResponse {
 
             notRunCount: number;
 
+            notSettledCount: number;
+
             of: number;
 
             same: number;
@@ -15339,6 +15372,8 @@ export namespace ModelMigrationGetByIDResponse {
           level: 'OK' | 'LOW' | 'BAD' | null;
 
           notRunCount: number;
+
+          notSettledCount: number;
 
           of: number;
 
@@ -17332,11 +17367,12 @@ export namespace ModelMigrationUpdateSpendCapResponse {
       startedByName: string | null;
 
       /**
-       * COMPLETED: every planned call was made. STOPPED_AT_SPEND_CAP: the run stopped
-       * before that and the result was written from what it had; `statusNote` says how
-       * it stopped.
+       * COMPLETED: every planned call was made. Otherwise the run stopped before that
+       * and the result was written from what it had: STOPPED_AT_SPEND_CAP at its
+       * spending cap, STOPPED_AT_TIME_LIMIT at its time limit, STOPPED_BY_MEMBER because
+       * a member stopped it. `statusNote` says how it stopped.
        */
-      status: 'COMPLETED' | 'STOPPED_AT_SPEND_CAP';
+      status: 'COMPLETED' | 'STOPPED_AT_SPEND_CAP' | 'STOPPED_AT_TIME_LIMIT' | 'STOPPED_BY_MEMBER';
 
       /**
        * The setting `requestCounts` is counted for. Null: the result names none. A run
@@ -17602,6 +17638,8 @@ export namespace ModelMigrationUpdateSpendCapResponse {
 
             notRunCount: number;
 
+            notSettledCount: number;
+
             of: number;
 
             same: number;
@@ -17616,6 +17654,8 @@ export namespace ModelMigrationUpdateSpendCapResponse {
           level: 'OK' | 'LOW' | 'BAD' | null;
 
           notRunCount: number;
+
+          notSettledCount: number;
 
           of: number;
 
