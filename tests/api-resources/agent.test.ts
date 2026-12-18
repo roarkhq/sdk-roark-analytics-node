@@ -35,6 +35,7 @@ describe('resource agent', () => {
       industry: 'HEALTHCARE',
       industryDescription: 'industryDescription',
       prompt: 'x',
+      setUpTests: true,
       websiteUrl: 'https://example.com',
     });
   });
