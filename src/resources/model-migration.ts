@@ -1792,6 +1792,8 @@ export namespace ModelMigrationCreateResponse {
         reasoningEffortPerPrompt: 'YES' | 'NO' | 'NOT_KNOWN';
 
         silenceFallback: 'YES' | 'NO' | 'NOT_KNOWN';
+
+        confirmedGuessIds?: Array<string>;
       }
 
       export interface Prompt {
@@ -3677,6 +3679,8 @@ export namespace ModelMigrationCancelResponse {
         reasoningEffortPerPrompt: 'YES' | 'NO' | 'NOT_KNOWN';
 
         silenceFallback: 'YES' | 'NO' | 'NOT_KNOWN';
+
+        confirmedGuessIds?: Array<string>;
       }
 
       export interface Prompt {
@@ -5411,6 +5415,8 @@ export namespace ModelMigrationContinueRunResponse {
         reasoningEffortPerPrompt: 'YES' | 'NO' | 'NOT_KNOWN';
 
         silenceFallback: 'YES' | 'NO' | 'NOT_KNOWN';
+
+        confirmedGuessIds?: Array<string>;
       }
 
       export interface Prompt {
@@ -5708,6 +5714,14 @@ export namespace ModelMigrationEstimateResponse {
     simulation: Data.Simulation | null;
 
     /**
+     * Best guesses about the recordings that a run simulates on only once you confirm
+     * them: nothing in the recordings says otherwise, but they show it too few times
+     * to be sure. Answer them in `simulationAnswers` when you start. Empty when the
+     * run would not simulate, and for a project whose runs do not simulate.
+     */
+    simulationQuestions: Array<Data.SimulationQuestion>;
+
+    /**
      * The cost per kind of call.
      */
     stages: Array<Data.Stage>;
@@ -5998,6 +6012,64 @@ export namespace ModelMigrationEstimateResponse {
        * What you pay for a typical run of them. In millionths of a dollar.
        */
       typicalUsdMicros: number | null;
+    }
+
+    export interface SimulationQuestion {
+      /**
+       * The same for the same guess about the same recordings.
+       */
+      id: string;
+
+      /**
+       * `HANDOVER`: the recorded calls of the tool made on its own, in an answer that
+       * called no other tool that may hand over. Null otherwise.
+       */
+      callCount: number | null;
+
+      /**
+       * `HANDOVER`: the recorded conversations those calls were made in. Null otherwise.
+       */
+      conversationCount: number | null;
+
+      /**
+       * `HANDOVER`: a tool whose name names no agent hands the caller from one agent
+       * prompt to another. `SIGNAL_RECORD`: a signal's note keeps a running record,
+       * rebuilt from tool calls only.
+       */
+      kind: 'HANDOVER' | 'SIGNAL_RECORD';
+
+      /**
+       * `SIGNAL_RECORD`: the notes Roark read from your recordings. Null otherwise.
+       */
+      noteCount: number | null;
+
+      /**
+       * `HANDOVER`: the agent prompt that calls the tool. `SIGNAL_RECORD`: the signal
+       * prompt.
+       */
+      promptKey: string;
+
+      /**
+       * The question in words, with what the recordings show.
+       */
+      question: string;
+
+      /**
+       * `SIGNAL_RECORD`: of the notes Roark read from your recordings, those the record
+       * rebuilt from tool calls only matched. Null otherwise.
+       */
+      rebuiltNoteCount: number | null;
+
+      /**
+       * `HANDOVER`: the agent prompt that answered next after every recorded call. Null
+       * otherwise.
+       */
+      toPromptKey: string | null;
+
+      /**
+       * `HANDOVER`: the tool. Null otherwise.
+       */
+      toolName: string | null;
     }
 
     export interface Stage {
@@ -7625,6 +7697,8 @@ export namespace ModelMigrationFinishResponse {
         reasoningEffortPerPrompt: 'YES' | 'NO' | 'NOT_KNOWN';
 
         silenceFallback: 'YES' | 'NO' | 'NOT_KNOWN';
+
+        confirmedGuessIds?: Array<string>;
       }
 
       export interface Prompt {
@@ -9359,6 +9433,8 @@ export namespace ModelMigrationGetByIDResponse {
         reasoningEffortPerPrompt: 'YES' | 'NO' | 'NOT_KNOWN';
 
         silenceFallback: 'YES' | 'NO' | 'NOT_KNOWN';
+
+        confirmedGuessIds?: Array<string>;
       }
 
       export interface Prompt {
@@ -11149,6 +11225,8 @@ export namespace ModelMigrationUpdateSpendCapResponse {
         reasoningEffortPerPrompt: 'YES' | 'NO' | 'NOT_KNOWN';
 
         silenceFallback: 'YES' | 'NO' | 'NOT_KNOWN';
+
+        confirmedGuessIds?: Array<string>;
       }
 
       export interface Prompt {
@@ -11371,6 +11449,15 @@ export interface ModelMigrationCreateParams {
    * `unnamedRecordedNames`.
    */
   namedModels?: Array<ModelMigrationCreateParams.NamedModel>;
+
+  /**
+   * Your answers to the estimate's `simulationQuestions`, each at most once. A
+   * question not answered, or answered `NO`, leaves its guess untaken: a run that
+   * needs it plays no simulated conversations, and its verdicts rest on the recorded
+   * requests alone. An answer to a question the estimate does not ask is refused
+   * with `invalid_parameter` on `simulationAnswers`.
+   */
+  simulationAnswers?: Array<ModelMigrationCreateParams.SimulationAnswer>;
 }
 
 export namespace ModelMigrationCreateParams {
@@ -11431,6 +11518,19 @@ export namespace ModelMigrationCreateParams {
      * it.
      */
     recordedName: string;
+  }
+
+  export interface SimulationAnswer {
+    /**
+     * `YES`: the guess is right, and the run simulates on it. `NO`: it is not, or you
+     * do not know.
+     */
+    answer: 'YES' | 'NO';
+
+    /**
+     * The `id` of a question in the estimate's `simulationQuestions`.
+     */
+    questionId: string;
   }
 }
 
