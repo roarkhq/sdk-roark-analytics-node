@@ -57,6 +57,7 @@ describe('resource agent', () => {
       client.agent.update(
         'agentId',
         {
+          autoimprove: { locked: ['PROMPT'] },
           capabilities: ['APPOINTMENT_BOOKING'],
           description: 'description',
           industry: 'HEALTHCARE',
