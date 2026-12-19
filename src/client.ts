@@ -460,6 +460,15 @@ import {
 } from './resources/simulation';
 import { SimulationAudioClip, SimulationAudioClipListResponse } from './resources/simulation-audio-clip';
 import {
+  SimulationAutoOptimization,
+  SimulationAutoOptimizationCancelResponse,
+  SimulationAutoOptimizationGetByIDResponse,
+  SimulationAutoOptimizationListParams,
+  SimulationAutoOptimizationListResponse,
+  SimulationAutoOptimizationStartParams,
+  SimulationAutoOptimizationStartResponse,
+} from './resources/simulation-auto-optimization';
+import {
   SimulationEnvironment,
   SimulationEnvironmentCreateParams,
   SimulationEnvironmentCreateResponse,
@@ -1348,6 +1357,7 @@ export class Roark {
   simulationRunGroup: API.SimulationRunGroup = new API.SimulationRunGroup(this);
   simulationRunPlan: API.SimulationRunPlan = new API.SimulationRunPlan(this);
   simulationRunPlanJob: API.SimulationRunPlanJob = new API.SimulationRunPlanJob(this);
+  simulationAutoOptimization: API.SimulationAutoOptimization = new API.SimulationAutoOptimization(this);
   simulationPersona: API.SimulationPersona = new API.SimulationPersona(this);
   customer: API.Customer = new API.Customer(this);
   simulationEnvironment: API.SimulationEnvironment = new API.SimulationEnvironment(this);
@@ -1402,6 +1412,7 @@ Roark.SimulationGroup = SimulationGroup;
 Roark.SimulationRunGroup = SimulationRunGroup;
 Roark.SimulationRunPlan = SimulationRunPlan;
 Roark.SimulationRunPlanJob = SimulationRunPlanJob;
+Roark.SimulationAutoOptimization = SimulationAutoOptimization;
 Roark.SimulationPersona = SimulationPersona;
 Roark.Customer = Customer;
 Roark.SimulationEnvironment = SimulationEnvironment;
@@ -1681,6 +1692,16 @@ export declare namespace Roark {
     type SimulationRunPlanJobCreateDebriefParams as SimulationRunPlanJobCreateDebriefParams,
     type SimulationRunPlanJobGetResultsParams as SimulationRunPlanJobGetResultsParams,
     type SimulationRunPlanJobStartParams as SimulationRunPlanJobStartParams,
+  };
+
+  export {
+    SimulationAutoOptimization as SimulationAutoOptimization,
+    type SimulationAutoOptimizationListResponse as SimulationAutoOptimizationListResponse,
+    type SimulationAutoOptimizationCancelResponse as SimulationAutoOptimizationCancelResponse,
+    type SimulationAutoOptimizationGetByIDResponse as SimulationAutoOptimizationGetByIDResponse,
+    type SimulationAutoOptimizationStartResponse as SimulationAutoOptimizationStartResponse,
+    type SimulationAutoOptimizationListParams as SimulationAutoOptimizationListParams,
+    type SimulationAutoOptimizationStartParams as SimulationAutoOptimizationStartParams,
   };
 
   export {
