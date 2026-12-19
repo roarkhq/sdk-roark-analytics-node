@@ -394,6 +394,22 @@ Methods:
 - <code title="post /v1/simulation/plan/job/{jobId}/rescore">client.simulationRunPlanJob.<a href="./src/resources/simulation-run-plan-job.ts">rescore</a>(jobID) -> SimulationRunPlanJobRescoreResponse</code>
 - <code title="post /v1/simulation/plan/{planId}/job">client.simulationRunPlanJob.<a href="./src/resources/simulation-run-plan-job.ts">start</a>(planID, { ...params }) -> SimulationRunPlanJobStartResponse</code>
 
+# SimulationAutoOptimization
+
+Types:
+
+- <code><a href="./src/resources/simulation-auto-optimization.ts">SimulationAutoOptimizationListResponse</a></code>
+- <code><a href="./src/resources/simulation-auto-optimization.ts">SimulationAutoOptimizationCancelResponse</a></code>
+- <code><a href="./src/resources/simulation-auto-optimization.ts">SimulationAutoOptimizationGetByIDResponse</a></code>
+- <code><a href="./src/resources/simulation-auto-optimization.ts">SimulationAutoOptimizationStartResponse</a></code>
+
+Methods:
+
+- <code title="get /v1/simulation/auto-optimization">client.simulationAutoOptimization.<a href="./src/resources/simulation-auto-optimization.ts">list</a>({ ...params }) -> SimulationAutoOptimizationListResponse</code>
+- <code title="post /v1/simulation/auto-optimization/{autoOptimizationId}/cancel">client.simulationAutoOptimization.<a href="./src/resources/simulation-auto-optimization.ts">cancel</a>(autoOptimizationID) -> SimulationAutoOptimizationCancelResponse</code>
+- <code title="get /v1/simulation/auto-optimization/{autoOptimizationId}">client.simulationAutoOptimization.<a href="./src/resources/simulation-auto-optimization.ts">getByID</a>(autoOptimizationID) -> SimulationAutoOptimizationGetByIDResponse</code>
+- <code title="post /v1/simulation/auto-optimization">client.simulationAutoOptimization.<a href="./src/resources/simulation-auto-optimization.ts">start</a>({ ...params }) -> SimulationAutoOptimizationStartResponse</code>
+
 # SimulationPersona
 
 Types:
