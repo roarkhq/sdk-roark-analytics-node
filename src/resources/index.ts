@@ -379,6 +379,7 @@ export {
   type ModelMigrationEstimateResponse,
   type ModelMigrationFinishResponse,
   type ModelMigrationGetByIDResponse,
+  type ModelMigrationGetDownloadResponse,
   type ModelMigrationListModelsResponse,
   type ModelMigrationUpdateSpendCapResponse,
   type ModelMigrationCreateParams,
@@ -387,6 +388,7 @@ export {
   type ModelMigrationClearAnswerParams,
   type ModelMigrationContinueRunParams,
   type ModelMigrationEstimateParams,
+  type ModelMigrationGetDownloadParams,
   type ModelMigrationUpdateSpendCapParams,
 } from './model-migration';
 export {

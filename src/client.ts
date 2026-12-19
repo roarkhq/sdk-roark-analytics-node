@@ -400,6 +400,8 @@ import {
   ModelMigrationEstimateResponse,
   ModelMigrationFinishResponse,
   ModelMigrationGetByIDResponse,
+  ModelMigrationGetDownloadParams,
+  ModelMigrationGetDownloadResponse,
   ModelMigrationListModelsResponse,
   ModelMigrationListParams,
   ModelMigrationListResponse,
@@ -1776,6 +1778,7 @@ export declare namespace Roark {
     type ModelMigrationEstimateResponse as ModelMigrationEstimateResponse,
     type ModelMigrationFinishResponse as ModelMigrationFinishResponse,
     type ModelMigrationGetByIDResponse as ModelMigrationGetByIDResponse,
+    type ModelMigrationGetDownloadResponse as ModelMigrationGetDownloadResponse,
     type ModelMigrationListModelsResponse as ModelMigrationListModelsResponse,
     type ModelMigrationUpdateSpendCapResponse as ModelMigrationUpdateSpendCapResponse,
     type ModelMigrationCreateParams as ModelMigrationCreateParams,
@@ -1784,6 +1787,7 @@ export declare namespace Roark {
     type ModelMigrationClearAnswerParams as ModelMigrationClearAnswerParams,
     type ModelMigrationContinueRunParams as ModelMigrationContinueRunParams,
     type ModelMigrationEstimateParams as ModelMigrationEstimateParams,
+    type ModelMigrationGetDownloadParams as ModelMigrationGetDownloadParams,
     type ModelMigrationUpdateSpendCapParams as ModelMigrationUpdateSpendCapParams,
   };
 

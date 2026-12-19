@@ -25,6 +25,7 @@ describe('resource config', () => {
         {
           kind: 'agent',
           name: 'x',
+          autoimprove: { locked: ['PROMPT'] },
           customId: 'customId',
           description: 'description',
           displayName: 'displayName',
@@ -70,6 +71,7 @@ describe('resource config', () => {
         {
           kind: 'agent',
           name: 'x',
+          autoimprove: { locked: ['PROMPT'] },
           customId: 'customId',
           description: 'description',
           displayName: 'displayName',

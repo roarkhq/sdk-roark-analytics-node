@@ -103,8 +103,10 @@ export namespace UsageGetResponse {
 
         /**
          * The cost source, e.g. SIM*PLATFORM_FEE, SIM_LLM, SIM_TTS, SIM_STT,
-         * SIM_TELEPHONY, METRIC, or TRANSCRIPTION. These are the granular sources behind
-         * the Billing screen categories (SIM*\* roll up into "Simulation").
+         * SIM_TELEPHONY, BUILD_PLATFORM_FEE, BUILD_LLM, BUILD_TTS, BUILD_STT,
+         * BUILD_TELEPHONY, METRIC, or TRANSCRIPTION. These are the granular sources behind
+         * the Billing screen categories (SIM*\* roll up into "Simulation", BUILD\_\* into
+         * "Build": calls to agents built on Roark).
          */
         source:
           | 'SIM_PLATFORM_FEE'
@@ -122,7 +124,12 @@ export namespace UsageGetResponse {
           | 'HOSTED_AGENT_LLM'
           | 'HOSTED_AGENT_TTS'
           | 'HOSTED_AGENT_STT'
-          | 'HOSTED_AGENT_TELEPHONY';
+          | 'HOSTED_AGENT_TELEPHONY'
+          | 'BUILD_PLATFORM_FEE'
+          | 'BUILD_LLM'
+          | 'BUILD_TTS'
+          | 'BUILD_STT'
+          | 'BUILD_TELEPHONY';
 
         /**
          * Whether this cost came from a SIMULATION or a production call (POST_CALL).

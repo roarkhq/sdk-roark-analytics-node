@@ -21,7 +21,8 @@ export class Agent extends APIResource {
   }
 
   /**
-   * Updates an existing agent by its ID.
+   * Updates an existing agent by its ID. Fields left out keep their values,
+   * `autoimprove` included.
    *
    * @example
    * ```ts
@@ -97,6 +98,11 @@ export namespace AgentCreateResponse {
     id: string;
 
     /**
+     * What Roarky may change on the agent when it improves it by itself.
+     */
+    autoimprove: Data.Autoimprove;
+
+    /**
      * What the agent handles. Null until it has been said.
      */
     capabilities: Array<
@@ -181,6 +187,41 @@ export namespace AgentCreateResponse {
      */
     websiteUrl: string | null;
   }
+
+  export namespace Data {
+    /**
+     * What Roarky may change on the agent when it improves it by itself.
+     */
+    export interface Autoimprove {
+      /**
+       * The parts of the agent that only you change. Roarky leaves them alone when it
+       * improves the agent by itself, and still changes them when a person asks it to.
+       * Every other part Roarky may change. PROMPT: the instructions the agent and its
+       * sub-agents follow; CALL_SETTINGS: how a conversation starts and ends: the first
+       * message, end phrases and timeouts; TRANSCRIBER: the transcriber that hears the
+       * caller, with its key terms; LLM_MODEL: the language model, with its temperature
+       * and token limit; VOICE: the voice the agent speaks in, with its speed and
+       * stability; LANGUAGE: the language the agent listens and speaks in; TURN_TAKING:
+       * when the agent replies and whether callers can interrupt; SUB_AGENTS: the
+       * sub-agents the agent hands a conversation to, and when; TOOLS: the tools the
+       * agent can use during a conversation; OTHER: any other setting of an agent Roark
+       * connects to. Read: the agent's own setting, else the project's default. Empty
+       * when Roarky may change everything, the default.
+       */
+      locked: Array<
+        | 'PROMPT'
+        | 'CALL_SETTINGS'
+        | 'TRANSCRIBER'
+        | 'LLM_MODEL'
+        | 'VOICE'
+        | 'LANGUAGE'
+        | 'TURN_TAKING'
+        | 'SUB_AGENTS'
+        | 'TOOLS'
+        | 'OTHER'
+      >;
+    }
+  }
 }
 
 export interface AgentUpdateResponse {
@@ -193,6 +234,11 @@ export namespace AgentUpdateResponse {
      * Unique identifier of the agent
      */
     id: string;
+
+    /**
+     * What Roarky may change on the agent when it improves it by itself.
+     */
+    autoimprove: Data.Autoimprove;
 
     /**
      * What the agent handles. Null until it has been said.
@@ -278,6 +324,41 @@ export namespace AgentUpdateResponse {
      * The business's website, which simulation setup reads
      */
     websiteUrl: string | null;
+  }
+
+  export namespace Data {
+    /**
+     * What Roarky may change on the agent when it improves it by itself.
+     */
+    export interface Autoimprove {
+      /**
+       * The parts of the agent that only you change. Roarky leaves them alone when it
+       * improves the agent by itself, and still changes them when a person asks it to.
+       * Every other part Roarky may change. PROMPT: the instructions the agent and its
+       * sub-agents follow; CALL_SETTINGS: how a conversation starts and ends: the first
+       * message, end phrases and timeouts; TRANSCRIBER: the transcriber that hears the
+       * caller, with its key terms; LLM_MODEL: the language model, with its temperature
+       * and token limit; VOICE: the voice the agent speaks in, with its speed and
+       * stability; LANGUAGE: the language the agent listens and speaks in; TURN_TAKING:
+       * when the agent replies and whether callers can interrupt; SUB_AGENTS: the
+       * sub-agents the agent hands a conversation to, and when; TOOLS: the tools the
+       * agent can use during a conversation; OTHER: any other setting of an agent Roark
+       * connects to. Read: the agent's own setting, else the project's default. Empty
+       * when Roarky may change everything, the default.
+       */
+      locked: Array<
+        | 'PROMPT'
+        | 'CALL_SETTINGS'
+        | 'TRANSCRIBER'
+        | 'LLM_MODEL'
+        | 'VOICE'
+        | 'LANGUAGE'
+        | 'TURN_TAKING'
+        | 'SUB_AGENTS'
+        | 'TOOLS'
+        | 'OTHER'
+      >;
+    }
   }
 }
 
@@ -295,6 +376,11 @@ export namespace AgentListResponse {
     id: string;
 
     /**
+     * What Roarky may change on the agent when it improves it by itself.
+     */
+    autoimprove: Data.Autoimprove;
+
+    /**
      * What the agent handles. Null until it has been said.
      */
     capabilities: Array<
@@ -378,6 +464,41 @@ export namespace AgentListResponse {
      * The business's website, which simulation setup reads
      */
     websiteUrl: string | null;
+  }
+
+  export namespace Data {
+    /**
+     * What Roarky may change on the agent when it improves it by itself.
+     */
+    export interface Autoimprove {
+      /**
+       * The parts of the agent that only you change. Roarky leaves them alone when it
+       * improves the agent by itself, and still changes them when a person asks it to.
+       * Every other part Roarky may change. PROMPT: the instructions the agent and its
+       * sub-agents follow; CALL_SETTINGS: how a conversation starts and ends: the first
+       * message, end phrases and timeouts; TRANSCRIBER: the transcriber that hears the
+       * caller, with its key terms; LLM_MODEL: the language model, with its temperature
+       * and token limit; VOICE: the voice the agent speaks in, with its speed and
+       * stability; LANGUAGE: the language the agent listens and speaks in; TURN_TAKING:
+       * when the agent replies and whether callers can interrupt; SUB_AGENTS: the
+       * sub-agents the agent hands a conversation to, and when; TOOLS: the tools the
+       * agent can use during a conversation; OTHER: any other setting of an agent Roark
+       * connects to. Read: the agent's own setting, else the project's default. Empty
+       * when Roarky may change everything, the default.
+       */
+      locked: Array<
+        | 'PROMPT'
+        | 'CALL_SETTINGS'
+        | 'TRANSCRIBER'
+        | 'LLM_MODEL'
+        | 'VOICE'
+        | 'LANGUAGE'
+        | 'TURN_TAKING'
+        | 'SUB_AGENTS'
+        | 'TOOLS'
+        | 'OTHER'
+      >;
+    }
   }
 
   export interface Pagination {
@@ -410,6 +531,11 @@ export namespace AgentBuildResponse {
     id: string;
 
     /**
+     * What Roarky may change on the agent when it improves it by itself.
+     */
+    autoimprove: Data.Autoimprove;
+
+    /**
      * What the agent handles. Null until it has been said.
      */
     capabilities: Array<
@@ -494,6 +620,41 @@ export namespace AgentBuildResponse {
      */
     websiteUrl: string | null;
   }
+
+  export namespace Data {
+    /**
+     * What Roarky may change on the agent when it improves it by itself.
+     */
+    export interface Autoimprove {
+      /**
+       * The parts of the agent that only you change. Roarky leaves them alone when it
+       * improves the agent by itself, and still changes them when a person asks it to.
+       * Every other part Roarky may change. PROMPT: the instructions the agent and its
+       * sub-agents follow; CALL_SETTINGS: how a conversation starts and ends: the first
+       * message, end phrases and timeouts; TRANSCRIBER: the transcriber that hears the
+       * caller, with its key terms; LLM_MODEL: the language model, with its temperature
+       * and token limit; VOICE: the voice the agent speaks in, with its speed and
+       * stability; LANGUAGE: the language the agent listens and speaks in; TURN_TAKING:
+       * when the agent replies and whether callers can interrupt; SUB_AGENTS: the
+       * sub-agents the agent hands a conversation to, and when; TOOLS: the tools the
+       * agent can use during a conversation; OTHER: any other setting of an agent Roark
+       * connects to. Read: the agent's own setting, else the project's default. Empty
+       * when Roarky may change everything, the default.
+       */
+      locked: Array<
+        | 'PROMPT'
+        | 'CALL_SETTINGS'
+        | 'TRANSCRIBER'
+        | 'LLM_MODEL'
+        | 'VOICE'
+        | 'LANGUAGE'
+        | 'TURN_TAKING'
+        | 'SUB_AGENTS'
+        | 'TOOLS'
+        | 'OTHER'
+      >;
+    }
+  }
 }
 
 export interface AgentGetByIDResponse {
@@ -506,6 +667,11 @@ export namespace AgentGetByIDResponse {
      * Unique identifier of the agent
      */
     id: string;
+
+    /**
+     * What Roarky may change on the agent when it improves it by itself.
+     */
+    autoimprove: Data.Autoimprove;
 
     /**
      * What the agent handles. Null until it has been said.
@@ -591,6 +757,41 @@ export namespace AgentGetByIDResponse {
      * The business's website, which simulation setup reads
      */
     websiteUrl: string | null;
+  }
+
+  export namespace Data {
+    /**
+     * What Roarky may change on the agent when it improves it by itself.
+     */
+    export interface Autoimprove {
+      /**
+       * The parts of the agent that only you change. Roarky leaves them alone when it
+       * improves the agent by itself, and still changes them when a person asks it to.
+       * Every other part Roarky may change. PROMPT: the instructions the agent and its
+       * sub-agents follow; CALL_SETTINGS: how a conversation starts and ends: the first
+       * message, end phrases and timeouts; TRANSCRIBER: the transcriber that hears the
+       * caller, with its key terms; LLM_MODEL: the language model, with its temperature
+       * and token limit; VOICE: the voice the agent speaks in, with its speed and
+       * stability; LANGUAGE: the language the agent listens and speaks in; TURN_TAKING:
+       * when the agent replies and whether callers can interrupt; SUB_AGENTS: the
+       * sub-agents the agent hands a conversation to, and when; TOOLS: the tools the
+       * agent can use during a conversation; OTHER: any other setting of an agent Roark
+       * connects to. Read: the agent's own setting, else the project's default. Empty
+       * when Roarky may change everything, the default.
+       */
+      locked: Array<
+        | 'PROMPT'
+        | 'CALL_SETTINGS'
+        | 'TRANSCRIBER'
+        | 'LLM_MODEL'
+        | 'VOICE'
+        | 'LANGUAGE'
+        | 'TURN_TAKING'
+        | 'SUB_AGENTS'
+        | 'TOOLS'
+        | 'OTHER'
+      >;
+    }
   }
 }
 
@@ -719,6 +920,12 @@ export namespace AgentCreateParams {
 
 export interface AgentUpdateParams {
   /**
+   * What Roarky may change on the agent when it improves it by itself. Omit it to
+   * leave the agent as it is.
+   */
+  autoimprove?: AgentUpdateParams.Autoimprove;
+
+  /**
    * What the agent handles. Simulation setup tests each one.
    */
   capabilities?: Array<
@@ -778,6 +985,42 @@ export interface AgentUpdateParams {
    * The business's website. Simulation setup reads it.
    */
   websiteUrl?: string | null;
+}
+
+export namespace AgentUpdateParams {
+  /**
+   * What Roarky may change on the agent when it improves it by itself. Omit it to
+   * leave the agent as it is.
+   */
+  export interface Autoimprove {
+    /**
+     * The parts of the agent that only you change. Roarky leaves them alone when it
+     * improves the agent by itself, and still changes them when a person asks it to.
+     * Every other part Roarky may change. PROMPT: the instructions the agent and its
+     * sub-agents follow; CALL_SETTINGS: how a conversation starts and ends: the first
+     * message, end phrases and timeouts; TRANSCRIBER: the transcriber that hears the
+     * caller, with its key terms; LLM_MODEL: the language model, with its temperature
+     * and token limit; VOICE: the voice the agent speaks in, with its speed and
+     * stability; LANGUAGE: the language the agent listens and speaks in; TURN_TAKING:
+     * when the agent replies and whether callers can interrupt; SUB_AGENTS: the
+     * sub-agents the agent hands a conversation to, and when; TOOLS: the tools the
+     * agent can use during a conversation; OTHER: any other setting of an agent Roark
+     * connects to. Replaces the agent's list: send every part you keep, and [] to let
+     * Roarky change everything.
+     */
+    locked: Array<
+      | 'PROMPT'
+      | 'CALL_SETTINGS'
+      | 'TRANSCRIBER'
+      | 'LLM_MODEL'
+      | 'VOICE'
+      | 'LANGUAGE'
+      | 'TURN_TAKING'
+      | 'SUB_AGENTS'
+      | 'TOOLS'
+      | 'OTHER'
+    >;
+  }
 }
 
 export interface AgentListParams {

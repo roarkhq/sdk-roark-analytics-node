@@ -73,6 +73,8 @@ export namespace Bundle {
 
     name: string;
 
+    autoimprove?: AgentConfig.Autoimprove;
+
     customId?: string | null;
 
     description?: string | null;
@@ -115,6 +117,21 @@ export namespace Bundle {
   }
 
   export namespace AgentConfig {
+    export interface Autoimprove {
+      locked: Array<
+        | 'PROMPT'
+        | 'CALL_SETTINGS'
+        | 'TRANSCRIBER'
+        | 'LLM_MODEL'
+        | 'VOICE'
+        | 'LANGUAGE'
+        | 'TURN_TAKING'
+        | 'SUB_AGENTS'
+        | 'TOOLS'
+        | 'OTHER'
+      >;
+    }
+
     export interface Endpoint {
       direction?: 'INCOMING' | 'OUTGOING' | 'INCOMING_AND_OUTGOING';
 
@@ -1864,6 +1881,8 @@ export namespace Bundle {
 
       name: string;
 
+      autoimprove?: AgentConfig.Autoimprove;
+
       customId?: string | null;
 
       description?: string | null;
@@ -1906,6 +1925,21 @@ export namespace Bundle {
     }
 
     export namespace AgentConfig {
+      export interface Autoimprove {
+        locked: Array<
+          | 'PROMPT'
+          | 'CALL_SETTINGS'
+          | 'TRANSCRIBER'
+          | 'LLM_MODEL'
+          | 'VOICE'
+          | 'LANGUAGE'
+          | 'TURN_TAKING'
+          | 'SUB_AGENTS'
+          | 'TOOLS'
+          | 'OTHER'
+        >;
+      }
+
       export interface Endpoint {
         direction?: 'INCOMING' | 'OUTGOING' | 'INCOMING_AND_OUTGOING';
 
@@ -3826,6 +3860,8 @@ export namespace ConfigApplyParams {
 
     name: string;
 
+    autoimprove?: AgentConfig.Autoimprove;
+
     customId?: string | null;
 
     description?: string | null;
@@ -3868,6 +3904,21 @@ export namespace ConfigApplyParams {
   }
 
   export namespace AgentConfig {
+    export interface Autoimprove {
+      locked: Array<
+        | 'PROMPT'
+        | 'CALL_SETTINGS'
+        | 'TRANSCRIBER'
+        | 'LLM_MODEL'
+        | 'VOICE'
+        | 'LANGUAGE'
+        | 'TURN_TAKING'
+        | 'SUB_AGENTS'
+        | 'TOOLS'
+        | 'OTHER'
+      >;
+    }
+
     export interface Endpoint {
       direction?: 'INCOMING' | 'OUTGOING' | 'INCOMING_AND_OUTGOING';
 
@@ -5617,6 +5668,8 @@ export namespace ConfigApplyParams {
 
       name: string;
 
+      autoimprove?: AgentConfig.Autoimprove;
+
       customId?: string | null;
 
       description?: string | null;
@@ -5659,6 +5712,21 @@ export namespace ConfigApplyParams {
     }
 
     export namespace AgentConfig {
+      export interface Autoimprove {
+        locked: Array<
+          | 'PROMPT'
+          | 'CALL_SETTINGS'
+          | 'TRANSCRIBER'
+          | 'LLM_MODEL'
+          | 'VOICE'
+          | 'LANGUAGE'
+          | 'TURN_TAKING'
+          | 'SUB_AGENTS'
+          | 'TOOLS'
+          | 'OTHER'
+        >;
+      }
+
       export interface Endpoint {
         direction?: 'INCOMING' | 'OUTGOING' | 'INCOMING_AND_OUTGOING';
 
@@ -7388,6 +7456,8 @@ export namespace ConfigDiffParams {
 
     name: string;
 
+    autoimprove?: AgentConfig.Autoimprove;
+
     customId?: string | null;
 
     description?: string | null;
@@ -7430,6 +7500,21 @@ export namespace ConfigDiffParams {
   }
 
   export namespace AgentConfig {
+    export interface Autoimprove {
+      locked: Array<
+        | 'PROMPT'
+        | 'CALL_SETTINGS'
+        | 'TRANSCRIBER'
+        | 'LLM_MODEL'
+        | 'VOICE'
+        | 'LANGUAGE'
+        | 'TURN_TAKING'
+        | 'SUB_AGENTS'
+        | 'TOOLS'
+        | 'OTHER'
+      >;
+    }
+
     export interface Endpoint {
       direction?: 'INCOMING' | 'OUTGOING' | 'INCOMING_AND_OUTGOING';
 
@@ -9179,6 +9264,8 @@ export namespace ConfigDiffParams {
 
       name: string;
 
+      autoimprove?: AgentConfig.Autoimprove;
+
       customId?: string | null;
 
       description?: string | null;
@@ -9221,6 +9308,21 @@ export namespace ConfigDiffParams {
     }
 
     export namespace AgentConfig {
+      export interface Autoimprove {
+        locked: Array<
+          | 'PROMPT'
+          | 'CALL_SETTINGS'
+          | 'TRANSCRIBER'
+          | 'LLM_MODEL'
+          | 'VOICE'
+          | 'LANGUAGE'
+          | 'TURN_TAKING'
+          | 'SUB_AGENTS'
+          | 'TOOLS'
+          | 'OTHER'
+        >;
+      }
+
       export interface Endpoint {
         direction?: 'INCOMING' | 'OUTGOING' | 'INCOMING_AND_OUTGOING';
 
