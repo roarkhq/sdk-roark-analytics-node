@@ -532,6 +532,7 @@ Types:
 - <code><a href="./src/resources/model-migration.ts">ModelMigrationEstimateResponse</a></code>
 - <code><a href="./src/resources/model-migration.ts">ModelMigrationFinishResponse</a></code>
 - <code><a href="./src/resources/model-migration.ts">ModelMigrationGetByIDResponse</a></code>
+- <code><a href="./src/resources/model-migration.ts">ModelMigrationGetDownloadResponse</a></code>
 - <code><a href="./src/resources/model-migration.ts">ModelMigrationListModelsResponse</a></code>
 - <code><a href="./src/resources/model-migration.ts">ModelMigrationUpdateSpendCapResponse</a></code>
 
@@ -546,6 +547,7 @@ Methods:
 - <code title="post /v1/model-migration/estimate">client.modelMigration.<a href="./src/resources/model-migration.ts">estimate</a>({ ...params }) -> ModelMigrationEstimateResponse</code>
 - <code title="post /v1/model-migration/{migrationId}/finish">client.modelMigration.<a href="./src/resources/model-migration.ts">finish</a>(migrationID) -> ModelMigrationFinishResponse</code>
 - <code title="get /v1/model-migration/{migrationId}">client.modelMigration.<a href="./src/resources/model-migration.ts">getByID</a>(migrationID) -> ModelMigrationGetByIDResponse</code>
+- <code title="get /v1/model-migration/{migrationId}/download/{kind}">client.modelMigration.<a href="./src/resources/model-migration.ts">getDownload</a>(kind, { ...params }) -> ModelMigrationGetDownloadResponse</code>
 - <code title="get /v1/model-migration/models">client.modelMigration.<a href="./src/resources/model-migration.ts">listModels</a>() -> ModelMigrationListModelsResponse</code>
 - <code title="put /v1/model-migration/{migrationId}/spend-cap">client.modelMigration.<a href="./src/resources/model-migration.ts">updateSpendCap</a>(migrationID, { ...params }) -> ModelMigrationUpdateSpendCapResponse</code>
 

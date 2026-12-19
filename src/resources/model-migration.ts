@@ -264,6 +264,31 @@ export class ModelMigration extends APIResource {
   }
 
   /**
+   * A link to one of the files the result offers, as `result.downloads` lists them:
+   * the rewritten prompts, the list of prompt changes, the kit to run it again, or
+   * the simulated conversations. Each download's `url` is this route.
+   *
+   * The link needs no credential and works for five minutes, so ask for it when the
+   * file is wanted.
+   *
+   * @example
+   * ```ts
+   * const response = await client.modelMigration.getDownload(
+   *   'PROMPTS',
+   *   { migrationId: 'migrationId' },
+   * );
+   * ```
+   */
+  getDownload(
+    kind: 'PROMPTS' | 'CHANGE_LIST' | 'RERUN_KIT' | 'TRANSCRIPTS',
+    params: ModelMigrationGetDownloadParams,
+    options?: RequestOptions,
+  ): APIPromise<ModelMigrationGetDownloadResponse> {
+    const { migrationId } = params;
+    return this._client.get(path`/v1/model-migration/${migrationId}/download/${kind}`, options);
+  }
+
+  /**
    * The models a model migration can be started with. Needs no uploaded file: read
    * it first.
    *
@@ -848,6 +873,11 @@ export namespace ModelMigrationCreateResponse {
       decisionOutcomes: Array<Result.DecisionOutcome>;
 
       /**
+       * The files the result page offers to download, each with where to get its link.
+       */
+      downloads: Array<Result.Download>;
+
+      /**
        * Null for an imported result, which says what it rests on in its own words.
        */
       evidence: 'RECORDED_REQUESTS_ONLY' | 'RECORDED_REQUESTS_AND_SIMULATION' | null;
@@ -1371,6 +1401,22 @@ export namespace ModelMigrationCreateResponse {
             id?: string;
           }
         }
+      }
+
+      export interface Download {
+        description: string | null;
+
+        fileName: string;
+
+        kind: 'PROMPTS' | 'CHANGE_LIST' | 'RERUN_KIT' | 'TRANSCRIPTS';
+
+        label: string;
+
+        /**
+         * GET it with your API key for a link to the file, as
+         * `GET /v1/model-migration/{migrationId}/download/{kind}` returns it.
+         */
+        url: string;
       }
 
       export interface Highlight {
@@ -2076,10 +2122,13 @@ export namespace ModelMigrationCreateResponse {
       /**
        * Set while the status is FAILED. MODEL_ACCESS_REFUSED: a provider refused Roark's
        * access to a model. REQUEST_REJECTED: a model refuses the requests as sent.
-       * PROVIDER_UNAVAILABLE: calls kept failing after their retries.
-       * RESULT_NOT_WRITTEN: every call was made and the result could not be written;
-       * finish it. RUN_NOT_ENABLED: starting migrations was switched off for the project
-       * while it ran. INTERNAL: a fault of Roark's own.
+       * PROVIDER_UNAVAILABLE: calls kept failing after their retries, or every setting
+       * failed the access check. PROVIDER_OUT_OF_CREDIT: the model provider stopped
+       * accepting requests for this run; the calls it refused were not charged, and the
+       * run can be continued once it is back. RESULT_NOT_WRITTEN: every call was made
+       * and the result could not be written; finish it. RUN_NOT_ENABLED: starting
+       * migrations was switched off for the project while it ran. INTERNAL: a fault of
+       * Roark's own.
        */
       failure: Run.Failure | null;
 
@@ -2163,7 +2212,11 @@ export namespace ModelMigrationCreateResponse {
         | null;
 
       /**
-       * Per stage that has ended, what it found, as figures.
+       * Per stage that has ended, what it found, as figures. A speed stage gives each
+       * side's median time to its first token on agent turns, and how many timed
+       * requests that median is of. The time limit is judged on each request's time
+       * against the model in use's on the same request, so the result's speed figures
+       * can differ from a ratio of two of these medians.
        */
       stageResults: Array<Run.StageResult>;
 
@@ -2291,10 +2344,13 @@ export namespace ModelMigrationCreateResponse {
       /**
        * Set while the status is FAILED. MODEL_ACCESS_REFUSED: a provider refused Roark's
        * access to a model. REQUEST_REJECTED: a model refuses the requests as sent.
-       * PROVIDER_UNAVAILABLE: calls kept failing after their retries.
-       * RESULT_NOT_WRITTEN: every call was made and the result could not be written;
-       * finish it. RUN_NOT_ENABLED: starting migrations was switched off for the project
-       * while it ran. INTERNAL: a fault of Roark's own.
+       * PROVIDER_UNAVAILABLE: calls kept failing after their retries, or every setting
+       * failed the access check. PROVIDER_OUT_OF_CREDIT: the model provider stopped
+       * accepting requests for this run; the calls it refused were not charged, and the
+       * run can be continued once it is back. RESULT_NOT_WRITTEN: every call was made
+       * and the result could not be written; finish it. RUN_NOT_ENABLED: starting
+       * migrations was switched off for the project while it ran. INTERNAL: a fault of
+       * Roark's own.
        */
       export interface Failure {
         canContinue: boolean;
@@ -2303,6 +2359,7 @@ export namespace ModelMigrationCreateResponse {
           | 'MODEL_ACCESS_REFUSED'
           | 'REQUEST_REJECTED'
           | 'PROVIDER_UNAVAILABLE'
+          | 'PROVIDER_OUT_OF_CREDIT'
           | 'RUN_NOT_ENABLED'
           | 'RESULT_NOT_WRITTEN'
           | 'INTERNAL';
@@ -3221,6 +3278,11 @@ export namespace ModelMigrationAnswerQuestionResponse {
       decisionOutcomes: Array<Result.DecisionOutcome>;
 
       /**
+       * The files the result page offers to download, each with where to get its link.
+       */
+      downloads: Array<Result.Download>;
+
+      /**
        * Null for an imported result, which says what it rests on in its own words.
        */
       evidence: 'RECORDED_REQUESTS_ONLY' | 'RECORDED_REQUESTS_AND_SIMULATION' | null;
@@ -3744,6 +3806,22 @@ export namespace ModelMigrationAnswerQuestionResponse {
             id?: string;
           }
         }
+      }
+
+      export interface Download {
+        description: string | null;
+
+        fileName: string;
+
+        kind: 'PROMPTS' | 'CHANGE_LIST' | 'RERUN_KIT' | 'TRANSCRIPTS';
+
+        label: string;
+
+        /**
+         * GET it with your API key for a link to the file, as
+         * `GET /v1/model-migration/{migrationId}/download/{kind}` returns it.
+         */
+        url: string;
       }
 
       export interface Highlight {
@@ -4449,10 +4527,13 @@ export namespace ModelMigrationAnswerQuestionResponse {
       /**
        * Set while the status is FAILED. MODEL_ACCESS_REFUSED: a provider refused Roark's
        * access to a model. REQUEST_REJECTED: a model refuses the requests as sent.
-       * PROVIDER_UNAVAILABLE: calls kept failing after their retries.
-       * RESULT_NOT_WRITTEN: every call was made and the result could not be written;
-       * finish it. RUN_NOT_ENABLED: starting migrations was switched off for the project
-       * while it ran. INTERNAL: a fault of Roark's own.
+       * PROVIDER_UNAVAILABLE: calls kept failing after their retries, or every setting
+       * failed the access check. PROVIDER_OUT_OF_CREDIT: the model provider stopped
+       * accepting requests for this run; the calls it refused were not charged, and the
+       * run can be continued once it is back. RESULT_NOT_WRITTEN: every call was made
+       * and the result could not be written; finish it. RUN_NOT_ENABLED: starting
+       * migrations was switched off for the project while it ran. INTERNAL: a fault of
+       * Roark's own.
        */
       failure: Run.Failure | null;
 
@@ -4536,7 +4617,11 @@ export namespace ModelMigrationAnswerQuestionResponse {
         | null;
 
       /**
-       * Per stage that has ended, what it found, as figures.
+       * Per stage that has ended, what it found, as figures. A speed stage gives each
+       * side's median time to its first token on agent turns, and how many timed
+       * requests that median is of. The time limit is judged on each request's time
+       * against the model in use's on the same request, so the result's speed figures
+       * can differ from a ratio of two of these medians.
        */
       stageResults: Array<Run.StageResult>;
 
@@ -4664,10 +4749,13 @@ export namespace ModelMigrationAnswerQuestionResponse {
       /**
        * Set while the status is FAILED. MODEL_ACCESS_REFUSED: a provider refused Roark's
        * access to a model. REQUEST_REJECTED: a model refuses the requests as sent.
-       * PROVIDER_UNAVAILABLE: calls kept failing after their retries.
-       * RESULT_NOT_WRITTEN: every call was made and the result could not be written;
-       * finish it. RUN_NOT_ENABLED: starting migrations was switched off for the project
-       * while it ran. INTERNAL: a fault of Roark's own.
+       * PROVIDER_UNAVAILABLE: calls kept failing after their retries, or every setting
+       * failed the access check. PROVIDER_OUT_OF_CREDIT: the model provider stopped
+       * accepting requests for this run; the calls it refused were not charged, and the
+       * run can be continued once it is back. RESULT_NOT_WRITTEN: every call was made
+       * and the result could not be written; finish it. RUN_NOT_ENABLED: starting
+       * migrations was switched off for the project while it ran. INTERNAL: a fault of
+       * Roark's own.
        */
       export interface Failure {
         canContinue: boolean;
@@ -4676,6 +4764,7 @@ export namespace ModelMigrationAnswerQuestionResponse {
           | 'MODEL_ACCESS_REFUSED'
           | 'REQUEST_REJECTED'
           | 'PROVIDER_UNAVAILABLE'
+          | 'PROVIDER_OUT_OF_CREDIT'
           | 'RUN_NOT_ENABLED'
           | 'RESULT_NOT_WRITTEN'
           | 'INTERNAL';
@@ -5441,6 +5530,11 @@ export namespace ModelMigrationCancelResponse {
       decisionOutcomes: Array<Result.DecisionOutcome>;
 
       /**
+       * The files the result page offers to download, each with where to get its link.
+       */
+      downloads: Array<Result.Download>;
+
+      /**
        * Null for an imported result, which says what it rests on in its own words.
        */
       evidence: 'RECORDED_REQUESTS_ONLY' | 'RECORDED_REQUESTS_AND_SIMULATION' | null;
@@ -5964,6 +6058,22 @@ export namespace ModelMigrationCancelResponse {
             id?: string;
           }
         }
+      }
+
+      export interface Download {
+        description: string | null;
+
+        fileName: string;
+
+        kind: 'PROMPTS' | 'CHANGE_LIST' | 'RERUN_KIT' | 'TRANSCRIPTS';
+
+        label: string;
+
+        /**
+         * GET it with your API key for a link to the file, as
+         * `GET /v1/model-migration/{migrationId}/download/{kind}` returns it.
+         */
+        url: string;
       }
 
       export interface Highlight {
@@ -6669,10 +6779,13 @@ export namespace ModelMigrationCancelResponse {
       /**
        * Set while the status is FAILED. MODEL_ACCESS_REFUSED: a provider refused Roark's
        * access to a model. REQUEST_REJECTED: a model refuses the requests as sent.
-       * PROVIDER_UNAVAILABLE: calls kept failing after their retries.
-       * RESULT_NOT_WRITTEN: every call was made and the result could not be written;
-       * finish it. RUN_NOT_ENABLED: starting migrations was switched off for the project
-       * while it ran. INTERNAL: a fault of Roark's own.
+       * PROVIDER_UNAVAILABLE: calls kept failing after their retries, or every setting
+       * failed the access check. PROVIDER_OUT_OF_CREDIT: the model provider stopped
+       * accepting requests for this run; the calls it refused were not charged, and the
+       * run can be continued once it is back. RESULT_NOT_WRITTEN: every call was made
+       * and the result could not be written; finish it. RUN_NOT_ENABLED: starting
+       * migrations was switched off for the project while it ran. INTERNAL: a fault of
+       * Roark's own.
        */
       failure: Run.Failure | null;
 
@@ -6756,7 +6869,11 @@ export namespace ModelMigrationCancelResponse {
         | null;
 
       /**
-       * Per stage that has ended, what it found, as figures.
+       * Per stage that has ended, what it found, as figures. A speed stage gives each
+       * side's median time to its first token on agent turns, and how many timed
+       * requests that median is of. The time limit is judged on each request's time
+       * against the model in use's on the same request, so the result's speed figures
+       * can differ from a ratio of two of these medians.
        */
       stageResults: Array<Run.StageResult>;
 
@@ -6884,10 +7001,13 @@ export namespace ModelMigrationCancelResponse {
       /**
        * Set while the status is FAILED. MODEL_ACCESS_REFUSED: a provider refused Roark's
        * access to a model. REQUEST_REJECTED: a model refuses the requests as sent.
-       * PROVIDER_UNAVAILABLE: calls kept failing after their retries.
-       * RESULT_NOT_WRITTEN: every call was made and the result could not be written;
-       * finish it. RUN_NOT_ENABLED: starting migrations was switched off for the project
-       * while it ran. INTERNAL: a fault of Roark's own.
+       * PROVIDER_UNAVAILABLE: calls kept failing after their retries, or every setting
+       * failed the access check. PROVIDER_OUT_OF_CREDIT: the model provider stopped
+       * accepting requests for this run; the calls it refused were not charged, and the
+       * run can be continued once it is back. RESULT_NOT_WRITTEN: every call was made
+       * and the result could not be written; finish it. RUN_NOT_ENABLED: starting
+       * migrations was switched off for the project while it ran. INTERNAL: a fault of
+       * Roark's own.
        */
       export interface Failure {
         canContinue: boolean;
@@ -6896,6 +7016,7 @@ export namespace ModelMigrationCancelResponse {
           | 'MODEL_ACCESS_REFUSED'
           | 'REQUEST_REJECTED'
           | 'PROVIDER_UNAVAILABLE'
+          | 'PROVIDER_OUT_OF_CREDIT'
           | 'RUN_NOT_ENABLED'
           | 'RESULT_NOT_WRITTEN'
           | 'INTERNAL';
@@ -7661,6 +7782,11 @@ export namespace ModelMigrationClearAnswerResponse {
       decisionOutcomes: Array<Result.DecisionOutcome>;
 
       /**
+       * The files the result page offers to download, each with where to get its link.
+       */
+      downloads: Array<Result.Download>;
+
+      /**
        * Null for an imported result, which says what it rests on in its own words.
        */
       evidence: 'RECORDED_REQUESTS_ONLY' | 'RECORDED_REQUESTS_AND_SIMULATION' | null;
@@ -8184,6 +8310,22 @@ export namespace ModelMigrationClearAnswerResponse {
             id?: string;
           }
         }
+      }
+
+      export interface Download {
+        description: string | null;
+
+        fileName: string;
+
+        kind: 'PROMPTS' | 'CHANGE_LIST' | 'RERUN_KIT' | 'TRANSCRIPTS';
+
+        label: string;
+
+        /**
+         * GET it with your API key for a link to the file, as
+         * `GET /v1/model-migration/{migrationId}/download/{kind}` returns it.
+         */
+        url: string;
       }
 
       export interface Highlight {
@@ -8889,10 +9031,13 @@ export namespace ModelMigrationClearAnswerResponse {
       /**
        * Set while the status is FAILED. MODEL_ACCESS_REFUSED: a provider refused Roark's
        * access to a model. REQUEST_REJECTED: a model refuses the requests as sent.
-       * PROVIDER_UNAVAILABLE: calls kept failing after their retries.
-       * RESULT_NOT_WRITTEN: every call was made and the result could not be written;
-       * finish it. RUN_NOT_ENABLED: starting migrations was switched off for the project
-       * while it ran. INTERNAL: a fault of Roark's own.
+       * PROVIDER_UNAVAILABLE: calls kept failing after their retries, or every setting
+       * failed the access check. PROVIDER_OUT_OF_CREDIT: the model provider stopped
+       * accepting requests for this run; the calls it refused were not charged, and the
+       * run can be continued once it is back. RESULT_NOT_WRITTEN: every call was made
+       * and the result could not be written; finish it. RUN_NOT_ENABLED: starting
+       * migrations was switched off for the project while it ran. INTERNAL: a fault of
+       * Roark's own.
        */
       failure: Run.Failure | null;
 
@@ -8976,7 +9121,11 @@ export namespace ModelMigrationClearAnswerResponse {
         | null;
 
       /**
-       * Per stage that has ended, what it found, as figures.
+       * Per stage that has ended, what it found, as figures. A speed stage gives each
+       * side's median time to its first token on agent turns, and how many timed
+       * requests that median is of. The time limit is judged on each request's time
+       * against the model in use's on the same request, so the result's speed figures
+       * can differ from a ratio of two of these medians.
        */
       stageResults: Array<Run.StageResult>;
 
@@ -9104,10 +9253,13 @@ export namespace ModelMigrationClearAnswerResponse {
       /**
        * Set while the status is FAILED. MODEL_ACCESS_REFUSED: a provider refused Roark's
        * access to a model. REQUEST_REJECTED: a model refuses the requests as sent.
-       * PROVIDER_UNAVAILABLE: calls kept failing after their retries.
-       * RESULT_NOT_WRITTEN: every call was made and the result could not be written;
-       * finish it. RUN_NOT_ENABLED: starting migrations was switched off for the project
-       * while it ran. INTERNAL: a fault of Roark's own.
+       * PROVIDER_UNAVAILABLE: calls kept failing after their retries, or every setting
+       * failed the access check. PROVIDER_OUT_OF_CREDIT: the model provider stopped
+       * accepting requests for this run; the calls it refused were not charged, and the
+       * run can be continued once it is back. RESULT_NOT_WRITTEN: every call was made
+       * and the result could not be written; finish it. RUN_NOT_ENABLED: starting
+       * migrations was switched off for the project while it ran. INTERNAL: a fault of
+       * Roark's own.
        */
       export interface Failure {
         canContinue: boolean;
@@ -9116,6 +9268,7 @@ export namespace ModelMigrationClearAnswerResponse {
           | 'MODEL_ACCESS_REFUSED'
           | 'REQUEST_REJECTED'
           | 'PROVIDER_UNAVAILABLE'
+          | 'PROVIDER_OUT_OF_CREDIT'
           | 'RUN_NOT_ENABLED'
           | 'RESULT_NOT_WRITTEN'
           | 'INTERNAL';
@@ -9881,6 +10034,11 @@ export namespace ModelMigrationContinueRunResponse {
       decisionOutcomes: Array<Result.DecisionOutcome>;
 
       /**
+       * The files the result page offers to download, each with where to get its link.
+       */
+      downloads: Array<Result.Download>;
+
+      /**
        * Null for an imported result, which says what it rests on in its own words.
        */
       evidence: 'RECORDED_REQUESTS_ONLY' | 'RECORDED_REQUESTS_AND_SIMULATION' | null;
@@ -10404,6 +10562,22 @@ export namespace ModelMigrationContinueRunResponse {
             id?: string;
           }
         }
+      }
+
+      export interface Download {
+        description: string | null;
+
+        fileName: string;
+
+        kind: 'PROMPTS' | 'CHANGE_LIST' | 'RERUN_KIT' | 'TRANSCRIPTS';
+
+        label: string;
+
+        /**
+         * GET it with your API key for a link to the file, as
+         * `GET /v1/model-migration/{migrationId}/download/{kind}` returns it.
+         */
+        url: string;
       }
 
       export interface Highlight {
@@ -11109,10 +11283,13 @@ export namespace ModelMigrationContinueRunResponse {
       /**
        * Set while the status is FAILED. MODEL_ACCESS_REFUSED: a provider refused Roark's
        * access to a model. REQUEST_REJECTED: a model refuses the requests as sent.
-       * PROVIDER_UNAVAILABLE: calls kept failing after their retries.
-       * RESULT_NOT_WRITTEN: every call was made and the result could not be written;
-       * finish it. RUN_NOT_ENABLED: starting migrations was switched off for the project
-       * while it ran. INTERNAL: a fault of Roark's own.
+       * PROVIDER_UNAVAILABLE: calls kept failing after their retries, or every setting
+       * failed the access check. PROVIDER_OUT_OF_CREDIT: the model provider stopped
+       * accepting requests for this run; the calls it refused were not charged, and the
+       * run can be continued once it is back. RESULT_NOT_WRITTEN: every call was made
+       * and the result could not be written; finish it. RUN_NOT_ENABLED: starting
+       * migrations was switched off for the project while it ran. INTERNAL: a fault of
+       * Roark's own.
        */
       failure: Run.Failure | null;
 
@@ -11196,7 +11373,11 @@ export namespace ModelMigrationContinueRunResponse {
         | null;
 
       /**
-       * Per stage that has ended, what it found, as figures.
+       * Per stage that has ended, what it found, as figures. A speed stage gives each
+       * side's median time to its first token on agent turns, and how many timed
+       * requests that median is of. The time limit is judged on each request's time
+       * against the model in use's on the same request, so the result's speed figures
+       * can differ from a ratio of two of these medians.
        */
       stageResults: Array<Run.StageResult>;
 
@@ -11324,10 +11505,13 @@ export namespace ModelMigrationContinueRunResponse {
       /**
        * Set while the status is FAILED. MODEL_ACCESS_REFUSED: a provider refused Roark's
        * access to a model. REQUEST_REJECTED: a model refuses the requests as sent.
-       * PROVIDER_UNAVAILABLE: calls kept failing after their retries.
-       * RESULT_NOT_WRITTEN: every call was made and the result could not be written;
-       * finish it. RUN_NOT_ENABLED: starting migrations was switched off for the project
-       * while it ran. INTERNAL: a fault of Roark's own.
+       * PROVIDER_UNAVAILABLE: calls kept failing after their retries, or every setting
+       * failed the access check. PROVIDER_OUT_OF_CREDIT: the model provider stopped
+       * accepting requests for this run; the calls it refused were not charged, and the
+       * run can be continued once it is back. RESULT_NOT_WRITTEN: every call was made
+       * and the result could not be written; finish it. RUN_NOT_ENABLED: starting
+       * migrations was switched off for the project while it ran. INTERNAL: a fault of
+       * Roark's own.
        */
       export interface Failure {
         canContinue: boolean;
@@ -11336,6 +11520,7 @@ export namespace ModelMigrationContinueRunResponse {
           | 'MODEL_ACCESS_REFUSED'
           | 'REQUEST_REJECTED'
           | 'PROVIDER_UNAVAILABLE'
+          | 'PROVIDER_OUT_OF_CREDIT'
           | 'RUN_NOT_ENABLED'
           | 'RESULT_NOT_WRITTEN'
           | 'INTERNAL';
@@ -12759,6 +12944,11 @@ export namespace ModelMigrationFinishResponse {
       decisionOutcomes: Array<Result.DecisionOutcome>;
 
       /**
+       * The files the result page offers to download, each with where to get its link.
+       */
+      downloads: Array<Result.Download>;
+
+      /**
        * Null for an imported result, which says what it rests on in its own words.
        */
       evidence: 'RECORDED_REQUESTS_ONLY' | 'RECORDED_REQUESTS_AND_SIMULATION' | null;
@@ -13282,6 +13472,22 @@ export namespace ModelMigrationFinishResponse {
             id?: string;
           }
         }
+      }
+
+      export interface Download {
+        description: string | null;
+
+        fileName: string;
+
+        kind: 'PROMPTS' | 'CHANGE_LIST' | 'RERUN_KIT' | 'TRANSCRIPTS';
+
+        label: string;
+
+        /**
+         * GET it with your API key for a link to the file, as
+         * `GET /v1/model-migration/{migrationId}/download/{kind}` returns it.
+         */
+        url: string;
       }
 
       export interface Highlight {
@@ -13987,10 +14193,13 @@ export namespace ModelMigrationFinishResponse {
       /**
        * Set while the status is FAILED. MODEL_ACCESS_REFUSED: a provider refused Roark's
        * access to a model. REQUEST_REJECTED: a model refuses the requests as sent.
-       * PROVIDER_UNAVAILABLE: calls kept failing after their retries.
-       * RESULT_NOT_WRITTEN: every call was made and the result could not be written;
-       * finish it. RUN_NOT_ENABLED: starting migrations was switched off for the project
-       * while it ran. INTERNAL: a fault of Roark's own.
+       * PROVIDER_UNAVAILABLE: calls kept failing after their retries, or every setting
+       * failed the access check. PROVIDER_OUT_OF_CREDIT: the model provider stopped
+       * accepting requests for this run; the calls it refused were not charged, and the
+       * run can be continued once it is back. RESULT_NOT_WRITTEN: every call was made
+       * and the result could not be written; finish it. RUN_NOT_ENABLED: starting
+       * migrations was switched off for the project while it ran. INTERNAL: a fault of
+       * Roark's own.
        */
       failure: Run.Failure | null;
 
@@ -14074,7 +14283,11 @@ export namespace ModelMigrationFinishResponse {
         | null;
 
       /**
-       * Per stage that has ended, what it found, as figures.
+       * Per stage that has ended, what it found, as figures. A speed stage gives each
+       * side's median time to its first token on agent turns, and how many timed
+       * requests that median is of. The time limit is judged on each request's time
+       * against the model in use's on the same request, so the result's speed figures
+       * can differ from a ratio of two of these medians.
        */
       stageResults: Array<Run.StageResult>;
 
@@ -14202,10 +14415,13 @@ export namespace ModelMigrationFinishResponse {
       /**
        * Set while the status is FAILED. MODEL_ACCESS_REFUSED: a provider refused Roark's
        * access to a model. REQUEST_REJECTED: a model refuses the requests as sent.
-       * PROVIDER_UNAVAILABLE: calls kept failing after their retries.
-       * RESULT_NOT_WRITTEN: every call was made and the result could not be written;
-       * finish it. RUN_NOT_ENABLED: starting migrations was switched off for the project
-       * while it ran. INTERNAL: a fault of Roark's own.
+       * PROVIDER_UNAVAILABLE: calls kept failing after their retries, or every setting
+       * failed the access check. PROVIDER_OUT_OF_CREDIT: the model provider stopped
+       * accepting requests for this run; the calls it refused were not charged, and the
+       * run can be continued once it is back. RESULT_NOT_WRITTEN: every call was made
+       * and the result could not be written; finish it. RUN_NOT_ENABLED: starting
+       * migrations was switched off for the project while it ran. INTERNAL: a fault of
+       * Roark's own.
        */
       export interface Failure {
         canContinue: boolean;
@@ -14214,6 +14430,7 @@ export namespace ModelMigrationFinishResponse {
           | 'MODEL_ACCESS_REFUSED'
           | 'REQUEST_REJECTED'
           | 'PROVIDER_UNAVAILABLE'
+          | 'PROVIDER_OUT_OF_CREDIT'
           | 'RUN_NOT_ENABLED'
           | 'RESULT_NOT_WRITTEN'
           | 'INTERNAL';
@@ -14979,6 +15196,11 @@ export namespace ModelMigrationGetByIDResponse {
       decisionOutcomes: Array<Result.DecisionOutcome>;
 
       /**
+       * The files the result page offers to download, each with where to get its link.
+       */
+      downloads: Array<Result.Download>;
+
+      /**
        * Null for an imported result, which says what it rests on in its own words.
        */
       evidence: 'RECORDED_REQUESTS_ONLY' | 'RECORDED_REQUESTS_AND_SIMULATION' | null;
@@ -15502,6 +15724,22 @@ export namespace ModelMigrationGetByIDResponse {
             id?: string;
           }
         }
+      }
+
+      export interface Download {
+        description: string | null;
+
+        fileName: string;
+
+        kind: 'PROMPTS' | 'CHANGE_LIST' | 'RERUN_KIT' | 'TRANSCRIPTS';
+
+        label: string;
+
+        /**
+         * GET it with your API key for a link to the file, as
+         * `GET /v1/model-migration/{migrationId}/download/{kind}` returns it.
+         */
+        url: string;
       }
 
       export interface Highlight {
@@ -16207,10 +16445,13 @@ export namespace ModelMigrationGetByIDResponse {
       /**
        * Set while the status is FAILED. MODEL_ACCESS_REFUSED: a provider refused Roark's
        * access to a model. REQUEST_REJECTED: a model refuses the requests as sent.
-       * PROVIDER_UNAVAILABLE: calls kept failing after their retries.
-       * RESULT_NOT_WRITTEN: every call was made and the result could not be written;
-       * finish it. RUN_NOT_ENABLED: starting migrations was switched off for the project
-       * while it ran. INTERNAL: a fault of Roark's own.
+       * PROVIDER_UNAVAILABLE: calls kept failing after their retries, or every setting
+       * failed the access check. PROVIDER_OUT_OF_CREDIT: the model provider stopped
+       * accepting requests for this run; the calls it refused were not charged, and the
+       * run can be continued once it is back. RESULT_NOT_WRITTEN: every call was made
+       * and the result could not be written; finish it. RUN_NOT_ENABLED: starting
+       * migrations was switched off for the project while it ran. INTERNAL: a fault of
+       * Roark's own.
        */
       failure: Run.Failure | null;
 
@@ -16294,7 +16535,11 @@ export namespace ModelMigrationGetByIDResponse {
         | null;
 
       /**
-       * Per stage that has ended, what it found, as figures.
+       * Per stage that has ended, what it found, as figures. A speed stage gives each
+       * side's median time to its first token on agent turns, and how many timed
+       * requests that median is of. The time limit is judged on each request's time
+       * against the model in use's on the same request, so the result's speed figures
+       * can differ from a ratio of two of these medians.
        */
       stageResults: Array<Run.StageResult>;
 
@@ -16422,10 +16667,13 @@ export namespace ModelMigrationGetByIDResponse {
       /**
        * Set while the status is FAILED. MODEL_ACCESS_REFUSED: a provider refused Roark's
        * access to a model. REQUEST_REJECTED: a model refuses the requests as sent.
-       * PROVIDER_UNAVAILABLE: calls kept failing after their retries.
-       * RESULT_NOT_WRITTEN: every call was made and the result could not be written;
-       * finish it. RUN_NOT_ENABLED: starting migrations was switched off for the project
-       * while it ran. INTERNAL: a fault of Roark's own.
+       * PROVIDER_UNAVAILABLE: calls kept failing after their retries, or every setting
+       * failed the access check. PROVIDER_OUT_OF_CREDIT: the model provider stopped
+       * accepting requests for this run; the calls it refused were not charged, and the
+       * run can be continued once it is back. RESULT_NOT_WRITTEN: every call was made
+       * and the result could not be written; finish it. RUN_NOT_ENABLED: starting
+       * migrations was switched off for the project while it ran. INTERNAL: a fault of
+       * Roark's own.
        */
       export interface Failure {
         canContinue: boolean;
@@ -16434,6 +16682,7 @@ export namespace ModelMigrationGetByIDResponse {
           | 'MODEL_ACCESS_REFUSED'
           | 'REQUEST_REJECTED'
           | 'PROVIDER_UNAVAILABLE'
+          | 'PROVIDER_OUT_OF_CREDIT'
           | 'RUN_NOT_ENABLED'
           | 'RESULT_NOT_WRITTEN'
           | 'INTERNAL';
@@ -16655,6 +16904,32 @@ export namespace ModelMigrationGetByIDResponse {
         reason: 'REJECTED_BY_MODEL' | 'NO_OUTPUT_LIMIT';
       }
     }
+  }
+}
+
+export interface ModelMigrationGetDownloadResponse {
+  /**
+   * A link to one of a result's downloads
+   */
+  data: ModelMigrationGetDownloadResponse.Data;
+}
+
+export namespace ModelMigrationGetDownloadResponse {
+  /**
+   * A link to one of a result's downloads
+   */
+  export interface Data {
+    /**
+     * When the link stops working, five minutes after it was made (ISO 8601).
+     */
+    expiresAt: string;
+
+    fileName: string;
+
+    /**
+     * The file. Needs no credential, and works until `expiresAt`.
+     */
+    url: string;
   }
 }
 
@@ -17261,6 +17536,11 @@ export namespace ModelMigrationUpdateSpendCapResponse {
       decisionOutcomes: Array<Result.DecisionOutcome>;
 
       /**
+       * The files the result page offers to download, each with where to get its link.
+       */
+      downloads: Array<Result.Download>;
+
+      /**
        * Null for an imported result, which says what it rests on in its own words.
        */
       evidence: 'RECORDED_REQUESTS_ONLY' | 'RECORDED_REQUESTS_AND_SIMULATION' | null;
@@ -17784,6 +18064,22 @@ export namespace ModelMigrationUpdateSpendCapResponse {
             id?: string;
           }
         }
+      }
+
+      export interface Download {
+        description: string | null;
+
+        fileName: string;
+
+        kind: 'PROMPTS' | 'CHANGE_LIST' | 'RERUN_KIT' | 'TRANSCRIPTS';
+
+        label: string;
+
+        /**
+         * GET it with your API key for a link to the file, as
+         * `GET /v1/model-migration/{migrationId}/download/{kind}` returns it.
+         */
+        url: string;
       }
 
       export interface Highlight {
@@ -18489,10 +18785,13 @@ export namespace ModelMigrationUpdateSpendCapResponse {
       /**
        * Set while the status is FAILED. MODEL_ACCESS_REFUSED: a provider refused Roark's
        * access to a model. REQUEST_REJECTED: a model refuses the requests as sent.
-       * PROVIDER_UNAVAILABLE: calls kept failing after their retries.
-       * RESULT_NOT_WRITTEN: every call was made and the result could not be written;
-       * finish it. RUN_NOT_ENABLED: starting migrations was switched off for the project
-       * while it ran. INTERNAL: a fault of Roark's own.
+       * PROVIDER_UNAVAILABLE: calls kept failing after their retries, or every setting
+       * failed the access check. PROVIDER_OUT_OF_CREDIT: the model provider stopped
+       * accepting requests for this run; the calls it refused were not charged, and the
+       * run can be continued once it is back. RESULT_NOT_WRITTEN: every call was made
+       * and the result could not be written; finish it. RUN_NOT_ENABLED: starting
+       * migrations was switched off for the project while it ran. INTERNAL: a fault of
+       * Roark's own.
        */
       failure: Run.Failure | null;
 
@@ -18576,7 +18875,11 @@ export namespace ModelMigrationUpdateSpendCapResponse {
         | null;
 
       /**
-       * Per stage that has ended, what it found, as figures.
+       * Per stage that has ended, what it found, as figures. A speed stage gives each
+       * side's median time to its first token on agent turns, and how many timed
+       * requests that median is of. The time limit is judged on each request's time
+       * against the model in use's on the same request, so the result's speed figures
+       * can differ from a ratio of two of these medians.
        */
       stageResults: Array<Run.StageResult>;
 
@@ -18704,10 +19007,13 @@ export namespace ModelMigrationUpdateSpendCapResponse {
       /**
        * Set while the status is FAILED. MODEL_ACCESS_REFUSED: a provider refused Roark's
        * access to a model. REQUEST_REJECTED: a model refuses the requests as sent.
-       * PROVIDER_UNAVAILABLE: calls kept failing after their retries.
-       * RESULT_NOT_WRITTEN: every call was made and the result could not be written;
-       * finish it. RUN_NOT_ENABLED: starting migrations was switched off for the project
-       * while it ran. INTERNAL: a fault of Roark's own.
+       * PROVIDER_UNAVAILABLE: calls kept failing after their retries, or every setting
+       * failed the access check. PROVIDER_OUT_OF_CREDIT: the model provider stopped
+       * accepting requests for this run; the calls it refused were not charged, and the
+       * run can be continued once it is back. RESULT_NOT_WRITTEN: every call was made
+       * and the result could not be written; finish it. RUN_NOT_ENABLED: starting
+       * migrations was switched off for the project while it ran. INTERNAL: a fault of
+       * Roark's own.
        */
       export interface Failure {
         canContinue: boolean;
@@ -18716,6 +19022,7 @@ export namespace ModelMigrationUpdateSpendCapResponse {
           | 'MODEL_ACCESS_REFUSED'
           | 'REQUEST_REJECTED'
           | 'PROVIDER_UNAVAILABLE'
+          | 'PROVIDER_OUT_OF_CREDIT'
           | 'RUN_NOT_ENABLED'
           | 'RESULT_NOT_WRITTEN'
           | 'INTERNAL';
@@ -19226,6 +19533,10 @@ export namespace ModelMigrationEstimateParams {
   }
 }
 
+export interface ModelMigrationGetDownloadParams {
+  migrationId: string;
+}
+
 export interface ModelMigrationUpdateSpendCapParams {
   /**
    * The cap in millionths of a dollar: a whole number above zero and at most 10,000
@@ -19245,6 +19556,7 @@ export declare namespace ModelMigration {
     type ModelMigrationEstimateResponse as ModelMigrationEstimateResponse,
     type ModelMigrationFinishResponse as ModelMigrationFinishResponse,
     type ModelMigrationGetByIDResponse as ModelMigrationGetByIDResponse,
+    type ModelMigrationGetDownloadResponse as ModelMigrationGetDownloadResponse,
     type ModelMigrationListModelsResponse as ModelMigrationListModelsResponse,
     type ModelMigrationUpdateSpendCapResponse as ModelMigrationUpdateSpendCapResponse,
     type ModelMigrationCreateParams as ModelMigrationCreateParams,
@@ -19253,6 +19565,7 @@ export declare namespace ModelMigration {
     type ModelMigrationClearAnswerParams as ModelMigrationClearAnswerParams,
     type ModelMigrationContinueRunParams as ModelMigrationContinueRunParams,
     type ModelMigrationEstimateParams as ModelMigrationEstimateParams,
+    type ModelMigrationGetDownloadParams as ModelMigrationGetDownloadParams,
     type ModelMigrationUpdateSpendCapParams as ModelMigrationUpdateSpendCapParams,
   };
 }

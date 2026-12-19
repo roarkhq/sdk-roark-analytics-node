@@ -180,6 +180,21 @@ describe('resource modelMigration', () => {
     expect(dataAndResponse.response).toBe(rawResponse);
   });
 
+  test('getDownload: only required params', async () => {
+    const responsePromise = client.modelMigration.getDownload('PROMPTS', { migrationId: 'migrationId' });
+    const rawResponse = await responsePromise.asResponse();
+    expect(rawResponse).toBeInstanceOf(Response);
+    const response = await responsePromise;
+    expect(response).not.toBeInstanceOf(Response);
+    const dataAndResponse = await responsePromise.withResponse();
+    expect(dataAndResponse.data).toBe(response);
+    expect(dataAndResponse.response).toBe(rawResponse);
+  });
+
+  test('getDownload: required and optional params', async () => {
+    const response = await client.modelMigration.getDownload('PROMPTS', { migrationId: 'migrationId' });
+  });
+
   test('listModels', async () => {
     const responsePromise = client.modelMigration.listModels();
     const rawResponse = await responsePromise.asResponse();

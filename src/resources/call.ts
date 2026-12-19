@@ -872,7 +872,7 @@ export namespace CallGetCostResponse {
       quantity: number;
 
       /**
-       * The cost source, e.g. SIM_PLATFORM_FEE, SIM_LLM, METRIC.
+       * The cost source, e.g. SIM_PLATFORM_FEE, SIM_LLM, BUILD_PLATFORM_FEE, METRIC.
        */
       source:
         | 'SIM_PLATFORM_FEE'
@@ -890,7 +890,12 @@ export namespace CallGetCostResponse {
         | 'HOSTED_AGENT_LLM'
         | 'HOSTED_AGENT_TTS'
         | 'HOSTED_AGENT_STT'
-        | 'HOSTED_AGENT_TELEPHONY';
+        | 'HOSTED_AGENT_TELEPHONY'
+        | 'BUILD_PLATFORM_FEE'
+        | 'BUILD_LLM'
+        | 'BUILD_TTS'
+        | 'BUILD_STT'
+        | 'BUILD_TELEPHONY';
 
       /**
        * SIMULATION or POST_CALL.
@@ -950,7 +955,12 @@ export namespace CallGetCostResponse {
         | 'HOSTED_AGENT_LLM'
         | 'HOSTED_AGENT_TTS'
         | 'HOSTED_AGENT_STT'
-        | 'HOSTED_AGENT_TELEPHONY';
+        | 'HOSTED_AGENT_TELEPHONY'
+        | 'BUILD_PLATFORM_FEE'
+        | 'BUILD_LLM'
+        | 'BUILD_TTS'
+        | 'BUILD_STT'
+        | 'BUILD_TELEPHONY';
 
       surface: 'SIMULATION' | 'POST_CALL';
     }
