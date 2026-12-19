@@ -443,6 +443,15 @@ export {
 } from './simulation';
 export { SimulationAudioClip, type SimulationAudioClipListResponse } from './simulation-audio-clip';
 export {
+  SimulationAutoOptimization,
+  type SimulationAutoOptimizationListResponse,
+  type SimulationAutoOptimizationCancelResponse,
+  type SimulationAutoOptimizationGetByIDResponse,
+  type SimulationAutoOptimizationStartResponse,
+  type SimulationAutoOptimizationListParams,
+  type SimulationAutoOptimizationStartParams,
+} from './simulation-auto-optimization';
+export {
   SimulationEnvironment,
   type SimulationEnvironmentCreateResponse,
   type SimulationEnvironmentUpdateResponse,
