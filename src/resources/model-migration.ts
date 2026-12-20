@@ -1917,8 +1917,10 @@ export namespace ModelMigrationCreateResponse {
         capUsdMicros: number | null;
 
         /**
-         * The part of `spentUsdMicros` charged at the most, for calls whose cost could not
-         * be known. In millionths of a dollar. Null when the result does not say.
+         * Not the total: the estimated part of `spentUsdMicros`, for calls whose cost
+         * could not be known, charged at the most they could have cost. `spentUsdMicros`
+         * is the total and already includes it. In millionths of a dollar. Null when the
+         * result does not say.
          */
         estimatedSpentUsdMicros: number | null;
 
@@ -1934,6 +1936,11 @@ export namespace ModelMigrationCreateResponse {
 
       export namespace Spend {
         export interface Stage {
+          /**
+           * Not the total: the estimated part of this stage's `spentUsdMicros`, charged at
+           * the most for calls whose cost could not be known. Null when the result does not
+           * say.
+           */
           estimatedSpentUsdMicros: number | null;
 
           label: string;
@@ -2115,7 +2122,9 @@ export namespace ModelMigrationCreateResponse {
       estimateAtStart: Run.EstimateAtStart | null;
 
       /**
-       * The part of spentUsdMicros that is an estimate. In millionths of a dollar.
+       * Not the total: the estimated part of spentUsdMicros, for calls whose cost could
+       * not be known, charged at the most they could have cost. spentUsdMicros is the
+       * total and already includes it. In millionths of a dollar.
        */
       estimatedSpentUsdMicros: number;
 
@@ -2419,8 +2428,9 @@ export namespace ModelMigrationCreateResponse {
         endedCallCount: number;
 
         /**
-         * The part of spentUsdMicros that is an estimate: calls whose cost could not be
-         * known, charged at the most they could have cost. In millionths of a dollar.
+         * Not the total: the estimated part of spentUsdMicros, for calls whose cost could
+         * not be known, charged at the most they could have cost. spentUsdMicros is the
+         * total and already includes it. In millionths of a dollar.
          */
         estimatedSpentUsdMicros: number;
 
@@ -2504,6 +2514,8 @@ export namespace ModelMigrationCreateResponse {
           reason: string;
 
           requestCount: number;
+
+          promptKey?: string;
         }
       }
 
@@ -2519,8 +2531,9 @@ export namespace ModelMigrationCreateResponse {
         endedCallCount: number;
 
         /**
-         * The part of spentUsdMicros that is an estimate: calls whose cost could not be
-         * known, charged at the most they could have cost. In millionths of a dollar.
+         * Not the total: the estimated part of spentUsdMicros, for calls whose cost could
+         * not be known, charged at the most they could have cost. spentUsdMicros is the
+         * total and already includes it. In millionths of a dollar.
          */
         estimatedSpentUsdMicros: number;
 
@@ -4322,8 +4335,10 @@ export namespace ModelMigrationAnswerQuestionResponse {
         capUsdMicros: number | null;
 
         /**
-         * The part of `spentUsdMicros` charged at the most, for calls whose cost could not
-         * be known. In millionths of a dollar. Null when the result does not say.
+         * Not the total: the estimated part of `spentUsdMicros`, for calls whose cost
+         * could not be known, charged at the most they could have cost. `spentUsdMicros`
+         * is the total and already includes it. In millionths of a dollar. Null when the
+         * result does not say.
          */
         estimatedSpentUsdMicros: number | null;
 
@@ -4339,6 +4354,11 @@ export namespace ModelMigrationAnswerQuestionResponse {
 
       export namespace Spend {
         export interface Stage {
+          /**
+           * Not the total: the estimated part of this stage's `spentUsdMicros`, charged at
+           * the most for calls whose cost could not be known. Null when the result does not
+           * say.
+           */
           estimatedSpentUsdMicros: number | null;
 
           label: string;
@@ -4520,7 +4540,9 @@ export namespace ModelMigrationAnswerQuestionResponse {
       estimateAtStart: Run.EstimateAtStart | null;
 
       /**
-       * The part of spentUsdMicros that is an estimate. In millionths of a dollar.
+       * Not the total: the estimated part of spentUsdMicros, for calls whose cost could
+       * not be known, charged at the most they could have cost. spentUsdMicros is the
+       * total and already includes it. In millionths of a dollar.
        */
       estimatedSpentUsdMicros: number;
 
@@ -4824,8 +4846,9 @@ export namespace ModelMigrationAnswerQuestionResponse {
         endedCallCount: number;
 
         /**
-         * The part of spentUsdMicros that is an estimate: calls whose cost could not be
-         * known, charged at the most they could have cost. In millionths of a dollar.
+         * Not the total: the estimated part of spentUsdMicros, for calls whose cost could
+         * not be known, charged at the most they could have cost. spentUsdMicros is the
+         * total and already includes it. In millionths of a dollar.
          */
         estimatedSpentUsdMicros: number;
 
@@ -4909,6 +4932,8 @@ export namespace ModelMigrationAnswerQuestionResponse {
           reason: string;
 
           requestCount: number;
+
+          promptKey?: string;
         }
       }
 
@@ -4924,8 +4949,9 @@ export namespace ModelMigrationAnswerQuestionResponse {
         endedCallCount: number;
 
         /**
-         * The part of spentUsdMicros that is an estimate: calls whose cost could not be
-         * known, charged at the most they could have cost. In millionths of a dollar.
+         * Not the total: the estimated part of spentUsdMicros, for calls whose cost could
+         * not be known, charged at the most they could have cost. spentUsdMicros is the
+         * total and already includes it. In millionths of a dollar.
          */
         estimatedSpentUsdMicros: number;
 
@@ -6574,8 +6600,10 @@ export namespace ModelMigrationCancelResponse {
         capUsdMicros: number | null;
 
         /**
-         * The part of `spentUsdMicros` charged at the most, for calls whose cost could not
-         * be known. In millionths of a dollar. Null when the result does not say.
+         * Not the total: the estimated part of `spentUsdMicros`, for calls whose cost
+         * could not be known, charged at the most they could have cost. `spentUsdMicros`
+         * is the total and already includes it. In millionths of a dollar. Null when the
+         * result does not say.
          */
         estimatedSpentUsdMicros: number | null;
 
@@ -6591,6 +6619,11 @@ export namespace ModelMigrationCancelResponse {
 
       export namespace Spend {
         export interface Stage {
+          /**
+           * Not the total: the estimated part of this stage's `spentUsdMicros`, charged at
+           * the most for calls whose cost could not be known. Null when the result does not
+           * say.
+           */
           estimatedSpentUsdMicros: number | null;
 
           label: string;
@@ -6772,7 +6805,9 @@ export namespace ModelMigrationCancelResponse {
       estimateAtStart: Run.EstimateAtStart | null;
 
       /**
-       * The part of spentUsdMicros that is an estimate. In millionths of a dollar.
+       * Not the total: the estimated part of spentUsdMicros, for calls whose cost could
+       * not be known, charged at the most they could have cost. spentUsdMicros is the
+       * total and already includes it. In millionths of a dollar.
        */
       estimatedSpentUsdMicros: number;
 
@@ -7076,8 +7111,9 @@ export namespace ModelMigrationCancelResponse {
         endedCallCount: number;
 
         /**
-         * The part of spentUsdMicros that is an estimate: calls whose cost could not be
-         * known, charged at the most they could have cost. In millionths of a dollar.
+         * Not the total: the estimated part of spentUsdMicros, for calls whose cost could
+         * not be known, charged at the most they could have cost. spentUsdMicros is the
+         * total and already includes it. In millionths of a dollar.
          */
         estimatedSpentUsdMicros: number;
 
@@ -7161,6 +7197,8 @@ export namespace ModelMigrationCancelResponse {
           reason: string;
 
           requestCount: number;
+
+          promptKey?: string;
         }
       }
 
@@ -7176,8 +7214,9 @@ export namespace ModelMigrationCancelResponse {
         endedCallCount: number;
 
         /**
-         * The part of spentUsdMicros that is an estimate: calls whose cost could not be
-         * known, charged at the most they could have cost. In millionths of a dollar.
+         * Not the total: the estimated part of spentUsdMicros, for calls whose cost could
+         * not be known, charged at the most they could have cost. spentUsdMicros is the
+         * total and already includes it. In millionths of a dollar.
          */
         estimatedSpentUsdMicros: number;
 
@@ -8826,8 +8865,10 @@ export namespace ModelMigrationClearAnswerResponse {
         capUsdMicros: number | null;
 
         /**
-         * The part of `spentUsdMicros` charged at the most, for calls whose cost could not
-         * be known. In millionths of a dollar. Null when the result does not say.
+         * Not the total: the estimated part of `spentUsdMicros`, for calls whose cost
+         * could not be known, charged at the most they could have cost. `spentUsdMicros`
+         * is the total and already includes it. In millionths of a dollar. Null when the
+         * result does not say.
          */
         estimatedSpentUsdMicros: number | null;
 
@@ -8843,6 +8884,11 @@ export namespace ModelMigrationClearAnswerResponse {
 
       export namespace Spend {
         export interface Stage {
+          /**
+           * Not the total: the estimated part of this stage's `spentUsdMicros`, charged at
+           * the most for calls whose cost could not be known. Null when the result does not
+           * say.
+           */
           estimatedSpentUsdMicros: number | null;
 
           label: string;
@@ -9024,7 +9070,9 @@ export namespace ModelMigrationClearAnswerResponse {
       estimateAtStart: Run.EstimateAtStart | null;
 
       /**
-       * The part of spentUsdMicros that is an estimate. In millionths of a dollar.
+       * Not the total: the estimated part of spentUsdMicros, for calls whose cost could
+       * not be known, charged at the most they could have cost. spentUsdMicros is the
+       * total and already includes it. In millionths of a dollar.
        */
       estimatedSpentUsdMicros: number;
 
@@ -9328,8 +9376,9 @@ export namespace ModelMigrationClearAnswerResponse {
         endedCallCount: number;
 
         /**
-         * The part of spentUsdMicros that is an estimate: calls whose cost could not be
-         * known, charged at the most they could have cost. In millionths of a dollar.
+         * Not the total: the estimated part of spentUsdMicros, for calls whose cost could
+         * not be known, charged at the most they could have cost. spentUsdMicros is the
+         * total and already includes it. In millionths of a dollar.
          */
         estimatedSpentUsdMicros: number;
 
@@ -9413,6 +9462,8 @@ export namespace ModelMigrationClearAnswerResponse {
           reason: string;
 
           requestCount: number;
+
+          promptKey?: string;
         }
       }
 
@@ -9428,8 +9479,9 @@ export namespace ModelMigrationClearAnswerResponse {
         endedCallCount: number;
 
         /**
-         * The part of spentUsdMicros that is an estimate: calls whose cost could not be
-         * known, charged at the most they could have cost. In millionths of a dollar.
+         * Not the total: the estimated part of spentUsdMicros, for calls whose cost could
+         * not be known, charged at the most they could have cost. spentUsdMicros is the
+         * total and already includes it. In millionths of a dollar.
          */
         estimatedSpentUsdMicros: number;
 
@@ -11078,8 +11130,10 @@ export namespace ModelMigrationContinueRunResponse {
         capUsdMicros: number | null;
 
         /**
-         * The part of `spentUsdMicros` charged at the most, for calls whose cost could not
-         * be known. In millionths of a dollar. Null when the result does not say.
+         * Not the total: the estimated part of `spentUsdMicros`, for calls whose cost
+         * could not be known, charged at the most they could have cost. `spentUsdMicros`
+         * is the total and already includes it. In millionths of a dollar. Null when the
+         * result does not say.
          */
         estimatedSpentUsdMicros: number | null;
 
@@ -11095,6 +11149,11 @@ export namespace ModelMigrationContinueRunResponse {
 
       export namespace Spend {
         export interface Stage {
+          /**
+           * Not the total: the estimated part of this stage's `spentUsdMicros`, charged at
+           * the most for calls whose cost could not be known. Null when the result does not
+           * say.
+           */
           estimatedSpentUsdMicros: number | null;
 
           label: string;
@@ -11276,7 +11335,9 @@ export namespace ModelMigrationContinueRunResponse {
       estimateAtStart: Run.EstimateAtStart | null;
 
       /**
-       * The part of spentUsdMicros that is an estimate. In millionths of a dollar.
+       * Not the total: the estimated part of spentUsdMicros, for calls whose cost could
+       * not be known, charged at the most they could have cost. spentUsdMicros is the
+       * total and already includes it. In millionths of a dollar.
        */
       estimatedSpentUsdMicros: number;
 
@@ -11580,8 +11641,9 @@ export namespace ModelMigrationContinueRunResponse {
         endedCallCount: number;
 
         /**
-         * The part of spentUsdMicros that is an estimate: calls whose cost could not be
-         * known, charged at the most they could have cost. In millionths of a dollar.
+         * Not the total: the estimated part of spentUsdMicros, for calls whose cost could
+         * not be known, charged at the most they could have cost. spentUsdMicros is the
+         * total and already includes it. In millionths of a dollar.
          */
         estimatedSpentUsdMicros: number;
 
@@ -11665,6 +11727,8 @@ export namespace ModelMigrationContinueRunResponse {
           reason: string;
 
           requestCount: number;
+
+          promptKey?: string;
         }
       }
 
@@ -11680,8 +11744,9 @@ export namespace ModelMigrationContinueRunResponse {
         endedCallCount: number;
 
         /**
-         * The part of spentUsdMicros that is an estimate: calls whose cost could not be
-         * known, charged at the most they could have cost. In millionths of a dollar.
+         * Not the total: the estimated part of spentUsdMicros, for calls whose cost could
+         * not be known, charged at the most they could have cost. spentUsdMicros is the
+         * total and already includes it. In millionths of a dollar.
          */
         estimatedSpentUsdMicros: number;
 
@@ -13988,8 +14053,10 @@ export namespace ModelMigrationFinishResponse {
         capUsdMicros: number | null;
 
         /**
-         * The part of `spentUsdMicros` charged at the most, for calls whose cost could not
-         * be known. In millionths of a dollar. Null when the result does not say.
+         * Not the total: the estimated part of `spentUsdMicros`, for calls whose cost
+         * could not be known, charged at the most they could have cost. `spentUsdMicros`
+         * is the total and already includes it. In millionths of a dollar. Null when the
+         * result does not say.
          */
         estimatedSpentUsdMicros: number | null;
 
@@ -14005,6 +14072,11 @@ export namespace ModelMigrationFinishResponse {
 
       export namespace Spend {
         export interface Stage {
+          /**
+           * Not the total: the estimated part of this stage's `spentUsdMicros`, charged at
+           * the most for calls whose cost could not be known. Null when the result does not
+           * say.
+           */
           estimatedSpentUsdMicros: number | null;
 
           label: string;
@@ -14186,7 +14258,9 @@ export namespace ModelMigrationFinishResponse {
       estimateAtStart: Run.EstimateAtStart | null;
 
       /**
-       * The part of spentUsdMicros that is an estimate. In millionths of a dollar.
+       * Not the total: the estimated part of spentUsdMicros, for calls whose cost could
+       * not be known, charged at the most they could have cost. spentUsdMicros is the
+       * total and already includes it. In millionths of a dollar.
        */
       estimatedSpentUsdMicros: number;
 
@@ -14490,8 +14564,9 @@ export namespace ModelMigrationFinishResponse {
         endedCallCount: number;
 
         /**
-         * The part of spentUsdMicros that is an estimate: calls whose cost could not be
-         * known, charged at the most they could have cost. In millionths of a dollar.
+         * Not the total: the estimated part of spentUsdMicros, for calls whose cost could
+         * not be known, charged at the most they could have cost. spentUsdMicros is the
+         * total and already includes it. In millionths of a dollar.
          */
         estimatedSpentUsdMicros: number;
 
@@ -14575,6 +14650,8 @@ export namespace ModelMigrationFinishResponse {
           reason: string;
 
           requestCount: number;
+
+          promptKey?: string;
         }
       }
 
@@ -14590,8 +14667,9 @@ export namespace ModelMigrationFinishResponse {
         endedCallCount: number;
 
         /**
-         * The part of spentUsdMicros that is an estimate: calls whose cost could not be
-         * known, charged at the most they could have cost. In millionths of a dollar.
+         * Not the total: the estimated part of spentUsdMicros, for calls whose cost could
+         * not be known, charged at the most they could have cost. spentUsdMicros is the
+         * total and already includes it. In millionths of a dollar.
          */
         estimatedSpentUsdMicros: number;
 
@@ -16240,8 +16318,10 @@ export namespace ModelMigrationGetByIDResponse {
         capUsdMicros: number | null;
 
         /**
-         * The part of `spentUsdMicros` charged at the most, for calls whose cost could not
-         * be known. In millionths of a dollar. Null when the result does not say.
+         * Not the total: the estimated part of `spentUsdMicros`, for calls whose cost
+         * could not be known, charged at the most they could have cost. `spentUsdMicros`
+         * is the total and already includes it. In millionths of a dollar. Null when the
+         * result does not say.
          */
         estimatedSpentUsdMicros: number | null;
 
@@ -16257,6 +16337,11 @@ export namespace ModelMigrationGetByIDResponse {
 
       export namespace Spend {
         export interface Stage {
+          /**
+           * Not the total: the estimated part of this stage's `spentUsdMicros`, charged at
+           * the most for calls whose cost could not be known. Null when the result does not
+           * say.
+           */
           estimatedSpentUsdMicros: number | null;
 
           label: string;
@@ -16438,7 +16523,9 @@ export namespace ModelMigrationGetByIDResponse {
       estimateAtStart: Run.EstimateAtStart | null;
 
       /**
-       * The part of spentUsdMicros that is an estimate. In millionths of a dollar.
+       * Not the total: the estimated part of spentUsdMicros, for calls whose cost could
+       * not be known, charged at the most they could have cost. spentUsdMicros is the
+       * total and already includes it. In millionths of a dollar.
        */
       estimatedSpentUsdMicros: number;
 
@@ -16742,8 +16829,9 @@ export namespace ModelMigrationGetByIDResponse {
         endedCallCount: number;
 
         /**
-         * The part of spentUsdMicros that is an estimate: calls whose cost could not be
-         * known, charged at the most they could have cost. In millionths of a dollar.
+         * Not the total: the estimated part of spentUsdMicros, for calls whose cost could
+         * not be known, charged at the most they could have cost. spentUsdMicros is the
+         * total and already includes it. In millionths of a dollar.
          */
         estimatedSpentUsdMicros: number;
 
@@ -16827,6 +16915,8 @@ export namespace ModelMigrationGetByIDResponse {
           reason: string;
 
           requestCount: number;
+
+          promptKey?: string;
         }
       }
 
@@ -16842,8 +16932,9 @@ export namespace ModelMigrationGetByIDResponse {
         endedCallCount: number;
 
         /**
-         * The part of spentUsdMicros that is an estimate: calls whose cost could not be
-         * known, charged at the most they could have cost. In millionths of a dollar.
+         * Not the total: the estimated part of spentUsdMicros, for calls whose cost could
+         * not be known, charged at the most they could have cost. spentUsdMicros is the
+         * total and already includes it. In millionths of a dollar.
          */
         estimatedSpentUsdMicros: number;
 
@@ -18580,8 +18671,10 @@ export namespace ModelMigrationUpdateSpendCapResponse {
         capUsdMicros: number | null;
 
         /**
-         * The part of `spentUsdMicros` charged at the most, for calls whose cost could not
-         * be known. In millionths of a dollar. Null when the result does not say.
+         * Not the total: the estimated part of `spentUsdMicros`, for calls whose cost
+         * could not be known, charged at the most they could have cost. `spentUsdMicros`
+         * is the total and already includes it. In millionths of a dollar. Null when the
+         * result does not say.
          */
         estimatedSpentUsdMicros: number | null;
 
@@ -18597,6 +18690,11 @@ export namespace ModelMigrationUpdateSpendCapResponse {
 
       export namespace Spend {
         export interface Stage {
+          /**
+           * Not the total: the estimated part of this stage's `spentUsdMicros`, charged at
+           * the most for calls whose cost could not be known. Null when the result does not
+           * say.
+           */
           estimatedSpentUsdMicros: number | null;
 
           label: string;
@@ -18778,7 +18876,9 @@ export namespace ModelMigrationUpdateSpendCapResponse {
       estimateAtStart: Run.EstimateAtStart | null;
 
       /**
-       * The part of spentUsdMicros that is an estimate. In millionths of a dollar.
+       * Not the total: the estimated part of spentUsdMicros, for calls whose cost could
+       * not be known, charged at the most they could have cost. spentUsdMicros is the
+       * total and already includes it. In millionths of a dollar.
        */
       estimatedSpentUsdMicros: number;
 
@@ -19082,8 +19182,9 @@ export namespace ModelMigrationUpdateSpendCapResponse {
         endedCallCount: number;
 
         /**
-         * The part of spentUsdMicros that is an estimate: calls whose cost could not be
-         * known, charged at the most they could have cost. In millionths of a dollar.
+         * Not the total: the estimated part of spentUsdMicros, for calls whose cost could
+         * not be known, charged at the most they could have cost. spentUsdMicros is the
+         * total and already includes it. In millionths of a dollar.
          */
         estimatedSpentUsdMicros: number;
 
@@ -19167,6 +19268,8 @@ export namespace ModelMigrationUpdateSpendCapResponse {
           reason: string;
 
           requestCount: number;
+
+          promptKey?: string;
         }
       }
 
@@ -19182,8 +19285,9 @@ export namespace ModelMigrationUpdateSpendCapResponse {
         endedCallCount: number;
 
         /**
-         * The part of spentUsdMicros that is an estimate: calls whose cost could not be
-         * known, charged at the most they could have cost. In millionths of a dollar.
+         * Not the total: the estimated part of spentUsdMicros, for calls whose cost could
+         * not be known, charged at the most they could have cost. spentUsdMicros is the
+         * total and already includes it. In millionths of a dollar.
          */
         estimatedSpentUsdMicros: number;
 
