@@ -380,9 +380,12 @@ export namespace ModelMigrationCreateResponse {
     decisions: Data.Decisions | null;
 
     /**
-     * What the result rests on. RECORDED_REQUESTS_ONLY: replayed recorded requests,
-     * and no model is recommended. Null while there is no result, and for an imported
-     * one.
+     * What the verdict rests on, which is not always all that ran.
+     * RECORDED_REQUESTS_ONLY: replayed recorded requests, and no model is recommended;
+     * simulated conversations may still have been played and graded, and when they
+     * were, the verdict summary says why none could be counted.
+     * RECORDED_REQUESTS_AND_SIMULATION: simulated conversations count too. Null while
+     * there is no result, and for an imported one.
      */
     evidence: 'RECORDED_REQUESTS_ONLY' | 'RECORDED_REQUESTS_AND_SIMULATION' | null;
 
@@ -887,7 +890,10 @@ export namespace ModelMigrationCreateResponse {
       downloads: Array<Result.Download>;
 
       /**
-       * Null for an imported result, which says what it rests on in its own words.
+       * What the verdict rests on, which is not always all that ran: under
+       * RECORDED_REQUESTS_ONLY, simulated conversations may still have been played and
+       * graded, and `verdict.summary` then says why none could be counted. Null for an
+       * imported result, which says what it rests on in its own words.
        */
       evidence: 'RECORDED_REQUESTS_ONLY' | 'RECORDED_REQUESTS_AND_SIMULATION' | null;
 
@@ -942,7 +948,9 @@ export namespace ModelMigrationCreateResponse {
 
       /**
        * MEASURED: the settings were compared as they are. REWRITTEN: prompt changes were
-       * written and tested too.
+       * written and tested too, and at least one was kept. Roark tries prompt changes on
+       * every run of a project where they are on, without being asked, and the settings
+       * are still also compared as they are.
        */
       phase: 'MEASURED' | 'REWRITTEN';
 
@@ -1926,10 +1934,11 @@ export namespace ModelMigrationCreateResponse {
         capUsdMicros: number | null;
 
         /**
-         * Not the total: the estimated part of `spentUsdMicros`, for calls whose cost
-         * could not be known, charged at the most they could have cost. `spentUsdMicros`
-         * is the total and already includes it. In millionths of a dollar. Null when the
-         * result does not say.
+         * Not the total: the estimated part of `spentUsdMicros`, for calls whose cost was
+         * not reported (the answer broke off or went silent, or came back without usage or
+         * a price), charged at the most they could have cost. `spentUsdMicros` is the
+         * total and already includes it. In millionths of a dollar. Null when the result
+         * does not say.
          */
         estimatedSpentUsdMicros: number | null;
 
@@ -1946,9 +1955,10 @@ export namespace ModelMigrationCreateResponse {
       export namespace Spend {
         export interface Stage {
           /**
-           * Not the total: the estimated part of this stage's `spentUsdMicros`, charged at
-           * the most for calls whose cost could not be known. Null when the result does not
-           * say.
+           * Not the total: the estimated part of this stage's `spentUsdMicros`, for calls
+           * whose cost was not reported (the answer broke off or went silent, or came back
+           * without usage or a price), charged at the most they could have cost. Null when
+           * the result does not say.
            */
           estimatedSpentUsdMicros: number | null;
 
@@ -2131,9 +2141,11 @@ export namespace ModelMigrationCreateResponse {
       estimateAtStart: Run.EstimateAtStart | null;
 
       /**
-       * Not the total: the estimated part of spentUsdMicros, for calls whose cost could
-       * not be known, charged at the most they could have cost. spentUsdMicros is the
-       * total and already includes it. In millionths of a dollar.
+       * Not an estimate of the spend: the part of spentUsdMicros charged at a guess, for
+       * calls whose cost was not reported (the answer broke off or went silent, or came
+       * back without usage or a price), each charged at the most it could have cost. 0
+       * when every call reported its cost. spentUsdMicros is the total and already
+       * includes it. In millionths of a dollar.
        */
       estimatedSpentUsdMicros: number;
 
@@ -2503,9 +2515,11 @@ export namespace ModelMigrationCreateResponse {
         endedCallCount: number;
 
         /**
-         * Not the total: the estimated part of spentUsdMicros, for calls whose cost could
-         * not be known, charged at the most they could have cost. spentUsdMicros is the
-         * total and already includes it. In millionths of a dollar.
+         * Not an estimate of the spend: the part of spentUsdMicros charged at a guess, for
+         * calls whose cost was not reported (the answer broke off or went silent, or came
+         * back without usage or a price), each charged at the most it could have cost. 0
+         * when every call reported its cost. spentUsdMicros is the total and already
+         * includes it. In millionths of a dollar.
          */
         estimatedSpentUsdMicros: number;
 
@@ -2654,9 +2668,11 @@ export namespace ModelMigrationCreateResponse {
         endedCallCount: number;
 
         /**
-         * Not the total: the estimated part of spentUsdMicros, for calls whose cost could
-         * not be known, charged at the most they could have cost. spentUsdMicros is the
-         * total and already includes it. In millionths of a dollar.
+         * Not an estimate of the spend: the part of spentUsdMicros charged at a guess, for
+         * calls whose cost was not reported (the answer broke off or went silent, or came
+         * back without usage or a price), each charged at the most it could have cost. 0
+         * when every call reported its cost. spentUsdMicros is the total and already
+         * includes it. In millionths of a dollar.
          */
         estimatedSpentUsdMicros: number;
 
@@ -2761,9 +2777,12 @@ export namespace ModelMigrationListResponse {
     currentModelLabel: string;
 
     /**
-     * What the result rests on. RECORDED_REQUESTS_ONLY: replayed recorded requests,
-     * and no model is recommended. Null while there is no result, and for an imported
-     * one.
+     * What the verdict rests on, which is not always all that ran.
+     * RECORDED_REQUESTS_ONLY: replayed recorded requests, and no model is recommended;
+     * simulated conversations may still have been played and graded, and when they
+     * were, the verdict summary says why none could be counted.
+     * RECORDED_REQUESTS_AND_SIMULATION: simulated conversations count too. Null while
+     * there is no result, and for an imported one.
      */
     evidence: 'RECORDED_REQUESTS_ONLY' | 'RECORDED_REQUESTS_AND_SIMULATION' | null;
 
@@ -2917,9 +2936,12 @@ export namespace ModelMigrationAnswerQuestionResponse {
     decisions: Data.Decisions | null;
 
     /**
-     * What the result rests on. RECORDED_REQUESTS_ONLY: replayed recorded requests,
-     * and no model is recommended. Null while there is no result, and for an imported
-     * one.
+     * What the verdict rests on, which is not always all that ran.
+     * RECORDED_REQUESTS_ONLY: replayed recorded requests, and no model is recommended;
+     * simulated conversations may still have been played and graded, and when they
+     * were, the verdict summary says why none could be counted.
+     * RECORDED_REQUESTS_AND_SIMULATION: simulated conversations count too. Null while
+     * there is no result, and for an imported one.
      */
     evidence: 'RECORDED_REQUESTS_ONLY' | 'RECORDED_REQUESTS_AND_SIMULATION' | null;
 
@@ -3424,7 +3446,10 @@ export namespace ModelMigrationAnswerQuestionResponse {
       downloads: Array<Result.Download>;
 
       /**
-       * Null for an imported result, which says what it rests on in its own words.
+       * What the verdict rests on, which is not always all that ran: under
+       * RECORDED_REQUESTS_ONLY, simulated conversations may still have been played and
+       * graded, and `verdict.summary` then says why none could be counted. Null for an
+       * imported result, which says what it rests on in its own words.
        */
       evidence: 'RECORDED_REQUESTS_ONLY' | 'RECORDED_REQUESTS_AND_SIMULATION' | null;
 
@@ -3479,7 +3504,9 @@ export namespace ModelMigrationAnswerQuestionResponse {
 
       /**
        * MEASURED: the settings were compared as they are. REWRITTEN: prompt changes were
-       * written and tested too.
+       * written and tested too, and at least one was kept. Roark tries prompt changes on
+       * every run of a project where they are on, without being asked, and the settings
+       * are still also compared as they are.
        */
       phase: 'MEASURED' | 'REWRITTEN';
 
@@ -4463,10 +4490,11 @@ export namespace ModelMigrationAnswerQuestionResponse {
         capUsdMicros: number | null;
 
         /**
-         * Not the total: the estimated part of `spentUsdMicros`, for calls whose cost
-         * could not be known, charged at the most they could have cost. `spentUsdMicros`
-         * is the total and already includes it. In millionths of a dollar. Null when the
-         * result does not say.
+         * Not the total: the estimated part of `spentUsdMicros`, for calls whose cost was
+         * not reported (the answer broke off or went silent, or came back without usage or
+         * a price), charged at the most they could have cost. `spentUsdMicros` is the
+         * total and already includes it. In millionths of a dollar. Null when the result
+         * does not say.
          */
         estimatedSpentUsdMicros: number | null;
 
@@ -4483,9 +4511,10 @@ export namespace ModelMigrationAnswerQuestionResponse {
       export namespace Spend {
         export interface Stage {
           /**
-           * Not the total: the estimated part of this stage's `spentUsdMicros`, charged at
-           * the most for calls whose cost could not be known. Null when the result does not
-           * say.
+           * Not the total: the estimated part of this stage's `spentUsdMicros`, for calls
+           * whose cost was not reported (the answer broke off or went silent, or came back
+           * without usage or a price), charged at the most they could have cost. Null when
+           * the result does not say.
            */
           estimatedSpentUsdMicros: number | null;
 
@@ -4668,9 +4697,11 @@ export namespace ModelMigrationAnswerQuestionResponse {
       estimateAtStart: Run.EstimateAtStart | null;
 
       /**
-       * Not the total: the estimated part of spentUsdMicros, for calls whose cost could
-       * not be known, charged at the most they could have cost. spentUsdMicros is the
-       * total and already includes it. In millionths of a dollar.
+       * Not an estimate of the spend: the part of spentUsdMicros charged at a guess, for
+       * calls whose cost was not reported (the answer broke off or went silent, or came
+       * back without usage or a price), each charged at the most it could have cost. 0
+       * when every call reported its cost. spentUsdMicros is the total and already
+       * includes it. In millionths of a dollar.
        */
       estimatedSpentUsdMicros: number;
 
@@ -5040,9 +5071,11 @@ export namespace ModelMigrationAnswerQuestionResponse {
         endedCallCount: number;
 
         /**
-         * Not the total: the estimated part of spentUsdMicros, for calls whose cost could
-         * not be known, charged at the most they could have cost. spentUsdMicros is the
-         * total and already includes it. In millionths of a dollar.
+         * Not an estimate of the spend: the part of spentUsdMicros charged at a guess, for
+         * calls whose cost was not reported (the answer broke off or went silent, or came
+         * back without usage or a price), each charged at the most it could have cost. 0
+         * when every call reported its cost. spentUsdMicros is the total and already
+         * includes it. In millionths of a dollar.
          */
         estimatedSpentUsdMicros: number;
 
@@ -5191,9 +5224,11 @@ export namespace ModelMigrationAnswerQuestionResponse {
         endedCallCount: number;
 
         /**
-         * Not the total: the estimated part of spentUsdMicros, for calls whose cost could
-         * not be known, charged at the most they could have cost. spentUsdMicros is the
-         * total and already includes it. In millionths of a dollar.
+         * Not an estimate of the spend: the part of spentUsdMicros charged at a guess, for
+         * calls whose cost was not reported (the answer broke off or went silent, or came
+         * back without usage or a price), each charged at the most it could have cost. 0
+         * when every call reported its cost. spentUsdMicros is the total and already
+         * includes it. In millionths of a dollar.
          */
         estimatedSpentUsdMicros: number;
 
@@ -5301,9 +5336,12 @@ export namespace ModelMigrationCancelResponse {
     decisions: Data.Decisions | null;
 
     /**
-     * What the result rests on. RECORDED_REQUESTS_ONLY: replayed recorded requests,
-     * and no model is recommended. Null while there is no result, and for an imported
-     * one.
+     * What the verdict rests on, which is not always all that ran.
+     * RECORDED_REQUESTS_ONLY: replayed recorded requests, and no model is recommended;
+     * simulated conversations may still have been played and graded, and when they
+     * were, the verdict summary says why none could be counted.
+     * RECORDED_REQUESTS_AND_SIMULATION: simulated conversations count too. Null while
+     * there is no result, and for an imported one.
      */
     evidence: 'RECORDED_REQUESTS_ONLY' | 'RECORDED_REQUESTS_AND_SIMULATION' | null;
 
@@ -5808,7 +5846,10 @@ export namespace ModelMigrationCancelResponse {
       downloads: Array<Result.Download>;
 
       /**
-       * Null for an imported result, which says what it rests on in its own words.
+       * What the verdict rests on, which is not always all that ran: under
+       * RECORDED_REQUESTS_ONLY, simulated conversations may still have been played and
+       * graded, and `verdict.summary` then says why none could be counted. Null for an
+       * imported result, which says what it rests on in its own words.
        */
       evidence: 'RECORDED_REQUESTS_ONLY' | 'RECORDED_REQUESTS_AND_SIMULATION' | null;
 
@@ -5863,7 +5904,9 @@ export namespace ModelMigrationCancelResponse {
 
       /**
        * MEASURED: the settings were compared as they are. REWRITTEN: prompt changes were
-       * written and tested too.
+       * written and tested too, and at least one was kept. Roark tries prompt changes on
+       * every run of a project where they are on, without being asked, and the settings
+       * are still also compared as they are.
        */
       phase: 'MEASURED' | 'REWRITTEN';
 
@@ -6847,10 +6890,11 @@ export namespace ModelMigrationCancelResponse {
         capUsdMicros: number | null;
 
         /**
-         * Not the total: the estimated part of `spentUsdMicros`, for calls whose cost
-         * could not be known, charged at the most they could have cost. `spentUsdMicros`
-         * is the total and already includes it. In millionths of a dollar. Null when the
-         * result does not say.
+         * Not the total: the estimated part of `spentUsdMicros`, for calls whose cost was
+         * not reported (the answer broke off or went silent, or came back without usage or
+         * a price), charged at the most they could have cost. `spentUsdMicros` is the
+         * total and already includes it. In millionths of a dollar. Null when the result
+         * does not say.
          */
         estimatedSpentUsdMicros: number | null;
 
@@ -6867,9 +6911,10 @@ export namespace ModelMigrationCancelResponse {
       export namespace Spend {
         export interface Stage {
           /**
-           * Not the total: the estimated part of this stage's `spentUsdMicros`, charged at
-           * the most for calls whose cost could not be known. Null when the result does not
-           * say.
+           * Not the total: the estimated part of this stage's `spentUsdMicros`, for calls
+           * whose cost was not reported (the answer broke off or went silent, or came back
+           * without usage or a price), charged at the most they could have cost. Null when
+           * the result does not say.
            */
           estimatedSpentUsdMicros: number | null;
 
@@ -7052,9 +7097,11 @@ export namespace ModelMigrationCancelResponse {
       estimateAtStart: Run.EstimateAtStart | null;
 
       /**
-       * Not the total: the estimated part of spentUsdMicros, for calls whose cost could
-       * not be known, charged at the most they could have cost. spentUsdMicros is the
-       * total and already includes it. In millionths of a dollar.
+       * Not an estimate of the spend: the part of spentUsdMicros charged at a guess, for
+       * calls whose cost was not reported (the answer broke off or went silent, or came
+       * back without usage or a price), each charged at the most it could have cost. 0
+       * when every call reported its cost. spentUsdMicros is the total and already
+       * includes it. In millionths of a dollar.
        */
       estimatedSpentUsdMicros: number;
 
@@ -7424,9 +7471,11 @@ export namespace ModelMigrationCancelResponse {
         endedCallCount: number;
 
         /**
-         * Not the total: the estimated part of spentUsdMicros, for calls whose cost could
-         * not be known, charged at the most they could have cost. spentUsdMicros is the
-         * total and already includes it. In millionths of a dollar.
+         * Not an estimate of the spend: the part of spentUsdMicros charged at a guess, for
+         * calls whose cost was not reported (the answer broke off or went silent, or came
+         * back without usage or a price), each charged at the most it could have cost. 0
+         * when every call reported its cost. spentUsdMicros is the total and already
+         * includes it. In millionths of a dollar.
          */
         estimatedSpentUsdMicros: number;
 
@@ -7575,9 +7624,11 @@ export namespace ModelMigrationCancelResponse {
         endedCallCount: number;
 
         /**
-         * Not the total: the estimated part of spentUsdMicros, for calls whose cost could
-         * not be known, charged at the most they could have cost. spentUsdMicros is the
-         * total and already includes it. In millionths of a dollar.
+         * Not an estimate of the spend: the part of spentUsdMicros charged at a guess, for
+         * calls whose cost was not reported (the answer broke off or went silent, or came
+         * back without usage or a price), each charged at the most it could have cost. 0
+         * when every call reported its cost. spentUsdMicros is the total and already
+         * includes it. In millionths of a dollar.
          */
         estimatedSpentUsdMicros: number;
 
@@ -7685,9 +7736,12 @@ export namespace ModelMigrationClearAnswerResponse {
     decisions: Data.Decisions | null;
 
     /**
-     * What the result rests on. RECORDED_REQUESTS_ONLY: replayed recorded requests,
-     * and no model is recommended. Null while there is no result, and for an imported
-     * one.
+     * What the verdict rests on, which is not always all that ran.
+     * RECORDED_REQUESTS_ONLY: replayed recorded requests, and no model is recommended;
+     * simulated conversations may still have been played and graded, and when they
+     * were, the verdict summary says why none could be counted.
+     * RECORDED_REQUESTS_AND_SIMULATION: simulated conversations count too. Null while
+     * there is no result, and for an imported one.
      */
     evidence: 'RECORDED_REQUESTS_ONLY' | 'RECORDED_REQUESTS_AND_SIMULATION' | null;
 
@@ -8192,7 +8246,10 @@ export namespace ModelMigrationClearAnswerResponse {
       downloads: Array<Result.Download>;
 
       /**
-       * Null for an imported result, which says what it rests on in its own words.
+       * What the verdict rests on, which is not always all that ran: under
+       * RECORDED_REQUESTS_ONLY, simulated conversations may still have been played and
+       * graded, and `verdict.summary` then says why none could be counted. Null for an
+       * imported result, which says what it rests on in its own words.
        */
       evidence: 'RECORDED_REQUESTS_ONLY' | 'RECORDED_REQUESTS_AND_SIMULATION' | null;
 
@@ -8247,7 +8304,9 @@ export namespace ModelMigrationClearAnswerResponse {
 
       /**
        * MEASURED: the settings were compared as they are. REWRITTEN: prompt changes were
-       * written and tested too.
+       * written and tested too, and at least one was kept. Roark tries prompt changes on
+       * every run of a project where they are on, without being asked, and the settings
+       * are still also compared as they are.
        */
       phase: 'MEASURED' | 'REWRITTEN';
 
@@ -9231,10 +9290,11 @@ export namespace ModelMigrationClearAnswerResponse {
         capUsdMicros: number | null;
 
         /**
-         * Not the total: the estimated part of `spentUsdMicros`, for calls whose cost
-         * could not be known, charged at the most they could have cost. `spentUsdMicros`
-         * is the total and already includes it. In millionths of a dollar. Null when the
-         * result does not say.
+         * Not the total: the estimated part of `spentUsdMicros`, for calls whose cost was
+         * not reported (the answer broke off or went silent, or came back without usage or
+         * a price), charged at the most they could have cost. `spentUsdMicros` is the
+         * total and already includes it. In millionths of a dollar. Null when the result
+         * does not say.
          */
         estimatedSpentUsdMicros: number | null;
 
@@ -9251,9 +9311,10 @@ export namespace ModelMigrationClearAnswerResponse {
       export namespace Spend {
         export interface Stage {
           /**
-           * Not the total: the estimated part of this stage's `spentUsdMicros`, charged at
-           * the most for calls whose cost could not be known. Null when the result does not
-           * say.
+           * Not the total: the estimated part of this stage's `spentUsdMicros`, for calls
+           * whose cost was not reported (the answer broke off or went silent, or came back
+           * without usage or a price), charged at the most they could have cost. Null when
+           * the result does not say.
            */
           estimatedSpentUsdMicros: number | null;
 
@@ -9436,9 +9497,11 @@ export namespace ModelMigrationClearAnswerResponse {
       estimateAtStart: Run.EstimateAtStart | null;
 
       /**
-       * Not the total: the estimated part of spentUsdMicros, for calls whose cost could
-       * not be known, charged at the most they could have cost. spentUsdMicros is the
-       * total and already includes it. In millionths of a dollar.
+       * Not an estimate of the spend: the part of spentUsdMicros charged at a guess, for
+       * calls whose cost was not reported (the answer broke off or went silent, or came
+       * back without usage or a price), each charged at the most it could have cost. 0
+       * when every call reported its cost. spentUsdMicros is the total and already
+       * includes it. In millionths of a dollar.
        */
       estimatedSpentUsdMicros: number;
 
@@ -9808,9 +9871,11 @@ export namespace ModelMigrationClearAnswerResponse {
         endedCallCount: number;
 
         /**
-         * Not the total: the estimated part of spentUsdMicros, for calls whose cost could
-         * not be known, charged at the most they could have cost. spentUsdMicros is the
-         * total and already includes it. In millionths of a dollar.
+         * Not an estimate of the spend: the part of spentUsdMicros charged at a guess, for
+         * calls whose cost was not reported (the answer broke off or went silent, or came
+         * back without usage or a price), each charged at the most it could have cost. 0
+         * when every call reported its cost. spentUsdMicros is the total and already
+         * includes it. In millionths of a dollar.
          */
         estimatedSpentUsdMicros: number;
 
@@ -9959,9 +10024,11 @@ export namespace ModelMigrationClearAnswerResponse {
         endedCallCount: number;
 
         /**
-         * Not the total: the estimated part of spentUsdMicros, for calls whose cost could
-         * not be known, charged at the most they could have cost. spentUsdMicros is the
-         * total and already includes it. In millionths of a dollar.
+         * Not an estimate of the spend: the part of spentUsdMicros charged at a guess, for
+         * calls whose cost was not reported (the answer broke off or went silent, or came
+         * back without usage or a price), each charged at the most it could have cost. 0
+         * when every call reported its cost. spentUsdMicros is the total and already
+         * includes it. In millionths of a dollar.
          */
         estimatedSpentUsdMicros: number;
 
@@ -10069,9 +10136,12 @@ export namespace ModelMigrationContinueRunResponse {
     decisions: Data.Decisions | null;
 
     /**
-     * What the result rests on. RECORDED_REQUESTS_ONLY: replayed recorded requests,
-     * and no model is recommended. Null while there is no result, and for an imported
-     * one.
+     * What the verdict rests on, which is not always all that ran.
+     * RECORDED_REQUESTS_ONLY: replayed recorded requests, and no model is recommended;
+     * simulated conversations may still have been played and graded, and when they
+     * were, the verdict summary says why none could be counted.
+     * RECORDED_REQUESTS_AND_SIMULATION: simulated conversations count too. Null while
+     * there is no result, and for an imported one.
      */
     evidence: 'RECORDED_REQUESTS_ONLY' | 'RECORDED_REQUESTS_AND_SIMULATION' | null;
 
@@ -10576,7 +10646,10 @@ export namespace ModelMigrationContinueRunResponse {
       downloads: Array<Result.Download>;
 
       /**
-       * Null for an imported result, which says what it rests on in its own words.
+       * What the verdict rests on, which is not always all that ran: under
+       * RECORDED_REQUESTS_ONLY, simulated conversations may still have been played and
+       * graded, and `verdict.summary` then says why none could be counted. Null for an
+       * imported result, which says what it rests on in its own words.
        */
       evidence: 'RECORDED_REQUESTS_ONLY' | 'RECORDED_REQUESTS_AND_SIMULATION' | null;
 
@@ -10631,7 +10704,9 @@ export namespace ModelMigrationContinueRunResponse {
 
       /**
        * MEASURED: the settings were compared as they are. REWRITTEN: prompt changes were
-       * written and tested too.
+       * written and tested too, and at least one was kept. Roark tries prompt changes on
+       * every run of a project where they are on, without being asked, and the settings
+       * are still also compared as they are.
        */
       phase: 'MEASURED' | 'REWRITTEN';
 
@@ -11615,10 +11690,11 @@ export namespace ModelMigrationContinueRunResponse {
         capUsdMicros: number | null;
 
         /**
-         * Not the total: the estimated part of `spentUsdMicros`, for calls whose cost
-         * could not be known, charged at the most they could have cost. `spentUsdMicros`
-         * is the total and already includes it. In millionths of a dollar. Null when the
-         * result does not say.
+         * Not the total: the estimated part of `spentUsdMicros`, for calls whose cost was
+         * not reported (the answer broke off or went silent, or came back without usage or
+         * a price), charged at the most they could have cost. `spentUsdMicros` is the
+         * total and already includes it. In millionths of a dollar. Null when the result
+         * does not say.
          */
         estimatedSpentUsdMicros: number | null;
 
@@ -11635,9 +11711,10 @@ export namespace ModelMigrationContinueRunResponse {
       export namespace Spend {
         export interface Stage {
           /**
-           * Not the total: the estimated part of this stage's `spentUsdMicros`, charged at
-           * the most for calls whose cost could not be known. Null when the result does not
-           * say.
+           * Not the total: the estimated part of this stage's `spentUsdMicros`, for calls
+           * whose cost was not reported (the answer broke off or went silent, or came back
+           * without usage or a price), charged at the most they could have cost. Null when
+           * the result does not say.
            */
           estimatedSpentUsdMicros: number | null;
 
@@ -11820,9 +11897,11 @@ export namespace ModelMigrationContinueRunResponse {
       estimateAtStart: Run.EstimateAtStart | null;
 
       /**
-       * Not the total: the estimated part of spentUsdMicros, for calls whose cost could
-       * not be known, charged at the most they could have cost. spentUsdMicros is the
-       * total and already includes it. In millionths of a dollar.
+       * Not an estimate of the spend: the part of spentUsdMicros charged at a guess, for
+       * calls whose cost was not reported (the answer broke off or went silent, or came
+       * back without usage or a price), each charged at the most it could have cost. 0
+       * when every call reported its cost. spentUsdMicros is the total and already
+       * includes it. In millionths of a dollar.
        */
       estimatedSpentUsdMicros: number;
 
@@ -12192,9 +12271,11 @@ export namespace ModelMigrationContinueRunResponse {
         endedCallCount: number;
 
         /**
-         * Not the total: the estimated part of spentUsdMicros, for calls whose cost could
-         * not be known, charged at the most they could have cost. spentUsdMicros is the
-         * total and already includes it. In millionths of a dollar.
+         * Not an estimate of the spend: the part of spentUsdMicros charged at a guess, for
+         * calls whose cost was not reported (the answer broke off or went silent, or came
+         * back without usage or a price), each charged at the most it could have cost. 0
+         * when every call reported its cost. spentUsdMicros is the total and already
+         * includes it. In millionths of a dollar.
          */
         estimatedSpentUsdMicros: number;
 
@@ -12343,9 +12424,11 @@ export namespace ModelMigrationContinueRunResponse {
         endedCallCount: number;
 
         /**
-         * Not the total: the estimated part of spentUsdMicros, for calls whose cost could
-         * not be known, charged at the most they could have cost. spentUsdMicros is the
-         * total and already includes it. In millionths of a dollar.
+         * Not an estimate of the spend: the part of spentUsdMicros charged at a guess, for
+         * calls whose cost was not reported (the answer broke off or went silent, or came
+         * back without usage or a price), each charged at the most it could have cost. 0
+         * when every call reported its cost. spentUsdMicros is the total and already
+         * includes it. In millionths of a dollar.
          */
         estimatedSpentUsdMicros: number;
 
@@ -12449,8 +12532,8 @@ export namespace ModelMigrationEstimateResponse {
     chargeSet: boolean;
 
     /**
-     * The organization's spendable credit. Null for a key without `billing:read`. In
-     * millionths of a dollar.
+     * The organization's spendable credit. Null for a key without `billing:read`;
+     * `creditNotShownReason` then says so. In millionths of a dollar.
      */
     creditBalanceUsdMicros: number | null;
 
@@ -12459,21 +12542,31 @@ export namespace ModelMigrationEstimateResponse {
      * Start holds the whole cap against credit, so a run started with a cap above the
      * credit is refused with `model_migration_insufficient_credits`. This is the
      * credit as the cap, with what it is likely to cover. Null while the credit holds
-     * the top of the estimate, and while `creditBalanceUsdMicros` is null.
+     * the top of the estimate, and while `creditBalanceUsdMicros` is null
+     * (`creditNotShownReason` says why).
      */
     creditCap: Data.CreditCap | null;
 
     /**
-     * Whether the organization's spendable credit holds `totalHighUsdMicros`, the cap
-     * to start with. Start holds the whole cap against credit, so a run started with a
-     * cap the credit does not hold is refused with
-     * `model_migration_insufficient_credits`. A yes or no with no amount, for a
-     * credential that may start a run (`agent:update`, acting as a person) or has
-     * `billing:read`; the balance itself, `creditBalanceUsdMicros`, needs
-     * `billing:read`. Null for any other credential, and while Roark's charge is not
-     * set (`chargeSet` false).
+     * Whether the organization's spendable credit holds `totalHighUsdMicros`, the top
+     * of the estimate and the cap to start with. It does not answer for a lower cap
+     * you choose: false means only that the top is more than the credit. Start holds
+     * the whole cap against credit, so a run started with a cap the credit does not
+     * hold is refused with `model_migration_insufficient_credits`. A yes or no with no
+     * amount, for a credential that may start a run (`agent:update`, acting as a
+     * person) or has `billing:read`; the balance itself, `creditBalanceUsdMicros`,
+     * needs `billing:read`. Null for any other credential, and while Roark's charge is
+     * not set (`chargeSet` false).
      */
     creditCoversCap: boolean | null;
+
+    /**
+     * Why `creditBalanceUsdMicros` and `creditCap` are null. `BILLING_READ_REQUIRED`:
+     * this credential does not have `billing:read`, which `GET /v1/usage` also needs;
+     * a key that has it sees the balance and the cap it holds. Null when they are not
+     * withheld.
+     */
+    creditNotShownReason: 'BILLING_READ_REQUIRED' | null;
 
     /**
      * Set when `notSimulatedReason` is `DOCUMENTED_PROMPT_NOT_BUILT`: the agent prompt
@@ -12651,7 +12744,8 @@ export namespace ModelMigrationEstimateResponse {
      * Start holds the whole cap against credit, so a run started with a cap above the
      * credit is refused with `model_migration_insufficient_credits`. This is the
      * credit as the cap, with what it is likely to cover. Null while the credit holds
-     * the top of the estimate, and while `creditBalanceUsdMicros` is null.
+     * the top of the estimate, and while `creditBalanceUsdMicros` is null
+     * (`creditNotShownReason` says why).
      */
     export interface CreditCap {
       /**
@@ -13167,9 +13261,12 @@ export namespace ModelMigrationFinishResponse {
     decisions: Data.Decisions | null;
 
     /**
-     * What the result rests on. RECORDED_REQUESTS_ONLY: replayed recorded requests,
-     * and no model is recommended. Null while there is no result, and for an imported
-     * one.
+     * What the verdict rests on, which is not always all that ran.
+     * RECORDED_REQUESTS_ONLY: replayed recorded requests, and no model is recommended;
+     * simulated conversations may still have been played and graded, and when they
+     * were, the verdict summary says why none could be counted.
+     * RECORDED_REQUESTS_AND_SIMULATION: simulated conversations count too. Null while
+     * there is no result, and for an imported one.
      */
     evidence: 'RECORDED_REQUESTS_ONLY' | 'RECORDED_REQUESTS_AND_SIMULATION' | null;
 
@@ -13674,7 +13771,10 @@ export namespace ModelMigrationFinishResponse {
       downloads: Array<Result.Download>;
 
       /**
-       * Null for an imported result, which says what it rests on in its own words.
+       * What the verdict rests on, which is not always all that ran: under
+       * RECORDED_REQUESTS_ONLY, simulated conversations may still have been played and
+       * graded, and `verdict.summary` then says why none could be counted. Null for an
+       * imported result, which says what it rests on in its own words.
        */
       evidence: 'RECORDED_REQUESTS_ONLY' | 'RECORDED_REQUESTS_AND_SIMULATION' | null;
 
@@ -13729,7 +13829,9 @@ export namespace ModelMigrationFinishResponse {
 
       /**
        * MEASURED: the settings were compared as they are. REWRITTEN: prompt changes were
-       * written and tested too.
+       * written and tested too, and at least one was kept. Roark tries prompt changes on
+       * every run of a project where they are on, without being asked, and the settings
+       * are still also compared as they are.
        */
       phase: 'MEASURED' | 'REWRITTEN';
 
@@ -14713,10 +14815,11 @@ export namespace ModelMigrationFinishResponse {
         capUsdMicros: number | null;
 
         /**
-         * Not the total: the estimated part of `spentUsdMicros`, for calls whose cost
-         * could not be known, charged at the most they could have cost. `spentUsdMicros`
-         * is the total and already includes it. In millionths of a dollar. Null when the
-         * result does not say.
+         * Not the total: the estimated part of `spentUsdMicros`, for calls whose cost was
+         * not reported (the answer broke off or went silent, or came back without usage or
+         * a price), charged at the most they could have cost. `spentUsdMicros` is the
+         * total and already includes it. In millionths of a dollar. Null when the result
+         * does not say.
          */
         estimatedSpentUsdMicros: number | null;
 
@@ -14733,9 +14836,10 @@ export namespace ModelMigrationFinishResponse {
       export namespace Spend {
         export interface Stage {
           /**
-           * Not the total: the estimated part of this stage's `spentUsdMicros`, charged at
-           * the most for calls whose cost could not be known. Null when the result does not
-           * say.
+           * Not the total: the estimated part of this stage's `spentUsdMicros`, for calls
+           * whose cost was not reported (the answer broke off or went silent, or came back
+           * without usage or a price), charged at the most they could have cost. Null when
+           * the result does not say.
            */
           estimatedSpentUsdMicros: number | null;
 
@@ -14918,9 +15022,11 @@ export namespace ModelMigrationFinishResponse {
       estimateAtStart: Run.EstimateAtStart | null;
 
       /**
-       * Not the total: the estimated part of spentUsdMicros, for calls whose cost could
-       * not be known, charged at the most they could have cost. spentUsdMicros is the
-       * total and already includes it. In millionths of a dollar.
+       * Not an estimate of the spend: the part of spentUsdMicros charged at a guess, for
+       * calls whose cost was not reported (the answer broke off or went silent, or came
+       * back without usage or a price), each charged at the most it could have cost. 0
+       * when every call reported its cost. spentUsdMicros is the total and already
+       * includes it. In millionths of a dollar.
        */
       estimatedSpentUsdMicros: number;
 
@@ -15290,9 +15396,11 @@ export namespace ModelMigrationFinishResponse {
         endedCallCount: number;
 
         /**
-         * Not the total: the estimated part of spentUsdMicros, for calls whose cost could
-         * not be known, charged at the most they could have cost. spentUsdMicros is the
-         * total and already includes it. In millionths of a dollar.
+         * Not an estimate of the spend: the part of spentUsdMicros charged at a guess, for
+         * calls whose cost was not reported (the answer broke off or went silent, or came
+         * back without usage or a price), each charged at the most it could have cost. 0
+         * when every call reported its cost. spentUsdMicros is the total and already
+         * includes it. In millionths of a dollar.
          */
         estimatedSpentUsdMicros: number;
 
@@ -15441,9 +15549,11 @@ export namespace ModelMigrationFinishResponse {
         endedCallCount: number;
 
         /**
-         * Not the total: the estimated part of spentUsdMicros, for calls whose cost could
-         * not be known, charged at the most they could have cost. spentUsdMicros is the
-         * total and already includes it. In millionths of a dollar.
+         * Not an estimate of the spend: the part of spentUsdMicros charged at a guess, for
+         * calls whose cost was not reported (the answer broke off or went silent, or came
+         * back without usage or a price), each charged at the most it could have cost. 0
+         * when every call reported its cost. spentUsdMicros is the total and already
+         * includes it. In millionths of a dollar.
          */
         estimatedSpentUsdMicros: number;
 
@@ -15551,9 +15661,12 @@ export namespace ModelMigrationGetByIDResponse {
     decisions: Data.Decisions | null;
 
     /**
-     * What the result rests on. RECORDED_REQUESTS_ONLY: replayed recorded requests,
-     * and no model is recommended. Null while there is no result, and for an imported
-     * one.
+     * What the verdict rests on, which is not always all that ran.
+     * RECORDED_REQUESTS_ONLY: replayed recorded requests, and no model is recommended;
+     * simulated conversations may still have been played and graded, and when they
+     * were, the verdict summary says why none could be counted.
+     * RECORDED_REQUESTS_AND_SIMULATION: simulated conversations count too. Null while
+     * there is no result, and for an imported one.
      */
     evidence: 'RECORDED_REQUESTS_ONLY' | 'RECORDED_REQUESTS_AND_SIMULATION' | null;
 
@@ -16058,7 +16171,10 @@ export namespace ModelMigrationGetByIDResponse {
       downloads: Array<Result.Download>;
 
       /**
-       * Null for an imported result, which says what it rests on in its own words.
+       * What the verdict rests on, which is not always all that ran: under
+       * RECORDED_REQUESTS_ONLY, simulated conversations may still have been played and
+       * graded, and `verdict.summary` then says why none could be counted. Null for an
+       * imported result, which says what it rests on in its own words.
        */
       evidence: 'RECORDED_REQUESTS_ONLY' | 'RECORDED_REQUESTS_AND_SIMULATION' | null;
 
@@ -16113,7 +16229,9 @@ export namespace ModelMigrationGetByIDResponse {
 
       /**
        * MEASURED: the settings were compared as they are. REWRITTEN: prompt changes were
-       * written and tested too.
+       * written and tested too, and at least one was kept. Roark tries prompt changes on
+       * every run of a project where they are on, without being asked, and the settings
+       * are still also compared as they are.
        */
       phase: 'MEASURED' | 'REWRITTEN';
 
@@ -17097,10 +17215,11 @@ export namespace ModelMigrationGetByIDResponse {
         capUsdMicros: number | null;
 
         /**
-         * Not the total: the estimated part of `spentUsdMicros`, for calls whose cost
-         * could not be known, charged at the most they could have cost. `spentUsdMicros`
-         * is the total and already includes it. In millionths of a dollar. Null when the
-         * result does not say.
+         * Not the total: the estimated part of `spentUsdMicros`, for calls whose cost was
+         * not reported (the answer broke off or went silent, or came back without usage or
+         * a price), charged at the most they could have cost. `spentUsdMicros` is the
+         * total and already includes it. In millionths of a dollar. Null when the result
+         * does not say.
          */
         estimatedSpentUsdMicros: number | null;
 
@@ -17117,9 +17236,10 @@ export namespace ModelMigrationGetByIDResponse {
       export namespace Spend {
         export interface Stage {
           /**
-           * Not the total: the estimated part of this stage's `spentUsdMicros`, charged at
-           * the most for calls whose cost could not be known. Null when the result does not
-           * say.
+           * Not the total: the estimated part of this stage's `spentUsdMicros`, for calls
+           * whose cost was not reported (the answer broke off or went silent, or came back
+           * without usage or a price), charged at the most they could have cost. Null when
+           * the result does not say.
            */
           estimatedSpentUsdMicros: number | null;
 
@@ -17302,9 +17422,11 @@ export namespace ModelMigrationGetByIDResponse {
       estimateAtStart: Run.EstimateAtStart | null;
 
       /**
-       * Not the total: the estimated part of spentUsdMicros, for calls whose cost could
-       * not be known, charged at the most they could have cost. spentUsdMicros is the
-       * total and already includes it. In millionths of a dollar.
+       * Not an estimate of the spend: the part of spentUsdMicros charged at a guess, for
+       * calls whose cost was not reported (the answer broke off or went silent, or came
+       * back without usage or a price), each charged at the most it could have cost. 0
+       * when every call reported its cost. spentUsdMicros is the total and already
+       * includes it. In millionths of a dollar.
        */
       estimatedSpentUsdMicros: number;
 
@@ -17674,9 +17796,11 @@ export namespace ModelMigrationGetByIDResponse {
         endedCallCount: number;
 
         /**
-         * Not the total: the estimated part of spentUsdMicros, for calls whose cost could
-         * not be known, charged at the most they could have cost. spentUsdMicros is the
-         * total and already includes it. In millionths of a dollar.
+         * Not an estimate of the spend: the part of spentUsdMicros charged at a guess, for
+         * calls whose cost was not reported (the answer broke off or went silent, or came
+         * back without usage or a price), each charged at the most it could have cost. 0
+         * when every call reported its cost. spentUsdMicros is the total and already
+         * includes it. In millionths of a dollar.
          */
         estimatedSpentUsdMicros: number;
 
@@ -17825,9 +17949,11 @@ export namespace ModelMigrationGetByIDResponse {
         endedCallCount: number;
 
         /**
-         * Not the total: the estimated part of spentUsdMicros, for calls whose cost could
-         * not be known, charged at the most they could have cost. spentUsdMicros is the
-         * total and already includes it. In millionths of a dollar.
+         * Not an estimate of the spend: the part of spentUsdMicros charged at a guess, for
+         * calls whose cost was not reported (the answer broke off or went silent, or came
+         * back without usage or a price), each charged at the most it could have cost. 0
+         * when every call reported its cost. spentUsdMicros is the total and already
+         * includes it. In millionths of a dollar.
          */
         estimatedSpentUsdMicros: number;
 
@@ -18023,9 +18149,12 @@ export namespace ModelMigrationUpdateSpendCapResponse {
     decisions: Data.Decisions | null;
 
     /**
-     * What the result rests on. RECORDED_REQUESTS_ONLY: replayed recorded requests,
-     * and no model is recommended. Null while there is no result, and for an imported
-     * one.
+     * What the verdict rests on, which is not always all that ran.
+     * RECORDED_REQUESTS_ONLY: replayed recorded requests, and no model is recommended;
+     * simulated conversations may still have been played and graded, and when they
+     * were, the verdict summary says why none could be counted.
+     * RECORDED_REQUESTS_AND_SIMULATION: simulated conversations count too. Null while
+     * there is no result, and for an imported one.
      */
     evidence: 'RECORDED_REQUESTS_ONLY' | 'RECORDED_REQUESTS_AND_SIMULATION' | null;
 
@@ -18530,7 +18659,10 @@ export namespace ModelMigrationUpdateSpendCapResponse {
       downloads: Array<Result.Download>;
 
       /**
-       * Null for an imported result, which says what it rests on in its own words.
+       * What the verdict rests on, which is not always all that ran: under
+       * RECORDED_REQUESTS_ONLY, simulated conversations may still have been played and
+       * graded, and `verdict.summary` then says why none could be counted. Null for an
+       * imported result, which says what it rests on in its own words.
        */
       evidence: 'RECORDED_REQUESTS_ONLY' | 'RECORDED_REQUESTS_AND_SIMULATION' | null;
 
@@ -18585,7 +18717,9 @@ export namespace ModelMigrationUpdateSpendCapResponse {
 
       /**
        * MEASURED: the settings were compared as they are. REWRITTEN: prompt changes were
-       * written and tested too.
+       * written and tested too, and at least one was kept. Roark tries prompt changes on
+       * every run of a project where they are on, without being asked, and the settings
+       * are still also compared as they are.
        */
       phase: 'MEASURED' | 'REWRITTEN';
 
@@ -19569,10 +19703,11 @@ export namespace ModelMigrationUpdateSpendCapResponse {
         capUsdMicros: number | null;
 
         /**
-         * Not the total: the estimated part of `spentUsdMicros`, for calls whose cost
-         * could not be known, charged at the most they could have cost. `spentUsdMicros`
-         * is the total and already includes it. In millionths of a dollar. Null when the
-         * result does not say.
+         * Not the total: the estimated part of `spentUsdMicros`, for calls whose cost was
+         * not reported (the answer broke off or went silent, or came back without usage or
+         * a price), charged at the most they could have cost. `spentUsdMicros` is the
+         * total and already includes it. In millionths of a dollar. Null when the result
+         * does not say.
          */
         estimatedSpentUsdMicros: number | null;
 
@@ -19589,9 +19724,10 @@ export namespace ModelMigrationUpdateSpendCapResponse {
       export namespace Spend {
         export interface Stage {
           /**
-           * Not the total: the estimated part of this stage's `spentUsdMicros`, charged at
-           * the most for calls whose cost could not be known. Null when the result does not
-           * say.
+           * Not the total: the estimated part of this stage's `spentUsdMicros`, for calls
+           * whose cost was not reported (the answer broke off or went silent, or came back
+           * without usage or a price), charged at the most they could have cost. Null when
+           * the result does not say.
            */
           estimatedSpentUsdMicros: number | null;
 
@@ -19774,9 +19910,11 @@ export namespace ModelMigrationUpdateSpendCapResponse {
       estimateAtStart: Run.EstimateAtStart | null;
 
       /**
-       * Not the total: the estimated part of spentUsdMicros, for calls whose cost could
-       * not be known, charged at the most they could have cost. spentUsdMicros is the
-       * total and already includes it. In millionths of a dollar.
+       * Not an estimate of the spend: the part of spentUsdMicros charged at a guess, for
+       * calls whose cost was not reported (the answer broke off or went silent, or came
+       * back without usage or a price), each charged at the most it could have cost. 0
+       * when every call reported its cost. spentUsdMicros is the total and already
+       * includes it. In millionths of a dollar.
        */
       estimatedSpentUsdMicros: number;
 
@@ -20146,9 +20284,11 @@ export namespace ModelMigrationUpdateSpendCapResponse {
         endedCallCount: number;
 
         /**
-         * Not the total: the estimated part of spentUsdMicros, for calls whose cost could
-         * not be known, charged at the most they could have cost. spentUsdMicros is the
-         * total and already includes it. In millionths of a dollar.
+         * Not an estimate of the spend: the part of spentUsdMicros charged at a guess, for
+         * calls whose cost was not reported (the answer broke off or went silent, or came
+         * back without usage or a price), each charged at the most it could have cost. 0
+         * when every call reported its cost. spentUsdMicros is the total and already
+         * includes it. In millionths of a dollar.
          */
         estimatedSpentUsdMicros: number;
 
@@ -20297,9 +20437,11 @@ export namespace ModelMigrationUpdateSpendCapResponse {
         endedCallCount: number;
 
         /**
-         * Not the total: the estimated part of spentUsdMicros, for calls whose cost could
-         * not be known, charged at the most they could have cost. spentUsdMicros is the
-         * total and already includes it. In millionths of a dollar.
+         * Not an estimate of the spend: the part of spentUsdMicros charged at a guess, for
+         * calls whose cost was not reported (the answer broke off or went silent, or came
+         * back without usage or a price), each charged at the most it could have cost. 0
+         * when every call reported its cost. spentUsdMicros is the total and already
+         * includes it. In millionths of a dollar.
          */
         estimatedSpentUsdMicros: number;
 
@@ -20469,6 +20611,15 @@ export namespace ModelMigrationCreateParams {
      * Can reasoning effort be set for each prompt on its own?
      */
     reasoningEffortPerPrompt: 'YES' | 'NO' | 'NOT_KNOWN';
+
+    /**
+     * What your platform does when an agent hands the conversation over to the agent
+     * already speaking. CARRIES_ON: the agent is told and carries on. REFUSED: the
+     * hand-over is refused. Only simulated conversations use it. Left out or
+     * NOT_KNOWN: a setting whose simulated conversations had one is held back, and the
+     * result asks you. The estimate ignores it.
+     */
+    handoverToSelf?: 'CARRIES_ON' | 'REFUSED' | 'NOT_KNOWN';
   }
 
   /**
@@ -20634,6 +20785,15 @@ export namespace ModelMigrationEstimateParams {
      * Can reasoning effort be set for each prompt on its own?
      */
     reasoningEffortPerPrompt: 'YES' | 'NO' | 'NOT_KNOWN';
+
+    /**
+     * What your platform does when an agent hands the conversation over to the agent
+     * already speaking. CARRIES_ON: the agent is told and carries on. REFUSED: the
+     * hand-over is refused. Only simulated conversations use it. Left out or
+     * NOT_KNOWN: a setting whose simulated conversations had one is held back, and the
+     * result asks you. The estimate ignores it.
+     */
+    handoverToSelf?: 'CARRIES_ON' | 'REFUSED' | 'NOT_KNOWN';
   }
 
   /**
