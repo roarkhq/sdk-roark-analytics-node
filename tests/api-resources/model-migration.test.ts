@@ -33,7 +33,11 @@ describe('resource modelMigration', () => {
       currentModel: 'gpt-4.1',
       name: 'Move the payments agent',
       noCallerDetailsConfirmed: true,
-      platformAnswers: { apiFamilyMayChange: 'YES', reasoningEffortPerPrompt: 'YES' },
+      platformAnswers: {
+        apiFamilyMayChange: 'YES',
+        reasoningEffortPerPrompt: 'YES',
+        handoverToSelf: 'CARRIES_ON',
+      },
       replaySetId: 'replaySetId',
       spendCapUsdMicros: 120000000,
       namedModels: [{ model: 'gpt-4.1', recordedName: 'quillmere-prod-deployment' }],
@@ -159,7 +163,11 @@ describe('resource modelMigration', () => {
     const response = await client.modelMigration.estimate({
       candidates: [{ model: 'gpt-5.1', helperReasoningEffort: 'none', reasoningEffort: 'low' }],
       currentModel: 'gpt-4.1',
-      platformAnswers: { apiFamilyMayChange: 'YES', reasoningEffortPerPrompt: 'YES' },
+      platformAnswers: {
+        apiFamilyMayChange: 'YES',
+        reasoningEffortPerPrompt: 'YES',
+        handoverToSelf: 'CARRIES_ON',
+      },
       replaySetId: 'replaySetId',
       namedModels: [{ model: 'gpt-4.1', recordedName: 'quillmere-prod-deployment' }],
     });
