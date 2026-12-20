@@ -115,10 +115,8 @@ describe('resource modelMigration', () => {
     const response = await client.modelMigration.clearAnswer('questionId', { migrationId: 'migrationId' });
   });
 
-  test('continueRun: only required params', async () => {
-    const responsePromise = client.modelMigration.continueRun('migrationId', {
-      spendCapUsdMicros: 150000000,
-    });
+  test('continueRun', async () => {
+    const responsePromise = client.modelMigration.continueRun('migrationId');
     const rawResponse = await responsePromise.asResponse();
     expect(rawResponse).toBeInstanceOf(Response);
     const response = await responsePromise;
@@ -128,8 +126,17 @@ describe('resource modelMigration', () => {
     expect(dataAndResponse.response).toBe(rawResponse);
   });
 
-  test('continueRun: required and optional params', async () => {
-    const response = await client.modelMigration.continueRun('migrationId', { spendCapUsdMicros: 150000000 });
+  test('continueRun: request options and params are passed correctly', async () => {
+    // ensure the request options are being passed correctly by passing an invalid HTTP method in order to cause an error
+    await expect(
+      client.modelMigration.continueRun(
+        'migrationId',
+        {
+          spendCapUsdMicros: 150000000,
+        },
+        { path: '/_stainless_unknown_path' },
+      ),
+    ).rejects.toThrow(Roark.NotFoundError);
   });
 
   test('estimate: only required params', async () => {
