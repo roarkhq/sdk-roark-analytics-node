@@ -12583,8 +12583,11 @@ export namespace ModelMigrationEstimateResponse {
     /**
      * Best guesses about the recordings that a run simulates on only once you confirm
      * them: nothing in the recordings says otherwise, but they show it too few times
-     * to be sure. Answer them in `simulationAnswers` when you start. Empty when the
-     * run would not simulate, and for a project whose runs do not simulate.
+     * to be sure. Left unconfirmed, a `HANDOVER` or `SIGNAL_RECORD` guess means the
+     * run plays no simulated conversations; a `SIGNAL_RECORD_TOOLS` or `ENDING_TOOL`
+     * guess is left out and the run plays on without it. Answer them in
+     * `simulationAnswers` when you start. Empty when the run would not simulate, and
+     * for a project whose runs do not simulate.
      */
     simulationQuestions: Array<Data.SimulationQuestion>;
 
@@ -12974,7 +12977,8 @@ export namespace ModelMigrationEstimateResponse {
 
       /**
        * `HANDOVER`: the recorded calls of the tool made on its own, in an answer that
-       * called no other tool that may hand over. Null otherwise.
+       * called no other tool that may hand over. `ENDING_TOOL`: the recorded calls of
+       * the tool, after none of which the conversation went on. Null otherwise.
        */
       callCount: number | null;
 
@@ -12986,9 +12990,12 @@ export namespace ModelMigrationEstimateResponse {
       /**
        * `HANDOVER`: a tool whose name names no agent hands the caller from one agent
        * prompt to another. `SIGNAL_RECORD`: a signal's note keeps a running record,
-       * rebuilt from tool calls only.
+       * rebuilt from tool calls only. `SIGNAL_RECORD_TOOLS`: whether a signal's note
+       * includes what the agent sends to tools no note in your recordings came after.
+       * `ENDING_TOOL`: whether a tool ends the call that your recordings only ever call
+       * beside another tool as the call ends.
        */
-      kind: 'HANDOVER' | 'SIGNAL_RECORD';
+      kind: 'HANDOVER' | 'SIGNAL_RECORD' | 'SIGNAL_RECORD_TOOLS' | 'ENDING_TOOL';
 
       /**
        * `SIGNAL_RECORD`: the notes Roark read from your recordings. Null otherwise.
@@ -12996,8 +13003,15 @@ export namespace ModelMigrationEstimateResponse {
       noteCount: number | null;
 
       /**
-       * `HANDOVER`: the agent prompt that calls the tool. `SIGNAL_RECORD`: the signal
-       * prompt.
+       * `SIGNAL_RECORD_TOOLS`: the tools Roark guesses the signal's note leaves out.
+       * Null otherwise.
+       */
+      otherToolNames: Array<string> | null;
+
+      /**
+       * `HANDOVER`: the agent prompt that calls the tool. `SIGNAL_RECORD` and
+       * `SIGNAL_RECORD_TOOLS`: the signal prompt. `ENDING_TOOL`: the first agent prompt
+       * that calls the tool.
        */
       promptKey: string;
 
@@ -13019,9 +13033,16 @@ export namespace ModelMigrationEstimateResponse {
       toPromptKey: string | null;
 
       /**
-       * `HANDOVER`: the tool. Null otherwise.
+       * `HANDOVER` and `ENDING_TOOL`: the tool. Null otherwise.
        */
       toolName: string | null;
+
+      /**
+       * `SIGNAL_RECORD_TOOLS`: the tools Roark guesses the signal's note includes what
+       * the agent sent to, because each takes the same details as a tool it includes.
+       * Null otherwise.
+       */
+      toolNames: Array<string> | null;
     }
 
     export interface Stage {
