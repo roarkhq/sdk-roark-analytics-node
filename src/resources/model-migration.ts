@@ -12584,8 +12584,8 @@ export namespace ModelMigrationEstimateResponse {
      * Best guesses about the recordings that a run simulates on only once you confirm
      * them: nothing in the recordings says otherwise, but they show it too few times
      * to be sure. Left unconfirmed, a `HANDOVER` or `SIGNAL_RECORD` guess means the
-     * run plays no simulated conversations; a `SIGNAL_RECORD_TOOLS` or `ENDING_TOOL`
-     * guess is left out and the run plays on without it. Answer them in
+     * run plays no simulated conversations; a `SIGNAL_RECORD_TOOLS`, `ENDING_TOOL` or
+     * `ROUTE` guess is left out and the run plays on without it. Answer them in
      * `simulationAnswers` when you start. Empty when the run would not simulate, and
      * for a project whose runs do not simulate.
      */
@@ -12978,12 +12978,14 @@ export namespace ModelMigrationEstimateResponse {
       /**
        * `HANDOVER`: the recorded calls of the tool made on its own, in an answer that
        * called no other tool that may hand over. `ENDING_TOOL`: the recorded calls of
-       * the tool, after none of which the conversation went on. Null otherwise.
+       * the tool, after none of which the conversation went on. `ROUTE`: the recorded
+       * times the router gave the answer. Null otherwise.
        */
       callCount: number | null;
 
       /**
-       * `HANDOVER`: the recorded conversations those calls were made in. Null otherwise.
+       * `HANDOVER`: the recorded conversations those calls were made in. `ROUTE`: the
+       * recorded conversations the router gave the answer in. Null otherwise.
        */
       conversationCount: number | null;
 
@@ -12993,9 +12995,11 @@ export namespace ModelMigrationEstimateResponse {
        * rebuilt from tool calls only. `SIGNAL_RECORD_TOOLS`: whether a signal's note
        * includes what the agent sends to tools no note in your recordings came after.
        * `ENDING_TOOL`: whether a tool ends the call that your recordings only ever call
-       * beside another tool as the call ends.
+       * beside another tool as the call ends. `ROUTE`: whether a router answer that
+       * names no agent hands the caller to the agent your recordings show answering
+       * after it.
        */
-      kind: 'HANDOVER' | 'SIGNAL_RECORD' | 'SIGNAL_RECORD_TOOLS' | 'ENDING_TOOL';
+      kind: 'HANDOVER' | 'SIGNAL_RECORD' | 'SIGNAL_RECORD_TOOLS' | 'ENDING_TOOL' | 'ROUTE';
 
       /**
        * `SIGNAL_RECORD`: the notes Roark read from your recordings. Null otherwise.
@@ -13011,7 +13015,7 @@ export namespace ModelMigrationEstimateResponse {
       /**
        * `HANDOVER`: the agent prompt that calls the tool. `SIGNAL_RECORD` and
        * `SIGNAL_RECORD_TOOLS`: the signal prompt. `ENDING_TOOL`: the first agent prompt
-       * that calls the tool.
+       * that calls the tool. `ROUTE`: the router prompt.
        */
       promptKey: string;
 
@@ -13027,8 +13031,14 @@ export namespace ModelMigrationEstimateResponse {
       rebuiltNoteCount: number | null;
 
       /**
-       * `HANDOVER`: the agent prompt that answered next after every recorded call. Null
-       * otherwise.
+       * `ROUTE`: the router answer, as its map names it. Null otherwise.
+       */
+      routerAnswer: string | null;
+
+      /**
+       * `HANDOVER`: the agent prompt that answered next after every recorded call.
+       * `ROUTE`: the agent prompt that answered the caller after every recorded time the
+       * router gave the answer. Null otherwise.
        */
       toPromptKey: string | null;
 
