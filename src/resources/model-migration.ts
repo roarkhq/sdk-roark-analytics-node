@@ -166,6 +166,10 @@ export class ModelMigration extends APIResource {
    * kept and not paid for twice. Send the cap: the same, or higher to carry on one
    * that stopped at its cap.
    *
+   * When `run.resultOnlyFrom` is set, the run only writes its result again from the
+   * answers it has: it makes no call, charges nothing and keeps its cap, so send no
+   * cap. `POST /v1/model-migration/{migrationId}/finish` does the same.
+   *
    * Needs a credential that acts as a person: a personal API key with write access,
    * made in Settings, or the key an MCP connector received when someone signed it
    * in. Any other project API key is refused with
@@ -174,15 +178,13 @@ export class ModelMigration extends APIResource {
    *
    * @example
    * ```ts
-   * const response = await client.modelMigration.continueRun(
-   *   'migrationId',
-   *   { spendCapUsdMicros: 150000000 },
-   * );
+   * const response =
+   *   await client.modelMigration.continueRun('migrationId');
    * ```
    */
   continueRun(
     migrationID: string,
-    body: ModelMigrationContinueRunParams,
+    body: ModelMigrationContinueRunParams | null | undefined = {},
     options?: RequestOptions,
   ): APIPromise<ModelMigrationContinueRunResponse> {
     return this._client.post(path`/v1/model-migration/${migrationID}/continue`, { body, ...options });
@@ -225,6 +227,13 @@ export class ModelMigration extends APIResource {
    * `run.canFinish` is true, and makes no more calls: it charges nothing. The
    * migration ends COMPLETED; a setting that did not answer every request is shown
    * as not run. Read it until its status is COMPLETED.
+   *
+   * A RUNNING migration is finished as soon as it can be. Once the model in use has
+   * answered every request, it stops sending at once and writes its result, as one a
+   * member stopped. Before that, it keeps running until the model in use has
+   * answered (spending under its cap meanwhile) and `run.finishRequestedAt` says it
+   * was asked; it then writes its result, or stops as CANCELLED when no setting has
+   * answered every request.
    *
    * @example
    * ```ts
@@ -2142,6 +2151,13 @@ export namespace ModelMigrationCreateResponse {
       failure: Run.Failure | null;
 
       /**
+       * Set while RUNNING when a member asked it to finish before the model in use had
+       * answered every request: it writes its result as soon as that stage ends (ISO
+       * 8601).
+       */
+      finishRequestedAt: string | null;
+
+      /**
        * When it was confirmed that the recorded requests hold no caller details (ISO
        * 8601).
        */
@@ -2372,6 +2388,65 @@ export namespace ModelMigrationCreateResponse {
           | 'RUN_NOT_ENABLED'
           | 'RESULT_NOT_WRITTEN'
           | 'INTERNAL';
+
+        /**
+         * For `RESULT_NOT_WRITTEN`: why scoring the answers or writing the result failed.
+         * Null for any other code, and when it is not known.
+         */
+        resultCause: Failure.ResultCause | null;
+      }
+
+      export namespace Failure {
+        /**
+         * For `RESULT_NOT_WRITTEN`: why scoring the answers or writing the result failed.
+         * Null for any other code, and when it is not known.
+         */
+        export interface ResultCause {
+          /**
+           * When it failed, as an ISO 8601 time.
+           */
+          at: string;
+
+          /**
+           * `RESULT_CHECK_FAILED`: the result it built does not pass its own check; `issues`
+           * say where. `SCORES_MISSING`: a prompt's scores were not where scoring kept them.
+           * `RUN_FILES_MISSING`: the run's plan, its index of requests or its set of
+           * recorded requests is gone. `STORAGE_UNAVAILABLE`: the database or the file store
+           * did not answer; continuing it usually writes the result. `OTHER`: any other
+           * fault of our own.
+           */
+          cause:
+            | 'RESULT_CHECK_FAILED'
+            | 'SCORES_MISSING'
+            | 'RUN_FILES_MISSING'
+            | 'STORAGE_UNAVAILABLE'
+            | 'OTHER';
+
+          /**
+           * `RESULT_CHECK_FAILED`: how many problems the check found. 0 otherwise.
+           */
+          issueCount: number;
+
+          /**
+           * `RESULT_CHECK_FAILED`: the first 20 problems, as the file and the place in it.
+           * Never what the file says. Empty otherwise.
+           */
+          issues: Array<ResultCause.Issue>;
+
+          /**
+           * `SCORING`: scoring each answer against its recording. `WRITING_RESULT`: writing
+           * the result.
+           */
+          stage: 'SCORING' | 'WRITING_RESULT';
+        }
+
+        export namespace ResultCause {
+          export interface Issue {
+            file: string;
+
+            path: string;
+          }
+        }
       }
 
       /**
@@ -2473,6 +2548,12 @@ export namespace ModelMigrationCreateResponse {
           | 'PROMPT_QUESTIONS'
           | 'PROMPT_CHANGES'
           | 'WRITING_RESULT';
+
+        /**
+         * Scenario writing only: per agent prompt, the scenarios Roark wrote and dropped,
+         * by reason. Absent in other stages, and on a run written before drops were kept.
+         */
+        drops?: Array<StageResult.Drop>;
       }
 
       export namespace StageResult {
@@ -2516,6 +2597,48 @@ export namespace ModelMigrationCreateResponse {
           requestCount: number;
 
           promptKey?: string;
+        }
+
+        export interface Drop {
+          /**
+           * Scenarios dropped for this reason.
+           */
+          count: number;
+
+          /**
+           * A code that says more, such as how a play ended or why a request got no answer.
+           */
+          detail: string | null;
+
+          /**
+           * The agent prompt the scenarios were written for.
+           */
+          promptKey: string;
+
+          /**
+           * `NOT_A_SCENARIO`: not the shape asked for, or longer than a scenario may be.
+           * `NOTHING_TO_GRADE`: no tool check and no expectation. `REPEATS_CALLER_DETAIL`:
+           * it repeated a caller detail from the recorded conversations.
+           * `OVER_PROMPT_LIMIT`: it came after the scenarios asked for per agent prompt.
+           * `DRY_RUN_NOT_PLAYED`: its play on the model in use could not be kept after a
+           * retry. `DRY_RUN_NOT_FINISHED`: a request of that play got no answer.
+           * `DRY_RUN_NO_AGENT_TURN`: that play ended before any agent spoke.
+           * `MISSING_FIXTURE`: that play still met a tool call with no answer after it was
+           * repaired. `REPAIR_NOT_ANSWERED`: the request to repair it got no answer.
+           * `REPAIR_UNUSABLE`: its repaired version did not read as a scenario.
+           */
+          reason:
+            | 'NOT_A_SCENARIO'
+            | 'NOTHING_TO_GRADE'
+            | 'REPEATS_CALLER_DETAIL'
+            | 'OVER_PROMPT_LIMIT'
+            | 'DRY_RUN_NOT_PLAYED'
+            | 'DRY_RUN_NOT_FINISHED'
+            | 'DRY_RUN_NO_AGENT_TURN'
+            | 'MISSING_FIXTURE'
+            | 'START_AGENT_NOT_REACHED'
+            | 'REPAIR_NOT_ANSWERED'
+            | 'REPAIR_UNUSABLE';
         }
       }
 
@@ -2590,6 +2713,11 @@ export namespace ModelMigrationCreateResponse {
          * The prompt's place in `prompts`, from 0.
          */
         promptIndex: number;
+
+        /**
+         * The prompt's key, as `prompts` has it.
+         */
+        promptKey: string;
 
         reason: 'REJECTED_BY_MODEL' | 'NO_OUTPUT_LIMIT';
       }
@@ -4560,6 +4688,13 @@ export namespace ModelMigrationAnswerQuestionResponse {
       failure: Run.Failure | null;
 
       /**
+       * Set while RUNNING when a member asked it to finish before the model in use had
+       * answered every request: it writes its result as soon as that stage ends (ISO
+       * 8601).
+       */
+      finishRequestedAt: string | null;
+
+      /**
        * When it was confirmed that the recorded requests hold no caller details (ISO
        * 8601).
        */
@@ -4790,6 +4925,65 @@ export namespace ModelMigrationAnswerQuestionResponse {
           | 'RUN_NOT_ENABLED'
           | 'RESULT_NOT_WRITTEN'
           | 'INTERNAL';
+
+        /**
+         * For `RESULT_NOT_WRITTEN`: why scoring the answers or writing the result failed.
+         * Null for any other code, and when it is not known.
+         */
+        resultCause: Failure.ResultCause | null;
+      }
+
+      export namespace Failure {
+        /**
+         * For `RESULT_NOT_WRITTEN`: why scoring the answers or writing the result failed.
+         * Null for any other code, and when it is not known.
+         */
+        export interface ResultCause {
+          /**
+           * When it failed, as an ISO 8601 time.
+           */
+          at: string;
+
+          /**
+           * `RESULT_CHECK_FAILED`: the result it built does not pass its own check; `issues`
+           * say where. `SCORES_MISSING`: a prompt's scores were not where scoring kept them.
+           * `RUN_FILES_MISSING`: the run's plan, its index of requests or its set of
+           * recorded requests is gone. `STORAGE_UNAVAILABLE`: the database or the file store
+           * did not answer; continuing it usually writes the result. `OTHER`: any other
+           * fault of our own.
+           */
+          cause:
+            | 'RESULT_CHECK_FAILED'
+            | 'SCORES_MISSING'
+            | 'RUN_FILES_MISSING'
+            | 'STORAGE_UNAVAILABLE'
+            | 'OTHER';
+
+          /**
+           * `RESULT_CHECK_FAILED`: how many problems the check found. 0 otherwise.
+           */
+          issueCount: number;
+
+          /**
+           * `RESULT_CHECK_FAILED`: the first 20 problems, as the file and the place in it.
+           * Never what the file says. Empty otherwise.
+           */
+          issues: Array<ResultCause.Issue>;
+
+          /**
+           * `SCORING`: scoring each answer against its recording. `WRITING_RESULT`: writing
+           * the result.
+           */
+          stage: 'SCORING' | 'WRITING_RESULT';
+        }
+
+        export namespace ResultCause {
+          export interface Issue {
+            file: string;
+
+            path: string;
+          }
+        }
       }
 
       /**
@@ -4891,6 +5085,12 @@ export namespace ModelMigrationAnswerQuestionResponse {
           | 'PROMPT_QUESTIONS'
           | 'PROMPT_CHANGES'
           | 'WRITING_RESULT';
+
+        /**
+         * Scenario writing only: per agent prompt, the scenarios Roark wrote and dropped,
+         * by reason. Absent in other stages, and on a run written before drops were kept.
+         */
+        drops?: Array<StageResult.Drop>;
       }
 
       export namespace StageResult {
@@ -4934,6 +5134,48 @@ export namespace ModelMigrationAnswerQuestionResponse {
           requestCount: number;
 
           promptKey?: string;
+        }
+
+        export interface Drop {
+          /**
+           * Scenarios dropped for this reason.
+           */
+          count: number;
+
+          /**
+           * A code that says more, such as how a play ended or why a request got no answer.
+           */
+          detail: string | null;
+
+          /**
+           * The agent prompt the scenarios were written for.
+           */
+          promptKey: string;
+
+          /**
+           * `NOT_A_SCENARIO`: not the shape asked for, or longer than a scenario may be.
+           * `NOTHING_TO_GRADE`: no tool check and no expectation. `REPEATS_CALLER_DETAIL`:
+           * it repeated a caller detail from the recorded conversations.
+           * `OVER_PROMPT_LIMIT`: it came after the scenarios asked for per agent prompt.
+           * `DRY_RUN_NOT_PLAYED`: its play on the model in use could not be kept after a
+           * retry. `DRY_RUN_NOT_FINISHED`: a request of that play got no answer.
+           * `DRY_RUN_NO_AGENT_TURN`: that play ended before any agent spoke.
+           * `MISSING_FIXTURE`: that play still met a tool call with no answer after it was
+           * repaired. `REPAIR_NOT_ANSWERED`: the request to repair it got no answer.
+           * `REPAIR_UNUSABLE`: its repaired version did not read as a scenario.
+           */
+          reason:
+            | 'NOT_A_SCENARIO'
+            | 'NOTHING_TO_GRADE'
+            | 'REPEATS_CALLER_DETAIL'
+            | 'OVER_PROMPT_LIMIT'
+            | 'DRY_RUN_NOT_PLAYED'
+            | 'DRY_RUN_NOT_FINISHED'
+            | 'DRY_RUN_NO_AGENT_TURN'
+            | 'MISSING_FIXTURE'
+            | 'START_AGENT_NOT_REACHED'
+            | 'REPAIR_NOT_ANSWERED'
+            | 'REPAIR_UNUSABLE';
         }
       }
 
@@ -5008,6 +5250,11 @@ export namespace ModelMigrationAnswerQuestionResponse {
          * The prompt's place in `prompts`, from 0.
          */
         promptIndex: number;
+
+        /**
+         * The prompt's key, as `prompts` has it.
+         */
+        promptKey: string;
 
         reason: 'REJECTED_BY_MODEL' | 'NO_OUTPUT_LIMIT';
       }
@@ -6825,6 +7072,13 @@ export namespace ModelMigrationCancelResponse {
       failure: Run.Failure | null;
 
       /**
+       * Set while RUNNING when a member asked it to finish before the model in use had
+       * answered every request: it writes its result as soon as that stage ends (ISO
+       * 8601).
+       */
+      finishRequestedAt: string | null;
+
+      /**
        * When it was confirmed that the recorded requests hold no caller details (ISO
        * 8601).
        */
@@ -7055,6 +7309,65 @@ export namespace ModelMigrationCancelResponse {
           | 'RUN_NOT_ENABLED'
           | 'RESULT_NOT_WRITTEN'
           | 'INTERNAL';
+
+        /**
+         * For `RESULT_NOT_WRITTEN`: why scoring the answers or writing the result failed.
+         * Null for any other code, and when it is not known.
+         */
+        resultCause: Failure.ResultCause | null;
+      }
+
+      export namespace Failure {
+        /**
+         * For `RESULT_NOT_WRITTEN`: why scoring the answers or writing the result failed.
+         * Null for any other code, and when it is not known.
+         */
+        export interface ResultCause {
+          /**
+           * When it failed, as an ISO 8601 time.
+           */
+          at: string;
+
+          /**
+           * `RESULT_CHECK_FAILED`: the result it built does not pass its own check; `issues`
+           * say where. `SCORES_MISSING`: a prompt's scores were not where scoring kept them.
+           * `RUN_FILES_MISSING`: the run's plan, its index of requests or its set of
+           * recorded requests is gone. `STORAGE_UNAVAILABLE`: the database or the file store
+           * did not answer; continuing it usually writes the result. `OTHER`: any other
+           * fault of our own.
+           */
+          cause:
+            | 'RESULT_CHECK_FAILED'
+            | 'SCORES_MISSING'
+            | 'RUN_FILES_MISSING'
+            | 'STORAGE_UNAVAILABLE'
+            | 'OTHER';
+
+          /**
+           * `RESULT_CHECK_FAILED`: how many problems the check found. 0 otherwise.
+           */
+          issueCount: number;
+
+          /**
+           * `RESULT_CHECK_FAILED`: the first 20 problems, as the file and the place in it.
+           * Never what the file says. Empty otherwise.
+           */
+          issues: Array<ResultCause.Issue>;
+
+          /**
+           * `SCORING`: scoring each answer against its recording. `WRITING_RESULT`: writing
+           * the result.
+           */
+          stage: 'SCORING' | 'WRITING_RESULT';
+        }
+
+        export namespace ResultCause {
+          export interface Issue {
+            file: string;
+
+            path: string;
+          }
+        }
       }
 
       /**
@@ -7156,6 +7469,12 @@ export namespace ModelMigrationCancelResponse {
           | 'PROMPT_QUESTIONS'
           | 'PROMPT_CHANGES'
           | 'WRITING_RESULT';
+
+        /**
+         * Scenario writing only: per agent prompt, the scenarios Roark wrote and dropped,
+         * by reason. Absent in other stages, and on a run written before drops were kept.
+         */
+        drops?: Array<StageResult.Drop>;
       }
 
       export namespace StageResult {
@@ -7199,6 +7518,48 @@ export namespace ModelMigrationCancelResponse {
           requestCount: number;
 
           promptKey?: string;
+        }
+
+        export interface Drop {
+          /**
+           * Scenarios dropped for this reason.
+           */
+          count: number;
+
+          /**
+           * A code that says more, such as how a play ended or why a request got no answer.
+           */
+          detail: string | null;
+
+          /**
+           * The agent prompt the scenarios were written for.
+           */
+          promptKey: string;
+
+          /**
+           * `NOT_A_SCENARIO`: not the shape asked for, or longer than a scenario may be.
+           * `NOTHING_TO_GRADE`: no tool check and no expectation. `REPEATS_CALLER_DETAIL`:
+           * it repeated a caller detail from the recorded conversations.
+           * `OVER_PROMPT_LIMIT`: it came after the scenarios asked for per agent prompt.
+           * `DRY_RUN_NOT_PLAYED`: its play on the model in use could not be kept after a
+           * retry. `DRY_RUN_NOT_FINISHED`: a request of that play got no answer.
+           * `DRY_RUN_NO_AGENT_TURN`: that play ended before any agent spoke.
+           * `MISSING_FIXTURE`: that play still met a tool call with no answer after it was
+           * repaired. `REPAIR_NOT_ANSWERED`: the request to repair it got no answer.
+           * `REPAIR_UNUSABLE`: its repaired version did not read as a scenario.
+           */
+          reason:
+            | 'NOT_A_SCENARIO'
+            | 'NOTHING_TO_GRADE'
+            | 'REPEATS_CALLER_DETAIL'
+            | 'OVER_PROMPT_LIMIT'
+            | 'DRY_RUN_NOT_PLAYED'
+            | 'DRY_RUN_NOT_FINISHED'
+            | 'DRY_RUN_NO_AGENT_TURN'
+            | 'MISSING_FIXTURE'
+            | 'START_AGENT_NOT_REACHED'
+            | 'REPAIR_NOT_ANSWERED'
+            | 'REPAIR_UNUSABLE';
         }
       }
 
@@ -7273,6 +7634,11 @@ export namespace ModelMigrationCancelResponse {
          * The prompt's place in `prompts`, from 0.
          */
         promptIndex: number;
+
+        /**
+         * The prompt's key, as `prompts` has it.
+         */
+        promptKey: string;
 
         reason: 'REJECTED_BY_MODEL' | 'NO_OUTPUT_LIMIT';
       }
@@ -9090,6 +9456,13 @@ export namespace ModelMigrationClearAnswerResponse {
       failure: Run.Failure | null;
 
       /**
+       * Set while RUNNING when a member asked it to finish before the model in use had
+       * answered every request: it writes its result as soon as that stage ends (ISO
+       * 8601).
+       */
+      finishRequestedAt: string | null;
+
+      /**
        * When it was confirmed that the recorded requests hold no caller details (ISO
        * 8601).
        */
@@ -9320,6 +9693,65 @@ export namespace ModelMigrationClearAnswerResponse {
           | 'RUN_NOT_ENABLED'
           | 'RESULT_NOT_WRITTEN'
           | 'INTERNAL';
+
+        /**
+         * For `RESULT_NOT_WRITTEN`: why scoring the answers or writing the result failed.
+         * Null for any other code, and when it is not known.
+         */
+        resultCause: Failure.ResultCause | null;
+      }
+
+      export namespace Failure {
+        /**
+         * For `RESULT_NOT_WRITTEN`: why scoring the answers or writing the result failed.
+         * Null for any other code, and when it is not known.
+         */
+        export interface ResultCause {
+          /**
+           * When it failed, as an ISO 8601 time.
+           */
+          at: string;
+
+          /**
+           * `RESULT_CHECK_FAILED`: the result it built does not pass its own check; `issues`
+           * say where. `SCORES_MISSING`: a prompt's scores were not where scoring kept them.
+           * `RUN_FILES_MISSING`: the run's plan, its index of requests or its set of
+           * recorded requests is gone. `STORAGE_UNAVAILABLE`: the database or the file store
+           * did not answer; continuing it usually writes the result. `OTHER`: any other
+           * fault of our own.
+           */
+          cause:
+            | 'RESULT_CHECK_FAILED'
+            | 'SCORES_MISSING'
+            | 'RUN_FILES_MISSING'
+            | 'STORAGE_UNAVAILABLE'
+            | 'OTHER';
+
+          /**
+           * `RESULT_CHECK_FAILED`: how many problems the check found. 0 otherwise.
+           */
+          issueCount: number;
+
+          /**
+           * `RESULT_CHECK_FAILED`: the first 20 problems, as the file and the place in it.
+           * Never what the file says. Empty otherwise.
+           */
+          issues: Array<ResultCause.Issue>;
+
+          /**
+           * `SCORING`: scoring each answer against its recording. `WRITING_RESULT`: writing
+           * the result.
+           */
+          stage: 'SCORING' | 'WRITING_RESULT';
+        }
+
+        export namespace ResultCause {
+          export interface Issue {
+            file: string;
+
+            path: string;
+          }
+        }
       }
 
       /**
@@ -9421,6 +9853,12 @@ export namespace ModelMigrationClearAnswerResponse {
           | 'PROMPT_QUESTIONS'
           | 'PROMPT_CHANGES'
           | 'WRITING_RESULT';
+
+        /**
+         * Scenario writing only: per agent prompt, the scenarios Roark wrote and dropped,
+         * by reason. Absent in other stages, and on a run written before drops were kept.
+         */
+        drops?: Array<StageResult.Drop>;
       }
 
       export namespace StageResult {
@@ -9464,6 +9902,48 @@ export namespace ModelMigrationClearAnswerResponse {
           requestCount: number;
 
           promptKey?: string;
+        }
+
+        export interface Drop {
+          /**
+           * Scenarios dropped for this reason.
+           */
+          count: number;
+
+          /**
+           * A code that says more, such as how a play ended or why a request got no answer.
+           */
+          detail: string | null;
+
+          /**
+           * The agent prompt the scenarios were written for.
+           */
+          promptKey: string;
+
+          /**
+           * `NOT_A_SCENARIO`: not the shape asked for, or longer than a scenario may be.
+           * `NOTHING_TO_GRADE`: no tool check and no expectation. `REPEATS_CALLER_DETAIL`:
+           * it repeated a caller detail from the recorded conversations.
+           * `OVER_PROMPT_LIMIT`: it came after the scenarios asked for per agent prompt.
+           * `DRY_RUN_NOT_PLAYED`: its play on the model in use could not be kept after a
+           * retry. `DRY_RUN_NOT_FINISHED`: a request of that play got no answer.
+           * `DRY_RUN_NO_AGENT_TURN`: that play ended before any agent spoke.
+           * `MISSING_FIXTURE`: that play still met a tool call with no answer after it was
+           * repaired. `REPAIR_NOT_ANSWERED`: the request to repair it got no answer.
+           * `REPAIR_UNUSABLE`: its repaired version did not read as a scenario.
+           */
+          reason:
+            | 'NOT_A_SCENARIO'
+            | 'NOTHING_TO_GRADE'
+            | 'REPEATS_CALLER_DETAIL'
+            | 'OVER_PROMPT_LIMIT'
+            | 'DRY_RUN_NOT_PLAYED'
+            | 'DRY_RUN_NOT_FINISHED'
+            | 'DRY_RUN_NO_AGENT_TURN'
+            | 'MISSING_FIXTURE'
+            | 'START_AGENT_NOT_REACHED'
+            | 'REPAIR_NOT_ANSWERED'
+            | 'REPAIR_UNUSABLE';
         }
       }
 
@@ -9538,6 +10018,11 @@ export namespace ModelMigrationClearAnswerResponse {
          * The prompt's place in `prompts`, from 0.
          */
         promptIndex: number;
+
+        /**
+         * The prompt's key, as `prompts` has it.
+         */
+        promptKey: string;
 
         reason: 'REJECTED_BY_MODEL' | 'NO_OUTPUT_LIMIT';
       }
@@ -11355,6 +11840,13 @@ export namespace ModelMigrationContinueRunResponse {
       failure: Run.Failure | null;
 
       /**
+       * Set while RUNNING when a member asked it to finish before the model in use had
+       * answered every request: it writes its result as soon as that stage ends (ISO
+       * 8601).
+       */
+      finishRequestedAt: string | null;
+
+      /**
        * When it was confirmed that the recorded requests hold no caller details (ISO
        * 8601).
        */
@@ -11585,6 +12077,65 @@ export namespace ModelMigrationContinueRunResponse {
           | 'RUN_NOT_ENABLED'
           | 'RESULT_NOT_WRITTEN'
           | 'INTERNAL';
+
+        /**
+         * For `RESULT_NOT_WRITTEN`: why scoring the answers or writing the result failed.
+         * Null for any other code, and when it is not known.
+         */
+        resultCause: Failure.ResultCause | null;
+      }
+
+      export namespace Failure {
+        /**
+         * For `RESULT_NOT_WRITTEN`: why scoring the answers or writing the result failed.
+         * Null for any other code, and when it is not known.
+         */
+        export interface ResultCause {
+          /**
+           * When it failed, as an ISO 8601 time.
+           */
+          at: string;
+
+          /**
+           * `RESULT_CHECK_FAILED`: the result it built does not pass its own check; `issues`
+           * say where. `SCORES_MISSING`: a prompt's scores were not where scoring kept them.
+           * `RUN_FILES_MISSING`: the run's plan, its index of requests or its set of
+           * recorded requests is gone. `STORAGE_UNAVAILABLE`: the database or the file store
+           * did not answer; continuing it usually writes the result. `OTHER`: any other
+           * fault of our own.
+           */
+          cause:
+            | 'RESULT_CHECK_FAILED'
+            | 'SCORES_MISSING'
+            | 'RUN_FILES_MISSING'
+            | 'STORAGE_UNAVAILABLE'
+            | 'OTHER';
+
+          /**
+           * `RESULT_CHECK_FAILED`: how many problems the check found. 0 otherwise.
+           */
+          issueCount: number;
+
+          /**
+           * `RESULT_CHECK_FAILED`: the first 20 problems, as the file and the place in it.
+           * Never what the file says. Empty otherwise.
+           */
+          issues: Array<ResultCause.Issue>;
+
+          /**
+           * `SCORING`: scoring each answer against its recording. `WRITING_RESULT`: writing
+           * the result.
+           */
+          stage: 'SCORING' | 'WRITING_RESULT';
+        }
+
+        export namespace ResultCause {
+          export interface Issue {
+            file: string;
+
+            path: string;
+          }
+        }
       }
 
       /**
@@ -11686,6 +12237,12 @@ export namespace ModelMigrationContinueRunResponse {
           | 'PROMPT_QUESTIONS'
           | 'PROMPT_CHANGES'
           | 'WRITING_RESULT';
+
+        /**
+         * Scenario writing only: per agent prompt, the scenarios Roark wrote and dropped,
+         * by reason. Absent in other stages, and on a run written before drops were kept.
+         */
+        drops?: Array<StageResult.Drop>;
       }
 
       export namespace StageResult {
@@ -11729,6 +12286,48 @@ export namespace ModelMigrationContinueRunResponse {
           requestCount: number;
 
           promptKey?: string;
+        }
+
+        export interface Drop {
+          /**
+           * Scenarios dropped for this reason.
+           */
+          count: number;
+
+          /**
+           * A code that says more, such as how a play ended or why a request got no answer.
+           */
+          detail: string | null;
+
+          /**
+           * The agent prompt the scenarios were written for.
+           */
+          promptKey: string;
+
+          /**
+           * `NOT_A_SCENARIO`: not the shape asked for, or longer than a scenario may be.
+           * `NOTHING_TO_GRADE`: no tool check and no expectation. `REPEATS_CALLER_DETAIL`:
+           * it repeated a caller detail from the recorded conversations.
+           * `OVER_PROMPT_LIMIT`: it came after the scenarios asked for per agent prompt.
+           * `DRY_RUN_NOT_PLAYED`: its play on the model in use could not be kept after a
+           * retry. `DRY_RUN_NOT_FINISHED`: a request of that play got no answer.
+           * `DRY_RUN_NO_AGENT_TURN`: that play ended before any agent spoke.
+           * `MISSING_FIXTURE`: that play still met a tool call with no answer after it was
+           * repaired. `REPAIR_NOT_ANSWERED`: the request to repair it got no answer.
+           * `REPAIR_UNUSABLE`: its repaired version did not read as a scenario.
+           */
+          reason:
+            | 'NOT_A_SCENARIO'
+            | 'NOTHING_TO_GRADE'
+            | 'REPEATS_CALLER_DETAIL'
+            | 'OVER_PROMPT_LIMIT'
+            | 'DRY_RUN_NOT_PLAYED'
+            | 'DRY_RUN_NOT_FINISHED'
+            | 'DRY_RUN_NO_AGENT_TURN'
+            | 'MISSING_FIXTURE'
+            | 'START_AGENT_NOT_REACHED'
+            | 'REPAIR_NOT_ANSWERED'
+            | 'REPAIR_UNUSABLE';
         }
       }
 
@@ -11804,6 +12403,11 @@ export namespace ModelMigrationContinueRunResponse {
          */
         promptIndex: number;
 
+        /**
+         * The prompt's key, as `prompts` has it.
+         */
+        promptKey: string;
+
         reason: 'REJECTED_BY_MODEL' | 'NO_OUTPUT_LIMIT';
       }
     }
@@ -11855,9 +12459,21 @@ export namespace ModelMigrationEstimateResponse {
      * Start holds the whole cap against credit, so a run started with a cap above the
      * credit is refused with `model_migration_insufficient_credits`. This is the
      * credit as the cap, with what it is likely to cover. Null while the credit holds
-     * the top of the estimate, and for a key without `billing:read`.
+     * the top of the estimate, and while `creditBalanceUsdMicros` is null.
      */
     creditCap: Data.CreditCap | null;
+
+    /**
+     * Whether the organization's spendable credit holds `totalHighUsdMicros`, the cap
+     * to start with. Start holds the whole cap against credit, so a run started with a
+     * cap the credit does not hold is refused with
+     * `model_migration_insufficient_credits`. A yes or no with no amount, for a
+     * credential that may start a run (`agent:update`, acting as a person) or has
+     * `billing:read`; the balance itself, `creditBalanceUsdMicros`, needs
+     * `billing:read`. Null for any other credential, and while Roark's charge is not
+     * set (`chargeSet` false).
+     */
+    creditCoversCap: boolean | null;
 
     /**
      * Set when `notSimulatedReason` is `DOCUMENTED_PROMPT_NOT_BUILT`: the agent prompt
@@ -11938,6 +12554,13 @@ export namespace ModelMigrationEstimateResponse {
     promptsOnOtherModel: Array<Data.PromptsOnOtherModel>;
 
     recordedModels: Array<Data.RecordedModel>;
+
+    /**
+     * The set was checked by an earlier version of the check and could not be checked
+     * again: its file is gone, or a migration has used it. What this estimate counts
+     * may be out of date; upload the file again for a current check.
+     */
+    replaySetCheckOutOfDate: boolean;
 
     /**
      * Each candidate, in the order given.
@@ -12025,7 +12648,7 @@ export namespace ModelMigrationEstimateResponse {
      * Start holds the whole cap against credit, so a run started with a cap above the
      * credit is refused with `model_migration_insufficient_credits`. This is the
      * credit as the cap, with what it is likely to cover. Null while the credit holds
-     * the top of the estimate, and for a key without `billing:read`.
+     * the top of the estimate, and while `creditBalanceUsdMicros` is null.
      */
     export interface CreditCap {
       /**
@@ -12155,6 +12778,12 @@ export namespace ModelMigrationEstimateResponse {
        * Requests per prompt timed for speed, at most.
        */
       speedRequestCount: number;
+
+      /**
+       * Times each timed request is sent warm to every side. A request's time is the
+       * middle of its warm timings, so one slow answer does not decide the time limit.
+       */
+      speedWarmPassCount: number;
     }
 
     /**
@@ -14278,6 +14907,13 @@ export namespace ModelMigrationFinishResponse {
       failure: Run.Failure | null;
 
       /**
+       * Set while RUNNING when a member asked it to finish before the model in use had
+       * answered every request: it writes its result as soon as that stage ends (ISO
+       * 8601).
+       */
+      finishRequestedAt: string | null;
+
+      /**
        * When it was confirmed that the recorded requests hold no caller details (ISO
        * 8601).
        */
@@ -14508,6 +15144,65 @@ export namespace ModelMigrationFinishResponse {
           | 'RUN_NOT_ENABLED'
           | 'RESULT_NOT_WRITTEN'
           | 'INTERNAL';
+
+        /**
+         * For `RESULT_NOT_WRITTEN`: why scoring the answers or writing the result failed.
+         * Null for any other code, and when it is not known.
+         */
+        resultCause: Failure.ResultCause | null;
+      }
+
+      export namespace Failure {
+        /**
+         * For `RESULT_NOT_WRITTEN`: why scoring the answers or writing the result failed.
+         * Null for any other code, and when it is not known.
+         */
+        export interface ResultCause {
+          /**
+           * When it failed, as an ISO 8601 time.
+           */
+          at: string;
+
+          /**
+           * `RESULT_CHECK_FAILED`: the result it built does not pass its own check; `issues`
+           * say where. `SCORES_MISSING`: a prompt's scores were not where scoring kept them.
+           * `RUN_FILES_MISSING`: the run's plan, its index of requests or its set of
+           * recorded requests is gone. `STORAGE_UNAVAILABLE`: the database or the file store
+           * did not answer; continuing it usually writes the result. `OTHER`: any other
+           * fault of our own.
+           */
+          cause:
+            | 'RESULT_CHECK_FAILED'
+            | 'SCORES_MISSING'
+            | 'RUN_FILES_MISSING'
+            | 'STORAGE_UNAVAILABLE'
+            | 'OTHER';
+
+          /**
+           * `RESULT_CHECK_FAILED`: how many problems the check found. 0 otherwise.
+           */
+          issueCount: number;
+
+          /**
+           * `RESULT_CHECK_FAILED`: the first 20 problems, as the file and the place in it.
+           * Never what the file says. Empty otherwise.
+           */
+          issues: Array<ResultCause.Issue>;
+
+          /**
+           * `SCORING`: scoring each answer against its recording. `WRITING_RESULT`: writing
+           * the result.
+           */
+          stage: 'SCORING' | 'WRITING_RESULT';
+        }
+
+        export namespace ResultCause {
+          export interface Issue {
+            file: string;
+
+            path: string;
+          }
+        }
       }
 
       /**
@@ -14609,6 +15304,12 @@ export namespace ModelMigrationFinishResponse {
           | 'PROMPT_QUESTIONS'
           | 'PROMPT_CHANGES'
           | 'WRITING_RESULT';
+
+        /**
+         * Scenario writing only: per agent prompt, the scenarios Roark wrote and dropped,
+         * by reason. Absent in other stages, and on a run written before drops were kept.
+         */
+        drops?: Array<StageResult.Drop>;
       }
 
       export namespace StageResult {
@@ -14652,6 +15353,48 @@ export namespace ModelMigrationFinishResponse {
           requestCount: number;
 
           promptKey?: string;
+        }
+
+        export interface Drop {
+          /**
+           * Scenarios dropped for this reason.
+           */
+          count: number;
+
+          /**
+           * A code that says more, such as how a play ended or why a request got no answer.
+           */
+          detail: string | null;
+
+          /**
+           * The agent prompt the scenarios were written for.
+           */
+          promptKey: string;
+
+          /**
+           * `NOT_A_SCENARIO`: not the shape asked for, or longer than a scenario may be.
+           * `NOTHING_TO_GRADE`: no tool check and no expectation. `REPEATS_CALLER_DETAIL`:
+           * it repeated a caller detail from the recorded conversations.
+           * `OVER_PROMPT_LIMIT`: it came after the scenarios asked for per agent prompt.
+           * `DRY_RUN_NOT_PLAYED`: its play on the model in use could not be kept after a
+           * retry. `DRY_RUN_NOT_FINISHED`: a request of that play got no answer.
+           * `DRY_RUN_NO_AGENT_TURN`: that play ended before any agent spoke.
+           * `MISSING_FIXTURE`: that play still met a tool call with no answer after it was
+           * repaired. `REPAIR_NOT_ANSWERED`: the request to repair it got no answer.
+           * `REPAIR_UNUSABLE`: its repaired version did not read as a scenario.
+           */
+          reason:
+            | 'NOT_A_SCENARIO'
+            | 'NOTHING_TO_GRADE'
+            | 'REPEATS_CALLER_DETAIL'
+            | 'OVER_PROMPT_LIMIT'
+            | 'DRY_RUN_NOT_PLAYED'
+            | 'DRY_RUN_NOT_FINISHED'
+            | 'DRY_RUN_NO_AGENT_TURN'
+            | 'MISSING_FIXTURE'
+            | 'START_AGENT_NOT_REACHED'
+            | 'REPAIR_NOT_ANSWERED'
+            | 'REPAIR_UNUSABLE';
         }
       }
 
@@ -14726,6 +15469,11 @@ export namespace ModelMigrationFinishResponse {
          * The prompt's place in `prompts`, from 0.
          */
         promptIndex: number;
+
+        /**
+         * The prompt's key, as `prompts` has it.
+         */
+        promptKey: string;
 
         reason: 'REJECTED_BY_MODEL' | 'NO_OUTPUT_LIMIT';
       }
@@ -16543,6 +17291,13 @@ export namespace ModelMigrationGetByIDResponse {
       failure: Run.Failure | null;
 
       /**
+       * Set while RUNNING when a member asked it to finish before the model in use had
+       * answered every request: it writes its result as soon as that stage ends (ISO
+       * 8601).
+       */
+      finishRequestedAt: string | null;
+
+      /**
        * When it was confirmed that the recorded requests hold no caller details (ISO
        * 8601).
        */
@@ -16773,6 +17528,65 @@ export namespace ModelMigrationGetByIDResponse {
           | 'RUN_NOT_ENABLED'
           | 'RESULT_NOT_WRITTEN'
           | 'INTERNAL';
+
+        /**
+         * For `RESULT_NOT_WRITTEN`: why scoring the answers or writing the result failed.
+         * Null for any other code, and when it is not known.
+         */
+        resultCause: Failure.ResultCause | null;
+      }
+
+      export namespace Failure {
+        /**
+         * For `RESULT_NOT_WRITTEN`: why scoring the answers or writing the result failed.
+         * Null for any other code, and when it is not known.
+         */
+        export interface ResultCause {
+          /**
+           * When it failed, as an ISO 8601 time.
+           */
+          at: string;
+
+          /**
+           * `RESULT_CHECK_FAILED`: the result it built does not pass its own check; `issues`
+           * say where. `SCORES_MISSING`: a prompt's scores were not where scoring kept them.
+           * `RUN_FILES_MISSING`: the run's plan, its index of requests or its set of
+           * recorded requests is gone. `STORAGE_UNAVAILABLE`: the database or the file store
+           * did not answer; continuing it usually writes the result. `OTHER`: any other
+           * fault of our own.
+           */
+          cause:
+            | 'RESULT_CHECK_FAILED'
+            | 'SCORES_MISSING'
+            | 'RUN_FILES_MISSING'
+            | 'STORAGE_UNAVAILABLE'
+            | 'OTHER';
+
+          /**
+           * `RESULT_CHECK_FAILED`: how many problems the check found. 0 otherwise.
+           */
+          issueCount: number;
+
+          /**
+           * `RESULT_CHECK_FAILED`: the first 20 problems, as the file and the place in it.
+           * Never what the file says. Empty otherwise.
+           */
+          issues: Array<ResultCause.Issue>;
+
+          /**
+           * `SCORING`: scoring each answer against its recording. `WRITING_RESULT`: writing
+           * the result.
+           */
+          stage: 'SCORING' | 'WRITING_RESULT';
+        }
+
+        export namespace ResultCause {
+          export interface Issue {
+            file: string;
+
+            path: string;
+          }
+        }
       }
 
       /**
@@ -16874,6 +17688,12 @@ export namespace ModelMigrationGetByIDResponse {
           | 'PROMPT_QUESTIONS'
           | 'PROMPT_CHANGES'
           | 'WRITING_RESULT';
+
+        /**
+         * Scenario writing only: per agent prompt, the scenarios Roark wrote and dropped,
+         * by reason. Absent in other stages, and on a run written before drops were kept.
+         */
+        drops?: Array<StageResult.Drop>;
       }
 
       export namespace StageResult {
@@ -16917,6 +17737,48 @@ export namespace ModelMigrationGetByIDResponse {
           requestCount: number;
 
           promptKey?: string;
+        }
+
+        export interface Drop {
+          /**
+           * Scenarios dropped for this reason.
+           */
+          count: number;
+
+          /**
+           * A code that says more, such as how a play ended or why a request got no answer.
+           */
+          detail: string | null;
+
+          /**
+           * The agent prompt the scenarios were written for.
+           */
+          promptKey: string;
+
+          /**
+           * `NOT_A_SCENARIO`: not the shape asked for, or longer than a scenario may be.
+           * `NOTHING_TO_GRADE`: no tool check and no expectation. `REPEATS_CALLER_DETAIL`:
+           * it repeated a caller detail from the recorded conversations.
+           * `OVER_PROMPT_LIMIT`: it came after the scenarios asked for per agent prompt.
+           * `DRY_RUN_NOT_PLAYED`: its play on the model in use could not be kept after a
+           * retry. `DRY_RUN_NOT_FINISHED`: a request of that play got no answer.
+           * `DRY_RUN_NO_AGENT_TURN`: that play ended before any agent spoke.
+           * `MISSING_FIXTURE`: that play still met a tool call with no answer after it was
+           * repaired. `REPAIR_NOT_ANSWERED`: the request to repair it got no answer.
+           * `REPAIR_UNUSABLE`: its repaired version did not read as a scenario.
+           */
+          reason:
+            | 'NOT_A_SCENARIO'
+            | 'NOTHING_TO_GRADE'
+            | 'REPEATS_CALLER_DETAIL'
+            | 'OVER_PROMPT_LIMIT'
+            | 'DRY_RUN_NOT_PLAYED'
+            | 'DRY_RUN_NOT_FINISHED'
+            | 'DRY_RUN_NO_AGENT_TURN'
+            | 'MISSING_FIXTURE'
+            | 'START_AGENT_NOT_REACHED'
+            | 'REPAIR_NOT_ANSWERED'
+            | 'REPAIR_UNUSABLE';
         }
       }
 
@@ -16991,6 +17853,11 @@ export namespace ModelMigrationGetByIDResponse {
          * The prompt's place in `prompts`, from 0.
          */
         promptIndex: number;
+
+        /**
+         * The prompt's key, as `prompts` has it.
+         */
+        promptKey: string;
 
         reason: 'REJECTED_BY_MODEL' | 'NO_OUTPUT_LIMIT';
       }
@@ -18896,6 +19763,13 @@ export namespace ModelMigrationUpdateSpendCapResponse {
       failure: Run.Failure | null;
 
       /**
+       * Set while RUNNING when a member asked it to finish before the model in use had
+       * answered every request: it writes its result as soon as that stage ends (ISO
+       * 8601).
+       */
+      finishRequestedAt: string | null;
+
+      /**
        * When it was confirmed that the recorded requests hold no caller details (ISO
        * 8601).
        */
@@ -19126,6 +20000,65 @@ export namespace ModelMigrationUpdateSpendCapResponse {
           | 'RUN_NOT_ENABLED'
           | 'RESULT_NOT_WRITTEN'
           | 'INTERNAL';
+
+        /**
+         * For `RESULT_NOT_WRITTEN`: why scoring the answers or writing the result failed.
+         * Null for any other code, and when it is not known.
+         */
+        resultCause: Failure.ResultCause | null;
+      }
+
+      export namespace Failure {
+        /**
+         * For `RESULT_NOT_WRITTEN`: why scoring the answers or writing the result failed.
+         * Null for any other code, and when it is not known.
+         */
+        export interface ResultCause {
+          /**
+           * When it failed, as an ISO 8601 time.
+           */
+          at: string;
+
+          /**
+           * `RESULT_CHECK_FAILED`: the result it built does not pass its own check; `issues`
+           * say where. `SCORES_MISSING`: a prompt's scores were not where scoring kept them.
+           * `RUN_FILES_MISSING`: the run's plan, its index of requests or its set of
+           * recorded requests is gone. `STORAGE_UNAVAILABLE`: the database or the file store
+           * did not answer; continuing it usually writes the result. `OTHER`: any other
+           * fault of our own.
+           */
+          cause:
+            | 'RESULT_CHECK_FAILED'
+            | 'SCORES_MISSING'
+            | 'RUN_FILES_MISSING'
+            | 'STORAGE_UNAVAILABLE'
+            | 'OTHER';
+
+          /**
+           * `RESULT_CHECK_FAILED`: how many problems the check found. 0 otherwise.
+           */
+          issueCount: number;
+
+          /**
+           * `RESULT_CHECK_FAILED`: the first 20 problems, as the file and the place in it.
+           * Never what the file says. Empty otherwise.
+           */
+          issues: Array<ResultCause.Issue>;
+
+          /**
+           * `SCORING`: scoring each answer against its recording. `WRITING_RESULT`: writing
+           * the result.
+           */
+          stage: 'SCORING' | 'WRITING_RESULT';
+        }
+
+        export namespace ResultCause {
+          export interface Issue {
+            file: string;
+
+            path: string;
+          }
+        }
       }
 
       /**
@@ -19227,6 +20160,12 @@ export namespace ModelMigrationUpdateSpendCapResponse {
           | 'PROMPT_QUESTIONS'
           | 'PROMPT_CHANGES'
           | 'WRITING_RESULT';
+
+        /**
+         * Scenario writing only: per agent prompt, the scenarios Roark wrote and dropped,
+         * by reason. Absent in other stages, and on a run written before drops were kept.
+         */
+        drops?: Array<StageResult.Drop>;
       }
 
       export namespace StageResult {
@@ -19270,6 +20209,48 @@ export namespace ModelMigrationUpdateSpendCapResponse {
           requestCount: number;
 
           promptKey?: string;
+        }
+
+        export interface Drop {
+          /**
+           * Scenarios dropped for this reason.
+           */
+          count: number;
+
+          /**
+           * A code that says more, such as how a play ended or why a request got no answer.
+           */
+          detail: string | null;
+
+          /**
+           * The agent prompt the scenarios were written for.
+           */
+          promptKey: string;
+
+          /**
+           * `NOT_A_SCENARIO`: not the shape asked for, or longer than a scenario may be.
+           * `NOTHING_TO_GRADE`: no tool check and no expectation. `REPEATS_CALLER_DETAIL`:
+           * it repeated a caller detail from the recorded conversations.
+           * `OVER_PROMPT_LIMIT`: it came after the scenarios asked for per agent prompt.
+           * `DRY_RUN_NOT_PLAYED`: its play on the model in use could not be kept after a
+           * retry. `DRY_RUN_NOT_FINISHED`: a request of that play got no answer.
+           * `DRY_RUN_NO_AGENT_TURN`: that play ended before any agent spoke.
+           * `MISSING_FIXTURE`: that play still met a tool call with no answer after it was
+           * repaired. `REPAIR_NOT_ANSWERED`: the request to repair it got no answer.
+           * `REPAIR_UNUSABLE`: its repaired version did not read as a scenario.
+           */
+          reason:
+            | 'NOT_A_SCENARIO'
+            | 'NOTHING_TO_GRADE'
+            | 'REPEATS_CALLER_DETAIL'
+            | 'OVER_PROMPT_LIMIT'
+            | 'DRY_RUN_NOT_PLAYED'
+            | 'DRY_RUN_NOT_FINISHED'
+            | 'DRY_RUN_NO_AGENT_TURN'
+            | 'MISSING_FIXTURE'
+            | 'START_AGENT_NOT_REACHED'
+            | 'REPAIR_NOT_ANSWERED'
+            | 'REPAIR_UNUSABLE';
         }
       }
 
@@ -19344,6 +20325,11 @@ export namespace ModelMigrationUpdateSpendCapResponse {
          * The prompt's place in `prompts`, from 0.
          */
         promptIndex: number;
+
+        /**
+         * The prompt's key, as `prompts` has it.
+         */
+        promptKey: string;
 
         reason: 'REJECTED_BY_MODEL' | 'NO_OUTPUT_LIMIT';
       }
@@ -19539,9 +20525,10 @@ export interface ModelMigrationClearAnswerParams {
 export interface ModelMigrationContinueRunParams {
   /**
    * The cap in millionths of a dollar: a whole number above zero and at most 10,000
-   * dollars.
+   * dollars. Needed unless `run.resultOnlyFrom` is set: a run that only writes its
+   * result makes no call and keeps its cap, and ignores one sent.
    */
-  spendCapUsdMicros: number;
+  spendCapUsdMicros?: number;
 }
 
 export interface ModelMigrationEstimateParams {

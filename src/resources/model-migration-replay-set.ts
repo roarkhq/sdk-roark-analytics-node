@@ -148,6 +148,14 @@ export namespace ModelMigrationReplaySetCreateResponse {
       byteCount: number;
 
       /**
+       * A READY set checked by an earlier version of the check: what it found may differ
+       * from what the check finds today. An estimate or a start checks it again from the
+       * same file while that file is kept and no migration has used it (it is then
+       * CHECKING for a minute or so). Otherwise, upload it again for a current check.
+       */
+      checkOutOfDate: boolean;
+
+      /**
        * When the check ended (ISO 8601).
        */
       checkedAt: string | null;
@@ -479,6 +487,14 @@ export namespace ModelMigrationReplaySetListResponse {
     byteCount: number;
 
     /**
+     * A READY set checked by an earlier version of the check: what it found may differ
+     * from what the check finds today. An estimate or a start checks it again from the
+     * same file while that file is kept and no migration has used it (it is then
+     * CHECKING for a minute or so). Otherwise, upload it again for a current check.
+     */
+    checkOutOfDate: boolean;
+
+    /**
      * When the check ended (ISO 8601).
      */
     checkedAt: string | null;
@@ -773,6 +789,14 @@ export namespace ModelMigrationReplaySetGetByIDResponse {
     byteCount: number;
 
     /**
+     * A READY set checked by an earlier version of the check: what it found may differ
+     * from what the check finds today. An estimate or a start checks it again from the
+     * same file while that file is kept and no migration has used it (it is then
+     * CHECKING for a minute or so). Otherwise, upload it again for a current check.
+     */
+    checkOutOfDate: boolean;
+
+    /**
      * When the check ended (ISO 8601).
      */
     checkedAt: string | null;
@@ -1065,6 +1089,14 @@ export namespace ModelMigrationReplaySetSubmitResponse {
     id: string;
 
     byteCount: number;
+
+    /**
+     * A READY set checked by an earlier version of the check: what it found may differ
+     * from what the check finds today. An estimate or a start checks it again from the
+     * same file while that file is kept and no migration has used it (it is then
+     * CHECKING for a minute or so). Otherwise, upload it again for a current check.
+     */
+    checkOutOfDate: boolean;
 
     /**
      * When the check ended (ISO 8601).
