@@ -125,6 +125,7 @@ import {
   AutoimproveJobGetByIDResponse,
   AutoimproveJobListResponse,
   AutoimproveJobPromoteResponse,
+  AutoimproveJobRollbackParams,
   AutoimproveJobRollbackResponse,
   AutoimproveJobSendGuidanceParams,
   AutoimproveJobSendGuidanceResponse,
@@ -1785,6 +1786,7 @@ export declare namespace Roark {
     type AutoimproveJobCreateParams as AutoimproveJobCreateParams,
     type AutoimproveJobAnswerQuestionParams as AutoimproveJobAnswerQuestionParams,
     type AutoimproveJobDismissParams as AutoimproveJobDismissParams,
+    type AutoimproveJobRollbackParams as AutoimproveJobRollbackParams,
     type AutoimproveJobSendGuidanceParams as AutoimproveJobSendGuidanceParams,
   };
 
