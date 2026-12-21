@@ -532,7 +532,7 @@ Methods:
 - <code title="post /v1/autoimprove/job/{jobId}/dismiss">client.autoimproveJob.<a href="./src/resources/autoimprove-job.ts">dismiss</a>(jobID, { ...params }) -> AutoimproveJobDismissResponse</code>
 - <code title="get /v1/autoimprove/job/{jobId}">client.autoimproveJob.<a href="./src/resources/autoimprove-job.ts">getByID</a>(jobID) -> AutoimproveJobGetByIDResponse</code>
 - <code title="post /v1/autoimprove/job/{jobId}/promote">client.autoimproveJob.<a href="./src/resources/autoimprove-job.ts">promote</a>(jobID) -> AutoimproveJobPromoteResponse</code>
-- <code title="post /v1/autoimprove/job/{jobId}/rollback">client.autoimproveJob.<a href="./src/resources/autoimprove-job.ts">rollback</a>(jobID) -> AutoimproveJobRollbackResponse</code>
+- <code title="post /v1/autoimprove/job/{jobId}/rollback">client.autoimproveJob.<a href="./src/resources/autoimprove-job.ts">rollback</a>(jobID, { ...params }) -> AutoimproveJobRollbackResponse</code>
 - <code title="post /v1/autoimprove/job/{jobId}/guidance">client.autoimproveJob.<a href="./src/resources/autoimprove-job.ts">sendGuidance</a>(jobID, { ...params }) -> AutoimproveJobSendGuidanceResponse</code>
 
 # ModelMigration

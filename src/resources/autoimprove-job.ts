@@ -171,6 +171,11 @@ export class AutoimproveJob extends APIResource {
    * Only the latest change can be undone this way. Once another version is live,
    * roll back to the version you want through the agent version endpoints instead.
    *
+   * The body is optional. Send `reopenIssue: true` to reopen the issue the job
+   * resolved at the same time (issueReopenedAt says when it did). Roark does not
+   * start another job for that issue by itself, so it waits for you. Without it, the
+   * issue stays resolved.
+   *
    * @example
    * ```ts
    * const response = await client.autoimproveJob.rollback(
@@ -178,8 +183,12 @@ export class AutoimproveJob extends APIResource {
    * );
    * ```
    */
-  rollback(jobID: string, options?: RequestOptions): APIPromise<AutoimproveJobRollbackResponse> {
-    return this._client.post(path`/v1/autoimprove/job/${jobID}/rollback`, options);
+  rollback(
+    jobID: string,
+    body: AutoimproveJobRollbackParams | null | undefined = {},
+    options?: RequestOptions,
+  ): APIPromise<AutoimproveJobRollbackResponse> {
+    return this._client.post(path`/v1/autoimprove/job/${jobID}/rollback`, { body, ...options });
   }
 
   /**
@@ -389,8 +398,8 @@ export interface AutoimproveJobEffect {
    * confirmed on the issue (FIX_HELD). CAME_BACK: the issue repeated or reopened
    * within 30 days; the issue was reopened as a regression. When the fix is rolled
    * back, or a version without it goes live, the watch stops where it was and the
-   * issue the fix resolved stays resolved; it reopens as a regression if the problem
-   * comes back.
+   * issue the fix resolved stays resolved, unless the rollback asked to reopen it; a
+   * resolved issue reopens as a regression if the problem comes back.
    */
   state: 'WATCHING' | 'HELD' | 'HELD_FEW_CALLS' | 'CAME_BACK';
 }
@@ -469,6 +478,13 @@ export namespace AutoimproveJobCreateResponse {
     initiatedByUserId: string | null;
 
     issueId: string | null;
+
+    /**
+     * When rolling the job back also reopened the issue it had resolved (ISO 8601).
+     * Null when the issue stayed as it was. Roark does not start another job for a
+     * reopened issue by itself.
+     */
+    issueReopenedAt: string | null;
 
     iterationCount: number;
 
@@ -676,6 +692,13 @@ export namespace AutoimproveJobListResponse {
     initiatedByUserId: string | null;
 
     issueId: string | null;
+
+    /**
+     * When rolling the job back also reopened the issue it had resolved (ISO 8601).
+     * Null when the issue stayed as it was. Roark does not start another job for a
+     * reopened issue by itself.
+     */
+    issueReopenedAt: string | null;
 
     iterationCount: number;
 
@@ -911,6 +934,13 @@ export namespace AutoimproveJobDismissResponse {
 
     issueId: string | null;
 
+    /**
+     * When rolling the job back also reopened the issue it had resolved (ISO 8601).
+     * Null when the issue stayed as it was. Roark does not start another job for a
+     * reopened issue by itself.
+     */
+    issueReopenedAt: string | null;
+
     iterationCount: number;
 
     maxIterations: number;
@@ -1117,6 +1147,13 @@ export namespace AutoimproveJobGetByIDResponse {
     initiatedByUserId: string | null;
 
     issueId: string | null;
+
+    /**
+     * When rolling the job back also reopened the issue it had resolved (ISO 8601).
+     * Null when the issue stayed as it was. Roark does not start another job for a
+     * reopened issue by itself.
+     */
+    issueReopenedAt: string | null;
 
     iterationCount: number;
 
@@ -1337,6 +1374,13 @@ export namespace AutoimproveJobPromoteResponse {
 
     issueId: string | null;
 
+    /**
+     * When rolling the job back also reopened the issue it had resolved (ISO 8601).
+     * Null when the issue stayed as it was. Roark does not start another job for a
+     * reopened issue by itself.
+     */
+    issueReopenedAt: string | null;
+
     iterationCount: number;
 
     maxIterations: number;
@@ -1550,6 +1594,13 @@ export namespace AutoimproveJobRollbackResponse {
     initiatedByUserId: string | null;
 
     issueId: string | null;
+
+    /**
+     * When rolling the job back also reopened the issue it had resolved (ISO 8601).
+     * Null when the issue stayed as it was. Roark does not start another job for a
+     * reopened issue by itself.
+     */
+    issueReopenedAt: string | null;
 
     iterationCount: number;
 
@@ -1786,6 +1837,17 @@ export interface AutoimproveJobDismissParams {
   reason?: 'NOT_A_REAL_PROBLEM' | 'FIX_IS_WRONG' | 'WANTED_BEHAVIOUR' | 'OTHER' | null;
 }
 
+export interface AutoimproveJobRollbackParams {
+  /**
+   * Also reopen the issue the job resolved, in the same step. The issue is reopened,
+   * not counted as a regression, and Roark does not start another job for it by
+   * itself: start the next one yourself. Ignored when the job's issue is not
+   * resolved by this job (already open, resolved another way, or none). Defaults to
+   * false.
+   */
+  reopenIssue?: boolean;
+}
+
 export interface AutoimproveJobSendGuidanceParams {
   /**
    * The message for Roark.
@@ -1809,6 +1871,7 @@ export declare namespace AutoimproveJob {
     type AutoimproveJobCreateParams as AutoimproveJobCreateParams,
     type AutoimproveJobAnswerQuestionParams as AutoimproveJobAnswerQuestionParams,
     type AutoimproveJobDismissParams as AutoimproveJobDismissParams,
+    type AutoimproveJobRollbackParams as AutoimproveJobRollbackParams,
     type AutoimproveJobSendGuidanceParams as AutoimproveJobSendGuidanceParams,
   };
 }

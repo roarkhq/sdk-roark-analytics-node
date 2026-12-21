@@ -133,6 +133,19 @@ describe('resource autoimproveJob', () => {
     expect(dataAndResponse.response).toBe(rawResponse);
   });
 
+  test('rollback: request options and params are passed correctly', async () => {
+    // ensure the request options are being passed correctly by passing an invalid HTTP method in order to cause an error
+    await expect(
+      client.autoimproveJob.rollback(
+        '182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e',
+        {
+          reopenIssue: true,
+        },
+        { path: '/_stainless_unknown_path' },
+      ),
+    ).rejects.toThrow(Roark.NotFoundError);
+  });
+
   test('sendGuidance: only required params', async () => {
     const responsePromise = client.autoimproveJob.sendGuidance('182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e', {
       text: 'Keep the current voice; focus on the closing confirmation.',
