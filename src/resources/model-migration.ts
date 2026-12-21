@@ -161,10 +161,10 @@ export class ModelMigration extends APIResource {
   }
 
   /**
-   * Carries on a migration that stopped at its spending cap or after 9 hours, that
-   * was stopped, or that failed, when `run.canContinue` is true. What it has done is
-   * kept and not paid for twice. Send the cap: the same, or higher to carry on one
-   * that stopped at its cap.
+   * Carries on a migration that stopped at its spending cap or at its time limit,
+   * that was stopped, or that failed, when `run.canContinue` is true. What it has
+   * done is kept and not paid for twice. Send the cap: the same, or higher to carry
+   * on one that stopped at its cap.
    *
    * When `run.resultOnlyFrom` is set, the run only writes its result again from the
    * answers it has: it makes no call, charges nothing and keeps its cap, so send no
@@ -258,9 +258,11 @@ export class ModelMigration extends APIResource {
    * pipeline and each prompt with its figures, speed, simulated conversations,
    * prompt changes, coverage gaps, next steps, method notes, spend, and the open
    * questions only you can answer. The requests one by one are on the result page. A
-   * run that stopped at its cap or after 9 hours can be continued
-   * (`run.canContinue`) or finished with what it has (`run.canFinish`). An imported
-   * result has `run` null.
+   * run goes on by itself after each 9-hour stretch, with the same cap. A run that
+   * stopped at its cap or at its time limit can be continued (`run.canContinue`) or
+   * finished with what it has (`run.canFinish`); for the time limit,
+   * `run.timeLimitStop` says why it stopped, what is done and what continuing costs
+   * at most. An imported result has `run` null.
    *
    * @example
    * ```ts
@@ -440,10 +442,12 @@ export namespace ModelMigrationCreateResponse {
     source: 'IMPORTED' | 'ROARK';
 
     /**
-     * PENDING and RUNNING: under way, ask again. STOPPED_AT_SPEND_CAP and
-     * STOPPED_AT_TIME_LIMIT: stopped with what it has; continue or finish it.
-     * CANCELLED: stopped by a person. COMPLETED: it has a result. FAILED: see
-     * `run.failure`.
+     * PENDING and RUNNING: under way, ask again. A run goes on by itself after each
+     * 9-hour stretch, with the same cap. STOPPED_AT_SPEND_CAP and
+     * STOPPED_AT_TIME_LIMIT: stopped with what it has; continue or finish it. For
+     * STOPPED_AT_TIME_LIMIT, `run.timeLimitStop` says why, what is done and what
+     * continuing costs at most. CANCELLED: stopped by a person. COMPLETED: it has a
+     * result. FAILED: see `run.failure`.
      */
     status:
       | 'PENDING'
@@ -2267,6 +2271,13 @@ export namespace ModelMigrationCreateResponse {
        * carry on.
        */
       stops: Array<Run.Stop>;
+
+      /**
+       * Set while the status is STOPPED_AT_TIME_LIMIT. A run goes on by itself after
+       * each 9-hour stretch, with the same cap; `reason` says why this one stopped
+       * instead. Continue it, or finish it with what it has.
+       */
+      timeLimitStop: Run.TimeLimitStop | null;
     }
 
     export namespace Run {
@@ -2737,6 +2748,95 @@ export namespace ModelMigrationCreateResponse {
 
         reason: 'REJECTED_BY_MODEL' | 'NO_OUTPUT_LIMIT';
       }
+
+      /**
+       * Set while the status is STOPPED_AT_TIME_LIMIT. A run goes on by itself after
+       * each 9-hour stretch, with the same cap; `reason` says why this one stopped
+       * instead. Continue it, or finish it with what it has.
+       */
+      export interface TimeLimitStop {
+        /**
+         * How many times the run has gone on by itself after a stretch.
+         */
+        automaticContinueCount: number;
+
+        /**
+         * The most times a run goes on by itself before it stops for you.
+         */
+        automaticContinuesMax: number;
+
+        /**
+         * The most continuing with the same cap costs: the cap less what the run has
+         * spent. Null for a run with no cap. In millionths of a dollar.
+         */
+        continueAtMostUsdMicros: number | null;
+
+        /**
+         * The stages it finished, in the order it ran them. What they found is kept.
+         */
+        doneStages: Array<
+          | 'ACCESS_CHECK'
+          | 'CONTROL_AND_SWEEP'
+          | 'SPEED_WARM'
+          | 'SPEED_COLD'
+          | 'JUDGING'
+          | 'SCENARIO_GENERATION'
+          | 'SIMULATION'
+          | 'SIMULATION_GRADING'
+          | 'SCORING'
+          | 'PROBES'
+          | 'PROMPT_QUESTIONS'
+          | 'PROMPT_CHANGES'
+          | 'WRITING_RESULT'
+        >;
+
+        /**
+         * All of this in plain words, to show as it is: where and why it stopped, what is
+         * done, what continuing costs at most, and what finishing now gives.
+         */
+        message: string;
+
+        /**
+         * Why it did not go on by itself. CONTINUED_MOST_TIMES: it had already gone on by
+         * itself `automaticContinuesMax` times. FINISH_REQUESTED: a member asked it to
+         * finish. RUNS_PAUSED: Roark paused runs for maintenance. CREDIT_NOT_HELD: the
+         * credit for the rest of its cap could not be held. BILLING_NOT_SETTLED: what it
+         * had spent could not be charged yet. Null when no reason was kept: a run from
+         * before runs went on by themselves, a re-run, a run with nothing left under its
+         * cap, or one whose carry-on did not complete.
+         */
+        reason:
+          | 'CONTINUED_MOST_TIMES'
+          | 'FINISH_REQUESTED'
+          | 'RUNS_PAUSED'
+          | 'CREDIT_NOT_HELD'
+          | 'BILLING_NOT_SETTLED'
+          | null;
+
+        /**
+         * How long one stretch of a run lasts: 9 hours.
+         */
+        segmentHours: number;
+
+        /**
+         * The stage it stopped in.
+         */
+        stoppedIn:
+          | 'ACCESS_CHECK'
+          | 'CONTROL_AND_SWEEP'
+          | 'SPEED_WARM'
+          | 'SPEED_COLD'
+          | 'JUDGING'
+          | 'SCENARIO_GENERATION'
+          | 'SIMULATION'
+          | 'SIMULATION_GRADING'
+          | 'SCORING'
+          | 'PROBES'
+          | 'PROMPT_QUESTIONS'
+          | 'PROMPT_CHANGES'
+          | 'WRITING_RESULT'
+          | null;
+      }
     }
   }
 }
@@ -2827,10 +2927,12 @@ export namespace ModelMigrationListResponse {
     source: 'IMPORTED' | 'ROARK';
 
     /**
-     * PENDING and RUNNING: under way, ask again. STOPPED_AT_SPEND_CAP and
-     * STOPPED_AT_TIME_LIMIT: stopped with what it has; continue or finish it.
-     * CANCELLED: stopped by a person. COMPLETED: it has a result. FAILED: see
-     * `run.failure`.
+     * PENDING and RUNNING: under way, ask again. A run goes on by itself after each
+     * 9-hour stretch, with the same cap. STOPPED_AT_SPEND_CAP and
+     * STOPPED_AT_TIME_LIMIT: stopped with what it has; continue or finish it. For
+     * STOPPED_AT_TIME_LIMIT, `run.timeLimitStop` says why, what is done and what
+     * continuing costs at most. CANCELLED: stopped by a person. COMPLETED: it has a
+     * result. FAILED: see `run.failure`.
      */
     status:
       | 'PENDING'
@@ -2996,10 +3098,12 @@ export namespace ModelMigrationAnswerQuestionResponse {
     source: 'IMPORTED' | 'ROARK';
 
     /**
-     * PENDING and RUNNING: under way, ask again. STOPPED_AT_SPEND_CAP and
-     * STOPPED_AT_TIME_LIMIT: stopped with what it has; continue or finish it.
-     * CANCELLED: stopped by a person. COMPLETED: it has a result. FAILED: see
-     * `run.failure`.
+     * PENDING and RUNNING: under way, ask again. A run goes on by itself after each
+     * 9-hour stretch, with the same cap. STOPPED_AT_SPEND_CAP and
+     * STOPPED_AT_TIME_LIMIT: stopped with what it has; continue or finish it. For
+     * STOPPED_AT_TIME_LIMIT, `run.timeLimitStop` says why, what is done and what
+     * continuing costs at most. CANCELLED: stopped by a person. COMPLETED: it has a
+     * result. FAILED: see `run.failure`.
      */
     status:
       | 'PENDING'
@@ -4823,6 +4927,13 @@ export namespace ModelMigrationAnswerQuestionResponse {
        * carry on.
        */
       stops: Array<Run.Stop>;
+
+      /**
+       * Set while the status is STOPPED_AT_TIME_LIMIT. A run goes on by itself after
+       * each 9-hour stretch, with the same cap; `reason` says why this one stopped
+       * instead. Continue it, or finish it with what it has.
+       */
+      timeLimitStop: Run.TimeLimitStop | null;
     }
 
     export namespace Run {
@@ -5292,6 +5403,95 @@ export namespace ModelMigrationAnswerQuestionResponse {
         promptKey: string;
 
         reason: 'REJECTED_BY_MODEL' | 'NO_OUTPUT_LIMIT';
+      }
+
+      /**
+       * Set while the status is STOPPED_AT_TIME_LIMIT. A run goes on by itself after
+       * each 9-hour stretch, with the same cap; `reason` says why this one stopped
+       * instead. Continue it, or finish it with what it has.
+       */
+      export interface TimeLimitStop {
+        /**
+         * How many times the run has gone on by itself after a stretch.
+         */
+        automaticContinueCount: number;
+
+        /**
+         * The most times a run goes on by itself before it stops for you.
+         */
+        automaticContinuesMax: number;
+
+        /**
+         * The most continuing with the same cap costs: the cap less what the run has
+         * spent. Null for a run with no cap. In millionths of a dollar.
+         */
+        continueAtMostUsdMicros: number | null;
+
+        /**
+         * The stages it finished, in the order it ran them. What they found is kept.
+         */
+        doneStages: Array<
+          | 'ACCESS_CHECK'
+          | 'CONTROL_AND_SWEEP'
+          | 'SPEED_WARM'
+          | 'SPEED_COLD'
+          | 'JUDGING'
+          | 'SCENARIO_GENERATION'
+          | 'SIMULATION'
+          | 'SIMULATION_GRADING'
+          | 'SCORING'
+          | 'PROBES'
+          | 'PROMPT_QUESTIONS'
+          | 'PROMPT_CHANGES'
+          | 'WRITING_RESULT'
+        >;
+
+        /**
+         * All of this in plain words, to show as it is: where and why it stopped, what is
+         * done, what continuing costs at most, and what finishing now gives.
+         */
+        message: string;
+
+        /**
+         * Why it did not go on by itself. CONTINUED_MOST_TIMES: it had already gone on by
+         * itself `automaticContinuesMax` times. FINISH_REQUESTED: a member asked it to
+         * finish. RUNS_PAUSED: Roark paused runs for maintenance. CREDIT_NOT_HELD: the
+         * credit for the rest of its cap could not be held. BILLING_NOT_SETTLED: what it
+         * had spent could not be charged yet. Null when no reason was kept: a run from
+         * before runs went on by themselves, a re-run, a run with nothing left under its
+         * cap, or one whose carry-on did not complete.
+         */
+        reason:
+          | 'CONTINUED_MOST_TIMES'
+          | 'FINISH_REQUESTED'
+          | 'RUNS_PAUSED'
+          | 'CREDIT_NOT_HELD'
+          | 'BILLING_NOT_SETTLED'
+          | null;
+
+        /**
+         * How long one stretch of a run lasts: 9 hours.
+         */
+        segmentHours: number;
+
+        /**
+         * The stage it stopped in.
+         */
+        stoppedIn:
+          | 'ACCESS_CHECK'
+          | 'CONTROL_AND_SWEEP'
+          | 'SPEED_WARM'
+          | 'SPEED_COLD'
+          | 'JUDGING'
+          | 'SCENARIO_GENERATION'
+          | 'SIMULATION'
+          | 'SIMULATION_GRADING'
+          | 'SCORING'
+          | 'PROBES'
+          | 'PROMPT_QUESTIONS'
+          | 'PROMPT_CHANGES'
+          | 'WRITING_RESULT'
+          | null;
       }
     }
   }
@@ -5396,10 +5596,12 @@ export namespace ModelMigrationCancelResponse {
     source: 'IMPORTED' | 'ROARK';
 
     /**
-     * PENDING and RUNNING: under way, ask again. STOPPED_AT_SPEND_CAP and
-     * STOPPED_AT_TIME_LIMIT: stopped with what it has; continue or finish it.
-     * CANCELLED: stopped by a person. COMPLETED: it has a result. FAILED: see
-     * `run.failure`.
+     * PENDING and RUNNING: under way, ask again. A run goes on by itself after each
+     * 9-hour stretch, with the same cap. STOPPED_AT_SPEND_CAP and
+     * STOPPED_AT_TIME_LIMIT: stopped with what it has; continue or finish it. For
+     * STOPPED_AT_TIME_LIMIT, `run.timeLimitStop` says why, what is done and what
+     * continuing costs at most. CANCELLED: stopped by a person. COMPLETED: it has a
+     * result. FAILED: see `run.failure`.
      */
     status:
       | 'PENDING'
@@ -7223,6 +7425,13 @@ export namespace ModelMigrationCancelResponse {
        * carry on.
        */
       stops: Array<Run.Stop>;
+
+      /**
+       * Set while the status is STOPPED_AT_TIME_LIMIT. A run goes on by itself after
+       * each 9-hour stretch, with the same cap; `reason` says why this one stopped
+       * instead. Continue it, or finish it with what it has.
+       */
+      timeLimitStop: Run.TimeLimitStop | null;
     }
 
     export namespace Run {
@@ -7692,6 +7901,95 @@ export namespace ModelMigrationCancelResponse {
         promptKey: string;
 
         reason: 'REJECTED_BY_MODEL' | 'NO_OUTPUT_LIMIT';
+      }
+
+      /**
+       * Set while the status is STOPPED_AT_TIME_LIMIT. A run goes on by itself after
+       * each 9-hour stretch, with the same cap; `reason` says why this one stopped
+       * instead. Continue it, or finish it with what it has.
+       */
+      export interface TimeLimitStop {
+        /**
+         * How many times the run has gone on by itself after a stretch.
+         */
+        automaticContinueCount: number;
+
+        /**
+         * The most times a run goes on by itself before it stops for you.
+         */
+        automaticContinuesMax: number;
+
+        /**
+         * The most continuing with the same cap costs: the cap less what the run has
+         * spent. Null for a run with no cap. In millionths of a dollar.
+         */
+        continueAtMostUsdMicros: number | null;
+
+        /**
+         * The stages it finished, in the order it ran them. What they found is kept.
+         */
+        doneStages: Array<
+          | 'ACCESS_CHECK'
+          | 'CONTROL_AND_SWEEP'
+          | 'SPEED_WARM'
+          | 'SPEED_COLD'
+          | 'JUDGING'
+          | 'SCENARIO_GENERATION'
+          | 'SIMULATION'
+          | 'SIMULATION_GRADING'
+          | 'SCORING'
+          | 'PROBES'
+          | 'PROMPT_QUESTIONS'
+          | 'PROMPT_CHANGES'
+          | 'WRITING_RESULT'
+        >;
+
+        /**
+         * All of this in plain words, to show as it is: where and why it stopped, what is
+         * done, what continuing costs at most, and what finishing now gives.
+         */
+        message: string;
+
+        /**
+         * Why it did not go on by itself. CONTINUED_MOST_TIMES: it had already gone on by
+         * itself `automaticContinuesMax` times. FINISH_REQUESTED: a member asked it to
+         * finish. RUNS_PAUSED: Roark paused runs for maintenance. CREDIT_NOT_HELD: the
+         * credit for the rest of its cap could not be held. BILLING_NOT_SETTLED: what it
+         * had spent could not be charged yet. Null when no reason was kept: a run from
+         * before runs went on by themselves, a re-run, a run with nothing left under its
+         * cap, or one whose carry-on did not complete.
+         */
+        reason:
+          | 'CONTINUED_MOST_TIMES'
+          | 'FINISH_REQUESTED'
+          | 'RUNS_PAUSED'
+          | 'CREDIT_NOT_HELD'
+          | 'BILLING_NOT_SETTLED'
+          | null;
+
+        /**
+         * How long one stretch of a run lasts: 9 hours.
+         */
+        segmentHours: number;
+
+        /**
+         * The stage it stopped in.
+         */
+        stoppedIn:
+          | 'ACCESS_CHECK'
+          | 'CONTROL_AND_SWEEP'
+          | 'SPEED_WARM'
+          | 'SPEED_COLD'
+          | 'JUDGING'
+          | 'SCENARIO_GENERATION'
+          | 'SIMULATION'
+          | 'SIMULATION_GRADING'
+          | 'SCORING'
+          | 'PROBES'
+          | 'PROMPT_QUESTIONS'
+          | 'PROMPT_CHANGES'
+          | 'WRITING_RESULT'
+          | null;
       }
     }
   }
@@ -7796,10 +8094,12 @@ export namespace ModelMigrationClearAnswerResponse {
     source: 'IMPORTED' | 'ROARK';
 
     /**
-     * PENDING and RUNNING: under way, ask again. STOPPED_AT_SPEND_CAP and
-     * STOPPED_AT_TIME_LIMIT: stopped with what it has; continue or finish it.
-     * CANCELLED: stopped by a person. COMPLETED: it has a result. FAILED: see
-     * `run.failure`.
+     * PENDING and RUNNING: under way, ask again. A run goes on by itself after each
+     * 9-hour stretch, with the same cap. STOPPED_AT_SPEND_CAP and
+     * STOPPED_AT_TIME_LIMIT: stopped with what it has; continue or finish it. For
+     * STOPPED_AT_TIME_LIMIT, `run.timeLimitStop` says why, what is done and what
+     * continuing costs at most. CANCELLED: stopped by a person. COMPLETED: it has a
+     * result. FAILED: see `run.failure`.
      */
     status:
       | 'PENDING'
@@ -9623,6 +9923,13 @@ export namespace ModelMigrationClearAnswerResponse {
        * carry on.
        */
       stops: Array<Run.Stop>;
+
+      /**
+       * Set while the status is STOPPED_AT_TIME_LIMIT. A run goes on by itself after
+       * each 9-hour stretch, with the same cap; `reason` says why this one stopped
+       * instead. Continue it, or finish it with what it has.
+       */
+      timeLimitStop: Run.TimeLimitStop | null;
     }
 
     export namespace Run {
@@ -10092,6 +10399,95 @@ export namespace ModelMigrationClearAnswerResponse {
         promptKey: string;
 
         reason: 'REJECTED_BY_MODEL' | 'NO_OUTPUT_LIMIT';
+      }
+
+      /**
+       * Set while the status is STOPPED_AT_TIME_LIMIT. A run goes on by itself after
+       * each 9-hour stretch, with the same cap; `reason` says why this one stopped
+       * instead. Continue it, or finish it with what it has.
+       */
+      export interface TimeLimitStop {
+        /**
+         * How many times the run has gone on by itself after a stretch.
+         */
+        automaticContinueCount: number;
+
+        /**
+         * The most times a run goes on by itself before it stops for you.
+         */
+        automaticContinuesMax: number;
+
+        /**
+         * The most continuing with the same cap costs: the cap less what the run has
+         * spent. Null for a run with no cap. In millionths of a dollar.
+         */
+        continueAtMostUsdMicros: number | null;
+
+        /**
+         * The stages it finished, in the order it ran them. What they found is kept.
+         */
+        doneStages: Array<
+          | 'ACCESS_CHECK'
+          | 'CONTROL_AND_SWEEP'
+          | 'SPEED_WARM'
+          | 'SPEED_COLD'
+          | 'JUDGING'
+          | 'SCENARIO_GENERATION'
+          | 'SIMULATION'
+          | 'SIMULATION_GRADING'
+          | 'SCORING'
+          | 'PROBES'
+          | 'PROMPT_QUESTIONS'
+          | 'PROMPT_CHANGES'
+          | 'WRITING_RESULT'
+        >;
+
+        /**
+         * All of this in plain words, to show as it is: where and why it stopped, what is
+         * done, what continuing costs at most, and what finishing now gives.
+         */
+        message: string;
+
+        /**
+         * Why it did not go on by itself. CONTINUED_MOST_TIMES: it had already gone on by
+         * itself `automaticContinuesMax` times. FINISH_REQUESTED: a member asked it to
+         * finish. RUNS_PAUSED: Roark paused runs for maintenance. CREDIT_NOT_HELD: the
+         * credit for the rest of its cap could not be held. BILLING_NOT_SETTLED: what it
+         * had spent could not be charged yet. Null when no reason was kept: a run from
+         * before runs went on by themselves, a re-run, a run with nothing left under its
+         * cap, or one whose carry-on did not complete.
+         */
+        reason:
+          | 'CONTINUED_MOST_TIMES'
+          | 'FINISH_REQUESTED'
+          | 'RUNS_PAUSED'
+          | 'CREDIT_NOT_HELD'
+          | 'BILLING_NOT_SETTLED'
+          | null;
+
+        /**
+         * How long one stretch of a run lasts: 9 hours.
+         */
+        segmentHours: number;
+
+        /**
+         * The stage it stopped in.
+         */
+        stoppedIn:
+          | 'ACCESS_CHECK'
+          | 'CONTROL_AND_SWEEP'
+          | 'SPEED_WARM'
+          | 'SPEED_COLD'
+          | 'JUDGING'
+          | 'SCENARIO_GENERATION'
+          | 'SIMULATION'
+          | 'SIMULATION_GRADING'
+          | 'SCORING'
+          | 'PROBES'
+          | 'PROMPT_QUESTIONS'
+          | 'PROMPT_CHANGES'
+          | 'WRITING_RESULT'
+          | null;
       }
     }
   }
@@ -10196,10 +10592,12 @@ export namespace ModelMigrationContinueRunResponse {
     source: 'IMPORTED' | 'ROARK';
 
     /**
-     * PENDING and RUNNING: under way, ask again. STOPPED_AT_SPEND_CAP and
-     * STOPPED_AT_TIME_LIMIT: stopped with what it has; continue or finish it.
-     * CANCELLED: stopped by a person. COMPLETED: it has a result. FAILED: see
-     * `run.failure`.
+     * PENDING and RUNNING: under way, ask again. A run goes on by itself after each
+     * 9-hour stretch, with the same cap. STOPPED_AT_SPEND_CAP and
+     * STOPPED_AT_TIME_LIMIT: stopped with what it has; continue or finish it. For
+     * STOPPED_AT_TIME_LIMIT, `run.timeLimitStop` says why, what is done and what
+     * continuing costs at most. CANCELLED: stopped by a person. COMPLETED: it has a
+     * result. FAILED: see `run.failure`.
      */
     status:
       | 'PENDING'
@@ -12023,6 +12421,13 @@ export namespace ModelMigrationContinueRunResponse {
        * carry on.
        */
       stops: Array<Run.Stop>;
+
+      /**
+       * Set while the status is STOPPED_AT_TIME_LIMIT. A run goes on by itself after
+       * each 9-hour stretch, with the same cap; `reason` says why this one stopped
+       * instead. Continue it, or finish it with what it has.
+       */
+      timeLimitStop: Run.TimeLimitStop | null;
     }
 
     export namespace Run {
@@ -12493,6 +12898,95 @@ export namespace ModelMigrationContinueRunResponse {
 
         reason: 'REJECTED_BY_MODEL' | 'NO_OUTPUT_LIMIT';
       }
+
+      /**
+       * Set while the status is STOPPED_AT_TIME_LIMIT. A run goes on by itself after
+       * each 9-hour stretch, with the same cap; `reason` says why this one stopped
+       * instead. Continue it, or finish it with what it has.
+       */
+      export interface TimeLimitStop {
+        /**
+         * How many times the run has gone on by itself after a stretch.
+         */
+        automaticContinueCount: number;
+
+        /**
+         * The most times a run goes on by itself before it stops for you.
+         */
+        automaticContinuesMax: number;
+
+        /**
+         * The most continuing with the same cap costs: the cap less what the run has
+         * spent. Null for a run with no cap. In millionths of a dollar.
+         */
+        continueAtMostUsdMicros: number | null;
+
+        /**
+         * The stages it finished, in the order it ran them. What they found is kept.
+         */
+        doneStages: Array<
+          | 'ACCESS_CHECK'
+          | 'CONTROL_AND_SWEEP'
+          | 'SPEED_WARM'
+          | 'SPEED_COLD'
+          | 'JUDGING'
+          | 'SCENARIO_GENERATION'
+          | 'SIMULATION'
+          | 'SIMULATION_GRADING'
+          | 'SCORING'
+          | 'PROBES'
+          | 'PROMPT_QUESTIONS'
+          | 'PROMPT_CHANGES'
+          | 'WRITING_RESULT'
+        >;
+
+        /**
+         * All of this in plain words, to show as it is: where and why it stopped, what is
+         * done, what continuing costs at most, and what finishing now gives.
+         */
+        message: string;
+
+        /**
+         * Why it did not go on by itself. CONTINUED_MOST_TIMES: it had already gone on by
+         * itself `automaticContinuesMax` times. FINISH_REQUESTED: a member asked it to
+         * finish. RUNS_PAUSED: Roark paused runs for maintenance. CREDIT_NOT_HELD: the
+         * credit for the rest of its cap could not be held. BILLING_NOT_SETTLED: what it
+         * had spent could not be charged yet. Null when no reason was kept: a run from
+         * before runs went on by themselves, a re-run, a run with nothing left under its
+         * cap, or one whose carry-on did not complete.
+         */
+        reason:
+          | 'CONTINUED_MOST_TIMES'
+          | 'FINISH_REQUESTED'
+          | 'RUNS_PAUSED'
+          | 'CREDIT_NOT_HELD'
+          | 'BILLING_NOT_SETTLED'
+          | null;
+
+        /**
+         * How long one stretch of a run lasts: 9 hours.
+         */
+        segmentHours: number;
+
+        /**
+         * The stage it stopped in.
+         */
+        stoppedIn:
+          | 'ACCESS_CHECK'
+          | 'CONTROL_AND_SWEEP'
+          | 'SPEED_WARM'
+          | 'SPEED_COLD'
+          | 'JUDGING'
+          | 'SCENARIO_GENERATION'
+          | 'SIMULATION'
+          | 'SIMULATION_GRADING'
+          | 'SCORING'
+          | 'PROBES'
+          | 'PROMPT_QUESTIONS'
+          | 'PROMPT_CHANGES'
+          | 'WRITING_RESULT'
+          | null;
+      }
     }
   }
 }
@@ -12573,6 +13067,13 @@ export namespace ModelMigrationEstimateResponse {
      * that could not be built and the one reason. Null otherwise.
      */
     documentedNotBuilt: Data.DocumentedNotBuilt | null;
+
+    /**
+     * Roughly how long a run with these choices takes, from the calls each included
+     * stage makes. A guide, not a limit: simulation and the stages counted at their
+     * most vary from run to run. Null when the estimate counts no call.
+     */
+    duration: Data.Duration | null;
 
     /**
      * Model cost of the whole run, high. In millionths of a dollar.
@@ -12809,6 +13310,29 @@ export namespace ModelMigrationEstimateResponse {
        * `VALUES`: the values its prompt needs, at most five. Empty otherwise.
        */
       values: Array<string>;
+    }
+
+    /**
+     * Roughly how long a run with these choices takes, from the calls each included
+     * stage makes. A guide, not a limit: simulation and the stages counted at their
+     * most vary from run to run. Null when the estimate counts no call.
+     */
+    export interface Duration {
+      /**
+       * The longer end of how long a run of this size takes.
+       */
+      highSeconds: number;
+
+      /**
+       * The shorter end of how long a run of this size takes.
+       */
+      lowSeconds: number;
+
+      /**
+       * How long one stretch of a run lasts (9 hours). A longer run goes on by itself
+       * after each stretch, with the same cap, up to 3 times; see `run.timeLimitStop`.
+       */
+      segmentSeconds: number;
     }
 
     /**
@@ -13321,10 +13845,12 @@ export namespace ModelMigrationFinishResponse {
     source: 'IMPORTED' | 'ROARK';
 
     /**
-     * PENDING and RUNNING: under way, ask again. STOPPED_AT_SPEND_CAP and
-     * STOPPED_AT_TIME_LIMIT: stopped with what it has; continue or finish it.
-     * CANCELLED: stopped by a person. COMPLETED: it has a result. FAILED: see
-     * `run.failure`.
+     * PENDING and RUNNING: under way, ask again. A run goes on by itself after each
+     * 9-hour stretch, with the same cap. STOPPED_AT_SPEND_CAP and
+     * STOPPED_AT_TIME_LIMIT: stopped with what it has; continue or finish it. For
+     * STOPPED_AT_TIME_LIMIT, `run.timeLimitStop` says why, what is done and what
+     * continuing costs at most. CANCELLED: stopped by a person. COMPLETED: it has a
+     * result. FAILED: see `run.failure`.
      */
     status:
       | 'PENDING'
@@ -15148,6 +15674,13 @@ export namespace ModelMigrationFinishResponse {
        * carry on.
        */
       stops: Array<Run.Stop>;
+
+      /**
+       * Set while the status is STOPPED_AT_TIME_LIMIT. A run goes on by itself after
+       * each 9-hour stretch, with the same cap; `reason` says why this one stopped
+       * instead. Continue it, or finish it with what it has.
+       */
+      timeLimitStop: Run.TimeLimitStop | null;
     }
 
     export namespace Run {
@@ -15617,6 +16150,95 @@ export namespace ModelMigrationFinishResponse {
         promptKey: string;
 
         reason: 'REJECTED_BY_MODEL' | 'NO_OUTPUT_LIMIT';
+      }
+
+      /**
+       * Set while the status is STOPPED_AT_TIME_LIMIT. A run goes on by itself after
+       * each 9-hour stretch, with the same cap; `reason` says why this one stopped
+       * instead. Continue it, or finish it with what it has.
+       */
+      export interface TimeLimitStop {
+        /**
+         * How many times the run has gone on by itself after a stretch.
+         */
+        automaticContinueCount: number;
+
+        /**
+         * The most times a run goes on by itself before it stops for you.
+         */
+        automaticContinuesMax: number;
+
+        /**
+         * The most continuing with the same cap costs: the cap less what the run has
+         * spent. Null for a run with no cap. In millionths of a dollar.
+         */
+        continueAtMostUsdMicros: number | null;
+
+        /**
+         * The stages it finished, in the order it ran them. What they found is kept.
+         */
+        doneStages: Array<
+          | 'ACCESS_CHECK'
+          | 'CONTROL_AND_SWEEP'
+          | 'SPEED_WARM'
+          | 'SPEED_COLD'
+          | 'JUDGING'
+          | 'SCENARIO_GENERATION'
+          | 'SIMULATION'
+          | 'SIMULATION_GRADING'
+          | 'SCORING'
+          | 'PROBES'
+          | 'PROMPT_QUESTIONS'
+          | 'PROMPT_CHANGES'
+          | 'WRITING_RESULT'
+        >;
+
+        /**
+         * All of this in plain words, to show as it is: where and why it stopped, what is
+         * done, what continuing costs at most, and what finishing now gives.
+         */
+        message: string;
+
+        /**
+         * Why it did not go on by itself. CONTINUED_MOST_TIMES: it had already gone on by
+         * itself `automaticContinuesMax` times. FINISH_REQUESTED: a member asked it to
+         * finish. RUNS_PAUSED: Roark paused runs for maintenance. CREDIT_NOT_HELD: the
+         * credit for the rest of its cap could not be held. BILLING_NOT_SETTLED: what it
+         * had spent could not be charged yet. Null when no reason was kept: a run from
+         * before runs went on by themselves, a re-run, a run with nothing left under its
+         * cap, or one whose carry-on did not complete.
+         */
+        reason:
+          | 'CONTINUED_MOST_TIMES'
+          | 'FINISH_REQUESTED'
+          | 'RUNS_PAUSED'
+          | 'CREDIT_NOT_HELD'
+          | 'BILLING_NOT_SETTLED'
+          | null;
+
+        /**
+         * How long one stretch of a run lasts: 9 hours.
+         */
+        segmentHours: number;
+
+        /**
+         * The stage it stopped in.
+         */
+        stoppedIn:
+          | 'ACCESS_CHECK'
+          | 'CONTROL_AND_SWEEP'
+          | 'SPEED_WARM'
+          | 'SPEED_COLD'
+          | 'JUDGING'
+          | 'SCENARIO_GENERATION'
+          | 'SIMULATION'
+          | 'SIMULATION_GRADING'
+          | 'SCORING'
+          | 'PROBES'
+          | 'PROMPT_QUESTIONS'
+          | 'PROMPT_CHANGES'
+          | 'WRITING_RESULT'
+          | null;
       }
     }
   }
@@ -15721,10 +16343,12 @@ export namespace ModelMigrationGetByIDResponse {
     source: 'IMPORTED' | 'ROARK';
 
     /**
-     * PENDING and RUNNING: under way, ask again. STOPPED_AT_SPEND_CAP and
-     * STOPPED_AT_TIME_LIMIT: stopped with what it has; continue or finish it.
-     * CANCELLED: stopped by a person. COMPLETED: it has a result. FAILED: see
-     * `run.failure`.
+     * PENDING and RUNNING: under way, ask again. A run goes on by itself after each
+     * 9-hour stretch, with the same cap. STOPPED_AT_SPEND_CAP and
+     * STOPPED_AT_TIME_LIMIT: stopped with what it has; continue or finish it. For
+     * STOPPED_AT_TIME_LIMIT, `run.timeLimitStop` says why, what is done and what
+     * continuing costs at most. CANCELLED: stopped by a person. COMPLETED: it has a
+     * result. FAILED: see `run.failure`.
      */
     status:
       | 'PENDING'
@@ -17548,6 +18172,13 @@ export namespace ModelMigrationGetByIDResponse {
        * carry on.
        */
       stops: Array<Run.Stop>;
+
+      /**
+       * Set while the status is STOPPED_AT_TIME_LIMIT. A run goes on by itself after
+       * each 9-hour stretch, with the same cap; `reason` says why this one stopped
+       * instead. Continue it, or finish it with what it has.
+       */
+      timeLimitStop: Run.TimeLimitStop | null;
     }
 
     export namespace Run {
@@ -18017,6 +18648,95 @@ export namespace ModelMigrationGetByIDResponse {
         promptKey: string;
 
         reason: 'REJECTED_BY_MODEL' | 'NO_OUTPUT_LIMIT';
+      }
+
+      /**
+       * Set while the status is STOPPED_AT_TIME_LIMIT. A run goes on by itself after
+       * each 9-hour stretch, with the same cap; `reason` says why this one stopped
+       * instead. Continue it, or finish it with what it has.
+       */
+      export interface TimeLimitStop {
+        /**
+         * How many times the run has gone on by itself after a stretch.
+         */
+        automaticContinueCount: number;
+
+        /**
+         * The most times a run goes on by itself before it stops for you.
+         */
+        automaticContinuesMax: number;
+
+        /**
+         * The most continuing with the same cap costs: the cap less what the run has
+         * spent. Null for a run with no cap. In millionths of a dollar.
+         */
+        continueAtMostUsdMicros: number | null;
+
+        /**
+         * The stages it finished, in the order it ran them. What they found is kept.
+         */
+        doneStages: Array<
+          | 'ACCESS_CHECK'
+          | 'CONTROL_AND_SWEEP'
+          | 'SPEED_WARM'
+          | 'SPEED_COLD'
+          | 'JUDGING'
+          | 'SCENARIO_GENERATION'
+          | 'SIMULATION'
+          | 'SIMULATION_GRADING'
+          | 'SCORING'
+          | 'PROBES'
+          | 'PROMPT_QUESTIONS'
+          | 'PROMPT_CHANGES'
+          | 'WRITING_RESULT'
+        >;
+
+        /**
+         * All of this in plain words, to show as it is: where and why it stopped, what is
+         * done, what continuing costs at most, and what finishing now gives.
+         */
+        message: string;
+
+        /**
+         * Why it did not go on by itself. CONTINUED_MOST_TIMES: it had already gone on by
+         * itself `automaticContinuesMax` times. FINISH_REQUESTED: a member asked it to
+         * finish. RUNS_PAUSED: Roark paused runs for maintenance. CREDIT_NOT_HELD: the
+         * credit for the rest of its cap could not be held. BILLING_NOT_SETTLED: what it
+         * had spent could not be charged yet. Null when no reason was kept: a run from
+         * before runs went on by themselves, a re-run, a run with nothing left under its
+         * cap, or one whose carry-on did not complete.
+         */
+        reason:
+          | 'CONTINUED_MOST_TIMES'
+          | 'FINISH_REQUESTED'
+          | 'RUNS_PAUSED'
+          | 'CREDIT_NOT_HELD'
+          | 'BILLING_NOT_SETTLED'
+          | null;
+
+        /**
+         * How long one stretch of a run lasts: 9 hours.
+         */
+        segmentHours: number;
+
+        /**
+         * The stage it stopped in.
+         */
+        stoppedIn:
+          | 'ACCESS_CHECK'
+          | 'CONTROL_AND_SWEEP'
+          | 'SPEED_WARM'
+          | 'SPEED_COLD'
+          | 'JUDGING'
+          | 'SCENARIO_GENERATION'
+          | 'SIMULATION'
+          | 'SIMULATION_GRADING'
+          | 'SCORING'
+          | 'PROBES'
+          | 'PROMPT_QUESTIONS'
+          | 'PROMPT_CHANGES'
+          | 'WRITING_RESULT'
+          | null;
       }
     }
   }
@@ -18209,10 +18929,12 @@ export namespace ModelMigrationUpdateSpendCapResponse {
     source: 'IMPORTED' | 'ROARK';
 
     /**
-     * PENDING and RUNNING: under way, ask again. STOPPED_AT_SPEND_CAP and
-     * STOPPED_AT_TIME_LIMIT: stopped with what it has; continue or finish it.
-     * CANCELLED: stopped by a person. COMPLETED: it has a result. FAILED: see
-     * `run.failure`.
+     * PENDING and RUNNING: under way, ask again. A run goes on by itself after each
+     * 9-hour stretch, with the same cap. STOPPED_AT_SPEND_CAP and
+     * STOPPED_AT_TIME_LIMIT: stopped with what it has; continue or finish it. For
+     * STOPPED_AT_TIME_LIMIT, `run.timeLimitStop` says why, what is done and what
+     * continuing costs at most. CANCELLED: stopped by a person. COMPLETED: it has a
+     * result. FAILED: see `run.failure`.
      */
     status:
       | 'PENDING'
@@ -20036,6 +20758,13 @@ export namespace ModelMigrationUpdateSpendCapResponse {
        * carry on.
        */
       stops: Array<Run.Stop>;
+
+      /**
+       * Set while the status is STOPPED_AT_TIME_LIMIT. A run goes on by itself after
+       * each 9-hour stretch, with the same cap; `reason` says why this one stopped
+       * instead. Continue it, or finish it with what it has.
+       */
+      timeLimitStop: Run.TimeLimitStop | null;
     }
 
     export namespace Run {
@@ -20505,6 +21234,95 @@ export namespace ModelMigrationUpdateSpendCapResponse {
         promptKey: string;
 
         reason: 'REJECTED_BY_MODEL' | 'NO_OUTPUT_LIMIT';
+      }
+
+      /**
+       * Set while the status is STOPPED_AT_TIME_LIMIT. A run goes on by itself after
+       * each 9-hour stretch, with the same cap; `reason` says why this one stopped
+       * instead. Continue it, or finish it with what it has.
+       */
+      export interface TimeLimitStop {
+        /**
+         * How many times the run has gone on by itself after a stretch.
+         */
+        automaticContinueCount: number;
+
+        /**
+         * The most times a run goes on by itself before it stops for you.
+         */
+        automaticContinuesMax: number;
+
+        /**
+         * The most continuing with the same cap costs: the cap less what the run has
+         * spent. Null for a run with no cap. In millionths of a dollar.
+         */
+        continueAtMostUsdMicros: number | null;
+
+        /**
+         * The stages it finished, in the order it ran them. What they found is kept.
+         */
+        doneStages: Array<
+          | 'ACCESS_CHECK'
+          | 'CONTROL_AND_SWEEP'
+          | 'SPEED_WARM'
+          | 'SPEED_COLD'
+          | 'JUDGING'
+          | 'SCENARIO_GENERATION'
+          | 'SIMULATION'
+          | 'SIMULATION_GRADING'
+          | 'SCORING'
+          | 'PROBES'
+          | 'PROMPT_QUESTIONS'
+          | 'PROMPT_CHANGES'
+          | 'WRITING_RESULT'
+        >;
+
+        /**
+         * All of this in plain words, to show as it is: where and why it stopped, what is
+         * done, what continuing costs at most, and what finishing now gives.
+         */
+        message: string;
+
+        /**
+         * Why it did not go on by itself. CONTINUED_MOST_TIMES: it had already gone on by
+         * itself `automaticContinuesMax` times. FINISH_REQUESTED: a member asked it to
+         * finish. RUNS_PAUSED: Roark paused runs for maintenance. CREDIT_NOT_HELD: the
+         * credit for the rest of its cap could not be held. BILLING_NOT_SETTLED: what it
+         * had spent could not be charged yet. Null when no reason was kept: a run from
+         * before runs went on by themselves, a re-run, a run with nothing left under its
+         * cap, or one whose carry-on did not complete.
+         */
+        reason:
+          | 'CONTINUED_MOST_TIMES'
+          | 'FINISH_REQUESTED'
+          | 'RUNS_PAUSED'
+          | 'CREDIT_NOT_HELD'
+          | 'BILLING_NOT_SETTLED'
+          | null;
+
+        /**
+         * How long one stretch of a run lasts: 9 hours.
+         */
+        segmentHours: number;
+
+        /**
+         * The stage it stopped in.
+         */
+        stoppedIn:
+          | 'ACCESS_CHECK'
+          | 'CONTROL_AND_SWEEP'
+          | 'SPEED_WARM'
+          | 'SPEED_COLD'
+          | 'JUDGING'
+          | 'SCENARIO_GENERATION'
+          | 'SIMULATION'
+          | 'SIMULATION_GRADING'
+          | 'SCORING'
+          | 'PROBES'
+          | 'PROMPT_QUESTIONS'
+          | 'PROMPT_CHANGES'
+          | 'WRITING_RESULT'
+          | null;
       }
     }
   }
