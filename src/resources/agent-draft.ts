@@ -308,10 +308,19 @@ export namespace AgentDraftCreateResponse {
       name: string | null;
 
       /**
-       * The speaker's prompt.
+       * The speaker's prompt. Actions go in it as tokens: `#{press_keys:1w2#}` presses
+       * keys on the keypad (`w` waits), `#{caller_keys:1}` is the caller pressing keys,
+       * `#{end_call}` ends the call, `#{tool:<toolDefinitionId>}` calls a bound tool,
+       * and `@{agent:<key>}` hands off to a sub-agent.
        */
       systemPrompt: string | null;
 
+      /**
+       * The custom, calendar and MCP tools the speaker can call. Built-in tools are not
+       * bound here: write a `#{press_keys:...}` action in the prompt for the keypad, set
+       * `endDetectionReasons` to end calls, and use `handoffs` to hand off. A bound
+       * dtmf, end_call or handoff tool is refused.
+       */
       tools: Array<SubAgent.Tool>;
     }
 
@@ -767,10 +776,19 @@ export namespace AgentDraftUpdateResponse {
       name: string | null;
 
       /**
-       * The speaker's prompt.
+       * The speaker's prompt. Actions go in it as tokens: `#{press_keys:1w2#}` presses
+       * keys on the keypad (`w` waits), `#{caller_keys:1}` is the caller pressing keys,
+       * `#{end_call}` ends the call, `#{tool:<toolDefinitionId>}` calls a bound tool,
+       * and `@{agent:<key>}` hands off to a sub-agent.
        */
       systemPrompt: string | null;
 
+      /**
+       * The custom, calendar and MCP tools the speaker can call. Built-in tools are not
+       * bound here: write a `#{press_keys:...}` action in the prompt for the keypad, set
+       * `endDetectionReasons` to end calls, and use `handoffs` to hand off. A bound
+       * dtmf, end_call or handoff tool is refused.
+       */
       tools: Array<SubAgent.Tool>;
     }
 
@@ -1226,10 +1244,19 @@ export namespace AgentDraftDeleteResponse {
       name: string | null;
 
       /**
-       * The speaker's prompt.
+       * The speaker's prompt. Actions go in it as tokens: `#{press_keys:1w2#}` presses
+       * keys on the keypad (`w` waits), `#{caller_keys:1}` is the caller pressing keys,
+       * `#{end_call}` ends the call, `#{tool:<toolDefinitionId>}` calls a bound tool,
+       * and `@{agent:<key>}` hands off to a sub-agent.
        */
       systemPrompt: string | null;
 
+      /**
+       * The custom, calendar and MCP tools the speaker can call. Built-in tools are not
+       * bound here: write a `#{press_keys:...}` action in the prompt for the keypad, set
+       * `endDetectionReasons` to end calls, and use `handoffs` to hand off. A bound
+       * dtmf, end_call or handoff tool is refused.
+       */
       tools: Array<SubAgent.Tool>;
     }
 
@@ -1685,10 +1712,19 @@ export namespace AgentDraftGetResponse {
       name: string | null;
 
       /**
-       * The speaker's prompt.
+       * The speaker's prompt. Actions go in it as tokens: `#{press_keys:1w2#}` presses
+       * keys on the keypad (`w` waits), `#{caller_keys:1}` is the caller pressing keys,
+       * `#{end_call}` ends the call, `#{tool:<toolDefinitionId>}` calls a bound tool,
+       * and `@{agent:<key>}` hands off to a sub-agent.
        */
       systemPrompt: string | null;
 
+      /**
+       * The custom, calendar and MCP tools the speaker can call. Built-in tools are not
+       * bound here: write a `#{press_keys:...}` action in the prompt for the keypad, set
+       * `endDetectionReasons` to end calls, and use `handoffs` to hand off. A bound
+       * dtmf, end_call or handoff tool is refused.
+       */
       tools: Array<SubAgent.Tool>;
     }
 
@@ -2144,10 +2180,19 @@ export namespace AgentDraftPublishResponse {
       name: string | null;
 
       /**
-       * The speaker's prompt.
+       * The speaker's prompt. Actions go in it as tokens: `#{press_keys:1w2#}` presses
+       * keys on the keypad (`w` waits), `#{caller_keys:1}` is the caller pressing keys,
+       * `#{end_call}` ends the call, `#{tool:<toolDefinitionId>}` calls a bound tool,
+       * and `@{agent:<key>}` hands off to a sub-agent.
        */
       systemPrompt: string | null;
 
+      /**
+       * The custom, calendar and MCP tools the speaker can call. Built-in tools are not
+       * bound here: write a `#{press_keys:...}` action in the prompt for the keypad, set
+       * `endDetectionReasons` to end calls, and use `handoffs` to hand off. A bound
+       * dtmf, end_call or handoff tool is refused.
+       */
       tools: Array<SubAgent.Tool>;
     }
 
@@ -2404,7 +2449,12 @@ export interface AgentDraftUpdateParams {
    * The settings to change. Omitted settings stay as they are; null clears one to
    * the runtime default. subAgents replaces every speaker, model configs included,
    * and must include `main`; in a model config, omitted fields use the runtime
-   * default.
+   * default. A speaker's actions go in its `systemPrompt` as tokens:
+   * `#{press_keys:1w2#}` presses keys on the keypad (`w` waits), `#{caller_keys:1}`
+   * is the caller pressing keys, `#{end_call}` ends the call,
+   * `#{tool:<toolDefinitionId>}` calls a bound tool, and `@{agent:<key>}` hands off.
+   * A speaker's `tools` are custom, calendar and MCP tools only: binding the
+   * built-in dtmf, end_call or handoff tool stops the draft from publishing.
    */
   settings: AgentDraftUpdateParams.Settings;
 
@@ -2420,7 +2470,12 @@ export namespace AgentDraftUpdateParams {
    * The settings to change. Omitted settings stay as they are; null clears one to
    * the runtime default. subAgents replaces every speaker, model configs included,
    * and must include `main`; in a model config, omitted fields use the runtime
-   * default.
+   * default. A speaker's actions go in its `systemPrompt` as tokens:
+   * `#{press_keys:1w2#}` presses keys on the keypad (`w` waits), `#{caller_keys:1}`
+   * is the caller pressing keys, `#{end_call}` ends the call,
+   * `#{tool:<toolDefinitionId>}` calls a bound tool, and `@{agent:<key>}` hands off.
+   * A speaker's `tools` are custom, calendar and MCP tools only: binding the
+   * built-in dtmf, end_call or handoff tool stops the draft from publishing.
    */
   export interface Settings {
     backgroundNoise?:

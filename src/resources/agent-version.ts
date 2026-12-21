@@ -279,10 +279,19 @@ export namespace AgentVersionListResponse {
       name: string | null;
 
       /**
-       * The speaker's prompt.
+       * The speaker's prompt. Actions go in it as tokens: `#{press_keys:1w2#}` presses
+       * keys on the keypad (`w` waits), `#{caller_keys:1}` is the caller pressing keys,
+       * `#{end_call}` ends the call, `#{tool:<toolDefinitionId>}` calls a bound tool,
+       * and `@{agent:<key>}` hands off to a sub-agent.
        */
       systemPrompt: string | null;
 
+      /**
+       * The custom, calendar and MCP tools the speaker can call. Built-in tools are not
+       * bound here: write a `#{press_keys:...}` action in the prompt for the keypad, set
+       * `endDetectionReasons` to end calls, and use `handoffs` to hand off. A bound
+       * dtmf, end_call or handoff tool is refused.
+       */
       tools: Array<SubAgent.Tool>;
     }
 
@@ -755,10 +764,19 @@ export namespace AgentVersionGetByIDResponse {
       name: string | null;
 
       /**
-       * The speaker's prompt.
+       * The speaker's prompt. Actions go in it as tokens: `#{press_keys:1w2#}` presses
+       * keys on the keypad (`w` waits), `#{caller_keys:1}` is the caller pressing keys,
+       * `#{end_call}` ends the call, `#{tool:<toolDefinitionId>}` calls a bound tool,
+       * and `@{agent:<key>}` hands off to a sub-agent.
        */
       systemPrompt: string | null;
 
+      /**
+       * The custom, calendar and MCP tools the speaker can call. Built-in tools are not
+       * bound here: write a `#{press_keys:...}` action in the prompt for the keypad, set
+       * `endDetectionReasons` to end calls, and use `handoffs` to hand off. A bound
+       * dtmf, end_call or handoff tool is refused.
+       */
       tools: Array<SubAgent.Tool>;
     }
 
@@ -1214,10 +1232,19 @@ export namespace AgentVersionRollbackResponse {
       name: string | null;
 
       /**
-       * The speaker's prompt.
+       * The speaker's prompt. Actions go in it as tokens: `#{press_keys:1w2#}` presses
+       * keys on the keypad (`w` waits), `#{caller_keys:1}` is the caller pressing keys,
+       * `#{end_call}` ends the call, `#{tool:<toolDefinitionId>}` calls a bound tool,
+       * and `@{agent:<key>}` hands off to a sub-agent.
        */
       systemPrompt: string | null;
 
+      /**
+       * The custom, calendar and MCP tools the speaker can call. Built-in tools are not
+       * bound here: write a `#{press_keys:...}` action in the prompt for the keypad, set
+       * `endDetectionReasons` to end calls, and use `handoffs` to hand off. A bound
+       * dtmf, end_call or handoff tool is refused.
+       */
       tools: Array<SubAgent.Tool>;
     }
 

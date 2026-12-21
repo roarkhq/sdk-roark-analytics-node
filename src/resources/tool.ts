@@ -139,12 +139,15 @@ export namespace ToolCreateResponse {
     runtime: Data.Runtime | null;
 
     /**
-     * SYSTEM for a built-in tool every project can attach
+     * SYSTEM for a built-in tool. Calls record them, but an agent hosted on Roark is
+     * never given one as a tool: it presses keys where its prompt has a
+     * `#{press_keys:...}` action, ends the call by its end detection reasons, and
+     * hands off through its handoffs.
      */
     source: 'CUSTOM' | 'SYSTEM';
 
     /**
-     * The stable key of a built-in tool, such as dtmf
+     * The stable key of a built-in tool, such as dtmf (the keypad) or end_call
      */
     systemKey: string | null;
 
@@ -422,12 +425,15 @@ export namespace ToolUpdateResponse {
     runtime: Data.Runtime | null;
 
     /**
-     * SYSTEM for a built-in tool every project can attach
+     * SYSTEM for a built-in tool. Calls record them, but an agent hosted on Roark is
+     * never given one as a tool: it presses keys where its prompt has a
+     * `#{press_keys:...}` action, ends the call by its end detection reasons, and
+     * hands off through its handoffs.
      */
     source: 'CUSTOM' | 'SYSTEM';
 
     /**
-     * The stable key of a built-in tool, such as dtmf
+     * The stable key of a built-in tool, such as dtmf (the keypad) or end_call
      */
     systemKey: string | null;
 
@@ -705,12 +711,15 @@ export namespace ToolListResponse {
     runtime: Data.Runtime | null;
 
     /**
-     * SYSTEM for a built-in tool every project can attach
+     * SYSTEM for a built-in tool. Calls record them, but an agent hosted on Roark is
+     * never given one as a tool: it presses keys where its prompt has a
+     * `#{press_keys:...}` action, ends the call by its end detection reasons, and
+     * hands off through its handoffs.
      */
     source: 'CUSTOM' | 'SYSTEM';
 
     /**
-     * The stable key of a built-in tool, such as dtmf
+     * The stable key of a built-in tool, such as dtmf (the keypad) or end_call
      */
     systemKey: string | null;
 
@@ -1000,12 +1009,15 @@ export namespace ToolGetByIDResponse {
     runtime: Data.Runtime | null;
 
     /**
-     * SYSTEM for a built-in tool every project can attach
+     * SYSTEM for a built-in tool. Calls record them, but an agent hosted on Roark is
+     * never given one as a tool: it presses keys where its prompt has a
+     * `#{press_keys:...}` action, ends the call by its end detection reasons, and
+     * hands off through its handoffs.
      */
     source: 'CUSTOM' | 'SYSTEM';
 
     /**
-     * The stable key of a built-in tool, such as dtmf
+     * The stable key of a built-in tool, such as dtmf (the keypad) or end_call
      */
     systemKey: string | null;
 
