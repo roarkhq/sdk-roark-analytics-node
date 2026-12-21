@@ -145,6 +145,13 @@ export namespace ModelMigrationReplaySetCreateResponse {
     export interface ReplaySet {
       id: string;
 
+      /**
+       * Set while the status is AWAITING_UPLOAD: the set is checked only once
+       * `POST /v1/model-migration/replay-set/{replaySetId}/submit` is called, even after
+       * its file has arrived. Null for any other status.
+       */
+      awaitingUpload: ReplaySet.AwaitingUpload | null;
+
       byteCount: number;
 
       /**
@@ -252,9 +259,9 @@ export namespace ModelMigrationReplaySetCreateResponse {
       skipped: Array<ReplaySet.Skipped>;
 
       /**
-       * AWAITING_UPLOAD: waiting for the file and the submit. CHECKING: being read,
-       * which can wait its turn; ask again. READY: it can be used. REFUSED: it cannot;
-       * make a new set and upload again.
+       * AWAITING_UPLOAD: waiting for the file and the submit; `awaitingUpload` says
+       * which. CHECKING: being read, which can wait its turn; ask again. READY: it can
+       * be used. REFUSED: it cannot; make a new set and upload again.
        */
       status: 'AWAITING_UPLOAD' | 'CHECKING' | 'READY' | 'REFUSED';
 
@@ -286,6 +293,24 @@ export namespace ModelMigrationReplaySetCreateResponse {
     }
 
     export namespace ReplaySet {
+      /**
+       * Set while the status is AWAITING_UPLOAD: the set is checked only once
+       * `POST /v1/model-migration/replay-set/{replaySetId}/submit` is called, even after
+       * its file has arrived. Null for any other status.
+       */
+      export interface AwaitingUpload {
+        /**
+         * Whether a file of the declared size has reached the upload link. Null in a list,
+         * which does not look, and when storage could not be checked.
+         */
+        fileReceived: boolean | null;
+
+        /**
+         * What the set still needs, in words, to show as it is.
+         */
+        nextStep: string;
+      }
+
       export interface File {
         fileCount: number;
 
@@ -484,6 +509,13 @@ export namespace ModelMigrationReplaySetListResponse {
   export interface Data {
     id: string;
 
+    /**
+     * Set while the status is AWAITING_UPLOAD: the set is checked only once
+     * `POST /v1/model-migration/replay-set/{replaySetId}/submit` is called, even after
+     * its file has arrived. Null for any other status.
+     */
+    awaitingUpload: Data.AwaitingUpload | null;
+
     byteCount: number;
 
     /**
@@ -591,9 +623,9 @@ export namespace ModelMigrationReplaySetListResponse {
     skipped: Array<Data.Skipped>;
 
     /**
-     * AWAITING_UPLOAD: waiting for the file and the submit. CHECKING: being read,
-     * which can wait its turn; ask again. READY: it can be used. REFUSED: it cannot;
-     * make a new set and upload again.
+     * AWAITING_UPLOAD: waiting for the file and the submit; `awaitingUpload` says
+     * which. CHECKING: being read, which can wait its turn; ask again. READY: it can
+     * be used. REFUSED: it cannot; make a new set and upload again.
      */
     status: 'AWAITING_UPLOAD' | 'CHECKING' | 'READY' | 'REFUSED';
 
@@ -625,6 +657,24 @@ export namespace ModelMigrationReplaySetListResponse {
   }
 
   export namespace Data {
+    /**
+     * Set while the status is AWAITING_UPLOAD: the set is checked only once
+     * `POST /v1/model-migration/replay-set/{replaySetId}/submit` is called, even after
+     * its file has arrived. Null for any other status.
+     */
+    export interface AwaitingUpload {
+      /**
+       * Whether a file of the declared size has reached the upload link. Null in a list,
+       * which does not look, and when storage could not be checked.
+       */
+      fileReceived: boolean | null;
+
+      /**
+       * What the set still needs, in words, to show as it is.
+       */
+      nextStep: string;
+    }
+
     export interface File {
       fileCount: number;
 
@@ -786,6 +836,13 @@ export namespace ModelMigrationReplaySetGetByIDResponse {
   export interface Data {
     id: string;
 
+    /**
+     * Set while the status is AWAITING_UPLOAD: the set is checked only once
+     * `POST /v1/model-migration/replay-set/{replaySetId}/submit` is called, even after
+     * its file has arrived. Null for any other status.
+     */
+    awaitingUpload: Data.AwaitingUpload | null;
+
     byteCount: number;
 
     /**
@@ -893,9 +950,9 @@ export namespace ModelMigrationReplaySetGetByIDResponse {
     skipped: Array<Data.Skipped>;
 
     /**
-     * AWAITING_UPLOAD: waiting for the file and the submit. CHECKING: being read,
-     * which can wait its turn; ask again. READY: it can be used. REFUSED: it cannot;
-     * make a new set and upload again.
+     * AWAITING_UPLOAD: waiting for the file and the submit; `awaitingUpload` says
+     * which. CHECKING: being read, which can wait its turn; ask again. READY: it can
+     * be used. REFUSED: it cannot; make a new set and upload again.
      */
     status: 'AWAITING_UPLOAD' | 'CHECKING' | 'READY' | 'REFUSED';
 
@@ -927,6 +984,24 @@ export namespace ModelMigrationReplaySetGetByIDResponse {
   }
 
   export namespace Data {
+    /**
+     * Set while the status is AWAITING_UPLOAD: the set is checked only once
+     * `POST /v1/model-migration/replay-set/{replaySetId}/submit` is called, even after
+     * its file has arrived. Null for any other status.
+     */
+    export interface AwaitingUpload {
+      /**
+       * Whether a file of the declared size has reached the upload link. Null in a list,
+       * which does not look, and when storage could not be checked.
+       */
+      fileReceived: boolean | null;
+
+      /**
+       * What the set still needs, in words, to show as it is.
+       */
+      nextStep: string;
+    }
+
     export interface File {
       fileCount: number;
 
@@ -1088,6 +1163,13 @@ export namespace ModelMigrationReplaySetSubmitResponse {
   export interface Data {
     id: string;
 
+    /**
+     * Set while the status is AWAITING_UPLOAD: the set is checked only once
+     * `POST /v1/model-migration/replay-set/{replaySetId}/submit` is called, even after
+     * its file has arrived. Null for any other status.
+     */
+    awaitingUpload: Data.AwaitingUpload | null;
+
     byteCount: number;
 
     /**
@@ -1195,9 +1277,9 @@ export namespace ModelMigrationReplaySetSubmitResponse {
     skipped: Array<Data.Skipped>;
 
     /**
-     * AWAITING_UPLOAD: waiting for the file and the submit. CHECKING: being read,
-     * which can wait its turn; ask again. READY: it can be used. REFUSED: it cannot;
-     * make a new set and upload again.
+     * AWAITING_UPLOAD: waiting for the file and the submit; `awaitingUpload` says
+     * which. CHECKING: being read, which can wait its turn; ask again. READY: it can
+     * be used. REFUSED: it cannot; make a new set and upload again.
      */
     status: 'AWAITING_UPLOAD' | 'CHECKING' | 'READY' | 'REFUSED';
 
@@ -1229,6 +1311,24 @@ export namespace ModelMigrationReplaySetSubmitResponse {
   }
 
   export namespace Data {
+    /**
+     * Set while the status is AWAITING_UPLOAD: the set is checked only once
+     * `POST /v1/model-migration/replay-set/{replaySetId}/submit` is called, even after
+     * its file has arrived. Null for any other status.
+     */
+    export interface AwaitingUpload {
+      /**
+       * Whether a file of the declared size has reached the upload link. Null in a list,
+       * which does not look, and when storage could not be checked.
+       */
+      fileReceived: boolean | null;
+
+      /**
+       * What the set still needs, in words, to show as it is.
+       */
+      nextStep: string;
+    }
+
     export interface File {
       fileCount: number;
 
