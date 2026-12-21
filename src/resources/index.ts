@@ -111,6 +111,7 @@ export {
   type AutoimproveJobCreateParams,
   type AutoimproveJobAnswerQuestionParams,
   type AutoimproveJobDismissParams,
+  type AutoimproveJobRollbackParams,
   type AutoimproveJobSendGuidanceParams,
 } from './autoimprove-job';
 export {
