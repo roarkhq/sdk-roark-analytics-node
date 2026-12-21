@@ -1,1 +1,1 @@
-export const VERSION = '11.35.0'; // x-release-please-version
+export const VERSION = '11.36.0'; // x-release-please-version
