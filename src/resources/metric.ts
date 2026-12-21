@@ -175,7 +175,10 @@ export class Metric extends APIResource {
    * endpoint edits the shared definition, which every workspace sees. To change one
    * for your workspace alone, edit its variant with PUT
    * /v1/metric/definitions/{idOrSlug}/variants/{variantId}, which forks it for you
-   * and leaves every other workspace on the original.
+   * and leaves every other workspace on the original. `opensIssues` is the
+   * exception: whether a live call that fails a threshold opens issues is a setting
+   * of your project, not of the definition, so it takes no new version and Roark’s
+   * own thresholds accept it.
    *
    * @example
    * ```ts
@@ -2011,6 +2014,14 @@ export namespace MetricListDefinitionsResponse {
        * `name` is unchanged. Null when the source metric no longer exists.
        */
       displayName: string | null;
+
+      /**
+       * Whether a live call that fails this threshold opens or joins an issue in this
+       * project even when no alert watches it. True unless turned off, except Roark’s
+       * Speech Pace thresholds, which start false. Change it with `opensIssues` on PUT
+       * /v1/metric/definitions/{idOrSlug}.
+       */
+      opensIssues: boolean;
 
       operator:
         | 'GREATER_THAN'
@@ -3885,6 +3896,14 @@ export namespace MetricUpdateDefinitionResponse {
        */
       displayName: string | null;
 
+      /**
+       * Whether a live call that fails this threshold opens or joins an issue in this
+       * project even when no alert watches it. True unless turned off, except Roark’s
+       * Speech Pace thresholds, which start false. Change it with `opensIssues` on PUT
+       * /v1/metric/definitions/{idOrSlug}.
+       */
+      opensIssues: boolean;
+
       operator:
         | 'GREATER_THAN'
         | 'GREATER_THAN_OR_EQUALS'
@@ -4894,6 +4913,13 @@ export interface MetricUpdateDefinitionParams {
    * New name (only for metrics whose name is editable)
    */
   name?: string;
+
+  /**
+   * Whether a live call that fails this threshold opens or joins an issue in this
+   * project even when no alert watches it (THRESHOLD only). Applies to this project
+   * alone, so Roark’s own thresholds take it too. Omit to leave it unchanged.
+   */
+  opensIssues?: boolean;
 
   /**
    * New comparison (THRESHOLD only). Changes the threshold everywhere it is used:
