@@ -674,6 +674,8 @@ export namespace Bundle {
 
     falseLabel?: string;
 
+    opensIssues?: boolean;
+
     sourceParticipantRole?: 'AGENT' | 'CUSTOMER';
 
     sourceVariant?: string;
@@ -2481,6 +2483,8 @@ export namespace Bundle {
       countThreshold?: number;
 
       falseLabel?: string;
+
+      opensIssues?: boolean;
 
       sourceParticipantRole?: 'AGENT' | 'CUSTOMER';
 
@@ -4461,6 +4465,8 @@ export namespace ConfigApplyParams {
 
     falseLabel?: string;
 
+    opensIssues?: boolean;
+
     sourceParticipantRole?: 'AGENT' | 'CUSTOMER';
 
     sourceVariant?: string;
@@ -6268,6 +6274,8 @@ export namespace ConfigApplyParams {
       countThreshold?: number;
 
       falseLabel?: string;
+
+      opensIssues?: boolean;
 
       sourceParticipantRole?: 'AGENT' | 'CUSTOMER';
 
@@ -8057,6 +8065,8 @@ export namespace ConfigDiffParams {
 
     falseLabel?: string;
 
+    opensIssues?: boolean;
+
     sourceParticipantRole?: 'AGENT' | 'CUSTOMER';
 
     sourceVariant?: string;
@@ -9864,6 +9874,8 @@ export namespace ConfigDiffParams {
       countThreshold?: number;
 
       falseLabel?: string;
+
+      opensIssues?: boolean;
 
       sourceParticipantRole?: 'AGENT' | 'CUSTOMER';
 

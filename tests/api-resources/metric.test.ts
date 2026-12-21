@@ -202,6 +202,7 @@ describe('resource metric', () => {
           maxClassifications: 1,
           metricId: 'metricId',
           name: 'x',
+          opensIssues: false,
           operator: 'LESS_THAN_OR_EQUALS',
           organizationId: 'organizationId',
           outputType: 'outputType',
