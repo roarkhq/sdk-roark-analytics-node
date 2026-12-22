@@ -61,6 +61,7 @@ export interface Bundle {
     | Bundle.DashboardConfig
     | Bundle.LiveReportConfig
     | Bundle.PronunciationListConfig
+    | Bundle.KnowledgeBaseConfig
     | Bundle.ProjectConfig
   >;
 
@@ -86,6 +87,8 @@ export namespace Bundle {
     greeting?: string;
 
     jobDescription?: string;
+
+    knowledgeBases?: Array<string>;
 
     llm?: AgentConfig.Llm;
 
@@ -1824,6 +1827,20 @@ export namespace Bundle {
     }
   }
 
+  export interface KnowledgeBaseConfig {
+    kind: 'knowledgeBase';
+
+    name: string;
+
+    content?: string;
+
+    description?: string;
+
+    displayName?: string;
+
+    url?: string;
+  }
+
   export interface ProjectConfig {
     kind: 'project';
 
@@ -1868,6 +1885,7 @@ export namespace Bundle {
       | ProjectConfig.DashboardConfig
       | ProjectConfig.LiveReportConfig
       | ProjectConfig.PronunciationListConfig
+      | ProjectConfig.KnowledgeBaseConfig
     >;
   }
 
@@ -1896,6 +1914,8 @@ export namespace Bundle {
       greeting?: string;
 
       jobDescription?: string;
+
+      knowledgeBases?: Array<string>;
 
       llm?: AgentConfig.Llm;
 
@@ -3639,6 +3659,20 @@ export namespace Bundle {
         }
       }
     }
+
+    export interface KnowledgeBaseConfig {
+      kind: 'knowledgeBase';
+
+      name: string;
+
+      content?: string;
+
+      description?: string;
+
+      displayName?: string;
+
+      url?: string;
+    }
   }
 }
 
@@ -3746,6 +3780,7 @@ export namespace ConfigApplyResponse {
         | 'dashboard'
         | 'liveReport'
         | 'pronunciationList'
+        | 'knowledgeBase'
         | 'project'
         | 'member';
 
@@ -3809,6 +3844,7 @@ export namespace ConfigDiffResponse {
         | 'dashboard'
         | 'liveReport'
         | 'pronunciationList'
+        | 'knowledgeBase'
         | 'project'
         | 'member';
 
@@ -3852,6 +3888,7 @@ export interface ConfigApplyParams {
     | ConfigApplyParams.DashboardConfig
     | ConfigApplyParams.LiveReportConfig
     | ConfigApplyParams.PronunciationListConfig
+    | ConfigApplyParams.KnowledgeBaseConfig
     | ConfigApplyParams.ProjectConfig
   >;
 
@@ -3878,6 +3915,8 @@ export namespace ConfigApplyParams {
 
     jobDescription?: string;
 
+    knowledgeBases?: Array<string>;
+
     llm?: AgentConfig.Llm;
 
     modalities?: Array<'voice' | 'chat' | 'call'>;
@@ -5615,6 +5654,20 @@ export namespace ConfigApplyParams {
     }
   }
 
+  export interface KnowledgeBaseConfig {
+    kind: 'knowledgeBase';
+
+    name: string;
+
+    content?: string;
+
+    description?: string;
+
+    displayName?: string;
+
+    url?: string;
+  }
+
   export interface ProjectConfig {
     kind: 'project';
 
@@ -5659,6 +5712,7 @@ export namespace ConfigApplyParams {
       | ProjectConfig.DashboardConfig
       | ProjectConfig.LiveReportConfig
       | ProjectConfig.PronunciationListConfig
+      | ProjectConfig.KnowledgeBaseConfig
     >;
   }
 
@@ -5687,6 +5741,8 @@ export namespace ConfigApplyParams {
       greeting?: string;
 
       jobDescription?: string;
+
+      knowledgeBases?: Array<string>;
 
       llm?: AgentConfig.Llm;
 
@@ -7430,6 +7486,20 @@ export namespace ConfigApplyParams {
         }
       }
     }
+
+    export interface KnowledgeBaseConfig {
+      kind: 'knowledgeBase';
+
+      name: string;
+
+      content?: string;
+
+      description?: string;
+
+      displayName?: string;
+
+      url?: string;
+    }
   }
 }
 
@@ -7452,6 +7522,7 @@ export interface ConfigDiffParams {
     | ConfigDiffParams.DashboardConfig
     | ConfigDiffParams.LiveReportConfig
     | ConfigDiffParams.PronunciationListConfig
+    | ConfigDiffParams.KnowledgeBaseConfig
     | ConfigDiffParams.ProjectConfig
   >;
 
@@ -7478,6 +7549,8 @@ export namespace ConfigDiffParams {
 
     jobDescription?: string;
 
+    knowledgeBases?: Array<string>;
+
     llm?: AgentConfig.Llm;
 
     modalities?: Array<'voice' | 'chat' | 'call'>;
@@ -9215,6 +9288,20 @@ export namespace ConfigDiffParams {
     }
   }
 
+  export interface KnowledgeBaseConfig {
+    kind: 'knowledgeBase';
+
+    name: string;
+
+    content?: string;
+
+    description?: string;
+
+    displayName?: string;
+
+    url?: string;
+  }
+
   export interface ProjectConfig {
     kind: 'project';
 
@@ -9259,6 +9346,7 @@ export namespace ConfigDiffParams {
       | ProjectConfig.DashboardConfig
       | ProjectConfig.LiveReportConfig
       | ProjectConfig.PronunciationListConfig
+      | ProjectConfig.KnowledgeBaseConfig
     >;
   }
 
@@ -9287,6 +9375,8 @@ export namespace ConfigDiffParams {
       greeting?: string;
 
       jobDescription?: string;
+
+      knowledgeBases?: Array<string>;
 
       llm?: AgentConfig.Llm;
 
@@ -11029,6 +11119,20 @@ export namespace ConfigDiffParams {
           ipa: string;
         }
       }
+    }
+
+    export interface KnowledgeBaseConfig {
+      kind: 'knowledgeBase';
+
+      name: string;
+
+      content?: string;
+
+      description?: string;
+
+      displayName?: string;
+
+      url?: string;
     }
   }
 }

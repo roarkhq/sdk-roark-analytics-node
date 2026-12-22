@@ -822,6 +822,24 @@ Methods:
 - <code title="get /v1/http-request-definition">client.httpRequestDefinition.<a href="./src/resources/http-request-definition.ts">list</a>({ ...params }) -> HTTPRequestDefinitionListResponse</code>
 - <code title="get /v1/http-request-definition/{definitionId}">client.httpRequestDefinition.<a href="./src/resources/http-request-definition.ts">getByID</a>(definitionID) -> HTTPRequestDefinitionGetByIDResponse</code>
 
+# KnowledgeBase
+
+Types:
+
+- <code><a href="./src/resources/knowledge-base.ts">KnowledgeBaseCreateResponse</a></code>
+- <code><a href="./src/resources/knowledge-base.ts">KnowledgeBaseUpdateResponse</a></code>
+- <code><a href="./src/resources/knowledge-base.ts">KnowledgeBaseListResponse</a></code>
+- <code><a href="./src/resources/knowledge-base.ts">KnowledgeBaseDeleteResponse</a></code>
+- <code><a href="./src/resources/knowledge-base.ts">KnowledgeBaseGetByIDResponse</a></code>
+
+Methods:
+
+- <code title="post /v1/knowledge-base">client.knowledgeBase.<a href="./src/resources/knowledge-base.ts">create</a>({ ...params }) -> KnowledgeBaseCreateResponse</code>
+- <code title="put /v1/knowledge-base/{id}">client.knowledgeBase.<a href="./src/resources/knowledge-base.ts">update</a>(id, { ...params }) -> KnowledgeBaseUpdateResponse</code>
+- <code title="get /v1/knowledge-base">client.knowledgeBase.<a href="./src/resources/knowledge-base.ts">list</a>({ ...params }) -> KnowledgeBaseListResponse</code>
+- <code title="delete /v1/knowledge-base/{id}">client.knowledgeBase.<a href="./src/resources/knowledge-base.ts">delete</a>(id) -> KnowledgeBaseDeleteResponse</code>
+- <code title="get /v1/knowledge-base/{id}">client.knowledgeBase.<a href="./src/resources/knowledge-base.ts">getByID</a>(id) -> KnowledgeBaseGetByIDResponse</code>
+
 # CalendarConnection
 
 Types:

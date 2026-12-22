@@ -170,6 +170,11 @@ export namespace AgentVersionListResponse {
     interruptionMode: 'ALLOW' | 'BLOCK' | null;
 
     /**
+     * The knowledge bases the agent answers from, in the order they were added.
+     */
+    knowledgeBases: Array<Data.KnowledgeBase>;
+
+    /**
      * ISO 639-1, e.g. en.
      */
     language: string | null;
@@ -250,6 +255,47 @@ export namespace AgentVersionListResponse {
   }
 
   export namespace Data {
+    /**
+     * A knowledge base the agent answers from.
+     */
+    export interface KnowledgeBase {
+      /**
+       * The size of the copy this version reads, in bytes. Null when there is no copy to
+       * read yet.
+       */
+      byteSize: number | null;
+
+      /**
+       * Writing the search index of that copy failed. Saving or uploading the knowledge
+       * base again retries it.
+       */
+      indexFailed: boolean;
+
+      /**
+       * Whether the copy this version reads can be searched yet. The agent searches
+       * every knowledge base when it needs to, and a version publishes only once each
+       * one can be searched.
+       */
+      indexed: boolean;
+
+      /**
+       * The knowledge base.
+       */
+      knowledgeBaseId: string;
+
+      /**
+       * The knowledge base was edited after this version was pinned to it. Publishing
+       * again with pinnedContentHash omitted moves the agent to the newer copy.
+       */
+      newerCopyAvailable: boolean;
+
+      /**
+       * The copy of its content this version reads (its contentHash then). Null on a
+       * draft that follows the latest copy; publishing pins it.
+       */
+      pinnedContentHash: string | null;
+    }
+
     /**
      * A speaker in the conversation. A sub-agent without model configs runs on the
      * main agent's.
@@ -655,6 +701,11 @@ export namespace AgentVersionGetByIDResponse {
     interruptionMode: 'ALLOW' | 'BLOCK' | null;
 
     /**
+     * The knowledge bases the agent answers from, in the order they were added.
+     */
+    knowledgeBases: Array<Data.KnowledgeBase>;
+
+    /**
      * ISO 639-1, e.g. en.
      */
     language: string | null;
@@ -735,6 +786,47 @@ export namespace AgentVersionGetByIDResponse {
   }
 
   export namespace Data {
+    /**
+     * A knowledge base the agent answers from.
+     */
+    export interface KnowledgeBase {
+      /**
+       * The size of the copy this version reads, in bytes. Null when there is no copy to
+       * read yet.
+       */
+      byteSize: number | null;
+
+      /**
+       * Writing the search index of that copy failed. Saving or uploading the knowledge
+       * base again retries it.
+       */
+      indexFailed: boolean;
+
+      /**
+       * Whether the copy this version reads can be searched yet. The agent searches
+       * every knowledge base when it needs to, and a version publishes only once each
+       * one can be searched.
+       */
+      indexed: boolean;
+
+      /**
+       * The knowledge base.
+       */
+      knowledgeBaseId: string;
+
+      /**
+       * The knowledge base was edited after this version was pinned to it. Publishing
+       * again with pinnedContentHash omitted moves the agent to the newer copy.
+       */
+      newerCopyAvailable: boolean;
+
+      /**
+       * The copy of its content this version reads (its contentHash then). Null on a
+       * draft that follows the latest copy; publishing pins it.
+       */
+      pinnedContentHash: string | null;
+    }
+
     /**
      * A speaker in the conversation. A sub-agent without model configs runs on the
      * main agent's.
@@ -1123,6 +1215,11 @@ export namespace AgentVersionRollbackResponse {
     interruptionMode: 'ALLOW' | 'BLOCK' | null;
 
     /**
+     * The knowledge bases the agent answers from, in the order they were added.
+     */
+    knowledgeBases: Array<Data.KnowledgeBase>;
+
+    /**
      * ISO 639-1, e.g. en.
      */
     language: string | null;
@@ -1203,6 +1300,47 @@ export namespace AgentVersionRollbackResponse {
   }
 
   export namespace Data {
+    /**
+     * A knowledge base the agent answers from.
+     */
+    export interface KnowledgeBase {
+      /**
+       * The size of the copy this version reads, in bytes. Null when there is no copy to
+       * read yet.
+       */
+      byteSize: number | null;
+
+      /**
+       * Writing the search index of that copy failed. Saving or uploading the knowledge
+       * base again retries it.
+       */
+      indexFailed: boolean;
+
+      /**
+       * Whether the copy this version reads can be searched yet. The agent searches
+       * every knowledge base when it needs to, and a version publishes only once each
+       * one can be searched.
+       */
+      indexed: boolean;
+
+      /**
+       * The knowledge base.
+       */
+      knowledgeBaseId: string;
+
+      /**
+       * The knowledge base was edited after this version was pinned to it. Publishing
+       * again with pinnedContentHash omitted moves the agent to the newer copy.
+       */
+      newerCopyAvailable: boolean;
+
+      /**
+       * The copy of its content this version reads (its contentHash then). Null on a
+       * draft that follows the latest copy; publishing pins it.
+       */
+      pinnedContentHash: string | null;
+    }
+
     /**
      * A speaker in the conversation. A sub-agent without model configs runs on the
      * main agent's.
