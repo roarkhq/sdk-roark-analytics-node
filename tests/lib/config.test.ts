@@ -4,6 +4,7 @@ import {
   defineCollector,
   defineDashboard,
   defineHTTPRequestDefinition,
+  defineKnowledgeBase,
   defineMetric,
   defineApiCheck,
   defineThreshold,
@@ -53,6 +54,7 @@ type DefinedResource =
   | ReturnType<typeof defineDashboard>
   | ReturnType<typeof defineLiveReport>
   | ReturnType<typeof definePronunciationList>
+  | ReturnType<typeof defineKnowledgeBase>
   | ReturnType<typeof defineProject>;
 type ResourceWithoutHelper = Exclude<ResourceConfig, DefinedResource>;
 const everyResourceHasAHelper: [ResourceWithoutHelper] extends [never] ? true : ResourceWithoutHelper = true;
@@ -275,6 +277,35 @@ describe('config builders', () => {
     expect(defineConfig({ resources: [list, collector] }).resources.map((r) => r.kind)).toEqual([
       'pronunciationList',
       'collector',
+    ]);
+  });
+
+  test('defineKnowledgeBase injects kind for text and for a page', () => {
+    expect(
+      defineKnowledgeBase({
+        name: 'pricing-2026',
+        description: 'Prices for every treatment',
+        content: 'Cleaning: $120',
+      }),
+    ).toEqual({
+      kind: 'knowledgeBase',
+      name: 'pricing-2026',
+      description: 'Prices for every treatment',
+      content: 'Cleaning: $120',
+    });
+    expect(defineKnowledgeBase({ name: 'insurance', url: 'https://example.com/insurance' })).toEqual({
+      kind: 'knowledgeBase',
+      name: 'insurance',
+      url: 'https://example.com/insurance',
+    });
+  });
+
+  test('an agent names its knowledge bases by name', () => {
+    const pricing = defineKnowledgeBase({ name: 'pricing-2026', content: 'Cleaning: $120' });
+    const agent = defineAgent({ name: 'front-desk', knowledgeBases: [pricing.name] });
+    expect(defineConfig({ resources: [pricing, agent] }).resources.map((r) => r.kind)).toEqual([
+      'knowledgeBase',
+      'agent',
     ]);
   });
 
