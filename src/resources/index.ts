@@ -278,6 +278,17 @@ export {
 } from './http-request-definition';
 export { Health, type HealthGetResponse } from './health';
 export {
+  KnowledgeBase,
+  type KnowledgeBaseCreateResponse,
+  type KnowledgeBaseUpdateResponse,
+  type KnowledgeBaseListResponse,
+  type KnowledgeBaseDeleteResponse,
+  type KnowledgeBaseGetByIDResponse,
+  type KnowledgeBaseCreateParams,
+  type KnowledgeBaseUpdateParams,
+  type KnowledgeBaseListParams,
+} from './knowledge-base';
+export {
   LiveReport,
   type LiveReportCreateResponse,
   type LiveReportUpdateResponse,
