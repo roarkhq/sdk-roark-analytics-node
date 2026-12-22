@@ -295,6 +295,17 @@ import {
   HTTPRequestDefinitionUpdateResponse,
 } from './resources/http-request-definition';
 import {
+  KnowledgeBase,
+  KnowledgeBaseCreateParams,
+  KnowledgeBaseCreateResponse,
+  KnowledgeBaseDeleteResponse,
+  KnowledgeBaseGetByIDResponse,
+  KnowledgeBaseListParams,
+  KnowledgeBaseListResponse,
+  KnowledgeBaseUpdateParams,
+  KnowledgeBaseUpdateResponse,
+} from './resources/knowledge-base';
+import {
   LiveReport,
   LiveReportCreateParams,
   LiveReportCreateResponse,
@@ -1382,6 +1393,7 @@ export class Roark {
   agentConversation: API.AgentConversation = new API.AgentConversation(this);
   tool: API.Tool = new API.Tool(this);
   httpRequestDefinition: API.HTTPRequestDefinition = new API.HTTPRequestDefinition(this);
+  knowledgeBase: API.KnowledgeBase = new API.KnowledgeBase(this);
   calendarConnection: API.CalendarConnection = new API.CalendarConnection(this);
   mcpServer: API.McpServer = new API.McpServer(this);
   agentConnection: API.AgentConnection = new API.AgentConnection(this);
@@ -1437,6 +1449,7 @@ Roark.AgentDraft = AgentDraft;
 Roark.AgentConversation = AgentConversation;
 Roark.Tool = Tool;
 Roark.HTTPRequestDefinition = HTTPRequestDefinition;
+Roark.KnowledgeBase = KnowledgeBase;
 Roark.CalendarConnection = CalendarConnection;
 Roark.McpServer = McpServer;
 Roark.AgentConnection = AgentConnection;
@@ -1984,6 +1997,18 @@ export declare namespace Roark {
     type HTTPRequestDefinitionCreateParams as HTTPRequestDefinitionCreateParams,
     type HTTPRequestDefinitionUpdateParams as HTTPRequestDefinitionUpdateParams,
     type HTTPRequestDefinitionListParams as HTTPRequestDefinitionListParams,
+  };
+
+  export {
+    KnowledgeBase as KnowledgeBase,
+    type KnowledgeBaseCreateResponse as KnowledgeBaseCreateResponse,
+    type KnowledgeBaseUpdateResponse as KnowledgeBaseUpdateResponse,
+    type KnowledgeBaseListResponse as KnowledgeBaseListResponse,
+    type KnowledgeBaseDeleteResponse as KnowledgeBaseDeleteResponse,
+    type KnowledgeBaseGetByIDResponse as KnowledgeBaseGetByIDResponse,
+    type KnowledgeBaseCreateParams as KnowledgeBaseCreateParams,
+    type KnowledgeBaseUpdateParams as KnowledgeBaseUpdateParams,
+    type KnowledgeBaseListParams as KnowledgeBaseListParams,
   };
 
   export {

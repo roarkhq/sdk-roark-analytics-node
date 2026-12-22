@@ -65,6 +65,9 @@ describe('resource agentDraft', () => {
         idleMessages: ['x'],
         idleTimeoutSeconds: 1,
         interruptionMode: 'ALLOW',
+        knowledgeBases: [
+          { knowledgeBaseId: '182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e', pinnedContentHash: 'pinnedContentHash' },
+        ],
         language: 'xx',
         modalities: ['voice'],
         subAgents: [
