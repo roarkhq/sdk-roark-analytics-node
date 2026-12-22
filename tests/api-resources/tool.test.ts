@@ -60,6 +60,11 @@ describe('resource tool', () => {
         messages: { before: 'before', failure: 'failure', slow: 'slow' },
         responseFields: ['x'],
       },
+      transfer: {
+        destination: { number: '+14155550100', type: 'NUMBER', extension: 'ww204' },
+        briefing: { text: 'text', type: 'TEXT' },
+        messages: { before: 'before', failure: 'failure' },
+      },
     });
   });
 
@@ -117,6 +122,11 @@ describe('resource tool', () => {
         changesData: true,
         messages: { before: 'before', failure: 'failure', slow: 'slow' },
         responseFields: ['x'],
+      },
+      transfer: {
+        destination: { number: '+14155550100', type: 'NUMBER', extension: 'ww204' },
+        briefing: { text: 'text', type: 'TEXT' },
+        messages: { before: 'before', failure: 'failure' },
       },
     });
   });

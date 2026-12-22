@@ -1376,7 +1376,7 @@ export namespace Bundle {
 
     expectedResult?: string | null;
 
-    handler?: ToolConfig.UnionMember0 | ToolConfig.UnionMember1;
+    handler?: ToolConfig.UnionMember0 | ToolConfig.UnionMember1 | ToolConfig.UnionMember2;
 
     invocationCriteria?: string | null;
 
@@ -1429,6 +1429,44 @@ export namespace Bundle {
         goHighLevelCalendar?: string | null;
 
         whenToUse?: string | null;
+      }
+    }
+
+    export interface UnionMember2 {
+      type: 'transfer';
+
+      briefing?: UnionMember2.UnionMember0 | UnionMember2.UnionMember1;
+
+      extension?: string;
+
+      headers?: { [key: string]: string };
+
+      lookup?: UnionMember2.Lookup;
+
+      to?: string;
+    }
+
+    export namespace UnionMember2 {
+      export interface UnionMember0 {
+        text: string;
+
+        type: 'text';
+      }
+
+      export interface UnionMember1 {
+        type: 'summary';
+      }
+
+      export interface Lookup {
+        url: string;
+
+        body?: string;
+
+        headers?: { [key: string]: string };
+
+        method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
+
+        timeoutMs?: number;
       }
     }
 
@@ -3203,7 +3241,7 @@ export namespace Bundle {
 
       expectedResult?: string | null;
 
-      handler?: ToolConfig.UnionMember0 | ToolConfig.UnionMember1;
+      handler?: ToolConfig.UnionMember0 | ToolConfig.UnionMember1 | ToolConfig.UnionMember2;
 
       invocationCriteria?: string | null;
 
@@ -3262,6 +3300,44 @@ export namespace Bundle {
           goHighLevelCalendar?: string | null;
 
           whenToUse?: string | null;
+        }
+      }
+
+      export interface UnionMember2 {
+        type: 'transfer';
+
+        briefing?: UnionMember2.UnionMember0 | UnionMember2.UnionMember1;
+
+        extension?: string;
+
+        headers?: { [key: string]: string };
+
+        lookup?: UnionMember2.Lookup;
+
+        to?: string;
+      }
+
+      export namespace UnionMember2 {
+        export interface UnionMember0 {
+          text: string;
+
+          type: 'text';
+        }
+
+        export interface UnionMember1 {
+          type: 'summary';
+        }
+
+        export interface Lookup {
+          url: string;
+
+          body?: string;
+
+          headers?: { [key: string]: string };
+
+          method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
+
+          timeoutMs?: number;
         }
       }
 
@@ -5203,7 +5279,7 @@ export namespace ConfigApplyParams {
 
     expectedResult?: string | null;
 
-    handler?: ToolConfig.UnionMember0 | ToolConfig.UnionMember1;
+    handler?: ToolConfig.UnionMember0 | ToolConfig.UnionMember1 | ToolConfig.UnionMember2;
 
     invocationCriteria?: string | null;
 
@@ -5256,6 +5332,44 @@ export namespace ConfigApplyParams {
         goHighLevelCalendar?: string | null;
 
         whenToUse?: string | null;
+      }
+    }
+
+    export interface UnionMember2 {
+      type: 'transfer';
+
+      briefing?: UnionMember2.UnionMember0 | UnionMember2.UnionMember1;
+
+      extension?: string;
+
+      headers?: { [key: string]: string };
+
+      lookup?: UnionMember2.Lookup;
+
+      to?: string;
+    }
+
+    export namespace UnionMember2 {
+      export interface UnionMember0 {
+        text: string;
+
+        type: 'text';
+      }
+
+      export interface UnionMember1 {
+        type: 'summary';
+      }
+
+      export interface Lookup {
+        url: string;
+
+        body?: string;
+
+        headers?: { [key: string]: string };
+
+        method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
+
+        timeoutMs?: number;
       }
     }
 
@@ -7030,7 +7144,7 @@ export namespace ConfigApplyParams {
 
       expectedResult?: string | null;
 
-      handler?: ToolConfig.UnionMember0 | ToolConfig.UnionMember1;
+      handler?: ToolConfig.UnionMember0 | ToolConfig.UnionMember1 | ToolConfig.UnionMember2;
 
       invocationCriteria?: string | null;
 
@@ -7089,6 +7203,44 @@ export namespace ConfigApplyParams {
           goHighLevelCalendar?: string | null;
 
           whenToUse?: string | null;
+        }
+      }
+
+      export interface UnionMember2 {
+        type: 'transfer';
+
+        briefing?: UnionMember2.UnionMember0 | UnionMember2.UnionMember1;
+
+        extension?: string;
+
+        headers?: { [key: string]: string };
+
+        lookup?: UnionMember2.Lookup;
+
+        to?: string;
+      }
+
+      export namespace UnionMember2 {
+        export interface UnionMember0 {
+          text: string;
+
+          type: 'text';
+        }
+
+        export interface UnionMember1 {
+          type: 'summary';
+        }
+
+        export interface Lookup {
+          url: string;
+
+          body?: string;
+
+          headers?: { [key: string]: string };
+
+          method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
+
+          timeoutMs?: number;
         }
       }
 
@@ -8837,7 +8989,7 @@ export namespace ConfigDiffParams {
 
     expectedResult?: string | null;
 
-    handler?: ToolConfig.UnionMember0 | ToolConfig.UnionMember1;
+    handler?: ToolConfig.UnionMember0 | ToolConfig.UnionMember1 | ToolConfig.UnionMember2;
 
     invocationCriteria?: string | null;
 
@@ -8890,6 +9042,44 @@ export namespace ConfigDiffParams {
         goHighLevelCalendar?: string | null;
 
         whenToUse?: string | null;
+      }
+    }
+
+    export interface UnionMember2 {
+      type: 'transfer';
+
+      briefing?: UnionMember2.UnionMember0 | UnionMember2.UnionMember1;
+
+      extension?: string;
+
+      headers?: { [key: string]: string };
+
+      lookup?: UnionMember2.Lookup;
+
+      to?: string;
+    }
+
+    export namespace UnionMember2 {
+      export interface UnionMember0 {
+        text: string;
+
+        type: 'text';
+      }
+
+      export interface UnionMember1 {
+        type: 'summary';
+      }
+
+      export interface Lookup {
+        url: string;
+
+        body?: string;
+
+        headers?: { [key: string]: string };
+
+        method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
+
+        timeoutMs?: number;
       }
     }
 
@@ -10664,7 +10854,7 @@ export namespace ConfigDiffParams {
 
       expectedResult?: string | null;
 
-      handler?: ToolConfig.UnionMember0 | ToolConfig.UnionMember1;
+      handler?: ToolConfig.UnionMember0 | ToolConfig.UnionMember1 | ToolConfig.UnionMember2;
 
       invocationCriteria?: string | null;
 
@@ -10723,6 +10913,44 @@ export namespace ConfigDiffParams {
           goHighLevelCalendar?: string | null;
 
           whenToUse?: string | null;
+        }
+      }
+
+      export interface UnionMember2 {
+        type: 'transfer';
+
+        briefing?: UnionMember2.UnionMember0 | UnionMember2.UnionMember1;
+
+        extension?: string;
+
+        headers?: { [key: string]: string };
+
+        lookup?: UnionMember2.Lookup;
+
+        to?: string;
+      }
+
+      export namespace UnionMember2 {
+        export interface UnionMember0 {
+          text: string;
+
+          type: 'text';
+        }
+
+        export interface UnionMember1 {
+          type: 'summary';
+        }
+
+        export interface Lookup {
+          url: string;
+
+          body?: string;
+
+          headers?: { [key: string]: string };
+
+          method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
+
+          timeoutMs?: number;
         }
       }
 
