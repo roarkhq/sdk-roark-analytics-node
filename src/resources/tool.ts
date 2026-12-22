@@ -10,9 +10,10 @@ export class Tool extends APIResource {
    * Creates a tool and declares its first version. A tool only recorded from calls
    * under the same name is adopted; one already declared returns 409. Give it a
    * `runtime` for a hosted agent to call your endpoint, a `calendar` for it to book
-   * on a calendar connected to the project, or `mcp` for it to call a tool on an MCP
-   * server connected to the project. Header values are returned on read, so keep
-   * secrets out of them.
+   * on a calendar connected to the project, `mcp` for it to call a tool on an MCP
+   * server connected to the project, or `transfer` for it to put the caller through
+   * to a person: a fixed number or SIP address, or `LOOKUP` to ask your server where
+   * each call goes. Header values are returned on read, so keep secrets out of them.
    *
    * @example
    * ```ts
@@ -28,10 +29,10 @@ export class Tool extends APIResource {
 
   /**
    * Replaces the tool: its name, scope, inputs, description, grading hints, runtime,
-   * calendar and MCP tool. A field left out is cleared, so omitting agentId makes
-   * the tool project-wide and omitting calendar or mcp makes it an ordinary tool. A
-   * change declares a new version; agent versions pinned to an older one keep it. A
-   * tool managed by config-as-code returns 409.
+   * calendar, MCP tool and transfer. A field left out is cleared, so omitting
+   * agentId makes the tool project-wide and omitting calendar, mcp or transfer makes
+   * it an ordinary tool. A change declares a new version; agent versions pinned to
+   * an older one keep it. A tool managed by config-as-code returns 409.
    *
    * @example
    * ```ts
@@ -151,6 +152,11 @@ export namespace ToolCreateResponse {
      */
     systemKey: string | null;
 
+    /**
+     * Where a transfer tool puts the caller through. Roark runs it; it has no runtime.
+     */
+    transfer: Data.Transfer | null;
+
     updatedAt: string;
 
     /**
@@ -372,6 +378,123 @@ export namespace ToolCreateResponse {
 
           value: string;
         }
+      }
+    }
+
+    /**
+     * Where a transfer tool puts the caller through. Roark runs it; it has no runtime.
+     */
+    export interface Transfer {
+      /**
+       * What the person hears before the caller is connected, in the agent voice: TEXT
+       * says your words, SUMMARY says two sentences on the call so far. Null puts the
+       * caller straight through.
+       */
+      briefing: Transfer.ToolTransferTextBriefing | Transfer.ToolTransferSummaryBriefing | null;
+
+      /**
+       * Where the call goes: a fixed NUMBER or SIP address, or LOOKUP, which sends the
+       * request when the agent transfers and dials the destination your server answers.
+       */
+      destination:
+        | Transfer.ToolTransferNumberDestination
+        | Transfer.ToolTransferSipDestination
+        | Transfer.ToolTransferLookupDestination;
+
+      messages: Transfer.Messages;
+    }
+
+    export namespace Transfer {
+      export interface ToolTransferTextBriefing {
+        text: string;
+
+        type: 'TEXT';
+      }
+
+      export interface ToolTransferSummaryBriefing {
+        type: 'SUMMARY';
+      }
+
+      export interface ToolTransferNumberDestination {
+        /**
+         * Keys pressed once the line answers
+         */
+        extension: string | null;
+
+        number: string;
+
+        type: 'NUMBER';
+      }
+
+      export interface ToolTransferSipDestination {
+        /**
+         * X- headers sent with the call
+         */
+        headers: Array<ToolTransferSipDestination.Header>;
+
+        type: 'SIP';
+
+        uri: string;
+      }
+
+      export namespace ToolTransferSipDestination {
+        export interface Header {
+          name: string;
+
+          value: string;
+        }
+      }
+
+      export interface ToolTransferLookupDestination {
+        request: ToolTransferLookupDestination.Request;
+
+        type: 'LOOKUP';
+      }
+
+      export namespace ToolTransferLookupDestination {
+        export interface Request {
+          /**
+           * JSON body template. Null sends the inputs as the body (POST, PUT, PATCH) or the
+           * query (GET, DELETE).
+           */
+          body: string | null;
+
+          headers: Array<Request.Header>;
+
+          method: 'POST' | 'PUT' | 'PATCH' | 'GET' | 'DELETE';
+
+          /**
+           * How long the agent waits, 1000 to 30000 ms
+           */
+          timeoutMs: number | null;
+
+          /**
+           * https URL. Placeholders {{args.<input>}} and {{conversation.\*}} (id, direction,
+           * modality, agentNumber, customerNumber, startedAt) may appear in the path and
+           * query.
+           */
+          url: string;
+        }
+
+        export namespace Request {
+          export interface Header {
+            name: string;
+
+            value: string;
+          }
+        }
+      }
+
+      export interface Messages {
+        /**
+         * Said before the caller is put through
+         */
+        before: string | null;
+
+        /**
+         * Given to the agent to say when nobody picks up
+         */
+        failure: string | null;
       }
     }
   }
@@ -437,6 +560,11 @@ export namespace ToolUpdateResponse {
      */
     systemKey: string | null;
 
+    /**
+     * Where a transfer tool puts the caller through. Roark runs it; it has no runtime.
+     */
+    transfer: Data.Transfer | null;
+
     updatedAt: string;
 
     /**
@@ -658,6 +786,123 @@ export namespace ToolUpdateResponse {
 
           value: string;
         }
+      }
+    }
+
+    /**
+     * Where a transfer tool puts the caller through. Roark runs it; it has no runtime.
+     */
+    export interface Transfer {
+      /**
+       * What the person hears before the caller is connected, in the agent voice: TEXT
+       * says your words, SUMMARY says two sentences on the call so far. Null puts the
+       * caller straight through.
+       */
+      briefing: Transfer.ToolTransferTextBriefing | Transfer.ToolTransferSummaryBriefing | null;
+
+      /**
+       * Where the call goes: a fixed NUMBER or SIP address, or LOOKUP, which sends the
+       * request when the agent transfers and dials the destination your server answers.
+       */
+      destination:
+        | Transfer.ToolTransferNumberDestination
+        | Transfer.ToolTransferSipDestination
+        | Transfer.ToolTransferLookupDestination;
+
+      messages: Transfer.Messages;
+    }
+
+    export namespace Transfer {
+      export interface ToolTransferTextBriefing {
+        text: string;
+
+        type: 'TEXT';
+      }
+
+      export interface ToolTransferSummaryBriefing {
+        type: 'SUMMARY';
+      }
+
+      export interface ToolTransferNumberDestination {
+        /**
+         * Keys pressed once the line answers
+         */
+        extension: string | null;
+
+        number: string;
+
+        type: 'NUMBER';
+      }
+
+      export interface ToolTransferSipDestination {
+        /**
+         * X- headers sent with the call
+         */
+        headers: Array<ToolTransferSipDestination.Header>;
+
+        type: 'SIP';
+
+        uri: string;
+      }
+
+      export namespace ToolTransferSipDestination {
+        export interface Header {
+          name: string;
+
+          value: string;
+        }
+      }
+
+      export interface ToolTransferLookupDestination {
+        request: ToolTransferLookupDestination.Request;
+
+        type: 'LOOKUP';
+      }
+
+      export namespace ToolTransferLookupDestination {
+        export interface Request {
+          /**
+           * JSON body template. Null sends the inputs as the body (POST, PUT, PATCH) or the
+           * query (GET, DELETE).
+           */
+          body: string | null;
+
+          headers: Array<Request.Header>;
+
+          method: 'POST' | 'PUT' | 'PATCH' | 'GET' | 'DELETE';
+
+          /**
+           * How long the agent waits, 1000 to 30000 ms
+           */
+          timeoutMs: number | null;
+
+          /**
+           * https URL. Placeholders {{args.<input>}} and {{conversation.\*}} (id, direction,
+           * modality, agentNumber, customerNumber, startedAt) may appear in the path and
+           * query.
+           */
+          url: string;
+        }
+
+        export namespace Request {
+          export interface Header {
+            name: string;
+
+            value: string;
+          }
+        }
+      }
+
+      export interface Messages {
+        /**
+         * Said before the caller is put through
+         */
+        before: string | null;
+
+        /**
+         * Given to the agent to say when nobody picks up
+         */
+        failure: string | null;
       }
     }
   }
@@ -723,6 +968,11 @@ export namespace ToolListResponse {
      */
     systemKey: string | null;
 
+    /**
+     * Where a transfer tool puts the caller through. Roark runs it; it has no runtime.
+     */
+    transfer: Data.Transfer | null;
+
     updatedAt: string;
 
     /**
@@ -944,6 +1194,123 @@ export namespace ToolListResponse {
 
           value: string;
         }
+      }
+    }
+
+    /**
+     * Where a transfer tool puts the caller through. Roark runs it; it has no runtime.
+     */
+    export interface Transfer {
+      /**
+       * What the person hears before the caller is connected, in the agent voice: TEXT
+       * says your words, SUMMARY says two sentences on the call so far. Null puts the
+       * caller straight through.
+       */
+      briefing: Transfer.ToolTransferTextBriefing | Transfer.ToolTransferSummaryBriefing | null;
+
+      /**
+       * Where the call goes: a fixed NUMBER or SIP address, or LOOKUP, which sends the
+       * request when the agent transfers and dials the destination your server answers.
+       */
+      destination:
+        | Transfer.ToolTransferNumberDestination
+        | Transfer.ToolTransferSipDestination
+        | Transfer.ToolTransferLookupDestination;
+
+      messages: Transfer.Messages;
+    }
+
+    export namespace Transfer {
+      export interface ToolTransferTextBriefing {
+        text: string;
+
+        type: 'TEXT';
+      }
+
+      export interface ToolTransferSummaryBriefing {
+        type: 'SUMMARY';
+      }
+
+      export interface ToolTransferNumberDestination {
+        /**
+         * Keys pressed once the line answers
+         */
+        extension: string | null;
+
+        number: string;
+
+        type: 'NUMBER';
+      }
+
+      export interface ToolTransferSipDestination {
+        /**
+         * X- headers sent with the call
+         */
+        headers: Array<ToolTransferSipDestination.Header>;
+
+        type: 'SIP';
+
+        uri: string;
+      }
+
+      export namespace ToolTransferSipDestination {
+        export interface Header {
+          name: string;
+
+          value: string;
+        }
+      }
+
+      export interface ToolTransferLookupDestination {
+        request: ToolTransferLookupDestination.Request;
+
+        type: 'LOOKUP';
+      }
+
+      export namespace ToolTransferLookupDestination {
+        export interface Request {
+          /**
+           * JSON body template. Null sends the inputs as the body (POST, PUT, PATCH) or the
+           * query (GET, DELETE).
+           */
+          body: string | null;
+
+          headers: Array<Request.Header>;
+
+          method: 'POST' | 'PUT' | 'PATCH' | 'GET' | 'DELETE';
+
+          /**
+           * How long the agent waits, 1000 to 30000 ms
+           */
+          timeoutMs: number | null;
+
+          /**
+           * https URL. Placeholders {{args.<input>}} and {{conversation.\*}} (id, direction,
+           * modality, agentNumber, customerNumber, startedAt) may appear in the path and
+           * query.
+           */
+          url: string;
+        }
+
+        export namespace Request {
+          export interface Header {
+            name: string;
+
+            value: string;
+          }
+        }
+      }
+
+      export interface Messages {
+        /**
+         * Said before the caller is put through
+         */
+        before: string | null;
+
+        /**
+         * Given to the agent to say when nobody picks up
+         */
+        failure: string | null;
       }
     }
   }
@@ -1021,6 +1388,11 @@ export namespace ToolGetByIDResponse {
      */
     systemKey: string | null;
 
+    /**
+     * Where a transfer tool puts the caller through. Roark runs it; it has no runtime.
+     */
+    transfer: Data.Transfer | null;
+
     updatedAt: string;
 
     /**
@@ -1244,6 +1616,123 @@ export namespace ToolGetByIDResponse {
         }
       }
     }
+
+    /**
+     * Where a transfer tool puts the caller through. Roark runs it; it has no runtime.
+     */
+    export interface Transfer {
+      /**
+       * What the person hears before the caller is connected, in the agent voice: TEXT
+       * says your words, SUMMARY says two sentences on the call so far. Null puts the
+       * caller straight through.
+       */
+      briefing: Transfer.ToolTransferTextBriefing | Transfer.ToolTransferSummaryBriefing | null;
+
+      /**
+       * Where the call goes: a fixed NUMBER or SIP address, or LOOKUP, which sends the
+       * request when the agent transfers and dials the destination your server answers.
+       */
+      destination:
+        | Transfer.ToolTransferNumberDestination
+        | Transfer.ToolTransferSipDestination
+        | Transfer.ToolTransferLookupDestination;
+
+      messages: Transfer.Messages;
+    }
+
+    export namespace Transfer {
+      export interface ToolTransferTextBriefing {
+        text: string;
+
+        type: 'TEXT';
+      }
+
+      export interface ToolTransferSummaryBriefing {
+        type: 'SUMMARY';
+      }
+
+      export interface ToolTransferNumberDestination {
+        /**
+         * Keys pressed once the line answers
+         */
+        extension: string | null;
+
+        number: string;
+
+        type: 'NUMBER';
+      }
+
+      export interface ToolTransferSipDestination {
+        /**
+         * X- headers sent with the call
+         */
+        headers: Array<ToolTransferSipDestination.Header>;
+
+        type: 'SIP';
+
+        uri: string;
+      }
+
+      export namespace ToolTransferSipDestination {
+        export interface Header {
+          name: string;
+
+          value: string;
+        }
+      }
+
+      export interface ToolTransferLookupDestination {
+        request: ToolTransferLookupDestination.Request;
+
+        type: 'LOOKUP';
+      }
+
+      export namespace ToolTransferLookupDestination {
+        export interface Request {
+          /**
+           * JSON body template. Null sends the inputs as the body (POST, PUT, PATCH) or the
+           * query (GET, DELETE).
+           */
+          body: string | null;
+
+          headers: Array<Request.Header>;
+
+          method: 'POST' | 'PUT' | 'PATCH' | 'GET' | 'DELETE';
+
+          /**
+           * How long the agent waits, 1000 to 30000 ms
+           */
+          timeoutMs: number | null;
+
+          /**
+           * https URL. Placeholders {{args.<input>}} and {{conversation.\*}} (id, direction,
+           * modality, agentNumber, customerNumber, startedAt) may appear in the path and
+           * query.
+           */
+          url: string;
+        }
+
+        export namespace Request {
+          export interface Header {
+            name: string;
+
+            value: string;
+          }
+        }
+      }
+
+      export interface Messages {
+        /**
+         * Said before the caller is put through
+         */
+        before: string | null;
+
+        /**
+         * Given to the agent to say when nobody picks up
+         */
+        failure: string | null;
+      }
+    }
   }
 }
 
@@ -1281,6 +1770,16 @@ export interface ToolCreateParams {
    * Omit or null for a tool that is only graded
    */
   runtime?: ToolCreateParams.Runtime | null;
+
+  /**
+   * Makes this a transfer tool: the agent puts the caller through to a person. It
+   * takes no runtime, no calendar and no MCP server, and inputs only with a LOOKUP
+   * destination (the inputs are sent in its request). Use only a number, SIP address
+   * or URL the user gave: never make one up, since a wrong destination puts real
+   * callers through to a stranger. On update, omitting it makes the tool an ordinary
+   * one.
+   */
+  transfer?: ToolCreateParams.Transfer | null;
 }
 
 export namespace ToolCreateParams {
@@ -1417,6 +1916,120 @@ export namespace ToolCreateParams {
       slow?: string | null;
     }
   }
+
+  /**
+   * Makes this a transfer tool: the agent puts the caller through to a person. It
+   * takes no runtime, no calendar and no MCP server, and inputs only with a LOOKUP
+   * destination (the inputs are sent in its request). Use only a number, SIP address
+   * or URL the user gave: never make one up, since a wrong destination puts real
+   * callers through to a stranger. On update, omitting it makes the tool an ordinary
+   * one.
+   */
+  export interface Transfer {
+    destination: Transfer.UnionMember0 | Transfer.UnionMember1 | Transfer.UnionMember2;
+
+    /**
+     * What the person hears before the caller is connected, in the agent voice: {
+     * "type": "TEXT", "text": "..." } (up to 300 characters) or { "type": "SUMMARY" }
+     * for two sentences on the call so far. Leave it out or null to put the caller
+     * straight through. Not available on speech-to-speech models.
+     */
+    briefing?: Transfer.UnionMember02 | Transfer.UnionMember12 | null;
+
+    messages?: Transfer.Messages;
+  }
+
+  export namespace Transfer {
+    export interface UnionMember0 {
+      /**
+       * US and Canada for now: +1 and ten digits
+       */
+      number: string;
+
+      type: 'NUMBER';
+
+      /**
+       * Keys pressed once the line answers: 0-9, A-D, \*, #, and w (half a second) or W
+       * (a second) to wait
+       */
+      extension?: string | null;
+    }
+
+    export interface UnionMember1 {
+      type: 'SIP';
+
+      uri: string;
+
+      /**
+       * X- headers sent with the call. X-Roark- is reserved.
+       */
+      headers?: Array<UnionMember1.Header>;
+    }
+
+    export namespace UnionMember1 {
+      export interface Header {
+        name: string;
+
+        value: string;
+      }
+    }
+
+    export interface UnionMember2 {
+      /**
+       * Sent when the agent transfers, with the inputs and a reason. Your server answers
+       * 200 with { "destination": "+14155550100" } or a sip: address, and may add
+       * "extension". To keep the caller with the agent, answer { "error": "what the
+       * agent tells the caller" }.
+       */
+      request: UnionMember2.Request;
+
+      type: 'LOOKUP';
+    }
+
+    export namespace UnionMember2 {
+      /**
+       * Sent when the agent transfers, with the inputs and a reason. Your server answers
+       * 200 with { "destination": "+14155550100" } or a sip: address, and may add
+       * "extension". To keep the caller with the agent, answer { "error": "what the
+       * agent tells the caller" }.
+       */
+      export interface Request {
+        url: string;
+
+        body?: string | null;
+
+        headers?: Array<Request.Header>;
+
+        method?: 'POST' | 'PUT' | 'PATCH' | 'GET' | 'DELETE';
+
+        timeoutMs?: number | null;
+      }
+
+      export namespace Request {
+        export interface Header {
+          name: string;
+
+          value: string;
+        }
+      }
+    }
+
+    export interface UnionMember02 {
+      text: string;
+
+      type: 'TEXT';
+    }
+
+    export interface UnionMember12 {
+      type: 'SUMMARY';
+    }
+
+    export interface Messages {
+      before?: string | null;
+
+      failure?: string | null;
+    }
+  }
 }
 
 export interface ToolUpdateParams {
@@ -1453,6 +2066,16 @@ export interface ToolUpdateParams {
    * Omit or null for a tool that is only graded
    */
   runtime?: ToolUpdateParams.Runtime | null;
+
+  /**
+   * Makes this a transfer tool: the agent puts the caller through to a person. It
+   * takes no runtime, no calendar and no MCP server, and inputs only with a LOOKUP
+   * destination (the inputs are sent in its request). Use only a number, SIP address
+   * or URL the user gave: never make one up, since a wrong destination puts real
+   * callers through to a stranger. On update, omitting it makes the tool an ordinary
+   * one.
+   */
+  transfer?: ToolUpdateParams.Transfer | null;
 }
 
 export namespace ToolUpdateParams {
@@ -1587,6 +2210,120 @@ export namespace ToolUpdateParams {
       failure?: string | null;
 
       slow?: string | null;
+    }
+  }
+
+  /**
+   * Makes this a transfer tool: the agent puts the caller through to a person. It
+   * takes no runtime, no calendar and no MCP server, and inputs only with a LOOKUP
+   * destination (the inputs are sent in its request). Use only a number, SIP address
+   * or URL the user gave: never make one up, since a wrong destination puts real
+   * callers through to a stranger. On update, omitting it makes the tool an ordinary
+   * one.
+   */
+  export interface Transfer {
+    destination: Transfer.UnionMember0 | Transfer.UnionMember1 | Transfer.UnionMember2;
+
+    /**
+     * What the person hears before the caller is connected, in the agent voice: {
+     * "type": "TEXT", "text": "..." } (up to 300 characters) or { "type": "SUMMARY" }
+     * for two sentences on the call so far. Leave it out or null to put the caller
+     * straight through. Not available on speech-to-speech models.
+     */
+    briefing?: Transfer.UnionMember02 | Transfer.UnionMember12 | null;
+
+    messages?: Transfer.Messages;
+  }
+
+  export namespace Transfer {
+    export interface UnionMember0 {
+      /**
+       * US and Canada for now: +1 and ten digits
+       */
+      number: string;
+
+      type: 'NUMBER';
+
+      /**
+       * Keys pressed once the line answers: 0-9, A-D, \*, #, and w (half a second) or W
+       * (a second) to wait
+       */
+      extension?: string | null;
+    }
+
+    export interface UnionMember1 {
+      type: 'SIP';
+
+      uri: string;
+
+      /**
+       * X- headers sent with the call. X-Roark- is reserved.
+       */
+      headers?: Array<UnionMember1.Header>;
+    }
+
+    export namespace UnionMember1 {
+      export interface Header {
+        name: string;
+
+        value: string;
+      }
+    }
+
+    export interface UnionMember2 {
+      /**
+       * Sent when the agent transfers, with the inputs and a reason. Your server answers
+       * 200 with { "destination": "+14155550100" } or a sip: address, and may add
+       * "extension". To keep the caller with the agent, answer { "error": "what the
+       * agent tells the caller" }.
+       */
+      request: UnionMember2.Request;
+
+      type: 'LOOKUP';
+    }
+
+    export namespace UnionMember2 {
+      /**
+       * Sent when the agent transfers, with the inputs and a reason. Your server answers
+       * 200 with { "destination": "+14155550100" } or a sip: address, and may add
+       * "extension". To keep the caller with the agent, answer { "error": "what the
+       * agent tells the caller" }.
+       */
+      export interface Request {
+        url: string;
+
+        body?: string | null;
+
+        headers?: Array<Request.Header>;
+
+        method?: 'POST' | 'PUT' | 'PATCH' | 'GET' | 'DELETE';
+
+        timeoutMs?: number | null;
+      }
+
+      export namespace Request {
+        export interface Header {
+          name: string;
+
+          value: string;
+        }
+      }
+    }
+
+    export interface UnionMember02 {
+      text: string;
+
+      type: 'TEXT';
+    }
+
+    export interface UnionMember12 {
+      type: 'SUMMARY';
+    }
+
+    export interface Messages {
+      before?: string | null;
+
+      failure?: string | null;
     }
   }
 }
