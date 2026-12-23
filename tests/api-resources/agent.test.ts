@@ -57,7 +57,7 @@ describe('resource agent', () => {
       client.agent.update(
         'agentId',
         {
-          autoimprove: { locked: ['PROMPT'] },
+          autoimprove: { autopilot: 'FIX_AND_GO_LIVE', goLive: 'TEST_THEN_DEPLOY', locked: ['PROMPT'] },
           capabilities: ['APPOINTMENT_BOOKING'],
           description: 'description',
           industry: 'HEALTHCARE',
