@@ -192,6 +192,18 @@ Methods:
 - <code title="delete /v1/metric/policies/{policyId}">client.metricPolicy.<a href="./src/resources/metric-policy.ts">delete</a>(policyID) -> MetricPolicyDeleteResponse</code>
 - <code title="get /v1/metric/policies/{policyId}">client.metricPolicy.<a href="./src/resources/metric-policy.ts">getByID</a>(policyID) -> MetricPolicyGetByIDResponse</code>
 
+# VoiceCompliance
+
+Types:
+
+- <code><a href="./src/resources/voice-compliance.ts">VoiceComplianceUpdateResponse</a></code>
+- <code><a href="./src/resources/voice-compliance.ts">VoiceComplianceGetResponse</a></code>
+
+Methods:
+
+- <code title="put /v1/voice-compliance">client.voiceCompliance.<a href="./src/resources/voice-compliance.ts">update</a>({ ...params }) -> VoiceComplianceUpdateResponse</code>
+- <code title="get /v1/voice-compliance">client.voiceCompliance.<a href="./src/resources/voice-compliance.ts">get</a>() -> VoiceComplianceGetResponse</code>
+
 # MetricCollectionJob
 
 Types:

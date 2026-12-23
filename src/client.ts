@@ -589,6 +589,12 @@ import {
 } from './resources/tool';
 import { Usage, UsageGetParams, UsageGetResponse } from './resources/usage';
 import {
+  VoiceCompliance,
+  VoiceComplianceGetResponse,
+  VoiceComplianceUpdateParams,
+  VoiceComplianceUpdateResponse,
+} from './resources/voice-compliance';
+import {
   Webhook,
   WebhookCreateParams,
   WebhookCreateResponse,
@@ -1357,6 +1363,7 @@ export class Roark {
   liveReport: API.LiveReport = new API.LiveReport(this);
   metric: API.Metric = new API.Metric(this);
   metricPolicy: API.MetricPolicy = new API.MetricPolicy(this);
+  voiceCompliance: API.VoiceCompliance = new API.VoiceCompliance(this);
   metricCollectionJob: API.MetricCollectionJob = new API.MetricCollectionJob(this);
   metricVariant: API.MetricVariant = new API.MetricVariant(this);
   simulation: API.Simulation = new API.Simulation(this);
@@ -1413,6 +1420,7 @@ Roark.Dashboard = Dashboard;
 Roark.LiveReport = LiveReport;
 Roark.Metric = Metric;
 Roark.MetricPolicy = MetricPolicy;
+Roark.VoiceCompliance = VoiceCompliance;
 Roark.MetricCollectionJob = MetricCollectionJob;
 Roark.MetricVariant = MetricVariant;
 Roark.Simulation = Simulation;
@@ -1576,6 +1584,13 @@ export declare namespace Roark {
     type MetricPolicyCreateParams as MetricPolicyCreateParams,
     type MetricPolicyUpdateParams as MetricPolicyUpdateParams,
     type MetricPolicyListParams as MetricPolicyListParams,
+  };
+
+  export {
+    VoiceCompliance as VoiceCompliance,
+    type VoiceComplianceUpdateResponse as VoiceComplianceUpdateResponse,
+    type VoiceComplianceGetResponse as VoiceComplianceGetResponse,
+    type VoiceComplianceUpdateParams as VoiceComplianceUpdateParams,
   };
 
   export {
