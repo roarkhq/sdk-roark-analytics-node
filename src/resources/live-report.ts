@@ -1405,6 +1405,8 @@ export namespace LiveReportGetDocumentResponse {
 
         missedByMetrics?: Array<string>;
 
+        notAnIssue?: boolean;
+
         reviewFindingId?: string;
 
         seenOnce?: boolean;
@@ -2119,6 +2121,8 @@ export namespace LiveReportListDocumentsResponse {
 
           missedByMetrics?: Array<string>;
 
+          notAnIssue?: boolean;
+
           reviewFindingId?: string;
 
           seenOnce?: boolean;
@@ -2793,6 +2797,8 @@ export namespace LiveReportRunResponse {
         memberCalls?: Array<Theme.MemberCall>;
 
         missedByMetrics?: Array<string>;
+
+        notAnIssue?: boolean;
 
         reviewFindingId?: string;
 
