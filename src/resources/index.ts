@@ -566,6 +566,12 @@ export {
 } from './tool';
 export { Usage, type UsageGetResponse, type UsageGetParams } from './usage';
 export {
+  VoiceCompliance,
+  type VoiceComplianceUpdateResponse,
+  type VoiceComplianceGetResponse,
+  type VoiceComplianceUpdateParams,
+} from './voice-compliance';
+export {
   Webhook,
   type WebhookCreateResponse,
   type WebhookListResponse,
