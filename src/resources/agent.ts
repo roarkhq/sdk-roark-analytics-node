@@ -98,7 +98,7 @@ export namespace AgentCreateResponse {
     id: string;
 
     /**
-     * What Roarky may change on the agent when it improves it by itself.
+     * What Roarky may change on the agent, and how far it takes a fix by itself.
      */
     autoimprove: Data.Autoimprove;
 
@@ -190,9 +190,32 @@ export namespace AgentCreateResponse {
 
   export namespace Data {
     /**
-     * What Roarky may change on the agent when it improves it by itself.
+     * What Roarky may change on the agent, and how far it takes a fix by itself.
      */
     export interface Autoimprove {
+      /**
+       * What Roarky does by itself when it finds a serious issue with the agent.
+       * FIX_AND_GO_LIVE: Roarky starts fixes on serious issues by itself and puts a
+       * small, tested prompt change live; PREPARE: Roarky starts, writes and tests fixes
+       * by itself, and each waits for someone to apply it; OFF: no fix starts by itself,
+       * and starting one yourself still works. Only small prompt changes to an agent
+       * built on Roark, and not managed in config, ever go live by themselves. Read:
+       * what applies to the agent, its own setting or else its project's default.
+       */
+      autopilot: 'FIX_AND_GO_LIVE' | 'PREPARE' | 'OFF';
+
+      /**
+       * How a fix that a person starts on the agent goes live. TEST_THEN_DEPLOY: the fix
+       * is tested, and goes live by itself when it passes; DEPLOY_THEN_TEST: the fix
+       * goes live as soon as it is written and is tested on the live agent, and Roarky
+       * rolls it back if the test fails; DEPLOY_SKIP_TESTS: the fix goes live as soon as
+       * it is written, with no test of its own. It covers small prompt changes to an
+       * agent built on Roark and not managed in config; any other fix waits for someone
+       * to apply it. A fix started with an API key always waits. Null while nobody has
+       * chosen: the fix waits for someone to apply it.
+       */
+      goLive: 'TEST_THEN_DEPLOY' | 'DEPLOY_THEN_TEST' | 'DEPLOY_SKIP_TESTS' | null;
+
       /**
        * The parts of the agent that only you change. Roarky leaves them alone when it
        * improves the agent by itself, and still changes them when a person asks it to.
@@ -236,7 +259,7 @@ export namespace AgentUpdateResponse {
     id: string;
 
     /**
-     * What Roarky may change on the agent when it improves it by itself.
+     * What Roarky may change on the agent, and how far it takes a fix by itself.
      */
     autoimprove: Data.Autoimprove;
 
@@ -328,9 +351,32 @@ export namespace AgentUpdateResponse {
 
   export namespace Data {
     /**
-     * What Roarky may change on the agent when it improves it by itself.
+     * What Roarky may change on the agent, and how far it takes a fix by itself.
      */
     export interface Autoimprove {
+      /**
+       * What Roarky does by itself when it finds a serious issue with the agent.
+       * FIX_AND_GO_LIVE: Roarky starts fixes on serious issues by itself and puts a
+       * small, tested prompt change live; PREPARE: Roarky starts, writes and tests fixes
+       * by itself, and each waits for someone to apply it; OFF: no fix starts by itself,
+       * and starting one yourself still works. Only small prompt changes to an agent
+       * built on Roark, and not managed in config, ever go live by themselves. Read:
+       * what applies to the agent, its own setting or else its project's default.
+       */
+      autopilot: 'FIX_AND_GO_LIVE' | 'PREPARE' | 'OFF';
+
+      /**
+       * How a fix that a person starts on the agent goes live. TEST_THEN_DEPLOY: the fix
+       * is tested, and goes live by itself when it passes; DEPLOY_THEN_TEST: the fix
+       * goes live as soon as it is written and is tested on the live agent, and Roarky
+       * rolls it back if the test fails; DEPLOY_SKIP_TESTS: the fix goes live as soon as
+       * it is written, with no test of its own. It covers small prompt changes to an
+       * agent built on Roark and not managed in config; any other fix waits for someone
+       * to apply it. A fix started with an API key always waits. Null while nobody has
+       * chosen: the fix waits for someone to apply it.
+       */
+      goLive: 'TEST_THEN_DEPLOY' | 'DEPLOY_THEN_TEST' | 'DEPLOY_SKIP_TESTS' | null;
+
       /**
        * The parts of the agent that only you change. Roarky leaves them alone when it
        * improves the agent by itself, and still changes them when a person asks it to.
@@ -376,7 +422,7 @@ export namespace AgentListResponse {
     id: string;
 
     /**
-     * What Roarky may change on the agent when it improves it by itself.
+     * What Roarky may change on the agent, and how far it takes a fix by itself.
      */
     autoimprove: Data.Autoimprove;
 
@@ -468,9 +514,32 @@ export namespace AgentListResponse {
 
   export namespace Data {
     /**
-     * What Roarky may change on the agent when it improves it by itself.
+     * What Roarky may change on the agent, and how far it takes a fix by itself.
      */
     export interface Autoimprove {
+      /**
+       * What Roarky does by itself when it finds a serious issue with the agent.
+       * FIX_AND_GO_LIVE: Roarky starts fixes on serious issues by itself and puts a
+       * small, tested prompt change live; PREPARE: Roarky starts, writes and tests fixes
+       * by itself, and each waits for someone to apply it; OFF: no fix starts by itself,
+       * and starting one yourself still works. Only small prompt changes to an agent
+       * built on Roark, and not managed in config, ever go live by themselves. Read:
+       * what applies to the agent, its own setting or else its project's default.
+       */
+      autopilot: 'FIX_AND_GO_LIVE' | 'PREPARE' | 'OFF';
+
+      /**
+       * How a fix that a person starts on the agent goes live. TEST_THEN_DEPLOY: the fix
+       * is tested, and goes live by itself when it passes; DEPLOY_THEN_TEST: the fix
+       * goes live as soon as it is written and is tested on the live agent, and Roarky
+       * rolls it back if the test fails; DEPLOY_SKIP_TESTS: the fix goes live as soon as
+       * it is written, with no test of its own. It covers small prompt changes to an
+       * agent built on Roark and not managed in config; any other fix waits for someone
+       * to apply it. A fix started with an API key always waits. Null while nobody has
+       * chosen: the fix waits for someone to apply it.
+       */
+      goLive: 'TEST_THEN_DEPLOY' | 'DEPLOY_THEN_TEST' | 'DEPLOY_SKIP_TESTS' | null;
+
       /**
        * The parts of the agent that only you change. Roarky leaves them alone when it
        * improves the agent by itself, and still changes them when a person asks it to.
@@ -531,7 +600,7 @@ export namespace AgentBuildResponse {
     id: string;
 
     /**
-     * What Roarky may change on the agent when it improves it by itself.
+     * What Roarky may change on the agent, and how far it takes a fix by itself.
      */
     autoimprove: Data.Autoimprove;
 
@@ -623,9 +692,32 @@ export namespace AgentBuildResponse {
 
   export namespace Data {
     /**
-     * What Roarky may change on the agent when it improves it by itself.
+     * What Roarky may change on the agent, and how far it takes a fix by itself.
      */
     export interface Autoimprove {
+      /**
+       * What Roarky does by itself when it finds a serious issue with the agent.
+       * FIX_AND_GO_LIVE: Roarky starts fixes on serious issues by itself and puts a
+       * small, tested prompt change live; PREPARE: Roarky starts, writes and tests fixes
+       * by itself, and each waits for someone to apply it; OFF: no fix starts by itself,
+       * and starting one yourself still works. Only small prompt changes to an agent
+       * built on Roark, and not managed in config, ever go live by themselves. Read:
+       * what applies to the agent, its own setting or else its project's default.
+       */
+      autopilot: 'FIX_AND_GO_LIVE' | 'PREPARE' | 'OFF';
+
+      /**
+       * How a fix that a person starts on the agent goes live. TEST_THEN_DEPLOY: the fix
+       * is tested, and goes live by itself when it passes; DEPLOY_THEN_TEST: the fix
+       * goes live as soon as it is written and is tested on the live agent, and Roarky
+       * rolls it back if the test fails; DEPLOY_SKIP_TESTS: the fix goes live as soon as
+       * it is written, with no test of its own. It covers small prompt changes to an
+       * agent built on Roark and not managed in config; any other fix waits for someone
+       * to apply it. A fix started with an API key always waits. Null while nobody has
+       * chosen: the fix waits for someone to apply it.
+       */
+      goLive: 'TEST_THEN_DEPLOY' | 'DEPLOY_THEN_TEST' | 'DEPLOY_SKIP_TESTS' | null;
+
       /**
        * The parts of the agent that only you change. Roarky leaves them alone when it
        * improves the agent by itself, and still changes them when a person asks it to.
@@ -669,7 +761,7 @@ export namespace AgentGetByIDResponse {
     id: string;
 
     /**
-     * What Roarky may change on the agent when it improves it by itself.
+     * What Roarky may change on the agent, and how far it takes a fix by itself.
      */
     autoimprove: Data.Autoimprove;
 
@@ -761,9 +853,32 @@ export namespace AgentGetByIDResponse {
 
   export namespace Data {
     /**
-     * What Roarky may change on the agent when it improves it by itself.
+     * What Roarky may change on the agent, and how far it takes a fix by itself.
      */
     export interface Autoimprove {
+      /**
+       * What Roarky does by itself when it finds a serious issue with the agent.
+       * FIX_AND_GO_LIVE: Roarky starts fixes on serious issues by itself and puts a
+       * small, tested prompt change live; PREPARE: Roarky starts, writes and tests fixes
+       * by itself, and each waits for someone to apply it; OFF: no fix starts by itself,
+       * and starting one yourself still works. Only small prompt changes to an agent
+       * built on Roark, and not managed in config, ever go live by themselves. Read:
+       * what applies to the agent, its own setting or else its project's default.
+       */
+      autopilot: 'FIX_AND_GO_LIVE' | 'PREPARE' | 'OFF';
+
+      /**
+       * How a fix that a person starts on the agent goes live. TEST_THEN_DEPLOY: the fix
+       * is tested, and goes live by itself when it passes; DEPLOY_THEN_TEST: the fix
+       * goes live as soon as it is written and is tested on the live agent, and Roarky
+       * rolls it back if the test fails; DEPLOY_SKIP_TESTS: the fix goes live as soon as
+       * it is written, with no test of its own. It covers small prompt changes to an
+       * agent built on Roark and not managed in config; any other fix waits for someone
+       * to apply it. A fix started with an API key always waits. Null while nobody has
+       * chosen: the fix waits for someone to apply it.
+       */
+      goLive: 'TEST_THEN_DEPLOY' | 'DEPLOY_THEN_TEST' | 'DEPLOY_SKIP_TESTS' | null;
+
       /**
        * The parts of the agent that only you change. Roarky leaves them alone when it
        * improves the agent by itself, and still changes them when a person asks it to.
@@ -920,8 +1035,8 @@ export namespace AgentCreateParams {
 
 export interface AgentUpdateParams {
   /**
-   * What Roarky may change on the agent when it improves it by itself. Omit it to
-   * leave the agent as it is.
+   * What Roarky may change on the agent, and how far it takes a fix by itself. A
+   * field left out stays as it is.
    */
   autoimprove?: AgentUpdateParams.Autoimprove;
 
@@ -989,10 +1104,37 @@ export interface AgentUpdateParams {
 
 export namespace AgentUpdateParams {
   /**
-   * What Roarky may change on the agent when it improves it by itself. Omit it to
-   * leave the agent as it is.
+   * What Roarky may change on the agent, and how far it takes a fix by itself. A
+   * field left out stays as it is.
    */
   export interface Autoimprove {
+    /**
+     * What Roarky does by itself when it finds a serious issue with the agent.
+     * FIX_AND_GO_LIVE: Roarky starts fixes on serious issues by itself and puts a
+     * small, tested prompt change live; PREPARE: Roarky starts, writes and tests fixes
+     * by itself, and each waits for someone to apply it; OFF: no fix starts by itself,
+     * and starting one yourself still works. Only small prompt changes to an agent
+     * built on Roark, and not managed in config, ever go live by themselves. Null goes
+     * back to the project's default. FIX_AND_GO_LIVE is refused with 400
+     * `autopilot_not_offered` on an agent whose fixes always wait for someone to apply
+     * them.
+     */
+    autopilot?: 'FIX_AND_GO_LIVE' | 'PREPARE' | 'OFF' | null;
+
+    /**
+     * How a fix that a person starts on the agent goes live. TEST_THEN_DEPLOY: the fix
+     * is tested, and goes live by itself when it passes; DEPLOY_THEN_TEST: the fix
+     * goes live as soon as it is written and is tested on the live agent, and Roarky
+     * rolls it back if the test fails; DEPLOY_SKIP_TESTS: the fix goes live as soon as
+     * it is written, with no test of its own. It covers small prompt changes to an
+     * agent built on Roark and not managed in config; any other fix waits for someone
+     * to apply it. A fix started with an API key always waits. Null goes back to
+     * waiting for someone to apply it. Any choice is refused with 400
+     * `autopilot_not_offered` on an agent whose fixes always wait for someone to apply
+     * them.
+     */
+    goLive?: 'TEST_THEN_DEPLOY' | 'DEPLOY_THEN_TEST' | 'DEPLOY_SKIP_TESTS' | null;
+
     /**
      * The parts of the agent that only you change. Roarky leaves them alone when it
      * improves the agent by itself, and still changes them when a person asks it to.
@@ -1008,7 +1150,7 @@ export namespace AgentUpdateParams {
      * connects to. Replaces the agent's list: send every part you keep, and [] to let
      * Roarky change everything.
      */
-    locked: Array<
+    locked?: Array<
       | 'PROMPT'
       | 'CALL_SETTINGS'
       | 'TRANSCRIBER'

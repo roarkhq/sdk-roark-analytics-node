@@ -121,7 +121,9 @@ export namespace Bundle {
 
   export namespace AgentConfig {
     export interface Autoimprove {
-      locked: Array<
+      autopilot?: 'PREPARE' | 'OFF';
+
+      locked?: Array<
         | 'PROMPT'
         | 'CALL_SETTINGS'
         | 'TRANSCRIBER'
@@ -1986,7 +1988,9 @@ export namespace Bundle {
 
     export namespace AgentConfig {
       export interface Autoimprove {
-        locked: Array<
+        autopilot?: 'PREPARE' | 'OFF';
+
+        locked?: Array<
           | 'PROMPT'
           | 'CALL_SETTINGS'
           | 'TRANSCRIBER'
@@ -4024,7 +4028,9 @@ export namespace ConfigApplyParams {
 
   export namespace AgentConfig {
     export interface Autoimprove {
-      locked: Array<
+      autopilot?: 'PREPARE' | 'OFF';
+
+      locked?: Array<
         | 'PROMPT'
         | 'CALL_SETTINGS'
         | 'TRANSCRIBER'
@@ -5889,7 +5895,9 @@ export namespace ConfigApplyParams {
 
     export namespace AgentConfig {
       export interface Autoimprove {
-        locked: Array<
+        autopilot?: 'PREPARE' | 'OFF';
+
+        locked?: Array<
           | 'PROMPT'
           | 'CALL_SETTINGS'
           | 'TRANSCRIBER'
@@ -7734,7 +7742,9 @@ export namespace ConfigDiffParams {
 
   export namespace AgentConfig {
     export interface Autoimprove {
-      locked: Array<
+      autopilot?: 'PREPARE' | 'OFF';
+
+      locked?: Array<
         | 'PROMPT'
         | 'CALL_SETTINGS'
         | 'TRANSCRIBER'
@@ -9599,7 +9609,9 @@ export namespace ConfigDiffParams {
 
     export namespace AgentConfig {
       export interface Autoimprove {
-        locked: Array<
+        autopilot?: 'PREPARE' | 'OFF';
+
+        locked?: Array<
           | 'PROMPT'
           | 'CALL_SETTINGS'
           | 'TRANSCRIBER'
