@@ -436,8 +436,8 @@ export namespace SimulationRunPlanJobCreateDebriefResponse {
      */
     export interface Report {
       /**
-       * Themes whose issue was already acknowledged when the report was written. Kept
-       * out of `themes`: the report does not raise them again.
+       * Themes whose issue was already acknowledged, or marked as not an issue, when the
+       * report was written. Kept out of `themes`: the report does not raise them again.
        */
       acknowledgedThemes: Array<Report.AcknowledgedTheme>;
 
@@ -2870,8 +2870,8 @@ export namespace SimulationRunPlanJobGetResultsResponse {
        */
       export interface Report {
         /**
-         * Themes whose issue was already acknowledged when the report was written. Kept
-         * out of `themes`: the report does not raise them again.
+         * Themes whose issue was already acknowledged, or marked as not an issue, when the
+         * report was written. Kept out of `themes`: the report does not raise them again.
          */
         acknowledgedThemes: Array<Report.AcknowledgedTheme>;
 
