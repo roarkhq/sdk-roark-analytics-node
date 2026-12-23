@@ -1942,11 +1942,11 @@ export namespace ModelMigrationCreateResponse {
         capUsdMicros: number | null;
 
         /**
-         * Usually 0, as it should be: not the total and not a forecast, but the part of
-         * `spentUsdMicros` Roark had to guess, for calls whose cost was not reported (the
-         * answer broke off or went silent, or came back without usage or a price), charged
-         * at the most they could have cost. `spentUsdMicros` is the total and already
-         * includes it. In millionths of a dollar. Null when the result does not say.
+         * The part of `spentUsdMicros` charged at what was held for a call, because the
+         * provider returned no usage or price for it: its answer broke off or went silent,
+         * or came back without them. 0 when every call reported its usage, which is the
+         * usual case. Not a forecast; `spentUsdMicros` already includes it. In millionths
+         * of a dollar. Null when the result does not say.
          */
         estimatedSpentUsdMicros: number | null;
 
@@ -1963,10 +1963,9 @@ export namespace ModelMigrationCreateResponse {
       export namespace Spend {
         export interface Stage {
           /**
-           * Usually 0, as it should be: the part of this stage's `spentUsdMicros` Roark had
-           * to guess, for calls whose cost was not reported (the answer broke off or went
-           * silent, or came back without usage or a price), charged at the most they could
-           * have cost. Null when the result does not say.
+           * The part of this stage's `spentUsdMicros` charged at what was held for a call,
+           * because the provider returned no usage or price for it. 0 when every call
+           * reported its usage, which is the usual case. Null when the result does not say.
            */
           estimatedSpentUsdMicros: number | null;
 
@@ -2134,10 +2133,10 @@ export namespace ModelMigrationCreateResponse {
 
       /**
        * Set after a continue while the run goes back through the stages it had already
-       * been through, up to the stage it was in when it was continued: the stage named
-       * here. Those stages send again only the calls that had not answered, so `stage`
-       * can read an earlier stage for some minutes while nothing starts over. Null
-       * otherwise.
+       * done, up to the stage it was in when it was continued: the stage named here,
+       * which `stage` reads too. Those stages send again only the calls that had not
+       * answered, so the run is catching up on finished work for some minutes, not
+       * starting over. Null otherwise.
        */
       catchingUpTo:
         | 'ACCESS_CHECK'
@@ -2172,11 +2171,11 @@ export namespace ModelMigrationCreateResponse {
       estimateAtStart: Run.EstimateAtStart | null;
 
       /**
-       * Usually 0, as it should be: not a forecast of the spend, but the part of
-       * spentUsdMicros Roark had to guess, for calls whose cost was not reported (the
-       * answer broke off or went silent, or came back without usage or a price), each
-       * charged at the most it could have cost. spentUsdMicros is the total and already
-       * includes it. The forecast is `estimateAtStart`. In millionths of a dollar.
+       * The part of `spentUsdMicros` charged at what was held for a call, because the
+       * provider returned no usage or price for it: its answer broke off or went silent,
+       * or came back without them. 0 when every call reported its usage, which is the
+       * usual case. It is not a forecast of the spend, which is `estimateAtStart`, and
+       * `spentUsdMicros` already includes it. In millionths of a dollar.
        */
       estimatedSpentUsdMicros: number;
 
@@ -2261,7 +2260,9 @@ export namespace ModelMigrationCreateResponse {
       spentUsdMicros: number;
 
       /**
-       * Where the run is. Null until it has begun its first stage.
+       * Where the run is. After a continue, while it goes back through the stages it had
+       * already done, the stage it was in when it was continued, which `catchingUpTo`
+       * also names. Null until it has begun its first stage.
        */
       stage:
         | 'ACCESS_CHECK'
@@ -2536,6 +2537,10 @@ export namespace ModelMigrationCreateResponse {
 
         reasoningEffortPerPrompt: 'YES' | 'NO' | 'NOT_KNOWN';
 
+        /**
+         * Whether the platform has a fallback when the agent says nothing. Not asked, and
+         * always `NOT_KNOWN`: nothing in a run uses it.
+         */
         silenceFallback: 'YES' | 'NO' | 'NOT_KNOWN';
 
         confirmedGuessIds?: Array<string>;
@@ -2565,11 +2570,10 @@ export namespace ModelMigrationCreateResponse {
         endedCallCount: number;
 
         /**
-         * Usually 0, as it should be: not a forecast of the spend, but the part of
-         * spentUsdMicros Roark had to guess, for calls whose cost was not reported (the
-         * answer broke off or went silent, or came back without usage or a price), each
-         * charged at the most it could have cost. spentUsdMicros is the total and already
-         * includes it. In millionths of a dollar.
+         * The part of `spentUsdMicros` charged at what was held for a call, because the
+         * provider returned no usage or price for it: its answer broke off or went silent,
+         * or came back without them. 0 when every call reported its usage, which is the
+         * usual case. `spentUsdMicros` already includes it. In millionths of a dollar.
          */
         estimatedSpentUsdMicros: number;
 
@@ -2718,11 +2722,10 @@ export namespace ModelMigrationCreateResponse {
         endedCallCount: number;
 
         /**
-         * Usually 0, as it should be: not a forecast of the spend, but the part of
-         * spentUsdMicros Roark had to guess, for calls whose cost was not reported (the
-         * answer broke off or went silent, or came back without usage or a price), each
-         * charged at the most it could have cost. spentUsdMicros is the total and already
-         * includes it. In millionths of a dollar.
+         * The part of `spentUsdMicros` charged at what was held for a call, because the
+         * provider returned no usage or price for it: its answer broke off or went silent,
+         * or came back without them. 0 when every call reported its usage, which is the
+         * usual case. `spentUsdMicros` already includes it. In millionths of a dollar.
          */
         estimatedSpentUsdMicros: number;
 
@@ -4636,11 +4639,11 @@ export namespace ModelMigrationAnswerQuestionResponse {
         capUsdMicros: number | null;
 
         /**
-         * Usually 0, as it should be: not the total and not a forecast, but the part of
-         * `spentUsdMicros` Roark had to guess, for calls whose cost was not reported (the
-         * answer broke off or went silent, or came back without usage or a price), charged
-         * at the most they could have cost. `spentUsdMicros` is the total and already
-         * includes it. In millionths of a dollar. Null when the result does not say.
+         * The part of `spentUsdMicros` charged at what was held for a call, because the
+         * provider returned no usage or price for it: its answer broke off or went silent,
+         * or came back without them. 0 when every call reported its usage, which is the
+         * usual case. Not a forecast; `spentUsdMicros` already includes it. In millionths
+         * of a dollar. Null when the result does not say.
          */
         estimatedSpentUsdMicros: number | null;
 
@@ -4657,10 +4660,9 @@ export namespace ModelMigrationAnswerQuestionResponse {
       export namespace Spend {
         export interface Stage {
           /**
-           * Usually 0, as it should be: the part of this stage's `spentUsdMicros` Roark had
-           * to guess, for calls whose cost was not reported (the answer broke off or went
-           * silent, or came back without usage or a price), charged at the most they could
-           * have cost. Null when the result does not say.
+           * The part of this stage's `spentUsdMicros` charged at what was held for a call,
+           * because the provider returned no usage or price for it. 0 when every call
+           * reported its usage, which is the usual case. Null when the result does not say.
            */
           estimatedSpentUsdMicros: number | null;
 
@@ -4828,10 +4830,10 @@ export namespace ModelMigrationAnswerQuestionResponse {
 
       /**
        * Set after a continue while the run goes back through the stages it had already
-       * been through, up to the stage it was in when it was continued: the stage named
-       * here. Those stages send again only the calls that had not answered, so `stage`
-       * can read an earlier stage for some minutes while nothing starts over. Null
-       * otherwise.
+       * done, up to the stage it was in when it was continued: the stage named here,
+       * which `stage` reads too. Those stages send again only the calls that had not
+       * answered, so the run is catching up on finished work for some minutes, not
+       * starting over. Null otherwise.
        */
       catchingUpTo:
         | 'ACCESS_CHECK'
@@ -4866,11 +4868,11 @@ export namespace ModelMigrationAnswerQuestionResponse {
       estimateAtStart: Run.EstimateAtStart | null;
 
       /**
-       * Usually 0, as it should be: not a forecast of the spend, but the part of
-       * spentUsdMicros Roark had to guess, for calls whose cost was not reported (the
-       * answer broke off or went silent, or came back without usage or a price), each
-       * charged at the most it could have cost. spentUsdMicros is the total and already
-       * includes it. The forecast is `estimateAtStart`. In millionths of a dollar.
+       * The part of `spentUsdMicros` charged at what was held for a call, because the
+       * provider returned no usage or price for it: its answer broke off or went silent,
+       * or came back without them. 0 when every call reported its usage, which is the
+       * usual case. It is not a forecast of the spend, which is `estimateAtStart`, and
+       * `spentUsdMicros` already includes it. In millionths of a dollar.
        */
       estimatedSpentUsdMicros: number;
 
@@ -4955,7 +4957,9 @@ export namespace ModelMigrationAnswerQuestionResponse {
       spentUsdMicros: number;
 
       /**
-       * Where the run is. Null until it has begun its first stage.
+       * Where the run is. After a continue, while it goes back through the stages it had
+       * already done, the stage it was in when it was continued, which `catchingUpTo`
+       * also names. Null until it has begun its first stage.
        */
       stage:
         | 'ACCESS_CHECK'
@@ -5230,6 +5234,10 @@ export namespace ModelMigrationAnswerQuestionResponse {
 
         reasoningEffortPerPrompt: 'YES' | 'NO' | 'NOT_KNOWN';
 
+        /**
+         * Whether the platform has a fallback when the agent says nothing. Not asked, and
+         * always `NOT_KNOWN`: nothing in a run uses it.
+         */
         silenceFallback: 'YES' | 'NO' | 'NOT_KNOWN';
 
         confirmedGuessIds?: Array<string>;
@@ -5259,11 +5267,10 @@ export namespace ModelMigrationAnswerQuestionResponse {
         endedCallCount: number;
 
         /**
-         * Usually 0, as it should be: not a forecast of the spend, but the part of
-         * spentUsdMicros Roark had to guess, for calls whose cost was not reported (the
-         * answer broke off or went silent, or came back without usage or a price), each
-         * charged at the most it could have cost. spentUsdMicros is the total and already
-         * includes it. In millionths of a dollar.
+         * The part of `spentUsdMicros` charged at what was held for a call, because the
+         * provider returned no usage or price for it: its answer broke off or went silent,
+         * or came back without them. 0 when every call reported its usage, which is the
+         * usual case. `spentUsdMicros` already includes it. In millionths of a dollar.
          */
         estimatedSpentUsdMicros: number;
 
@@ -5412,11 +5419,10 @@ export namespace ModelMigrationAnswerQuestionResponse {
         endedCallCount: number;
 
         /**
-         * Usually 0, as it should be: not a forecast of the spend, but the part of
-         * spentUsdMicros Roark had to guess, for calls whose cost was not reported (the
-         * answer broke off or went silent, or came back without usage or a price), each
-         * charged at the most it could have cost. spentUsdMicros is the total and already
-         * includes it. In millionths of a dollar.
+         * The part of `spentUsdMicros` charged at what was held for a call, because the
+         * provider returned no usage or price for it: its answer broke off or went silent,
+         * or came back without them. 0 when every call reported its usage, which is the
+         * usual case. `spentUsdMicros` already includes it. In millionths of a dollar.
          */
         estimatedSpentUsdMicros: number;
 
@@ -7172,11 +7178,11 @@ export namespace ModelMigrationCancelResponse {
         capUsdMicros: number | null;
 
         /**
-         * Usually 0, as it should be: not the total and not a forecast, but the part of
-         * `spentUsdMicros` Roark had to guess, for calls whose cost was not reported (the
-         * answer broke off or went silent, or came back without usage or a price), charged
-         * at the most they could have cost. `spentUsdMicros` is the total and already
-         * includes it. In millionths of a dollar. Null when the result does not say.
+         * The part of `spentUsdMicros` charged at what was held for a call, because the
+         * provider returned no usage or price for it: its answer broke off or went silent,
+         * or came back without them. 0 when every call reported its usage, which is the
+         * usual case. Not a forecast; `spentUsdMicros` already includes it. In millionths
+         * of a dollar. Null when the result does not say.
          */
         estimatedSpentUsdMicros: number | null;
 
@@ -7193,10 +7199,9 @@ export namespace ModelMigrationCancelResponse {
       export namespace Spend {
         export interface Stage {
           /**
-           * Usually 0, as it should be: the part of this stage's `spentUsdMicros` Roark had
-           * to guess, for calls whose cost was not reported (the answer broke off or went
-           * silent, or came back without usage or a price), charged at the most they could
-           * have cost. Null when the result does not say.
+           * The part of this stage's `spentUsdMicros` charged at what was held for a call,
+           * because the provider returned no usage or price for it. 0 when every call
+           * reported its usage, which is the usual case. Null when the result does not say.
            */
           estimatedSpentUsdMicros: number | null;
 
@@ -7364,10 +7369,10 @@ export namespace ModelMigrationCancelResponse {
 
       /**
        * Set after a continue while the run goes back through the stages it had already
-       * been through, up to the stage it was in when it was continued: the stage named
-       * here. Those stages send again only the calls that had not answered, so `stage`
-       * can read an earlier stage for some minutes while nothing starts over. Null
-       * otherwise.
+       * done, up to the stage it was in when it was continued: the stage named here,
+       * which `stage` reads too. Those stages send again only the calls that had not
+       * answered, so the run is catching up on finished work for some minutes, not
+       * starting over. Null otherwise.
        */
       catchingUpTo:
         | 'ACCESS_CHECK'
@@ -7402,11 +7407,11 @@ export namespace ModelMigrationCancelResponse {
       estimateAtStart: Run.EstimateAtStart | null;
 
       /**
-       * Usually 0, as it should be: not a forecast of the spend, but the part of
-       * spentUsdMicros Roark had to guess, for calls whose cost was not reported (the
-       * answer broke off or went silent, or came back without usage or a price), each
-       * charged at the most it could have cost. spentUsdMicros is the total and already
-       * includes it. The forecast is `estimateAtStart`. In millionths of a dollar.
+       * The part of `spentUsdMicros` charged at what was held for a call, because the
+       * provider returned no usage or price for it: its answer broke off or went silent,
+       * or came back without them. 0 when every call reported its usage, which is the
+       * usual case. It is not a forecast of the spend, which is `estimateAtStart`, and
+       * `spentUsdMicros` already includes it. In millionths of a dollar.
        */
       estimatedSpentUsdMicros: number;
 
@@ -7491,7 +7496,9 @@ export namespace ModelMigrationCancelResponse {
       spentUsdMicros: number;
 
       /**
-       * Where the run is. Null until it has begun its first stage.
+       * Where the run is. After a continue, while it goes back through the stages it had
+       * already done, the stage it was in when it was continued, which `catchingUpTo`
+       * also names. Null until it has begun its first stage.
        */
       stage:
         | 'ACCESS_CHECK'
@@ -7766,6 +7773,10 @@ export namespace ModelMigrationCancelResponse {
 
         reasoningEffortPerPrompt: 'YES' | 'NO' | 'NOT_KNOWN';
 
+        /**
+         * Whether the platform has a fallback when the agent says nothing. Not asked, and
+         * always `NOT_KNOWN`: nothing in a run uses it.
+         */
         silenceFallback: 'YES' | 'NO' | 'NOT_KNOWN';
 
         confirmedGuessIds?: Array<string>;
@@ -7795,11 +7806,10 @@ export namespace ModelMigrationCancelResponse {
         endedCallCount: number;
 
         /**
-         * Usually 0, as it should be: not a forecast of the spend, but the part of
-         * spentUsdMicros Roark had to guess, for calls whose cost was not reported (the
-         * answer broke off or went silent, or came back without usage or a price), each
-         * charged at the most it could have cost. spentUsdMicros is the total and already
-         * includes it. In millionths of a dollar.
+         * The part of `spentUsdMicros` charged at what was held for a call, because the
+         * provider returned no usage or price for it: its answer broke off or went silent,
+         * or came back without them. 0 when every call reported its usage, which is the
+         * usual case. `spentUsdMicros` already includes it. In millionths of a dollar.
          */
         estimatedSpentUsdMicros: number;
 
@@ -7948,11 +7958,10 @@ export namespace ModelMigrationCancelResponse {
         endedCallCount: number;
 
         /**
-         * Usually 0, as it should be: not a forecast of the spend, but the part of
-         * spentUsdMicros Roark had to guess, for calls whose cost was not reported (the
-         * answer broke off or went silent, or came back without usage or a price), each
-         * charged at the most it could have cost. spentUsdMicros is the total and already
-         * includes it. In millionths of a dollar.
+         * The part of `spentUsdMicros` charged at what was held for a call, because the
+         * provider returned no usage or price for it: its answer broke off or went silent,
+         * or came back without them. 0 when every call reported its usage, which is the
+         * usual case. `spentUsdMicros` already includes it. In millionths of a dollar.
          */
         estimatedSpentUsdMicros: number;
 
@@ -9708,11 +9717,11 @@ export namespace ModelMigrationClearAnswerResponse {
         capUsdMicros: number | null;
 
         /**
-         * Usually 0, as it should be: not the total and not a forecast, but the part of
-         * `spentUsdMicros` Roark had to guess, for calls whose cost was not reported (the
-         * answer broke off or went silent, or came back without usage or a price), charged
-         * at the most they could have cost. `spentUsdMicros` is the total and already
-         * includes it. In millionths of a dollar. Null when the result does not say.
+         * The part of `spentUsdMicros` charged at what was held for a call, because the
+         * provider returned no usage or price for it: its answer broke off or went silent,
+         * or came back without them. 0 when every call reported its usage, which is the
+         * usual case. Not a forecast; `spentUsdMicros` already includes it. In millionths
+         * of a dollar. Null when the result does not say.
          */
         estimatedSpentUsdMicros: number | null;
 
@@ -9729,10 +9738,9 @@ export namespace ModelMigrationClearAnswerResponse {
       export namespace Spend {
         export interface Stage {
           /**
-           * Usually 0, as it should be: the part of this stage's `spentUsdMicros` Roark had
-           * to guess, for calls whose cost was not reported (the answer broke off or went
-           * silent, or came back without usage or a price), charged at the most they could
-           * have cost. Null when the result does not say.
+           * The part of this stage's `spentUsdMicros` charged at what was held for a call,
+           * because the provider returned no usage or price for it. 0 when every call
+           * reported its usage, which is the usual case. Null when the result does not say.
            */
           estimatedSpentUsdMicros: number | null;
 
@@ -9900,10 +9908,10 @@ export namespace ModelMigrationClearAnswerResponse {
 
       /**
        * Set after a continue while the run goes back through the stages it had already
-       * been through, up to the stage it was in when it was continued: the stage named
-       * here. Those stages send again only the calls that had not answered, so `stage`
-       * can read an earlier stage for some minutes while nothing starts over. Null
-       * otherwise.
+       * done, up to the stage it was in when it was continued: the stage named here,
+       * which `stage` reads too. Those stages send again only the calls that had not
+       * answered, so the run is catching up on finished work for some minutes, not
+       * starting over. Null otherwise.
        */
       catchingUpTo:
         | 'ACCESS_CHECK'
@@ -9938,11 +9946,11 @@ export namespace ModelMigrationClearAnswerResponse {
       estimateAtStart: Run.EstimateAtStart | null;
 
       /**
-       * Usually 0, as it should be: not a forecast of the spend, but the part of
-       * spentUsdMicros Roark had to guess, for calls whose cost was not reported (the
-       * answer broke off or went silent, or came back without usage or a price), each
-       * charged at the most it could have cost. spentUsdMicros is the total and already
-       * includes it. The forecast is `estimateAtStart`. In millionths of a dollar.
+       * The part of `spentUsdMicros` charged at what was held for a call, because the
+       * provider returned no usage or price for it: its answer broke off or went silent,
+       * or came back without them. 0 when every call reported its usage, which is the
+       * usual case. It is not a forecast of the spend, which is `estimateAtStart`, and
+       * `spentUsdMicros` already includes it. In millionths of a dollar.
        */
       estimatedSpentUsdMicros: number;
 
@@ -10027,7 +10035,9 @@ export namespace ModelMigrationClearAnswerResponse {
       spentUsdMicros: number;
 
       /**
-       * Where the run is. Null until it has begun its first stage.
+       * Where the run is. After a continue, while it goes back through the stages it had
+       * already done, the stage it was in when it was continued, which `catchingUpTo`
+       * also names. Null until it has begun its first stage.
        */
       stage:
         | 'ACCESS_CHECK'
@@ -10302,6 +10312,10 @@ export namespace ModelMigrationClearAnswerResponse {
 
         reasoningEffortPerPrompt: 'YES' | 'NO' | 'NOT_KNOWN';
 
+        /**
+         * Whether the platform has a fallback when the agent says nothing. Not asked, and
+         * always `NOT_KNOWN`: nothing in a run uses it.
+         */
         silenceFallback: 'YES' | 'NO' | 'NOT_KNOWN';
 
         confirmedGuessIds?: Array<string>;
@@ -10331,11 +10345,10 @@ export namespace ModelMigrationClearAnswerResponse {
         endedCallCount: number;
 
         /**
-         * Usually 0, as it should be: not a forecast of the spend, but the part of
-         * spentUsdMicros Roark had to guess, for calls whose cost was not reported (the
-         * answer broke off or went silent, or came back without usage or a price), each
-         * charged at the most it could have cost. spentUsdMicros is the total and already
-         * includes it. In millionths of a dollar.
+         * The part of `spentUsdMicros` charged at what was held for a call, because the
+         * provider returned no usage or price for it: its answer broke off or went silent,
+         * or came back without them. 0 when every call reported its usage, which is the
+         * usual case. `spentUsdMicros` already includes it. In millionths of a dollar.
          */
         estimatedSpentUsdMicros: number;
 
@@ -10484,11 +10497,10 @@ export namespace ModelMigrationClearAnswerResponse {
         endedCallCount: number;
 
         /**
-         * Usually 0, as it should be: not a forecast of the spend, but the part of
-         * spentUsdMicros Roark had to guess, for calls whose cost was not reported (the
-         * answer broke off or went silent, or came back without usage or a price), each
-         * charged at the most it could have cost. spentUsdMicros is the total and already
-         * includes it. In millionths of a dollar.
+         * The part of `spentUsdMicros` charged at what was held for a call, because the
+         * provider returned no usage or price for it: its answer broke off or went silent,
+         * or came back without them. 0 when every call reported its usage, which is the
+         * usual case. `spentUsdMicros` already includes it. In millionths of a dollar.
          */
         estimatedSpentUsdMicros: number;
 
@@ -12244,11 +12256,11 @@ export namespace ModelMigrationContinueRunResponse {
         capUsdMicros: number | null;
 
         /**
-         * Usually 0, as it should be: not the total and not a forecast, but the part of
-         * `spentUsdMicros` Roark had to guess, for calls whose cost was not reported (the
-         * answer broke off or went silent, or came back without usage or a price), charged
-         * at the most they could have cost. `spentUsdMicros` is the total and already
-         * includes it. In millionths of a dollar. Null when the result does not say.
+         * The part of `spentUsdMicros` charged at what was held for a call, because the
+         * provider returned no usage or price for it: its answer broke off or went silent,
+         * or came back without them. 0 when every call reported its usage, which is the
+         * usual case. Not a forecast; `spentUsdMicros` already includes it. In millionths
+         * of a dollar. Null when the result does not say.
          */
         estimatedSpentUsdMicros: number | null;
 
@@ -12265,10 +12277,9 @@ export namespace ModelMigrationContinueRunResponse {
       export namespace Spend {
         export interface Stage {
           /**
-           * Usually 0, as it should be: the part of this stage's `spentUsdMicros` Roark had
-           * to guess, for calls whose cost was not reported (the answer broke off or went
-           * silent, or came back without usage or a price), charged at the most they could
-           * have cost. Null when the result does not say.
+           * The part of this stage's `spentUsdMicros` charged at what was held for a call,
+           * because the provider returned no usage or price for it. 0 when every call
+           * reported its usage, which is the usual case. Null when the result does not say.
            */
           estimatedSpentUsdMicros: number | null;
 
@@ -12436,10 +12447,10 @@ export namespace ModelMigrationContinueRunResponse {
 
       /**
        * Set after a continue while the run goes back through the stages it had already
-       * been through, up to the stage it was in when it was continued: the stage named
-       * here. Those stages send again only the calls that had not answered, so `stage`
-       * can read an earlier stage for some minutes while nothing starts over. Null
-       * otherwise.
+       * done, up to the stage it was in when it was continued: the stage named here,
+       * which `stage` reads too. Those stages send again only the calls that had not
+       * answered, so the run is catching up on finished work for some minutes, not
+       * starting over. Null otherwise.
        */
       catchingUpTo:
         | 'ACCESS_CHECK'
@@ -12474,11 +12485,11 @@ export namespace ModelMigrationContinueRunResponse {
       estimateAtStart: Run.EstimateAtStart | null;
 
       /**
-       * Usually 0, as it should be: not a forecast of the spend, but the part of
-       * spentUsdMicros Roark had to guess, for calls whose cost was not reported (the
-       * answer broke off or went silent, or came back without usage or a price), each
-       * charged at the most it could have cost. spentUsdMicros is the total and already
-       * includes it. The forecast is `estimateAtStart`. In millionths of a dollar.
+       * The part of `spentUsdMicros` charged at what was held for a call, because the
+       * provider returned no usage or price for it: its answer broke off or went silent,
+       * or came back without them. 0 when every call reported its usage, which is the
+       * usual case. It is not a forecast of the spend, which is `estimateAtStart`, and
+       * `spentUsdMicros` already includes it. In millionths of a dollar.
        */
       estimatedSpentUsdMicros: number;
 
@@ -12563,7 +12574,9 @@ export namespace ModelMigrationContinueRunResponse {
       spentUsdMicros: number;
 
       /**
-       * Where the run is. Null until it has begun its first stage.
+       * Where the run is. After a continue, while it goes back through the stages it had
+       * already done, the stage it was in when it was continued, which `catchingUpTo`
+       * also names. Null until it has begun its first stage.
        */
       stage:
         | 'ACCESS_CHECK'
@@ -12838,6 +12851,10 @@ export namespace ModelMigrationContinueRunResponse {
 
         reasoningEffortPerPrompt: 'YES' | 'NO' | 'NOT_KNOWN';
 
+        /**
+         * Whether the platform has a fallback when the agent says nothing. Not asked, and
+         * always `NOT_KNOWN`: nothing in a run uses it.
+         */
         silenceFallback: 'YES' | 'NO' | 'NOT_KNOWN';
 
         confirmedGuessIds?: Array<string>;
@@ -12867,11 +12884,10 @@ export namespace ModelMigrationContinueRunResponse {
         endedCallCount: number;
 
         /**
-         * Usually 0, as it should be: not a forecast of the spend, but the part of
-         * spentUsdMicros Roark had to guess, for calls whose cost was not reported (the
-         * answer broke off or went silent, or came back without usage or a price), each
-         * charged at the most it could have cost. spentUsdMicros is the total and already
-         * includes it. In millionths of a dollar.
+         * The part of `spentUsdMicros` charged at what was held for a call, because the
+         * provider returned no usage or price for it: its answer broke off or went silent,
+         * or came back without them. 0 when every call reported its usage, which is the
+         * usual case. `spentUsdMicros` already includes it. In millionths of a dollar.
          */
         estimatedSpentUsdMicros: number;
 
@@ -13020,11 +13036,10 @@ export namespace ModelMigrationContinueRunResponse {
         endedCallCount: number;
 
         /**
-         * Usually 0, as it should be: not a forecast of the spend, but the part of
-         * spentUsdMicros Roark had to guess, for calls whose cost was not reported (the
-         * answer broke off or went silent, or came back without usage or a price), each
-         * charged at the most it could have cost. spentUsdMicros is the total and already
-         * includes it. In millionths of a dollar.
+         * The part of `spentUsdMicros` charged at what was held for a call, because the
+         * provider returned no usage or price for it: its answer broke off or went silent,
+         * or came back without them. 0 when every call reported its usage, which is the
+         * usual case. `spentUsdMicros` already includes it. In millionths of a dollar.
          */
         estimatedSpentUsdMicros: number;
 
@@ -13247,12 +13262,12 @@ export namespace ModelMigrationEstimateResponse {
 
     /**
      * Why `creditBalanceUsdMicros` and `creditCap` are null. `BILLING_READ_REQUIRED`:
-     * this credential does not have `billing:read`, which `GET /v1/usage` also needs;
-     * a key that has it sees the balance and the cap it holds. Without it,
-     * `creditCoversCap` still says whether the credit holds the top of the estimate,
-     * for a credential that may start a run. To see the balance, use a key with
-     * `billing:read`, or open Billing in the Roark app. Null when they are not
-     * withheld.
+     * this credential does not have `billing:read`, which `GET /v1/usage` also needs.
+     * A credential that may start a run is still told, in `creditCoversCap`, whether
+     * the credit holds the top of the estimate. The balance itself is on the Billing
+     * page of the organization's settings in the Roark app, which the organization's
+     * Owners and Admins, and members given billing access, can open. Null when they
+     * are not withheld.
      */
     creditNotShownReason: 'BILLING_READ_REQUIRED' | null;
 
@@ -15548,11 +15563,11 @@ export namespace ModelMigrationFinishResponse {
         capUsdMicros: number | null;
 
         /**
-         * Usually 0, as it should be: not the total and not a forecast, but the part of
-         * `spentUsdMicros` Roark had to guess, for calls whose cost was not reported (the
-         * answer broke off or went silent, or came back without usage or a price), charged
-         * at the most they could have cost. `spentUsdMicros` is the total and already
-         * includes it. In millionths of a dollar. Null when the result does not say.
+         * The part of `spentUsdMicros` charged at what was held for a call, because the
+         * provider returned no usage or price for it: its answer broke off or went silent,
+         * or came back without them. 0 when every call reported its usage, which is the
+         * usual case. Not a forecast; `spentUsdMicros` already includes it. In millionths
+         * of a dollar. Null when the result does not say.
          */
         estimatedSpentUsdMicros: number | null;
 
@@ -15569,10 +15584,9 @@ export namespace ModelMigrationFinishResponse {
       export namespace Spend {
         export interface Stage {
           /**
-           * Usually 0, as it should be: the part of this stage's `spentUsdMicros` Roark had
-           * to guess, for calls whose cost was not reported (the answer broke off or went
-           * silent, or came back without usage or a price), charged at the most they could
-           * have cost. Null when the result does not say.
+           * The part of this stage's `spentUsdMicros` charged at what was held for a call,
+           * because the provider returned no usage or price for it. 0 when every call
+           * reported its usage, which is the usual case. Null when the result does not say.
            */
           estimatedSpentUsdMicros: number | null;
 
@@ -15740,10 +15754,10 @@ export namespace ModelMigrationFinishResponse {
 
       /**
        * Set after a continue while the run goes back through the stages it had already
-       * been through, up to the stage it was in when it was continued: the stage named
-       * here. Those stages send again only the calls that had not answered, so `stage`
-       * can read an earlier stage for some minutes while nothing starts over. Null
-       * otherwise.
+       * done, up to the stage it was in when it was continued: the stage named here,
+       * which `stage` reads too. Those stages send again only the calls that had not
+       * answered, so the run is catching up on finished work for some minutes, not
+       * starting over. Null otherwise.
        */
       catchingUpTo:
         | 'ACCESS_CHECK'
@@ -15778,11 +15792,11 @@ export namespace ModelMigrationFinishResponse {
       estimateAtStart: Run.EstimateAtStart | null;
 
       /**
-       * Usually 0, as it should be: not a forecast of the spend, but the part of
-       * spentUsdMicros Roark had to guess, for calls whose cost was not reported (the
-       * answer broke off or went silent, or came back without usage or a price), each
-       * charged at the most it could have cost. spentUsdMicros is the total and already
-       * includes it. The forecast is `estimateAtStart`. In millionths of a dollar.
+       * The part of `spentUsdMicros` charged at what was held for a call, because the
+       * provider returned no usage or price for it: its answer broke off or went silent,
+       * or came back without them. 0 when every call reported its usage, which is the
+       * usual case. It is not a forecast of the spend, which is `estimateAtStart`, and
+       * `spentUsdMicros` already includes it. In millionths of a dollar.
        */
       estimatedSpentUsdMicros: number;
 
@@ -15867,7 +15881,9 @@ export namespace ModelMigrationFinishResponse {
       spentUsdMicros: number;
 
       /**
-       * Where the run is. Null until it has begun its first stage.
+       * Where the run is. After a continue, while it goes back through the stages it had
+       * already done, the stage it was in when it was continued, which `catchingUpTo`
+       * also names. Null until it has begun its first stage.
        */
       stage:
         | 'ACCESS_CHECK'
@@ -16142,6 +16158,10 @@ export namespace ModelMigrationFinishResponse {
 
         reasoningEffortPerPrompt: 'YES' | 'NO' | 'NOT_KNOWN';
 
+        /**
+         * Whether the platform has a fallback when the agent says nothing. Not asked, and
+         * always `NOT_KNOWN`: nothing in a run uses it.
+         */
         silenceFallback: 'YES' | 'NO' | 'NOT_KNOWN';
 
         confirmedGuessIds?: Array<string>;
@@ -16171,11 +16191,10 @@ export namespace ModelMigrationFinishResponse {
         endedCallCount: number;
 
         /**
-         * Usually 0, as it should be: not a forecast of the spend, but the part of
-         * spentUsdMicros Roark had to guess, for calls whose cost was not reported (the
-         * answer broke off or went silent, or came back without usage or a price), each
-         * charged at the most it could have cost. spentUsdMicros is the total and already
-         * includes it. In millionths of a dollar.
+         * The part of `spentUsdMicros` charged at what was held for a call, because the
+         * provider returned no usage or price for it: its answer broke off or went silent,
+         * or came back without them. 0 when every call reported its usage, which is the
+         * usual case. `spentUsdMicros` already includes it. In millionths of a dollar.
          */
         estimatedSpentUsdMicros: number;
 
@@ -16324,11 +16343,10 @@ export namespace ModelMigrationFinishResponse {
         endedCallCount: number;
 
         /**
-         * Usually 0, as it should be: not a forecast of the spend, but the part of
-         * spentUsdMicros Roark had to guess, for calls whose cost was not reported (the
-         * answer broke off or went silent, or came back without usage or a price), each
-         * charged at the most it could have cost. spentUsdMicros is the total and already
-         * includes it. In millionths of a dollar.
+         * The part of `spentUsdMicros` charged at what was held for a call, because the
+         * provider returned no usage or price for it: its answer broke off or went silent,
+         * or came back without them. 0 when every call reported its usage, which is the
+         * usual case. `spentUsdMicros` already includes it. In millionths of a dollar.
          */
         estimatedSpentUsdMicros: number;
 
@@ -18084,11 +18102,11 @@ export namespace ModelMigrationGetByIDResponse {
         capUsdMicros: number | null;
 
         /**
-         * Usually 0, as it should be: not the total and not a forecast, but the part of
-         * `spentUsdMicros` Roark had to guess, for calls whose cost was not reported (the
-         * answer broke off or went silent, or came back without usage or a price), charged
-         * at the most they could have cost. `spentUsdMicros` is the total and already
-         * includes it. In millionths of a dollar. Null when the result does not say.
+         * The part of `spentUsdMicros` charged at what was held for a call, because the
+         * provider returned no usage or price for it: its answer broke off or went silent,
+         * or came back without them. 0 when every call reported its usage, which is the
+         * usual case. Not a forecast; `spentUsdMicros` already includes it. In millionths
+         * of a dollar. Null when the result does not say.
          */
         estimatedSpentUsdMicros: number | null;
 
@@ -18105,10 +18123,9 @@ export namespace ModelMigrationGetByIDResponse {
       export namespace Spend {
         export interface Stage {
           /**
-           * Usually 0, as it should be: the part of this stage's `spentUsdMicros` Roark had
-           * to guess, for calls whose cost was not reported (the answer broke off or went
-           * silent, or came back without usage or a price), charged at the most they could
-           * have cost. Null when the result does not say.
+           * The part of this stage's `spentUsdMicros` charged at what was held for a call,
+           * because the provider returned no usage or price for it. 0 when every call
+           * reported its usage, which is the usual case. Null when the result does not say.
            */
           estimatedSpentUsdMicros: number | null;
 
@@ -18276,10 +18293,10 @@ export namespace ModelMigrationGetByIDResponse {
 
       /**
        * Set after a continue while the run goes back through the stages it had already
-       * been through, up to the stage it was in when it was continued: the stage named
-       * here. Those stages send again only the calls that had not answered, so `stage`
-       * can read an earlier stage for some minutes while nothing starts over. Null
-       * otherwise.
+       * done, up to the stage it was in when it was continued: the stage named here,
+       * which `stage` reads too. Those stages send again only the calls that had not
+       * answered, so the run is catching up on finished work for some minutes, not
+       * starting over. Null otherwise.
        */
       catchingUpTo:
         | 'ACCESS_CHECK'
@@ -18314,11 +18331,11 @@ export namespace ModelMigrationGetByIDResponse {
       estimateAtStart: Run.EstimateAtStart | null;
 
       /**
-       * Usually 0, as it should be: not a forecast of the spend, but the part of
-       * spentUsdMicros Roark had to guess, for calls whose cost was not reported (the
-       * answer broke off or went silent, or came back without usage or a price), each
-       * charged at the most it could have cost. spentUsdMicros is the total and already
-       * includes it. The forecast is `estimateAtStart`. In millionths of a dollar.
+       * The part of `spentUsdMicros` charged at what was held for a call, because the
+       * provider returned no usage or price for it: its answer broke off or went silent,
+       * or came back without them. 0 when every call reported its usage, which is the
+       * usual case. It is not a forecast of the spend, which is `estimateAtStart`, and
+       * `spentUsdMicros` already includes it. In millionths of a dollar.
        */
       estimatedSpentUsdMicros: number;
 
@@ -18403,7 +18420,9 @@ export namespace ModelMigrationGetByIDResponse {
       spentUsdMicros: number;
 
       /**
-       * Where the run is. Null until it has begun its first stage.
+       * Where the run is. After a continue, while it goes back through the stages it had
+       * already done, the stage it was in when it was continued, which `catchingUpTo`
+       * also names. Null until it has begun its first stage.
        */
       stage:
         | 'ACCESS_CHECK'
@@ -18678,6 +18697,10 @@ export namespace ModelMigrationGetByIDResponse {
 
         reasoningEffortPerPrompt: 'YES' | 'NO' | 'NOT_KNOWN';
 
+        /**
+         * Whether the platform has a fallback when the agent says nothing. Not asked, and
+         * always `NOT_KNOWN`: nothing in a run uses it.
+         */
         silenceFallback: 'YES' | 'NO' | 'NOT_KNOWN';
 
         confirmedGuessIds?: Array<string>;
@@ -18707,11 +18730,10 @@ export namespace ModelMigrationGetByIDResponse {
         endedCallCount: number;
 
         /**
-         * Usually 0, as it should be: not a forecast of the spend, but the part of
-         * spentUsdMicros Roark had to guess, for calls whose cost was not reported (the
-         * answer broke off or went silent, or came back without usage or a price), each
-         * charged at the most it could have cost. spentUsdMicros is the total and already
-         * includes it. In millionths of a dollar.
+         * The part of `spentUsdMicros` charged at what was held for a call, because the
+         * provider returned no usage or price for it: its answer broke off or went silent,
+         * or came back without them. 0 when every call reported its usage, which is the
+         * usual case. `spentUsdMicros` already includes it. In millionths of a dollar.
          */
         estimatedSpentUsdMicros: number;
 
@@ -18860,11 +18882,10 @@ export namespace ModelMigrationGetByIDResponse {
         endedCallCount: number;
 
         /**
-         * Usually 0, as it should be: not a forecast of the spend, but the part of
-         * spentUsdMicros Roark had to guess, for calls whose cost was not reported (the
-         * answer broke off or went silent, or came back without usage or a price), each
-         * charged at the most it could have cost. spentUsdMicros is the total and already
-         * includes it. In millionths of a dollar.
+         * The part of `spentUsdMicros` charged at what was held for a call, because the
+         * provider returned no usage or price for it: its answer broke off or went silent,
+         * or came back without them. 0 when every call reported its usage, which is the
+         * usual case. `spentUsdMicros` already includes it. In millionths of a dollar.
          */
         estimatedSpentUsdMicros: number;
 
@@ -20708,11 +20729,11 @@ export namespace ModelMigrationUpdateSpendCapResponse {
         capUsdMicros: number | null;
 
         /**
-         * Usually 0, as it should be: not the total and not a forecast, but the part of
-         * `spentUsdMicros` Roark had to guess, for calls whose cost was not reported (the
-         * answer broke off or went silent, or came back without usage or a price), charged
-         * at the most they could have cost. `spentUsdMicros` is the total and already
-         * includes it. In millionths of a dollar. Null when the result does not say.
+         * The part of `spentUsdMicros` charged at what was held for a call, because the
+         * provider returned no usage or price for it: its answer broke off or went silent,
+         * or came back without them. 0 when every call reported its usage, which is the
+         * usual case. Not a forecast; `spentUsdMicros` already includes it. In millionths
+         * of a dollar. Null when the result does not say.
          */
         estimatedSpentUsdMicros: number | null;
 
@@ -20729,10 +20750,9 @@ export namespace ModelMigrationUpdateSpendCapResponse {
       export namespace Spend {
         export interface Stage {
           /**
-           * Usually 0, as it should be: the part of this stage's `spentUsdMicros` Roark had
-           * to guess, for calls whose cost was not reported (the answer broke off or went
-           * silent, or came back without usage or a price), charged at the most they could
-           * have cost. Null when the result does not say.
+           * The part of this stage's `spentUsdMicros` charged at what was held for a call,
+           * because the provider returned no usage or price for it. 0 when every call
+           * reported its usage, which is the usual case. Null when the result does not say.
            */
           estimatedSpentUsdMicros: number | null;
 
@@ -20900,10 +20920,10 @@ export namespace ModelMigrationUpdateSpendCapResponse {
 
       /**
        * Set after a continue while the run goes back through the stages it had already
-       * been through, up to the stage it was in when it was continued: the stage named
-       * here. Those stages send again only the calls that had not answered, so `stage`
-       * can read an earlier stage for some minutes while nothing starts over. Null
-       * otherwise.
+       * done, up to the stage it was in when it was continued: the stage named here,
+       * which `stage` reads too. Those stages send again only the calls that had not
+       * answered, so the run is catching up on finished work for some minutes, not
+       * starting over. Null otherwise.
        */
       catchingUpTo:
         | 'ACCESS_CHECK'
@@ -20938,11 +20958,11 @@ export namespace ModelMigrationUpdateSpendCapResponse {
       estimateAtStart: Run.EstimateAtStart | null;
 
       /**
-       * Usually 0, as it should be: not a forecast of the spend, but the part of
-       * spentUsdMicros Roark had to guess, for calls whose cost was not reported (the
-       * answer broke off or went silent, or came back without usage or a price), each
-       * charged at the most it could have cost. spentUsdMicros is the total and already
-       * includes it. The forecast is `estimateAtStart`. In millionths of a dollar.
+       * The part of `spentUsdMicros` charged at what was held for a call, because the
+       * provider returned no usage or price for it: its answer broke off or went silent,
+       * or came back without them. 0 when every call reported its usage, which is the
+       * usual case. It is not a forecast of the spend, which is `estimateAtStart`, and
+       * `spentUsdMicros` already includes it. In millionths of a dollar.
        */
       estimatedSpentUsdMicros: number;
 
@@ -21027,7 +21047,9 @@ export namespace ModelMigrationUpdateSpendCapResponse {
       spentUsdMicros: number;
 
       /**
-       * Where the run is. Null until it has begun its first stage.
+       * Where the run is. After a continue, while it goes back through the stages it had
+       * already done, the stage it was in when it was continued, which `catchingUpTo`
+       * also names. Null until it has begun its first stage.
        */
       stage:
         | 'ACCESS_CHECK'
@@ -21302,6 +21324,10 @@ export namespace ModelMigrationUpdateSpendCapResponse {
 
         reasoningEffortPerPrompt: 'YES' | 'NO' | 'NOT_KNOWN';
 
+        /**
+         * Whether the platform has a fallback when the agent says nothing. Not asked, and
+         * always `NOT_KNOWN`: nothing in a run uses it.
+         */
         silenceFallback: 'YES' | 'NO' | 'NOT_KNOWN';
 
         confirmedGuessIds?: Array<string>;
@@ -21331,11 +21357,10 @@ export namespace ModelMigrationUpdateSpendCapResponse {
         endedCallCount: number;
 
         /**
-         * Usually 0, as it should be: not a forecast of the spend, but the part of
-         * spentUsdMicros Roark had to guess, for calls whose cost was not reported (the
-         * answer broke off or went silent, or came back without usage or a price), each
-         * charged at the most it could have cost. spentUsdMicros is the total and already
-         * includes it. In millionths of a dollar.
+         * The part of `spentUsdMicros` charged at what was held for a call, because the
+         * provider returned no usage or price for it: its answer broke off or went silent,
+         * or came back without them. 0 when every call reported its usage, which is the
+         * usual case. `spentUsdMicros` already includes it. In millionths of a dollar.
          */
         estimatedSpentUsdMicros: number;
 
@@ -21484,11 +21509,10 @@ export namespace ModelMigrationUpdateSpendCapResponse {
         endedCallCount: number;
 
         /**
-         * Usually 0, as it should be: not a forecast of the spend, but the part of
-         * spentUsdMicros Roark had to guess, for calls whose cost was not reported (the
-         * answer broke off or went silent, or came back without usage or a price), each
-         * charged at the most it could have cost. spentUsdMicros is the total and already
-         * includes it. In millionths of a dollar.
+         * The part of `spentUsdMicros` charged at what was held for a call, because the
+         * provider returned no usage or price for it: its answer broke off or went silent,
+         * or came back without them. 0 when every call reported its usage, which is the
+         * usual case. `spentUsdMicros` already includes it. In millionths of a dollar.
          */
         estimatedSpentUsdMicros: number;
 

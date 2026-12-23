@@ -168,8 +168,9 @@ export class AutoimproveJob extends APIResource {
    * Undo a promoted job on an agent hosted on Roark: the version that was live
    * before the job goes live again, published as a new version.
    *
-   * Only the latest change can be undone this way. Once another version is live,
-   * roll back to the version you want through the agent version endpoints instead.
+   * Only the latest change can be undone this way. Once a version with other changes
+   * is live, roll back to the version you want through the agent version endpoints
+   * instead.
    *
    * The body is optional. Send `reopenIssue: true` to reopen the issue the job
    * resolved at the same time (issueReopenedAt says when it did). Roark does not
