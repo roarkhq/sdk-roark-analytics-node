@@ -2440,6 +2440,18 @@ export namespace ModelMigrationCreateResponse {
           | 'INTERNAL';
 
         /**
+         * What happened, in plain words to show as it is: the cause where the run knows
+         * it, else a general sentence.
+         */
+        headline: string;
+
+        /**
+         * What to do next, in plain words to show as it is: how continuing picks the run
+         * up where it stopped, or why it cannot be continued.
+         */
+        nextStep: string;
+
+        /**
          * For `RESULT_NOT_WRITTEN`: why scoring the answers or writing the result failed.
          * Null for any other code, and when it is not known.
          */
@@ -5122,6 +5134,18 @@ export namespace ModelMigrationAnswerQuestionResponse {
           | 'INTERNAL';
 
         /**
+         * What happened, in plain words to show as it is: the cause where the run knows
+         * it, else a general sentence.
+         */
+        headline: string;
+
+        /**
+         * What to do next, in plain words to show as it is: how continuing picks the run
+         * up where it stopped, or why it cannot be continued.
+         */
+        nextStep: string;
+
+        /**
          * For `RESULT_NOT_WRITTEN`: why scoring the answers or writing the result failed.
          * Null for any other code, and when it is not known.
          */
@@ -7644,6 +7668,18 @@ export namespace ModelMigrationCancelResponse {
           | 'RUN_NOT_ENABLED'
           | 'RESULT_NOT_WRITTEN'
           | 'INTERNAL';
+
+        /**
+         * What happened, in plain words to show as it is: the cause where the run knows
+         * it, else a general sentence.
+         */
+        headline: string;
+
+        /**
+         * What to do next, in plain words to show as it is: how continuing picks the run
+         * up where it stopped, or why it cannot be continued.
+         */
+        nextStep: string;
 
         /**
          * For `RESULT_NOT_WRITTEN`: why scoring the answers or writing the result failed.
@@ -10170,6 +10206,18 @@ export namespace ModelMigrationClearAnswerResponse {
           | 'INTERNAL';
 
         /**
+         * What happened, in plain words to show as it is: the cause where the run knows
+         * it, else a general sentence.
+         */
+        headline: string;
+
+        /**
+         * What to do next, in plain words to show as it is: how continuing picks the run
+         * up where it stopped, or why it cannot be continued.
+         */
+        nextStep: string;
+
+        /**
          * For `RESULT_NOT_WRITTEN`: why scoring the answers or writing the result failed.
          * Null for any other code, and when it is not known.
          */
@@ -12692,6 +12740,18 @@ export namespace ModelMigrationContinueRunResponse {
           | 'RUN_NOT_ENABLED'
           | 'RESULT_NOT_WRITTEN'
           | 'INTERNAL';
+
+        /**
+         * What happened, in plain words to show as it is: the cause where the run knows
+         * it, else a general sentence.
+         */
+        headline: string;
+
+        /**
+         * What to do next, in plain words to show as it is: how continuing picks the run
+         * up where it stopped, or why it cannot be continued.
+         */
+        nextStep: string;
 
         /**
          * For `RESULT_NOT_WRITTEN`: why scoring the answers or writing the result failed.
@@ -15986,6 +16046,18 @@ export namespace ModelMigrationFinishResponse {
           | 'INTERNAL';
 
         /**
+         * What happened, in plain words to show as it is: the cause where the run knows
+         * it, else a general sentence.
+         */
+        headline: string;
+
+        /**
+         * What to do next, in plain words to show as it is: how continuing picks the run
+         * up where it stopped, or why it cannot be continued.
+         */
+        nextStep: string;
+
+        /**
          * For `RESULT_NOT_WRITTEN`: why scoring the answers or writing the result failed.
          * Null for any other code, and when it is not known.
          */
@@ -18508,6 +18580,18 @@ export namespace ModelMigrationGetByIDResponse {
           | 'RUN_NOT_ENABLED'
           | 'RESULT_NOT_WRITTEN'
           | 'INTERNAL';
+
+        /**
+         * What happened, in plain words to show as it is: the cause where the run knows
+         * it, else a general sentence.
+         */
+        headline: string;
+
+        /**
+         * What to do next, in plain words to show as it is: how continuing picks the run
+         * up where it stopped, or why it cannot be continued.
+         */
+        nextStep: string;
 
         /**
          * For `RESULT_NOT_WRITTEN`: why scoring the answers or writing the result failed.
@@ -21120,6 +21204,18 @@ export namespace ModelMigrationUpdateSpendCapResponse {
           | 'RUN_NOT_ENABLED'
           | 'RESULT_NOT_WRITTEN'
           | 'INTERNAL';
+
+        /**
+         * What happened, in plain words to show as it is: the cause where the run knows
+         * it, else a general sentence.
+         */
+        headline: string;
+
+        /**
+         * What to do next, in plain words to show as it is: how continuing picks the run
+         * up where it stopped, or why it cannot be continued.
+         */
+        nextStep: string;
 
         /**
          * For `RESULT_NOT_WRITTEN`: why scoring the answers or writing the result failed.
