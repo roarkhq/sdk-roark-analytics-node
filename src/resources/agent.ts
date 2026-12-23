@@ -1205,7 +1205,8 @@ export interface AgentBuildParams {
 
   /**
    * The industry the agent serves. Recorded on the agent, so its simulation setup
-   * starts from that industry.
+   * starts from that industry. It also picks the models recommended for whichever of
+   * `stt`, `llm` and `tts` you leave out.
    */
   industry?:
     | 'HEALTHCARE'
@@ -1234,7 +1235,8 @@ export interface AgentBuildParams {
   industryDescription?: string | null;
 
   /**
-   * Optional text model the hosted agent thinks with. Roark's default when omitted
+   * Optional text model the hosted agent thinks with. The one recommended for the
+   * agent's industry when omitted
    */
   llm?: AgentBuildParams.Llm | null;
 
@@ -1251,12 +1253,14 @@ export interface AgentBuildParams {
   skipTestSetup?: boolean;
 
   /**
-   * Optional transcriber the hosted agent hears with. Roark's default when omitted
+   * Optional transcriber the hosted agent hears with. The one recommended for the
+   * agent's industry when omitted
    */
   stt?: AgentBuildParams.Stt | null;
 
   /**
-   * Optional provider voice the hosted agent speaks with
+   * Optional provider voice the hosted agent speaks with. When omitted along with
+   * `voice`, a voice on the model recommended for the agent's industry
    */
   tts?: AgentBuildParams.Tts | null;
 
@@ -1274,7 +1278,8 @@ export interface AgentBuildParams {
 
 export namespace AgentBuildParams {
   /**
-   * Optional text model the hosted agent thinks with. Roark's default when omitted
+   * Optional text model the hosted agent thinks with. The one recommended for the
+   * agent's industry when omitted
    */
   export interface Llm {
     /**
@@ -1302,7 +1307,8 @@ export namespace AgentBuildParams {
   }
 
   /**
-   * Optional transcriber the hosted agent hears with. Roark's default when omitted
+   * Optional transcriber the hosted agent hears with. The one recommended for the
+   * agent's industry when omitted
    */
   export interface Stt {
     /**
@@ -1325,7 +1331,8 @@ export namespace AgentBuildParams {
   }
 
   /**
-   * Optional provider voice the hosted agent speaks with
+   * Optional provider voice the hosted agent speaks with. When omitted along with
+   * `voice`, a voice on the model recommended for the agent's industry
    */
   export interface Tts {
     /**
@@ -1347,8 +1354,9 @@ export namespace AgentBuildParams {
     voiceId: string;
 
     /**
-     * The provider's voice model, for example eleven_flash_v2_5. Its current one when
-     * omitted
+     * The provider's voice model, for example eleven_flash_v2_5. When omitted, the one
+     * recommended for the agent's industry if it is this provider's, otherwise the
+     * provider's current one
      */
     model?: string | null;
   }
