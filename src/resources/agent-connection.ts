@@ -44,7 +44,11 @@ export class AgentConnection extends APIResource {
    * agents first. Moving to `agentScope` ALL, or giving an ALL connection a new key,
    * on an account with more agents than the project allows returns 400
    * `too_many_agents`, as does selecting more than 1,000. Set `status` to INACTIVE
-   * to pause syncing without deleting anything.
+   * to pause syncing without deleting anything. Setting it back to ACTIVE on Retell,
+   * Vapi, ElevenLabs or Bland checks the key first, the stored one when you send
+   * none: a key the platform refuses returns 400 `invalid_credentials`, and an
+   * `agentScope` SELECTED of which no agent exists there any more returns 400
+   * `connection_agents_not_found`. Nothing is changed in either case.
    *
    * @example
    * ```ts
