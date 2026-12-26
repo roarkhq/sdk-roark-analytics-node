@@ -57,7 +57,12 @@ describe('resource agent', () => {
       client.agent.update(
         'agentId',
         {
-          autoimprove: { autopilot: 'FIX_AND_GO_LIVE', goLive: 'TEST_THEN_DEPLOY', locked: ['PROMPT'] },
+          autoimprove: {
+            autopilot: 'FIX_AND_GO_LIVE',
+            autopilotGoLive: 'TEST_THEN_DEPLOY',
+            goLive: 'TEST_THEN_DEPLOY',
+            locked: ['PROMPT'],
+          },
           capabilities: ['APPOINTMENT_BOOKING'],
           description: 'description',
           industry: 'HEALTHCARE',
@@ -116,6 +121,7 @@ describe('resource agent', () => {
       llm: { model: 'x', provider: 'OPENAI' },
       skipTestSetup: true,
       stt: { model: 'x', provider: 'DEEPGRAM' },
+      template: 'HOME_ASSISTANT',
       tts: { provider: 'CARTESIA', voiceId: 'x', model: 'x' },
       voice: 'voice',
       websiteUrl: 'https://example.com',

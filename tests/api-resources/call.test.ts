@@ -96,6 +96,7 @@ describe('resource call', () => {
           agentId: '550e8400-e29b-41d4-a716-446655440000,660e8400-e29b-41d4-a716-446655440001',
           countedInResults: 'true',
           excludeHiddenRuns: 'true',
+          interfaceType: 'DEVICE',
           limit: 20,
           properties: { plan_tier: { exists: false }, agent_name: { eq: 'Billing Bot' } },
           searchText: 'billing inquiry',

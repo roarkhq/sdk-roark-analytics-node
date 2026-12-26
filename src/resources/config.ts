@@ -1378,7 +1378,11 @@ export namespace Bundle {
 
     expectedResult?: string | null;
 
-    handler?: ToolConfig.UnionMember0 | ToolConfig.UnionMember1 | ToolConfig.UnionMember2;
+    handler?:
+      | ToolConfig.UnionMember0
+      | ToolConfig.UnionMember1
+      | ToolConfig.UnionMember2
+      | ToolConfig.ToolDeviceHandler;
 
     invocationCriteria?: string | null;
 
@@ -1470,6 +1474,12 @@ export namespace Bundle {
 
         timeoutMs?: number;
       }
+    }
+
+    export interface ToolDeviceHandler {
+      type: 'device';
+
+      timeoutMs?: number;
     }
 
     export interface Messages {
@@ -3245,7 +3255,11 @@ export namespace Bundle {
 
       expectedResult?: string | null;
 
-      handler?: ToolConfig.UnionMember0 | ToolConfig.UnionMember1 | ToolConfig.UnionMember2;
+      handler?:
+        | ToolConfig.UnionMember0
+        | ToolConfig.UnionMember1
+        | ToolConfig.UnionMember2
+        | ToolConfig.ToolDeviceHandler;
 
       invocationCriteria?: string | null;
 
@@ -3343,6 +3357,12 @@ export namespace Bundle {
 
           timeoutMs?: number;
         }
+      }
+
+      export interface ToolDeviceHandler {
+        type: 'device';
+
+        timeoutMs?: number;
       }
 
       export interface Messages {
@@ -5285,7 +5305,11 @@ export namespace ConfigApplyParams {
 
     expectedResult?: string | null;
 
-    handler?: ToolConfig.UnionMember0 | ToolConfig.UnionMember1 | ToolConfig.UnionMember2;
+    handler?:
+      | ToolConfig.UnionMember0
+      | ToolConfig.UnionMember1
+      | ToolConfig.UnionMember2
+      | ToolConfig.ToolDeviceHandler;
 
     invocationCriteria?: string | null;
 
@@ -5377,6 +5401,12 @@ export namespace ConfigApplyParams {
 
         timeoutMs?: number;
       }
+    }
+
+    export interface ToolDeviceHandler {
+      type: 'device';
+
+      timeoutMs?: number;
     }
 
     export interface Messages {
@@ -7152,7 +7182,11 @@ export namespace ConfigApplyParams {
 
       expectedResult?: string | null;
 
-      handler?: ToolConfig.UnionMember0 | ToolConfig.UnionMember1 | ToolConfig.UnionMember2;
+      handler?:
+        | ToolConfig.UnionMember0
+        | ToolConfig.UnionMember1
+        | ToolConfig.UnionMember2
+        | ToolConfig.ToolDeviceHandler;
 
       invocationCriteria?: string | null;
 
@@ -7250,6 +7284,12 @@ export namespace ConfigApplyParams {
 
           timeoutMs?: number;
         }
+      }
+
+      export interface ToolDeviceHandler {
+        type: 'device';
+
+        timeoutMs?: number;
       }
 
       export interface Messages {
@@ -8999,7 +9039,11 @@ export namespace ConfigDiffParams {
 
     expectedResult?: string | null;
 
-    handler?: ToolConfig.UnionMember0 | ToolConfig.UnionMember1 | ToolConfig.UnionMember2;
+    handler?:
+      | ToolConfig.UnionMember0
+      | ToolConfig.UnionMember1
+      | ToolConfig.UnionMember2
+      | ToolConfig.ToolDeviceHandler;
 
     invocationCriteria?: string | null;
 
@@ -9091,6 +9135,12 @@ export namespace ConfigDiffParams {
 
         timeoutMs?: number;
       }
+    }
+
+    export interface ToolDeviceHandler {
+      type: 'device';
+
+      timeoutMs?: number;
     }
 
     export interface Messages {
@@ -10866,7 +10916,11 @@ export namespace ConfigDiffParams {
 
       expectedResult?: string | null;
 
-      handler?: ToolConfig.UnionMember0 | ToolConfig.UnionMember1 | ToolConfig.UnionMember2;
+      handler?:
+        | ToolConfig.UnionMember0
+        | ToolConfig.UnionMember1
+        | ToolConfig.UnionMember2
+        | ToolConfig.ToolDeviceHandler;
 
       invocationCriteria?: string | null;
 
@@ -10964,6 +11018,12 @@ export namespace ConfigDiffParams {
 
           timeoutMs?: number;
         }
+      }
+
+      export interface ToolDeviceHandler {
+        type: 'device';
+
+        timeoutMs?: number;
       }
 
       export interface Messages {

@@ -40,6 +40,11 @@ describe('resource tool', () => {
         messages: { before: 'before', failure: 'failure', slow: 'slow' },
         simulate: true,
       },
+      device: {
+        changesData: true,
+        messages: { before: 'before', failure: 'failure', slow: 'slow' },
+        timeoutMs: 1000,
+      },
       expectedResult: 'expectedResult',
       inputs: [{ name: 'date', type: 'string', description: 'description', required: true }],
       invocationCriteria: 'invocationCriteria',
@@ -102,6 +107,11 @@ describe('resource tool', () => {
         operation: 'CHECK_AVAILABILITY',
         messages: { before: 'before', failure: 'failure', slow: 'slow' },
         simulate: true,
+      },
+      device: {
+        changesData: true,
+        messages: { before: 'before', failure: 'failure', slow: 'slow' },
+        timeoutMs: 1000,
       },
       expectedResult: 'expectedResult',
       inputs: [{ name: 'date', type: 'string', description: 'description', required: true }],

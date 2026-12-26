@@ -331,6 +331,13 @@ export namespace CallListResponse {
     callDirection: 'INBOUND' | 'OUTBOUND';
 
     /**
+     * What the call came through: PHONE for a phone line, WEB for a browser, DEVICE
+     * for a device that started it with POST /v1/agent/{agentId}/conversations and
+     * channel "device"
+     */
+    interfaceType: 'PHONE' | 'WEB' | 'DEVICE';
+
+    /**
      * ID of the project this call belongs to
      */
     projectId: string;
@@ -672,6 +679,13 @@ export namespace CallGetByIDResponse {
      * Direction of the call (inbound or outbound)
      */
     callDirection: 'INBOUND' | 'OUTBOUND';
+
+    /**
+     * What the call came through: PHONE for a phone line, WEB for a browser, DEVICE
+     * for a device that started it with POST /v1/agent/{agentId}/conversations and
+     * channel "device"
+     */
+    interfaceType: 'PHONE' | 'WEB' | 'DEVICE';
 
     /**
      * ID of the project this call belongs to
@@ -2468,6 +2482,11 @@ export interface CallListParams {
    * false is the same as leaving it out.
    */
   excludeHiddenRuns?: 'true' | 'false';
+
+  /**
+   * Calls that came through any of these: PHONE, WEB or DEVICE, comma-separated
+   */
+  interfaceType?: string;
 
   /**
    * Maximum number of calls to return (default: 20, max: 100)
