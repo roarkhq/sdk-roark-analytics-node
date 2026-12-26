@@ -165,6 +165,13 @@ export namespace AgentDraftCreateResponse {
 
     createdByType: 'USER' | 'API' | 'CONFIG' | 'AUTOIMPROVE' | 'INTEGRATION' | 'SYSTEM';
 
+    /**
+     * Where a device conversation's device tools come from. `AGENT` (or null): the
+     * agent's own. `DEVICE`: the device sends its own as `tools` when it starts or
+     * connects the conversation, and they are used in place of the agent's.
+     */
+    deviceToolSource: 'AGENT' | 'DEVICE' | null;
+
     endCallGoodbyeMessage: string | null;
 
     /**
@@ -552,6 +559,11 @@ export namespace AgentDraftCreateResponse {
            * OpenAI Live models only: the text model they delegate to.
            */
           backendModel: string | null;
+
+          /**
+           * OpenAI Live models only: how hard that text model reasons.
+           */
+          backendReasoningEffort: 'low' | 'medium' | 'high' | null;
 
           maxOutputTokens: number | null;
 
@@ -679,6 +691,13 @@ export namespace AgentDraftUpdateResponse {
 
     createdByType: 'USER' | 'API' | 'CONFIG' | 'AUTOIMPROVE' | 'INTEGRATION' | 'SYSTEM';
 
+    /**
+     * Where a device conversation's device tools come from. `AGENT` (or null): the
+     * agent's own. `DEVICE`: the device sends its own as `tools` when it starts or
+     * connects the conversation, and they are used in place of the agent's.
+     */
+    deviceToolSource: 'AGENT' | 'DEVICE' | null;
+
     endCallGoodbyeMessage: string | null;
 
     /**
@@ -1066,6 +1085,11 @@ export namespace AgentDraftUpdateResponse {
            * OpenAI Live models only: the text model they delegate to.
            */
           backendModel: string | null;
+
+          /**
+           * OpenAI Live models only: how hard that text model reasons.
+           */
+          backendReasoningEffort: 'low' | 'medium' | 'high' | null;
 
           maxOutputTokens: number | null;
 
@@ -1193,6 +1217,13 @@ export namespace AgentDraftDeleteResponse {
 
     createdByType: 'USER' | 'API' | 'CONFIG' | 'AUTOIMPROVE' | 'INTEGRATION' | 'SYSTEM';
 
+    /**
+     * Where a device conversation's device tools come from. `AGENT` (or null): the
+     * agent's own. `DEVICE`: the device sends its own as `tools` when it starts or
+     * connects the conversation, and they are used in place of the agent's.
+     */
+    deviceToolSource: 'AGENT' | 'DEVICE' | null;
+
     endCallGoodbyeMessage: string | null;
 
     /**
@@ -1580,6 +1611,11 @@ export namespace AgentDraftDeleteResponse {
            * OpenAI Live models only: the text model they delegate to.
            */
           backendModel: string | null;
+
+          /**
+           * OpenAI Live models only: how hard that text model reasons.
+           */
+          backendReasoningEffort: 'low' | 'medium' | 'high' | null;
 
           maxOutputTokens: number | null;
 
@@ -1707,6 +1743,13 @@ export namespace AgentDraftGetResponse {
 
     createdByType: 'USER' | 'API' | 'CONFIG' | 'AUTOIMPROVE' | 'INTEGRATION' | 'SYSTEM';
 
+    /**
+     * Where a device conversation's device tools come from. `AGENT` (or null): the
+     * agent's own. `DEVICE`: the device sends its own as `tools` when it starts or
+     * connects the conversation, and they are used in place of the agent's.
+     */
+    deviceToolSource: 'AGENT' | 'DEVICE' | null;
+
     endCallGoodbyeMessage: string | null;
 
     /**
@@ -2094,6 +2137,11 @@ export namespace AgentDraftGetResponse {
            * OpenAI Live models only: the text model they delegate to.
            */
           backendModel: string | null;
+
+          /**
+           * OpenAI Live models only: how hard that text model reasons.
+           */
+          backendReasoningEffort: 'low' | 'medium' | 'high' | null;
 
           maxOutputTokens: number | null;
 
@@ -2221,6 +2269,13 @@ export namespace AgentDraftPublishResponse {
 
     createdByType: 'USER' | 'API' | 'CONFIG' | 'AUTOIMPROVE' | 'INTEGRATION' | 'SYSTEM';
 
+    /**
+     * Where a device conversation's device tools come from. `AGENT` (or null): the
+     * agent's own. `DEVICE`: the device sends its own as `tools` when it starts or
+     * connects the conversation, and they are used in place of the agent's.
+     */
+    deviceToolSource: 'AGENT' | 'DEVICE' | null;
+
     endCallGoodbyeMessage: string | null;
 
     /**
@@ -2609,6 +2664,11 @@ export namespace AgentDraftPublishResponse {
            */
           backendModel: string | null;
 
+          /**
+           * OpenAI Live models only: how hard that text model reasons.
+           */
+          backendReasoningEffort: 'low' | 'medium' | 'high' | null;
+
           maxOutputTokens: number | null;
 
           /**
@@ -2734,6 +2794,8 @@ export namespace AgentDraftUpdateParams {
     chatInactivityTimeoutSeconds?: number | null;
 
     chatMaxDurationSeconds?: number | null;
+
+    deviceToolSource?: 'AGENT' | 'DEVICE' | null;
 
     endCallGoodbyeMessage?: string | null;
 
@@ -2921,6 +2983,8 @@ export namespace AgentDraftUpdateParams {
             | 'SMALLEST';
 
           backendModel?: string | null;
+
+          backendReasoningEffort?: 'low' | 'medium' | 'high' | null;
 
           maxOutputTokens?: number | null;
 

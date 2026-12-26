@@ -136,6 +136,13 @@ export namespace AgentVersionListResponse {
 
     createdByType: 'USER' | 'API' | 'CONFIG' | 'AUTOIMPROVE' | 'INTEGRATION' | 'SYSTEM';
 
+    /**
+     * Where a device conversation's device tools come from. `AGENT` (or null): the
+     * agent's own. `DEVICE`: the device sends its own as `tools` when it starts or
+     * connects the conversation, and they are used in place of the agent's.
+     */
+    deviceToolSource: 'AGENT' | 'DEVICE' | null;
+
     endCallGoodbyeMessage: string | null;
 
     /**
@@ -523,6 +530,11 @@ export namespace AgentVersionListResponse {
            * OpenAI Live models only: the text model they delegate to.
            */
           backendModel: string | null;
+
+          /**
+           * OpenAI Live models only: how hard that text model reasons.
+           */
+          backendReasoningEffort: 'low' | 'medium' | 'high' | null;
 
           maxOutputTokens: number | null;
 
@@ -667,6 +679,13 @@ export namespace AgentVersionGetByIDResponse {
 
     createdByType: 'USER' | 'API' | 'CONFIG' | 'AUTOIMPROVE' | 'INTEGRATION' | 'SYSTEM';
 
+    /**
+     * Where a device conversation's device tools come from. `AGENT` (or null): the
+     * agent's own. `DEVICE`: the device sends its own as `tools` when it starts or
+     * connects the conversation, and they are used in place of the agent's.
+     */
+    deviceToolSource: 'AGENT' | 'DEVICE' | null;
+
     endCallGoodbyeMessage: string | null;
 
     /**
@@ -1054,6 +1073,11 @@ export namespace AgentVersionGetByIDResponse {
            * OpenAI Live models only: the text model they delegate to.
            */
           backendModel: string | null;
+
+          /**
+           * OpenAI Live models only: how hard that text model reasons.
+           */
+          backendReasoningEffort: 'low' | 'medium' | 'high' | null;
 
           maxOutputTokens: number | null;
 
@@ -1181,6 +1205,13 @@ export namespace AgentVersionRollbackResponse {
 
     createdByType: 'USER' | 'API' | 'CONFIG' | 'AUTOIMPROVE' | 'INTEGRATION' | 'SYSTEM';
 
+    /**
+     * Where a device conversation's device tools come from. `AGENT` (or null): the
+     * agent's own. `DEVICE`: the device sends its own as `tools` when it starts or
+     * connects the conversation, and they are used in place of the agent's.
+     */
+    deviceToolSource: 'AGENT' | 'DEVICE' | null;
+
     endCallGoodbyeMessage: string | null;
 
     /**
@@ -1568,6 +1599,11 @@ export namespace AgentVersionRollbackResponse {
            * OpenAI Live models only: the text model they delegate to.
            */
           backendModel: string | null;
+
+          /**
+           * OpenAI Live models only: how hard that text model reasons.
+           */
+          backendReasoningEffort: 'low' | 'medium' | 'high' | null;
 
           maxOutputTokens: number | null;
 
