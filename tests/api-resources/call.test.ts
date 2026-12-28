@@ -78,6 +78,7 @@ describe('resource call', () => {
           agent: { customId: 'customId', roarkId: '182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e' },
           description: 'description',
           endOffsetMs: 0,
+          isError: true,
         },
       ],
       transcript: [
@@ -168,6 +169,7 @@ describe('resource call', () => {
           agent: { customId: 'customId', roarkId: '182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e' },
           description: 'description',
           endOffsetMs: 0,
+          isError: true,
         },
       ],
       metrics: [{ id: '182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e' }],

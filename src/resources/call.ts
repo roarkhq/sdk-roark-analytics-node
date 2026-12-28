@@ -2587,6 +2587,13 @@ export namespace CallCreateParams {
      * completed. Used to calculate duration of the tool execution
      */
     endOffsetMs?: number;
+
+    /**
+     * Whether the tool failed. Leave it out when you do not know: a result with an
+     * `error`, a `status` of "error", an `isError` of true, or text that starts with
+     * "error" then counts as failed.
+     */
+    isError?: boolean;
   }
 
   export namespace ToolInvocation {
@@ -2875,6 +2882,13 @@ export namespace CallAppendToolInvocationsParams {
      * completed. Used to calculate duration of the tool execution
      */
     endOffsetMs?: number;
+
+    /**
+     * Whether the tool failed. Leave it out when you do not know: a result with an
+     * `error`, a `status` of "error", an `isError` of true, or text that starts with
+     * "error" then counts as failed.
+     */
+    isError?: boolean;
   }
 
   export namespace ToolInvocation {
