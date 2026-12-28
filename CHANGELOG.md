@@ -1,5 +1,21 @@
 # Changelog
 
+## [12.0.0](https://github.com/roarkhq/sdk-roark-analytics-node/compare/v11.49.0...v12.0.0) (2026-12-28)
+
+
+### ⚠ BREAKING CHANGES
+
+* **api:** agent.build is removed; use agent.create with provider "roark". When starting an agent conversation, check data.channel === "web" before reading data.web.
+
+### Features
+
+* **api:** api update ([#1799](https://github.com/roarkhq/sdk-roark-analytics-node/issues/1799)) ([4c5d51e](https://github.com/roarkhq/sdk-roark-analytics-node/commit/4c5d51eda4aea98115d268e3fbc169423f42a45b))
+
+
+### Chores
+
+* fold next into main ([f80c82e](https://github.com/roarkhq/sdk-roark-analytics-node/commit/f80c82e5e0144ff9f4182a5f44841f21c0077f98))
+
 ## [11.49.0](https://github.com/roarkhq/sdk-roark-analytics-node/compare/v11.48.0...v11.49.0) (2026-12-25)
 
 
