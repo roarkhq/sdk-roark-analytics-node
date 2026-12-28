@@ -66,6 +66,8 @@ export interface Bundle {
   >;
 
   prune?: boolean;
+
+  saveAsDraft?: boolean;
 }
 
 export namespace Bundle {
@@ -89,6 +91,8 @@ export namespace Bundle {
     jobDescription?: string;
 
     knowledgeBases?: Array<string>;
+
+    language?: string;
 
     llm?: AgentConfig.Llm;
 
@@ -116,7 +120,11 @@ export namespace Bundle {
 
     setUpTests?: boolean;
 
+    settings?: AgentConfig.Settings;
+
     stt?: AgentConfig.Stt;
+
+    tools?: Array<string>;
 
     tts?: AgentConfig.Tts;
 
@@ -172,6 +180,219 @@ export namespace Bundle {
         | 'RIME'
         | 'PHONIC'
         | 'SMALLEST';
+    }
+
+    export interface Settings {
+      backgroundNoise?:
+        | 'NONE'
+        | 'AIRPORT'
+        | 'CHILDREN_PLAYING'
+        | 'CITY'
+        | 'COFFEE_SHOP'
+        | 'CONSTRUCTION'
+        | 'CRYING_BABY'
+        | 'DRIVING'
+        | 'LIBRARY'
+        | 'OFFICE'
+        | 'THUNDERSTORM'
+        | 'TRAIN'
+        | null;
+
+      backgroundNoiseUrl?: string | null;
+
+      backgroundNoiseVolume?: number | null;
+
+      callMaxDurationSeconds?: number | null;
+
+      callSilenceTimeoutSeconds?: number | null;
+
+      chatInactivityTimeoutSeconds?: number | null;
+
+      chatMaxDurationSeconds?: number | null;
+
+      deviceToolSource?: 'AGENT' | 'DEVICE' | null;
+
+      endCallGoodbyeMessage?: string | null;
+
+      endDetectionPhrases?: Array<string>;
+
+      endDetectionReasons?: Array<string>;
+
+      firstMessage?: string | null;
+
+      firstMessageAudioUrl?: string | null;
+
+      firstMessageMode?: 'SPEAK_TEXT' | 'PLAY_AUDIO' | 'WAIT_FOR_CALLER' | null;
+
+      idleMaxCount?: number | null;
+
+      idleMessages?: Array<string>;
+
+      idleTimeoutSeconds?: number | null;
+
+      interruptionMode?: 'ALLOW' | 'BLOCK' | null;
+
+      knowledgeBases?: Array<string>;
+
+      language?: string | null;
+
+      modalities?: Array<'voice' | 'chat' | 'call'>;
+
+      subAgents?: Array<Settings.SubAgent>;
+
+      vadMaxSilenceSecs?: number | null;
+
+      vadStartSecs?: number | null;
+
+      vadStopSecs?: number | null;
+    }
+
+    export namespace Settings {
+      export interface SubAgent {
+        key: string;
+
+        handoffs?: Array<SubAgent.Handoff>;
+
+        isInitial?: boolean;
+
+        modelConfigs?: Array<SubAgent.UnionMember0 | SubAgent.UnionMember1>;
+
+        name?: string | null;
+
+        systemPrompt?: string | null;
+
+        tools?: Array<string>;
+      }
+
+      export namespace SubAgent {
+        export interface Handoff {
+          description: string;
+
+          to: string;
+
+          history?: 'SHARED' | 'NONE';
+
+          note?: string | null;
+
+          once?: boolean;
+        }
+
+        export interface UnionMember0 {
+          llm: Array<UnionMember0.Llm>;
+
+          stt: Array<UnionMember0.Stt>;
+
+          tts: Array<UnionMember0.Tt>;
+
+          type: 'CASCADE';
+        }
+
+        export namespace UnionMember0 {
+          export interface Llm {
+            model: string;
+
+            provider:
+              | 'OPENAI'
+              | 'AZURE'
+              | 'ANTHROPIC'
+              | 'GOOGLE'
+              | 'XAI'
+              | 'ULTRAVOX'
+              | 'AWS'
+              | 'ELEVENLABS'
+              | 'GROQ'
+              | 'META'
+              | 'RIME'
+              | 'PHONIC'
+              | 'SMALLEST';
+
+            maxTokens?: number | null;
+
+            temperature?: number | null;
+          }
+
+          export interface Stt {
+            model: string;
+
+            provider:
+              | 'DEEPGRAM'
+              | 'OPENAI_WHISPER'
+              | 'SPEECHMATICS'
+              | 'ASSEMBLYAI'
+              | 'ELEVENLABS'
+              | 'SONIOX'
+              | 'SMALLEST'
+              | 'AIRCAPS';
+
+            endpointingMs?: number | null;
+
+            keyterms?: Array<string>;
+
+            smartFormat?: boolean | null;
+
+            turnDetection?: 'pipeline' | 'provider' | null;
+          }
+
+          export interface Tt {
+            model: string;
+
+            provider:
+              | 'CARTESIA'
+              | 'ELEVENLABS'
+              | 'OPENAI'
+              | 'RIME'
+              | 'ASSEMBLYAI'
+              | 'DEEPGRAM'
+              | 'FISH_AUDIO'
+              | 'SMALLEST';
+
+            voiceId: string;
+
+            similarityBoost?: number | null;
+
+            speed?: number | null;
+
+            stability?: number | null;
+          }
+        }
+
+        export interface UnionMember1 {
+          speechToSpeech: UnionMember1.SpeechToSpeech;
+
+          type: 'SPEECH_TO_SPEECH';
+        }
+
+        export namespace UnionMember1 {
+          export interface SpeechToSpeech {
+            model: string;
+
+            provider:
+              | 'OPENAI'
+              | 'AZURE'
+              | 'ANTHROPIC'
+              | 'GOOGLE'
+              | 'XAI'
+              | 'ULTRAVOX'
+              | 'AWS'
+              | 'ELEVENLABS'
+              | 'GROQ'
+              | 'META'
+              | 'RIME'
+              | 'PHONIC'
+              | 'SMALLEST';
+
+            backendModel?: string | null;
+
+            backendReasoningEffort?: 'low' | 'medium' | 'high' | null;
+
+            maxOutputTokens?: number | null;
+
+            temperature?: number | null;
+
+            voice?: string | null;
+          }
+        }
+      }
     }
 
     export interface Stt {
@@ -1971,6 +2192,8 @@ export namespace Bundle {
 
       knowledgeBases?: Array<string>;
 
+      language?: string;
+
       llm?: AgentConfig.Llm;
 
       modalities?: Array<'voice' | 'chat' | 'call'>;
@@ -1997,7 +2220,11 @@ export namespace Bundle {
 
       setUpTests?: boolean;
 
+      settings?: AgentConfig.Settings;
+
       stt?: AgentConfig.Stt;
+
+      tools?: Array<string>;
 
       tts?: AgentConfig.Tts;
 
@@ -2053,6 +2280,219 @@ export namespace Bundle {
           | 'RIME'
           | 'PHONIC'
           | 'SMALLEST';
+      }
+
+      export interface Settings {
+        backgroundNoise?:
+          | 'NONE'
+          | 'AIRPORT'
+          | 'CHILDREN_PLAYING'
+          | 'CITY'
+          | 'COFFEE_SHOP'
+          | 'CONSTRUCTION'
+          | 'CRYING_BABY'
+          | 'DRIVING'
+          | 'LIBRARY'
+          | 'OFFICE'
+          | 'THUNDERSTORM'
+          | 'TRAIN'
+          | null;
+
+        backgroundNoiseUrl?: string | null;
+
+        backgroundNoiseVolume?: number | null;
+
+        callMaxDurationSeconds?: number | null;
+
+        callSilenceTimeoutSeconds?: number | null;
+
+        chatInactivityTimeoutSeconds?: number | null;
+
+        chatMaxDurationSeconds?: number | null;
+
+        deviceToolSource?: 'AGENT' | 'DEVICE' | null;
+
+        endCallGoodbyeMessage?: string | null;
+
+        endDetectionPhrases?: Array<string>;
+
+        endDetectionReasons?: Array<string>;
+
+        firstMessage?: string | null;
+
+        firstMessageAudioUrl?: string | null;
+
+        firstMessageMode?: 'SPEAK_TEXT' | 'PLAY_AUDIO' | 'WAIT_FOR_CALLER' | null;
+
+        idleMaxCount?: number | null;
+
+        idleMessages?: Array<string>;
+
+        idleTimeoutSeconds?: number | null;
+
+        interruptionMode?: 'ALLOW' | 'BLOCK' | null;
+
+        knowledgeBases?: Array<string>;
+
+        language?: string | null;
+
+        modalities?: Array<'voice' | 'chat' | 'call'>;
+
+        subAgents?: Array<Settings.SubAgent>;
+
+        vadMaxSilenceSecs?: number | null;
+
+        vadStartSecs?: number | null;
+
+        vadStopSecs?: number | null;
+      }
+
+      export namespace Settings {
+        export interface SubAgent {
+          key: string;
+
+          handoffs?: Array<SubAgent.Handoff>;
+
+          isInitial?: boolean;
+
+          modelConfigs?: Array<SubAgent.UnionMember0 | SubAgent.UnionMember1>;
+
+          name?: string | null;
+
+          systemPrompt?: string | null;
+
+          tools?: Array<string>;
+        }
+
+        export namespace SubAgent {
+          export interface Handoff {
+            description: string;
+
+            to: string;
+
+            history?: 'SHARED' | 'NONE';
+
+            note?: string | null;
+
+            once?: boolean;
+          }
+
+          export interface UnionMember0 {
+            llm: Array<UnionMember0.Llm>;
+
+            stt: Array<UnionMember0.Stt>;
+
+            tts: Array<UnionMember0.Tt>;
+
+            type: 'CASCADE';
+          }
+
+          export namespace UnionMember0 {
+            export interface Llm {
+              model: string;
+
+              provider:
+                | 'OPENAI'
+                | 'AZURE'
+                | 'ANTHROPIC'
+                | 'GOOGLE'
+                | 'XAI'
+                | 'ULTRAVOX'
+                | 'AWS'
+                | 'ELEVENLABS'
+                | 'GROQ'
+                | 'META'
+                | 'RIME'
+                | 'PHONIC'
+                | 'SMALLEST';
+
+              maxTokens?: number | null;
+
+              temperature?: number | null;
+            }
+
+            export interface Stt {
+              model: string;
+
+              provider:
+                | 'DEEPGRAM'
+                | 'OPENAI_WHISPER'
+                | 'SPEECHMATICS'
+                | 'ASSEMBLYAI'
+                | 'ELEVENLABS'
+                | 'SONIOX'
+                | 'SMALLEST'
+                | 'AIRCAPS';
+
+              endpointingMs?: number | null;
+
+              keyterms?: Array<string>;
+
+              smartFormat?: boolean | null;
+
+              turnDetection?: 'pipeline' | 'provider' | null;
+            }
+
+            export interface Tt {
+              model: string;
+
+              provider:
+                | 'CARTESIA'
+                | 'ELEVENLABS'
+                | 'OPENAI'
+                | 'RIME'
+                | 'ASSEMBLYAI'
+                | 'DEEPGRAM'
+                | 'FISH_AUDIO'
+                | 'SMALLEST';
+
+              voiceId: string;
+
+              similarityBoost?: number | null;
+
+              speed?: number | null;
+
+              stability?: number | null;
+            }
+          }
+
+          export interface UnionMember1 {
+            speechToSpeech: UnionMember1.SpeechToSpeech;
+
+            type: 'SPEECH_TO_SPEECH';
+          }
+
+          export namespace UnionMember1 {
+            export interface SpeechToSpeech {
+              model: string;
+
+              provider:
+                | 'OPENAI'
+                | 'AZURE'
+                | 'ANTHROPIC'
+                | 'GOOGLE'
+                | 'XAI'
+                | 'ULTRAVOX'
+                | 'AWS'
+                | 'ELEVENLABS'
+                | 'GROQ'
+                | 'META'
+                | 'RIME'
+                | 'PHONIC'
+                | 'SMALLEST';
+
+              backendModel?: string | null;
+
+              backendReasoningEffort?: 'low' | 'medium' | 'high' | null;
+
+              maxOutputTokens?: number | null;
+
+              temperature?: number | null;
+
+              voice?: string | null;
+            }
+          }
+        }
       }
 
       export interface Stt {
@@ -4001,6 +4441,8 @@ export interface ConfigApplyParams {
   >;
 
   prune?: boolean;
+
+  saveAsDraft?: boolean;
 }
 
 export namespace ConfigApplyParams {
@@ -4024,6 +4466,8 @@ export namespace ConfigApplyParams {
     jobDescription?: string;
 
     knowledgeBases?: Array<string>;
+
+    language?: string;
 
     llm?: AgentConfig.Llm;
 
@@ -4051,7 +4495,11 @@ export namespace ConfigApplyParams {
 
     setUpTests?: boolean;
 
+    settings?: AgentConfig.Settings;
+
     stt?: AgentConfig.Stt;
+
+    tools?: Array<string>;
 
     tts?: AgentConfig.Tts;
 
@@ -4107,6 +4555,219 @@ export namespace ConfigApplyParams {
         | 'RIME'
         | 'PHONIC'
         | 'SMALLEST';
+    }
+
+    export interface Settings {
+      backgroundNoise?:
+        | 'NONE'
+        | 'AIRPORT'
+        | 'CHILDREN_PLAYING'
+        | 'CITY'
+        | 'COFFEE_SHOP'
+        | 'CONSTRUCTION'
+        | 'CRYING_BABY'
+        | 'DRIVING'
+        | 'LIBRARY'
+        | 'OFFICE'
+        | 'THUNDERSTORM'
+        | 'TRAIN'
+        | null;
+
+      backgroundNoiseUrl?: string | null;
+
+      backgroundNoiseVolume?: number | null;
+
+      callMaxDurationSeconds?: number | null;
+
+      callSilenceTimeoutSeconds?: number | null;
+
+      chatInactivityTimeoutSeconds?: number | null;
+
+      chatMaxDurationSeconds?: number | null;
+
+      deviceToolSource?: 'AGENT' | 'DEVICE' | null;
+
+      endCallGoodbyeMessage?: string | null;
+
+      endDetectionPhrases?: Array<string>;
+
+      endDetectionReasons?: Array<string>;
+
+      firstMessage?: string | null;
+
+      firstMessageAudioUrl?: string | null;
+
+      firstMessageMode?: 'SPEAK_TEXT' | 'PLAY_AUDIO' | 'WAIT_FOR_CALLER' | null;
+
+      idleMaxCount?: number | null;
+
+      idleMessages?: Array<string>;
+
+      idleTimeoutSeconds?: number | null;
+
+      interruptionMode?: 'ALLOW' | 'BLOCK' | null;
+
+      knowledgeBases?: Array<string>;
+
+      language?: string | null;
+
+      modalities?: Array<'voice' | 'chat' | 'call'>;
+
+      subAgents?: Array<Settings.SubAgent>;
+
+      vadMaxSilenceSecs?: number | null;
+
+      vadStartSecs?: number | null;
+
+      vadStopSecs?: number | null;
+    }
+
+    export namespace Settings {
+      export interface SubAgent {
+        key: string;
+
+        handoffs?: Array<SubAgent.Handoff>;
+
+        isInitial?: boolean;
+
+        modelConfigs?: Array<SubAgent.UnionMember0 | SubAgent.UnionMember1>;
+
+        name?: string | null;
+
+        systemPrompt?: string | null;
+
+        tools?: Array<string>;
+      }
+
+      export namespace SubAgent {
+        export interface Handoff {
+          description: string;
+
+          to: string;
+
+          history?: 'SHARED' | 'NONE';
+
+          note?: string | null;
+
+          once?: boolean;
+        }
+
+        export interface UnionMember0 {
+          llm: Array<UnionMember0.Llm>;
+
+          stt: Array<UnionMember0.Stt>;
+
+          tts: Array<UnionMember0.Tt>;
+
+          type: 'CASCADE';
+        }
+
+        export namespace UnionMember0 {
+          export interface Llm {
+            model: string;
+
+            provider:
+              | 'OPENAI'
+              | 'AZURE'
+              | 'ANTHROPIC'
+              | 'GOOGLE'
+              | 'XAI'
+              | 'ULTRAVOX'
+              | 'AWS'
+              | 'ELEVENLABS'
+              | 'GROQ'
+              | 'META'
+              | 'RIME'
+              | 'PHONIC'
+              | 'SMALLEST';
+
+            maxTokens?: number | null;
+
+            temperature?: number | null;
+          }
+
+          export interface Stt {
+            model: string;
+
+            provider:
+              | 'DEEPGRAM'
+              | 'OPENAI_WHISPER'
+              | 'SPEECHMATICS'
+              | 'ASSEMBLYAI'
+              | 'ELEVENLABS'
+              | 'SONIOX'
+              | 'SMALLEST'
+              | 'AIRCAPS';
+
+            endpointingMs?: number | null;
+
+            keyterms?: Array<string>;
+
+            smartFormat?: boolean | null;
+
+            turnDetection?: 'pipeline' | 'provider' | null;
+          }
+
+          export interface Tt {
+            model: string;
+
+            provider:
+              | 'CARTESIA'
+              | 'ELEVENLABS'
+              | 'OPENAI'
+              | 'RIME'
+              | 'ASSEMBLYAI'
+              | 'DEEPGRAM'
+              | 'FISH_AUDIO'
+              | 'SMALLEST';
+
+            voiceId: string;
+
+            similarityBoost?: number | null;
+
+            speed?: number | null;
+
+            stability?: number | null;
+          }
+        }
+
+        export interface UnionMember1 {
+          speechToSpeech: UnionMember1.SpeechToSpeech;
+
+          type: 'SPEECH_TO_SPEECH';
+        }
+
+        export namespace UnionMember1 {
+          export interface SpeechToSpeech {
+            model: string;
+
+            provider:
+              | 'OPENAI'
+              | 'AZURE'
+              | 'ANTHROPIC'
+              | 'GOOGLE'
+              | 'XAI'
+              | 'ULTRAVOX'
+              | 'AWS'
+              | 'ELEVENLABS'
+              | 'GROQ'
+              | 'META'
+              | 'RIME'
+              | 'PHONIC'
+              | 'SMALLEST';
+
+            backendModel?: string | null;
+
+            backendReasoningEffort?: 'low' | 'medium' | 'high' | null;
+
+            maxOutputTokens?: number | null;
+
+            temperature?: number | null;
+
+            voice?: string | null;
+          }
+        }
+      }
     }
 
     export interface Stt {
@@ -5906,6 +6567,8 @@ export namespace ConfigApplyParams {
 
       knowledgeBases?: Array<string>;
 
+      language?: string;
+
       llm?: AgentConfig.Llm;
 
       modalities?: Array<'voice' | 'chat' | 'call'>;
@@ -5932,7 +6595,11 @@ export namespace ConfigApplyParams {
 
       setUpTests?: boolean;
 
+      settings?: AgentConfig.Settings;
+
       stt?: AgentConfig.Stt;
+
+      tools?: Array<string>;
 
       tts?: AgentConfig.Tts;
 
@@ -5988,6 +6655,219 @@ export namespace ConfigApplyParams {
           | 'RIME'
           | 'PHONIC'
           | 'SMALLEST';
+      }
+
+      export interface Settings {
+        backgroundNoise?:
+          | 'NONE'
+          | 'AIRPORT'
+          | 'CHILDREN_PLAYING'
+          | 'CITY'
+          | 'COFFEE_SHOP'
+          | 'CONSTRUCTION'
+          | 'CRYING_BABY'
+          | 'DRIVING'
+          | 'LIBRARY'
+          | 'OFFICE'
+          | 'THUNDERSTORM'
+          | 'TRAIN'
+          | null;
+
+        backgroundNoiseUrl?: string | null;
+
+        backgroundNoiseVolume?: number | null;
+
+        callMaxDurationSeconds?: number | null;
+
+        callSilenceTimeoutSeconds?: number | null;
+
+        chatInactivityTimeoutSeconds?: number | null;
+
+        chatMaxDurationSeconds?: number | null;
+
+        deviceToolSource?: 'AGENT' | 'DEVICE' | null;
+
+        endCallGoodbyeMessage?: string | null;
+
+        endDetectionPhrases?: Array<string>;
+
+        endDetectionReasons?: Array<string>;
+
+        firstMessage?: string | null;
+
+        firstMessageAudioUrl?: string | null;
+
+        firstMessageMode?: 'SPEAK_TEXT' | 'PLAY_AUDIO' | 'WAIT_FOR_CALLER' | null;
+
+        idleMaxCount?: number | null;
+
+        idleMessages?: Array<string>;
+
+        idleTimeoutSeconds?: number | null;
+
+        interruptionMode?: 'ALLOW' | 'BLOCK' | null;
+
+        knowledgeBases?: Array<string>;
+
+        language?: string | null;
+
+        modalities?: Array<'voice' | 'chat' | 'call'>;
+
+        subAgents?: Array<Settings.SubAgent>;
+
+        vadMaxSilenceSecs?: number | null;
+
+        vadStartSecs?: number | null;
+
+        vadStopSecs?: number | null;
+      }
+
+      export namespace Settings {
+        export interface SubAgent {
+          key: string;
+
+          handoffs?: Array<SubAgent.Handoff>;
+
+          isInitial?: boolean;
+
+          modelConfigs?: Array<SubAgent.UnionMember0 | SubAgent.UnionMember1>;
+
+          name?: string | null;
+
+          systemPrompt?: string | null;
+
+          tools?: Array<string>;
+        }
+
+        export namespace SubAgent {
+          export interface Handoff {
+            description: string;
+
+            to: string;
+
+            history?: 'SHARED' | 'NONE';
+
+            note?: string | null;
+
+            once?: boolean;
+          }
+
+          export interface UnionMember0 {
+            llm: Array<UnionMember0.Llm>;
+
+            stt: Array<UnionMember0.Stt>;
+
+            tts: Array<UnionMember0.Tt>;
+
+            type: 'CASCADE';
+          }
+
+          export namespace UnionMember0 {
+            export interface Llm {
+              model: string;
+
+              provider:
+                | 'OPENAI'
+                | 'AZURE'
+                | 'ANTHROPIC'
+                | 'GOOGLE'
+                | 'XAI'
+                | 'ULTRAVOX'
+                | 'AWS'
+                | 'ELEVENLABS'
+                | 'GROQ'
+                | 'META'
+                | 'RIME'
+                | 'PHONIC'
+                | 'SMALLEST';
+
+              maxTokens?: number | null;
+
+              temperature?: number | null;
+            }
+
+            export interface Stt {
+              model: string;
+
+              provider:
+                | 'DEEPGRAM'
+                | 'OPENAI_WHISPER'
+                | 'SPEECHMATICS'
+                | 'ASSEMBLYAI'
+                | 'ELEVENLABS'
+                | 'SONIOX'
+                | 'SMALLEST'
+                | 'AIRCAPS';
+
+              endpointingMs?: number | null;
+
+              keyterms?: Array<string>;
+
+              smartFormat?: boolean | null;
+
+              turnDetection?: 'pipeline' | 'provider' | null;
+            }
+
+            export interface Tt {
+              model: string;
+
+              provider:
+                | 'CARTESIA'
+                | 'ELEVENLABS'
+                | 'OPENAI'
+                | 'RIME'
+                | 'ASSEMBLYAI'
+                | 'DEEPGRAM'
+                | 'FISH_AUDIO'
+                | 'SMALLEST';
+
+              voiceId: string;
+
+              similarityBoost?: number | null;
+
+              speed?: number | null;
+
+              stability?: number | null;
+            }
+          }
+
+          export interface UnionMember1 {
+            speechToSpeech: UnionMember1.SpeechToSpeech;
+
+            type: 'SPEECH_TO_SPEECH';
+          }
+
+          export namespace UnionMember1 {
+            export interface SpeechToSpeech {
+              model: string;
+
+              provider:
+                | 'OPENAI'
+                | 'AZURE'
+                | 'ANTHROPIC'
+                | 'GOOGLE'
+                | 'XAI'
+                | 'ULTRAVOX'
+                | 'AWS'
+                | 'ELEVENLABS'
+                | 'GROQ'
+                | 'META'
+                | 'RIME'
+                | 'PHONIC'
+                | 'SMALLEST';
+
+              backendModel?: string | null;
+
+              backendReasoningEffort?: 'low' | 'medium' | 'high' | null;
+
+              maxOutputTokens?: number | null;
+
+              temperature?: number | null;
+
+              voice?: string | null;
+            }
+          }
+        }
       }
 
       export interface Stt {
@@ -7743,6 +8623,8 @@ export interface ConfigDiffParams {
   >;
 
   prune?: boolean;
+
+  saveAsDraft?: boolean;
 }
 
 export namespace ConfigDiffParams {
@@ -7766,6 +8648,8 @@ export namespace ConfigDiffParams {
     jobDescription?: string;
 
     knowledgeBases?: Array<string>;
+
+    language?: string;
 
     llm?: AgentConfig.Llm;
 
@@ -7793,7 +8677,11 @@ export namespace ConfigDiffParams {
 
     setUpTests?: boolean;
 
+    settings?: AgentConfig.Settings;
+
     stt?: AgentConfig.Stt;
+
+    tools?: Array<string>;
 
     tts?: AgentConfig.Tts;
 
@@ -7849,6 +8737,219 @@ export namespace ConfigDiffParams {
         | 'RIME'
         | 'PHONIC'
         | 'SMALLEST';
+    }
+
+    export interface Settings {
+      backgroundNoise?:
+        | 'NONE'
+        | 'AIRPORT'
+        | 'CHILDREN_PLAYING'
+        | 'CITY'
+        | 'COFFEE_SHOP'
+        | 'CONSTRUCTION'
+        | 'CRYING_BABY'
+        | 'DRIVING'
+        | 'LIBRARY'
+        | 'OFFICE'
+        | 'THUNDERSTORM'
+        | 'TRAIN'
+        | null;
+
+      backgroundNoiseUrl?: string | null;
+
+      backgroundNoiseVolume?: number | null;
+
+      callMaxDurationSeconds?: number | null;
+
+      callSilenceTimeoutSeconds?: number | null;
+
+      chatInactivityTimeoutSeconds?: number | null;
+
+      chatMaxDurationSeconds?: number | null;
+
+      deviceToolSource?: 'AGENT' | 'DEVICE' | null;
+
+      endCallGoodbyeMessage?: string | null;
+
+      endDetectionPhrases?: Array<string>;
+
+      endDetectionReasons?: Array<string>;
+
+      firstMessage?: string | null;
+
+      firstMessageAudioUrl?: string | null;
+
+      firstMessageMode?: 'SPEAK_TEXT' | 'PLAY_AUDIO' | 'WAIT_FOR_CALLER' | null;
+
+      idleMaxCount?: number | null;
+
+      idleMessages?: Array<string>;
+
+      idleTimeoutSeconds?: number | null;
+
+      interruptionMode?: 'ALLOW' | 'BLOCK' | null;
+
+      knowledgeBases?: Array<string>;
+
+      language?: string | null;
+
+      modalities?: Array<'voice' | 'chat' | 'call'>;
+
+      subAgents?: Array<Settings.SubAgent>;
+
+      vadMaxSilenceSecs?: number | null;
+
+      vadStartSecs?: number | null;
+
+      vadStopSecs?: number | null;
+    }
+
+    export namespace Settings {
+      export interface SubAgent {
+        key: string;
+
+        handoffs?: Array<SubAgent.Handoff>;
+
+        isInitial?: boolean;
+
+        modelConfigs?: Array<SubAgent.UnionMember0 | SubAgent.UnionMember1>;
+
+        name?: string | null;
+
+        systemPrompt?: string | null;
+
+        tools?: Array<string>;
+      }
+
+      export namespace SubAgent {
+        export interface Handoff {
+          description: string;
+
+          to: string;
+
+          history?: 'SHARED' | 'NONE';
+
+          note?: string | null;
+
+          once?: boolean;
+        }
+
+        export interface UnionMember0 {
+          llm: Array<UnionMember0.Llm>;
+
+          stt: Array<UnionMember0.Stt>;
+
+          tts: Array<UnionMember0.Tt>;
+
+          type: 'CASCADE';
+        }
+
+        export namespace UnionMember0 {
+          export interface Llm {
+            model: string;
+
+            provider:
+              | 'OPENAI'
+              | 'AZURE'
+              | 'ANTHROPIC'
+              | 'GOOGLE'
+              | 'XAI'
+              | 'ULTRAVOX'
+              | 'AWS'
+              | 'ELEVENLABS'
+              | 'GROQ'
+              | 'META'
+              | 'RIME'
+              | 'PHONIC'
+              | 'SMALLEST';
+
+            maxTokens?: number | null;
+
+            temperature?: number | null;
+          }
+
+          export interface Stt {
+            model: string;
+
+            provider:
+              | 'DEEPGRAM'
+              | 'OPENAI_WHISPER'
+              | 'SPEECHMATICS'
+              | 'ASSEMBLYAI'
+              | 'ELEVENLABS'
+              | 'SONIOX'
+              | 'SMALLEST'
+              | 'AIRCAPS';
+
+            endpointingMs?: number | null;
+
+            keyterms?: Array<string>;
+
+            smartFormat?: boolean | null;
+
+            turnDetection?: 'pipeline' | 'provider' | null;
+          }
+
+          export interface Tt {
+            model: string;
+
+            provider:
+              | 'CARTESIA'
+              | 'ELEVENLABS'
+              | 'OPENAI'
+              | 'RIME'
+              | 'ASSEMBLYAI'
+              | 'DEEPGRAM'
+              | 'FISH_AUDIO'
+              | 'SMALLEST';
+
+            voiceId: string;
+
+            similarityBoost?: number | null;
+
+            speed?: number | null;
+
+            stability?: number | null;
+          }
+        }
+
+        export interface UnionMember1 {
+          speechToSpeech: UnionMember1.SpeechToSpeech;
+
+          type: 'SPEECH_TO_SPEECH';
+        }
+
+        export namespace UnionMember1 {
+          export interface SpeechToSpeech {
+            model: string;
+
+            provider:
+              | 'OPENAI'
+              | 'AZURE'
+              | 'ANTHROPIC'
+              | 'GOOGLE'
+              | 'XAI'
+              | 'ULTRAVOX'
+              | 'AWS'
+              | 'ELEVENLABS'
+              | 'GROQ'
+              | 'META'
+              | 'RIME'
+              | 'PHONIC'
+              | 'SMALLEST';
+
+            backendModel?: string | null;
+
+            backendReasoningEffort?: 'low' | 'medium' | 'high' | null;
+
+            maxOutputTokens?: number | null;
+
+            temperature?: number | null;
+
+            voice?: string | null;
+          }
+        }
+      }
     }
 
     export interface Stt {
@@ -9648,6 +10749,8 @@ export namespace ConfigDiffParams {
 
       knowledgeBases?: Array<string>;
 
+      language?: string;
+
       llm?: AgentConfig.Llm;
 
       modalities?: Array<'voice' | 'chat' | 'call'>;
@@ -9674,7 +10777,11 @@ export namespace ConfigDiffParams {
 
       setUpTests?: boolean;
 
+      settings?: AgentConfig.Settings;
+
       stt?: AgentConfig.Stt;
+
+      tools?: Array<string>;
 
       tts?: AgentConfig.Tts;
 
@@ -9730,6 +10837,219 @@ export namespace ConfigDiffParams {
           | 'RIME'
           | 'PHONIC'
           | 'SMALLEST';
+      }
+
+      export interface Settings {
+        backgroundNoise?:
+          | 'NONE'
+          | 'AIRPORT'
+          | 'CHILDREN_PLAYING'
+          | 'CITY'
+          | 'COFFEE_SHOP'
+          | 'CONSTRUCTION'
+          | 'CRYING_BABY'
+          | 'DRIVING'
+          | 'LIBRARY'
+          | 'OFFICE'
+          | 'THUNDERSTORM'
+          | 'TRAIN'
+          | null;
+
+        backgroundNoiseUrl?: string | null;
+
+        backgroundNoiseVolume?: number | null;
+
+        callMaxDurationSeconds?: number | null;
+
+        callSilenceTimeoutSeconds?: number | null;
+
+        chatInactivityTimeoutSeconds?: number | null;
+
+        chatMaxDurationSeconds?: number | null;
+
+        deviceToolSource?: 'AGENT' | 'DEVICE' | null;
+
+        endCallGoodbyeMessage?: string | null;
+
+        endDetectionPhrases?: Array<string>;
+
+        endDetectionReasons?: Array<string>;
+
+        firstMessage?: string | null;
+
+        firstMessageAudioUrl?: string | null;
+
+        firstMessageMode?: 'SPEAK_TEXT' | 'PLAY_AUDIO' | 'WAIT_FOR_CALLER' | null;
+
+        idleMaxCount?: number | null;
+
+        idleMessages?: Array<string>;
+
+        idleTimeoutSeconds?: number | null;
+
+        interruptionMode?: 'ALLOW' | 'BLOCK' | null;
+
+        knowledgeBases?: Array<string>;
+
+        language?: string | null;
+
+        modalities?: Array<'voice' | 'chat' | 'call'>;
+
+        subAgents?: Array<Settings.SubAgent>;
+
+        vadMaxSilenceSecs?: number | null;
+
+        vadStartSecs?: number | null;
+
+        vadStopSecs?: number | null;
+      }
+
+      export namespace Settings {
+        export interface SubAgent {
+          key: string;
+
+          handoffs?: Array<SubAgent.Handoff>;
+
+          isInitial?: boolean;
+
+          modelConfigs?: Array<SubAgent.UnionMember0 | SubAgent.UnionMember1>;
+
+          name?: string | null;
+
+          systemPrompt?: string | null;
+
+          tools?: Array<string>;
+        }
+
+        export namespace SubAgent {
+          export interface Handoff {
+            description: string;
+
+            to: string;
+
+            history?: 'SHARED' | 'NONE';
+
+            note?: string | null;
+
+            once?: boolean;
+          }
+
+          export interface UnionMember0 {
+            llm: Array<UnionMember0.Llm>;
+
+            stt: Array<UnionMember0.Stt>;
+
+            tts: Array<UnionMember0.Tt>;
+
+            type: 'CASCADE';
+          }
+
+          export namespace UnionMember0 {
+            export interface Llm {
+              model: string;
+
+              provider:
+                | 'OPENAI'
+                | 'AZURE'
+                | 'ANTHROPIC'
+                | 'GOOGLE'
+                | 'XAI'
+                | 'ULTRAVOX'
+                | 'AWS'
+                | 'ELEVENLABS'
+                | 'GROQ'
+                | 'META'
+                | 'RIME'
+                | 'PHONIC'
+                | 'SMALLEST';
+
+              maxTokens?: number | null;
+
+              temperature?: number | null;
+            }
+
+            export interface Stt {
+              model: string;
+
+              provider:
+                | 'DEEPGRAM'
+                | 'OPENAI_WHISPER'
+                | 'SPEECHMATICS'
+                | 'ASSEMBLYAI'
+                | 'ELEVENLABS'
+                | 'SONIOX'
+                | 'SMALLEST'
+                | 'AIRCAPS';
+
+              endpointingMs?: number | null;
+
+              keyterms?: Array<string>;
+
+              smartFormat?: boolean | null;
+
+              turnDetection?: 'pipeline' | 'provider' | null;
+            }
+
+            export interface Tt {
+              model: string;
+
+              provider:
+                | 'CARTESIA'
+                | 'ELEVENLABS'
+                | 'OPENAI'
+                | 'RIME'
+                | 'ASSEMBLYAI'
+                | 'DEEPGRAM'
+                | 'FISH_AUDIO'
+                | 'SMALLEST';
+
+              voiceId: string;
+
+              similarityBoost?: number | null;
+
+              speed?: number | null;
+
+              stability?: number | null;
+            }
+          }
+
+          export interface UnionMember1 {
+            speechToSpeech: UnionMember1.SpeechToSpeech;
+
+            type: 'SPEECH_TO_SPEECH';
+          }
+
+          export namespace UnionMember1 {
+            export interface SpeechToSpeech {
+              model: string;
+
+              provider:
+                | 'OPENAI'
+                | 'AZURE'
+                | 'ANTHROPIC'
+                | 'GOOGLE'
+                | 'XAI'
+                | 'ULTRAVOX'
+                | 'AWS'
+                | 'ELEVENLABS'
+                | 'GROQ'
+                | 'META'
+                | 'RIME'
+                | 'PHONIC'
+                | 'SMALLEST';
+
+              backendModel?: string | null;
+
+              backendReasoningEffort?: 'low' | 'medium' | 'high' | null;
+
+              maxOutputTokens?: number | null;
+
+              temperature?: number | null;
+
+              voice?: string | null;
+            }
+          }
+        }
       }
 
       export interface Stt {
