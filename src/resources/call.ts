@@ -282,11 +282,26 @@ export namespace CallCreateResponse {
       id: string;
 
       /**
-       * For an agent hosted on Roark, the version of it that handled the call
+       * For an agent hosted on Roark, the version of it that handled the conversation
        */
       agentVersionId?: string | null;
 
       endpoint?: Agent.Endpoint | null;
+
+      /**
+       * The models the agent ran on, in order of first use where that is known, the rest
+       * by kind: `LLM`, `STT`, `TTS`, `SPEECH_TO_SPEECH`. Empty when `modelsSource` is
+       * null.
+       */
+      models?: Array<Agent.Model>;
+
+      /**
+       * Where `models` comes from. `REPORTED`: the models the conversation ran on.
+       * `VERSION`: nothing was reported, so these are the models the agent version is
+       * configured with, which a failover or a test of unsaved changes can differ from.
+       * Null when neither is known.
+       */
+      modelsSource?: 'REPORTED' | 'VERSION' | null;
     }
 
     export namespace Agent {
@@ -296,6 +311,35 @@ export namespace CallCreateResponse {
         environment: string;
 
         phoneNumberE164?: string | null;
+      }
+
+      export interface Model {
+        /**
+         * What the model does: `LLM` writes the replies, `STT` transcribes the caller,
+         * `TTS` speaks, and `SPEECH_TO_SPEECH` does all three.
+         */
+        kind: 'LLM' | 'STT' | 'TTS' | 'SPEECH_TO_SPEECH';
+
+        /**
+         * The model id, as reported
+         */
+        model: string;
+
+        /**
+         * Who serves the model, in upper case with underscores. Always set.
+         */
+        provider: string;
+
+        /**
+         * Present and true when this model is a backup that took over after another of its
+         * kind failed
+         */
+        failover?: boolean;
+
+        /**
+         * The voice of a `TTS` or `SPEECH_TO_SPEECH` model
+         */
+        voiceId?: string;
       }
     }
 
@@ -329,6 +373,13 @@ export namespace CallListResponse {
      * Direction of the call (inbound or outbound)
      */
     callDirection: 'INBOUND' | 'OUTBOUND';
+
+    /**
+     * What the call came through: PHONE for a phone line, WEB for a browser, DEVICE
+     * for a device that started it with POST /v1/agent/{agentId}/conversations and
+     * channel "device"
+     */
+    interfaceType: 'PHONE' | 'WEB' | 'DEVICE';
 
     /**
      * ID of the project this call belongs to
@@ -456,11 +507,26 @@ export namespace CallListResponse {
       id: string;
 
       /**
-       * For an agent hosted on Roark, the version of it that handled the call
+       * For an agent hosted on Roark, the version of it that handled the conversation
        */
       agentVersionId?: string | null;
 
       endpoint?: Agent.Endpoint | null;
+
+      /**
+       * The models the agent ran on, in order of first use where that is known, the rest
+       * by kind: `LLM`, `STT`, `TTS`, `SPEECH_TO_SPEECH`. Empty when `modelsSource` is
+       * null.
+       */
+      models?: Array<Agent.Model>;
+
+      /**
+       * Where `models` comes from. `REPORTED`: the models the conversation ran on.
+       * `VERSION`: nothing was reported, so these are the models the agent version is
+       * configured with, which a failover or a test of unsaved changes can differ from.
+       * Null when neither is known.
+       */
+      modelsSource?: 'REPORTED' | 'VERSION' | null;
     }
 
     export namespace Agent {
@@ -470,6 +536,35 @@ export namespace CallListResponse {
         environment: string;
 
         phoneNumberE164?: string | null;
+      }
+
+      export interface Model {
+        /**
+         * What the model does: `LLM` writes the replies, `STT` transcribes the caller,
+         * `TTS` speaks, and `SPEECH_TO_SPEECH` does all three.
+         */
+        kind: 'LLM' | 'STT' | 'TTS' | 'SPEECH_TO_SPEECH';
+
+        /**
+         * The model id, as reported
+         */
+        model: string;
+
+        /**
+         * Who serves the model, in upper case with underscores. Always set.
+         */
+        provider: string;
+
+        /**
+         * Present and true when this model is a backup that took over after another of its
+         * kind failed
+         */
+        failover?: boolean;
+
+        /**
+         * The voice of a `TTS` or `SPEECH_TO_SPEECH` model
+         */
+        voiceId?: string;
       }
     }
 
@@ -674,6 +769,13 @@ export namespace CallGetByIDResponse {
     callDirection: 'INBOUND' | 'OUTBOUND';
 
     /**
+     * What the call came through: PHONE for a phone line, WEB for a browser, DEVICE
+     * for a device that started it with POST /v1/agent/{agentId}/conversations and
+     * channel "device"
+     */
+    interfaceType: 'PHONE' | 'WEB' | 'DEVICE';
+
+    /**
      * ID of the project this call belongs to
      */
     projectId: string;
@@ -799,11 +901,26 @@ export namespace CallGetByIDResponse {
       id: string;
 
       /**
-       * For an agent hosted on Roark, the version of it that handled the call
+       * For an agent hosted on Roark, the version of it that handled the conversation
        */
       agentVersionId?: string | null;
 
       endpoint?: Agent.Endpoint | null;
+
+      /**
+       * The models the agent ran on, in order of first use where that is known, the rest
+       * by kind: `LLM`, `STT`, `TTS`, `SPEECH_TO_SPEECH`. Empty when `modelsSource` is
+       * null.
+       */
+      models?: Array<Agent.Model>;
+
+      /**
+       * Where `models` comes from. `REPORTED`: the models the conversation ran on.
+       * `VERSION`: nothing was reported, so these are the models the agent version is
+       * configured with, which a failover or a test of unsaved changes can differ from.
+       * Null when neither is known.
+       */
+      modelsSource?: 'REPORTED' | 'VERSION' | null;
     }
 
     export namespace Agent {
@@ -813,6 +930,35 @@ export namespace CallGetByIDResponse {
         environment: string;
 
         phoneNumberE164?: string | null;
+      }
+
+      export interface Model {
+        /**
+         * What the model does: `LLM` writes the replies, `STT` transcribes the caller,
+         * `TTS` speaks, and `SPEECH_TO_SPEECH` does all three.
+         */
+        kind: 'LLM' | 'STT' | 'TTS' | 'SPEECH_TO_SPEECH';
+
+        /**
+         * The model id, as reported
+         */
+        model: string;
+
+        /**
+         * Who serves the model, in upper case with underscores. Always set.
+         */
+        provider: string;
+
+        /**
+         * Present and true when this model is a backup that took over after another of its
+         * kind failed
+         */
+        failover?: boolean;
+
+        /**
+         * The voice of a `TTS` or `SPEECH_TO_SPEECH` model
+         */
+        voiceId?: string;
       }
     }
 
@@ -2101,6 +2247,12 @@ export namespace CallCreateParams {
       | AgentIdentificationByRoarkID.AgentEndpointByValue;
 
     /**
+     * The models the agent ran on in this conversation, each once, in any order. Read
+     * back on the conversation with `modelsSource` set to `REPORTED`.
+     */
+    models?: Array<AgentIdentificationByRoarkID.Model>;
+
+    /**
      * Agent's prompt configuration (optional)
      */
     prompt?: AgentIdentificationByRoarkID.Prompt;
@@ -2132,6 +2284,36 @@ export namespace CallCreateParams {
        * Call direction for this endpoint
        */
       direction?: string;
+    }
+
+    export interface Model {
+      /**
+       * What the model does: `LLM` writes the replies, `STT` transcribes the caller,
+       * `TTS` speaks, and `SPEECH_TO_SPEECH` does all three
+       */
+      kind: 'LLM' | 'STT' | 'TTS' | 'SPEECH_TO_SPEECH';
+
+      /**
+       * The model id, stored as sent without spaces around it
+       */
+      model: string;
+
+      /**
+       * Who serves the model, such as `OPENAI`. Required: for a model your platform runs
+       * without naming a provider, send the platform. Any name is accepted, and stored
+       * in upper case with underscores, so `Together AI` reads back as `TOGETHER_AI`
+       */
+      provider: string;
+
+      /**
+       * Whether it is a backup that took over after another model of its kind failed
+       */
+      failover?: boolean | null;
+
+      /**
+       * The voice, on a `TTS` or `SPEECH_TO_SPEECH` model only
+       */
+      voiceId?: string | null;
     }
 
     /**
@@ -2171,6 +2353,12 @@ export namespace CallCreateParams {
     endpoint?: AgentIdentificationByName.AgentEndpointByID | AgentIdentificationByName.AgentEndpointByValue;
 
     /**
+     * The models the agent ran on in this conversation, each once, in any order. Read
+     * back on the conversation with `modelsSource` set to `REPORTED`.
+     */
+    models?: Array<AgentIdentificationByName.Model>;
+
+    /**
      * Agent's prompt configuration (optional)
      */
     prompt?: AgentIdentificationByName.Prompt;
@@ -2204,6 +2392,36 @@ export namespace CallCreateParams {
       direction?: string;
     }
 
+    export interface Model {
+      /**
+       * What the model does: `LLM` writes the replies, `STT` transcribes the caller,
+       * `TTS` speaks, and `SPEECH_TO_SPEECH` does all three
+       */
+      kind: 'LLM' | 'STT' | 'TTS' | 'SPEECH_TO_SPEECH';
+
+      /**
+       * The model id, stored as sent without spaces around it
+       */
+      model: string;
+
+      /**
+       * Who serves the model, such as `OPENAI`. Required: for a model your platform runs
+       * without naming a provider, send the platform. Any name is accepted, and stored
+       * in upper case with underscores, so `Together AI` reads back as `TOGETHER_AI`
+       */
+      provider: string;
+
+      /**
+       * Whether it is a backup that took over after another model of its kind failed
+       */
+      failover?: boolean | null;
+
+      /**
+       * The voice, on a `TTS` or `SPEECH_TO_SPEECH` model only
+       */
+      voiceId?: string | null;
+    }
+
     /**
      * Agent's prompt configuration (optional)
      */
@@ -2227,6 +2445,12 @@ export namespace CallCreateParams {
     endpoint?:
       | AgentIdentificationByCustomID.AgentEndpointByID
       | AgentIdentificationByCustomID.AgentEndpointByValue;
+
+    /**
+     * The models the agent ran on in this conversation, each once, in any order. Read
+     * back on the conversation with `modelsSource` set to `REPORTED`.
+     */
+    models?: Array<AgentIdentificationByCustomID.Model>;
 
     /**
      * Agent's prompt configuration (optional)
@@ -2260,6 +2484,36 @@ export namespace CallCreateParams {
        * Call direction for this endpoint
        */
       direction?: string;
+    }
+
+    export interface Model {
+      /**
+       * What the model does: `LLM` writes the replies, `STT` transcribes the caller,
+       * `TTS` speaks, and `SPEECH_TO_SPEECH` does all three
+       */
+      kind: 'LLM' | 'STT' | 'TTS' | 'SPEECH_TO_SPEECH';
+
+      /**
+       * The model id, stored as sent without spaces around it
+       */
+      model: string;
+
+      /**
+       * Who serves the model, such as `OPENAI`. Required: for a model your platform runs
+       * without naming a provider, send the platform. Any name is accepted, and stored
+       * in upper case with underscores, so `Together AI` reads back as `TOGETHER_AI`
+       */
+      provider: string;
+
+      /**
+       * Whether it is a backup that took over after another model of its kind failed
+       */
+      failover?: boolean | null;
+
+      /**
+       * The voice, on a `TTS` or `SPEECH_TO_SPEECH` model only
+       */
+      voiceId?: string | null;
     }
 
     /**
@@ -2468,6 +2722,11 @@ export interface CallListParams {
    * false is the same as leaving it out.
    */
   excludeHiddenRuns?: 'true' | 'false';
+
+  /**
+   * Calls that came through any of these: PHONE, WEB or DEVICE, comma-separated
+   */
+  interfaceType?: string;
 
   /**
    * Maximum number of calls to return (default: 20, max: 100)

@@ -5,12 +5,12 @@ export {
   type AgentCreateResponse,
   type AgentUpdateResponse,
   type AgentListResponse,
-  type AgentBuildResponse,
+  type AgentDeleteResponse,
   type AgentGetByIDResponse,
+  type AgentListOptionsResponse,
   type AgentCreateParams,
   type AgentUpdateParams,
   type AgentListParams,
-  type AgentBuildParams,
 } from './agent';
 export { AgentAutoimproveSuite, type AgentAutoimproveSuiteGetResponse } from './agent-autoimprove-suite';
 export {
