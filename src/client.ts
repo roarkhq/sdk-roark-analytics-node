@@ -19,11 +19,11 @@ import * as API from './resources/index';
 import { APIPromise } from './core/api-promise';
 import {
   Agent,
-  AgentBuildParams,
-  AgentBuildResponse,
   AgentCreateParams,
   AgentCreateResponse,
+  AgentDeleteResponse,
   AgentGetByIDResponse,
+  AgentListOptionsResponse,
   AgentListParams,
   AgentListResponse,
   AgentUpdateParams,
@@ -1897,12 +1897,12 @@ export declare namespace Roark {
     type AgentCreateResponse as AgentCreateResponse,
     type AgentUpdateResponse as AgentUpdateResponse,
     type AgentListResponse as AgentListResponse,
-    type AgentBuildResponse as AgentBuildResponse,
+    type AgentDeleteResponse as AgentDeleteResponse,
     type AgentGetByIDResponse as AgentGetByIDResponse,
+    type AgentListOptionsResponse as AgentListOptionsResponse,
     type AgentCreateParams as AgentCreateParams,
     type AgentUpdateParams as AgentUpdateParams,
     type AgentListParams as AgentListParams,
-    type AgentBuildParams as AgentBuildParams,
   };
 
   export {

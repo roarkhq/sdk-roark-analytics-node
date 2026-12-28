@@ -38,6 +38,11 @@ export namespace ConversationGetByIDResponse {
      */
     id: string;
 
+    /**
+     * The agents that handled it, and what each ran on.
+     */
+    agents: Array<Data.Agent>;
+
     createdAt: string;
 
     /**
@@ -77,6 +82,63 @@ export namespace ConversationGetByIDResponse {
     summary: string | null;
 
     title: string | null;
+  }
+
+  export namespace Data {
+    export interface Agent {
+      id: string;
+
+      /**
+       * For an agent hosted on Roark, the version of it that handled the conversation
+       */
+      agentVersionId?: string | null;
+
+      /**
+       * The models the agent ran on, in order of first use where that is known, the rest
+       * by kind: `LLM`, `STT`, `TTS`, `SPEECH_TO_SPEECH`. Empty when `modelsSource` is
+       * null.
+       */
+      models?: Array<Agent.Model>;
+
+      /**
+       * Where `models` comes from. `REPORTED`: the models the conversation ran on.
+       * `VERSION`: nothing was reported, so these are the models the agent version is
+       * configured with, which a failover or a test of unsaved changes can differ from.
+       * Null when neither is known.
+       */
+      modelsSource?: 'REPORTED' | 'VERSION' | null;
+    }
+
+    export namespace Agent {
+      export interface Model {
+        /**
+         * What the model does: `LLM` writes the replies, `STT` transcribes the caller,
+         * `TTS` speaks, and `SPEECH_TO_SPEECH` does all three.
+         */
+        kind: 'LLM' | 'STT' | 'TTS' | 'SPEECH_TO_SPEECH';
+
+        /**
+         * The model id, as reported
+         */
+        model: string;
+
+        /**
+         * Who serves the model, in upper case with underscores. Always set.
+         */
+        provider: string;
+
+        /**
+         * Present and true when this model is a backup that took over after another of its
+         * kind failed
+         */
+        failover?: boolean;
+
+        /**
+         * The voice of a `TTS` or `SPEECH_TO_SPEECH` model
+         */
+        voiceId?: string;
+      }
+    }
   }
 }
 

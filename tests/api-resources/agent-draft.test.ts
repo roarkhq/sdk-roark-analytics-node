@@ -55,6 +55,7 @@ describe('resource agentDraft', () => {
         callSilenceTimeoutSeconds: 5,
         chatInactivityTimeoutSeconds: 60,
         chatMaxDurationSeconds: 30,
+        deviceToolSource: 'AGENT',
         endCallGoodbyeMessage: 'x',
         endDetectionPhrases: ['x'],
         endDetectionReasons: ['x'],

@@ -112,6 +112,10 @@ export namespace Bundle {
       | 'pipecat-cloud'
       | 'pipecat-self-hosted';
 
+    setUpMetrics?: boolean;
+
+    setUpTests?: boolean;
+
     stt?: AgentConfig.Stt;
 
     tts?: AgentConfig.Tts;
@@ -1378,7 +1382,11 @@ export namespace Bundle {
 
     expectedResult?: string | null;
 
-    handler?: ToolConfig.UnionMember0 | ToolConfig.UnionMember1 | ToolConfig.UnionMember2;
+    handler?:
+      | ToolConfig.UnionMember0
+      | ToolConfig.UnionMember1
+      | ToolConfig.UnionMember2
+      | ToolConfig.ToolDeviceHandler;
 
     invocationCriteria?: string | null;
 
@@ -1470,6 +1478,12 @@ export namespace Bundle {
 
         timeoutMs?: number;
       }
+    }
+
+    export interface ToolDeviceHandler {
+      type: 'device';
+
+      timeoutMs?: number;
     }
 
     export interface Messages {
@@ -1978,6 +1992,10 @@ export namespace Bundle {
         | 'google-ces'
         | 'pipecat-cloud'
         | 'pipecat-self-hosted';
+
+      setUpMetrics?: boolean;
+
+      setUpTests?: boolean;
 
       stt?: AgentConfig.Stt;
 
@@ -3245,7 +3263,11 @@ export namespace Bundle {
 
       expectedResult?: string | null;
 
-      handler?: ToolConfig.UnionMember0 | ToolConfig.UnionMember1 | ToolConfig.UnionMember2;
+      handler?:
+        | ToolConfig.UnionMember0
+        | ToolConfig.UnionMember1
+        | ToolConfig.UnionMember2
+        | ToolConfig.ToolDeviceHandler;
 
       invocationCriteria?: string | null;
 
@@ -3343,6 +3365,12 @@ export namespace Bundle {
 
           timeoutMs?: number;
         }
+      }
+
+      export interface ToolDeviceHandler {
+        type: 'device';
+
+        timeoutMs?: number;
       }
 
       export interface Messages {
@@ -4019,6 +4047,10 @@ export namespace ConfigApplyParams {
       | 'pipecat-cloud'
       | 'pipecat-self-hosted';
 
+    setUpMetrics?: boolean;
+
+    setUpTests?: boolean;
+
     stt?: AgentConfig.Stt;
 
     tts?: AgentConfig.Tts;
@@ -5285,7 +5317,11 @@ export namespace ConfigApplyParams {
 
     expectedResult?: string | null;
 
-    handler?: ToolConfig.UnionMember0 | ToolConfig.UnionMember1 | ToolConfig.UnionMember2;
+    handler?:
+      | ToolConfig.UnionMember0
+      | ToolConfig.UnionMember1
+      | ToolConfig.UnionMember2
+      | ToolConfig.ToolDeviceHandler;
 
     invocationCriteria?: string | null;
 
@@ -5377,6 +5413,12 @@ export namespace ConfigApplyParams {
 
         timeoutMs?: number;
       }
+    }
+
+    export interface ToolDeviceHandler {
+      type: 'device';
+
+      timeoutMs?: number;
     }
 
     export interface Messages {
@@ -5885,6 +5927,10 @@ export namespace ConfigApplyParams {
         | 'google-ces'
         | 'pipecat-cloud'
         | 'pipecat-self-hosted';
+
+      setUpMetrics?: boolean;
+
+      setUpTests?: boolean;
 
       stt?: AgentConfig.Stt;
 
@@ -7152,7 +7198,11 @@ export namespace ConfigApplyParams {
 
       expectedResult?: string | null;
 
-      handler?: ToolConfig.UnionMember0 | ToolConfig.UnionMember1 | ToolConfig.UnionMember2;
+      handler?:
+        | ToolConfig.UnionMember0
+        | ToolConfig.UnionMember1
+        | ToolConfig.UnionMember2
+        | ToolConfig.ToolDeviceHandler;
 
       invocationCriteria?: string | null;
 
@@ -7250,6 +7300,12 @@ export namespace ConfigApplyParams {
 
           timeoutMs?: number;
         }
+      }
+
+      export interface ToolDeviceHandler {
+        type: 'device';
+
+        timeoutMs?: number;
       }
 
       export interface Messages {
@@ -7733,6 +7789,10 @@ export namespace ConfigDiffParams {
       | 'pipecat-cloud'
       | 'pipecat-self-hosted';
 
+    setUpMetrics?: boolean;
+
+    setUpTests?: boolean;
+
     stt?: AgentConfig.Stt;
 
     tts?: AgentConfig.Tts;
@@ -8999,7 +9059,11 @@ export namespace ConfigDiffParams {
 
     expectedResult?: string | null;
 
-    handler?: ToolConfig.UnionMember0 | ToolConfig.UnionMember1 | ToolConfig.UnionMember2;
+    handler?:
+      | ToolConfig.UnionMember0
+      | ToolConfig.UnionMember1
+      | ToolConfig.UnionMember2
+      | ToolConfig.ToolDeviceHandler;
 
     invocationCriteria?: string | null;
 
@@ -9091,6 +9155,12 @@ export namespace ConfigDiffParams {
 
         timeoutMs?: number;
       }
+    }
+
+    export interface ToolDeviceHandler {
+      type: 'device';
+
+      timeoutMs?: number;
     }
 
     export interface Messages {
@@ -9599,6 +9669,10 @@ export namespace ConfigDiffParams {
         | 'google-ces'
         | 'pipecat-cloud'
         | 'pipecat-self-hosted';
+
+      setUpMetrics?: boolean;
+
+      setUpTests?: boolean;
 
       stt?: AgentConfig.Stt;
 
@@ -10866,7 +10940,11 @@ export namespace ConfigDiffParams {
 
       expectedResult?: string | null;
 
-      handler?: ToolConfig.UnionMember0 | ToolConfig.UnionMember1 | ToolConfig.UnionMember2;
+      handler?:
+        | ToolConfig.UnionMember0
+        | ToolConfig.UnionMember1
+        | ToolConfig.UnionMember2
+        | ToolConfig.ToolDeviceHandler;
 
       invocationCriteria?: string | null;
 
@@ -10964,6 +11042,12 @@ export namespace ConfigDiffParams {
 
           timeoutMs?: number;
         }
+      }
+
+      export interface ToolDeviceHandler {
+        type: 'device';
+
+        timeoutMs?: number;
       }
 
       export interface Messages {

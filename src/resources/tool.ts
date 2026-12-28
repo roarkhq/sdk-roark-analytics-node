@@ -11,9 +11,10 @@ export class Tool extends APIResource {
    * under the same name is adopted; one already declared returns 409. Give it a
    * `runtime` for a hosted agent to call your endpoint, a `calendar` for it to book
    * on a calendar connected to the project, `mcp` for it to call a tool on an MCP
-   * server connected to the project, or `transfer` for it to put the caller through
-   * to a person: a fixed number or SIP address, or `LOOKUP` to ask your server where
-   * each call goes. Header values are returned on read, so keep secrets out of them.
+   * server connected to the project, `transfer` for it to put the caller through to
+   * a person: a fixed number or SIP address, or `LOOKUP` to ask your server where
+   * each call goes, or `device` for the device the conversation is on to run it.
+   * Header values are returned on read, so keep secrets out of them.
    *
    * @example
    * ```ts
@@ -29,10 +30,11 @@ export class Tool extends APIResource {
 
   /**
    * Replaces the tool: its name, scope, inputs, description, grading hints, runtime,
-   * calendar, MCP tool and transfer. A field left out is cleared, so omitting
-   * agentId makes the tool project-wide and omitting calendar, mcp or transfer makes
-   * it an ordinary tool. A change declares a new version; agent versions pinned to
-   * an older one keep it. A tool managed by config-as-code returns 409.
+   * calendar, MCP tool, transfer and device. A field left out is cleared, so
+   * omitting agentId makes the tool project-wide and omitting calendar, mcp,
+   * transfer or device makes it an ordinary tool. A change declares a new version;
+   * agent versions pinned to an older one keep it. A tool managed by config-as-code
+   * returns 409.
    *
    * @example
    * ```ts
@@ -116,6 +118,13 @@ export namespace ToolCreateResponse {
     createdAt: string;
 
     description: string | null;
+
+    /**
+     * A tool the device the conversation is on runs, such as a light switch or a
+     * sensor read. It has no runtime: the agent sends the call to the device and waits
+     * for its answer. Only a conversation started with channel device can use it.
+     */
+    device: Data.Device | null;
 
     /**
      * How it should handle the result, for grading
@@ -248,6 +257,46 @@ export namespace ToolCreateResponse {
 
         /**
          * Said once if the request is slow
+         */
+        slow: string | null;
+      }
+    }
+
+    /**
+     * A tool the device the conversation is on runs, such as a light switch or a
+     * sensor read. It has no runtime: the agent sends the call to the device and waits
+     * for its answer. Only a conversation started with channel device can use it.
+     */
+    export interface Device {
+      /**
+       * The tool changes something: its call is not abandoned when the person
+       * interrupts.
+       */
+      changesData: boolean;
+
+      messages: Device.Messages;
+
+      /**
+       * How long the agent waits for the device to answer, 1000 to 30000 ms. Null waits
+       * 10 seconds.
+       */
+      timeoutMs: number | null;
+    }
+
+    export namespace Device {
+      export interface Messages {
+        /**
+         * Said as the call goes to the device
+         */
+        before: string | null;
+
+        /**
+         * Given to the agent to say when the device fails or does not answer
+         */
+        failure: string | null;
+
+        /**
+         * Said once if the device is slow to answer
          */
         slow: string | null;
       }
@@ -526,6 +575,13 @@ export namespace ToolUpdateResponse {
     description: string | null;
 
     /**
+     * A tool the device the conversation is on runs, such as a light switch or a
+     * sensor read. It has no runtime: the agent sends the call to the device and waits
+     * for its answer. Only a conversation started with channel device can use it.
+     */
+    device: Data.Device | null;
+
+    /**
      * How it should handle the result, for grading
      */
     expectedResult: string | null;
@@ -656,6 +712,46 @@ export namespace ToolUpdateResponse {
 
         /**
          * Said once if the request is slow
+         */
+        slow: string | null;
+      }
+    }
+
+    /**
+     * A tool the device the conversation is on runs, such as a light switch or a
+     * sensor read. It has no runtime: the agent sends the call to the device and waits
+     * for its answer. Only a conversation started with channel device can use it.
+     */
+    export interface Device {
+      /**
+       * The tool changes something: its call is not abandoned when the person
+       * interrupts.
+       */
+      changesData: boolean;
+
+      messages: Device.Messages;
+
+      /**
+       * How long the agent waits for the device to answer, 1000 to 30000 ms. Null waits
+       * 10 seconds.
+       */
+      timeoutMs: number | null;
+    }
+
+    export namespace Device {
+      export interface Messages {
+        /**
+         * Said as the call goes to the device
+         */
+        before: string | null;
+
+        /**
+         * Given to the agent to say when the device fails or does not answer
+         */
+        failure: string | null;
+
+        /**
+         * Said once if the device is slow to answer
          */
         slow: string | null;
       }
@@ -934,6 +1030,13 @@ export namespace ToolListResponse {
     description: string | null;
 
     /**
+     * A tool the device the conversation is on runs, such as a light switch or a
+     * sensor read. It has no runtime: the agent sends the call to the device and waits
+     * for its answer. Only a conversation started with channel device can use it.
+     */
+    device: Data.Device | null;
+
+    /**
      * How it should handle the result, for grading
      */
     expectedResult: string | null;
@@ -1064,6 +1167,46 @@ export namespace ToolListResponse {
 
         /**
          * Said once if the request is slow
+         */
+        slow: string | null;
+      }
+    }
+
+    /**
+     * A tool the device the conversation is on runs, such as a light switch or a
+     * sensor read. It has no runtime: the agent sends the call to the device and waits
+     * for its answer. Only a conversation started with channel device can use it.
+     */
+    export interface Device {
+      /**
+       * The tool changes something: its call is not abandoned when the person
+       * interrupts.
+       */
+      changesData: boolean;
+
+      messages: Device.Messages;
+
+      /**
+       * How long the agent waits for the device to answer, 1000 to 30000 ms. Null waits
+       * 10 seconds.
+       */
+      timeoutMs: number | null;
+    }
+
+    export namespace Device {
+      export interface Messages {
+        /**
+         * Said as the call goes to the device
+         */
+        before: string | null;
+
+        /**
+         * Given to the agent to say when the device fails or does not answer
+         */
+        failure: string | null;
+
+        /**
+         * Said once if the device is slow to answer
          */
         slow: string | null;
       }
@@ -1354,6 +1497,13 @@ export namespace ToolGetByIDResponse {
     description: string | null;
 
     /**
+     * A tool the device the conversation is on runs, such as a light switch or a
+     * sensor read. It has no runtime: the agent sends the call to the device and waits
+     * for its answer. Only a conversation started with channel device can use it.
+     */
+    device: Data.Device | null;
+
+    /**
      * How it should handle the result, for grading
      */
     expectedResult: string | null;
@@ -1484,6 +1634,46 @@ export namespace ToolGetByIDResponse {
 
         /**
          * Said once if the request is slow
+         */
+        slow: string | null;
+      }
+    }
+
+    /**
+     * A tool the device the conversation is on runs, such as a light switch or a
+     * sensor read. It has no runtime: the agent sends the call to the device and waits
+     * for its answer. Only a conversation started with channel device can use it.
+     */
+    export interface Device {
+      /**
+       * The tool changes something: its call is not abandoned when the person
+       * interrupts.
+       */
+      changesData: boolean;
+
+      messages: Device.Messages;
+
+      /**
+       * How long the agent waits for the device to answer, 1000 to 30000 ms. Null waits
+       * 10 seconds.
+       */
+      timeoutMs: number | null;
+    }
+
+    export namespace Device {
+      export interface Messages {
+        /**
+         * Said as the call goes to the device
+         */
+        before: string | null;
+
+        /**
+         * Given to the agent to say when the device fails or does not answer
+         */
+        failure: string | null;
+
+        /**
+         * Said once if the device is slow to answer
          */
         slow: string | null;
       }
@@ -1756,6 +1946,14 @@ export interface ToolCreateParams {
    */
   calendar?: ToolCreateParams.Calendar | null;
 
+  /**
+   * Makes this a device tool: the device the conversation is on runs it, with the
+   * inputs the agent fills in. It takes no runtime, no calendar, no MCP server and
+   * no transfer. Only a conversation started with channel device can use it. On
+   * update, omitting it makes the tool an ordinary one.
+   */
+  device?: ToolCreateParams.Device | null;
+
   expectedResult?: string | null;
 
   inputs?: Array<ToolCreateParams.Input>;
@@ -1832,6 +2030,33 @@ export namespace ToolCreateParams {
       whenToUse?: string | null;
     }
 
+    export interface Messages {
+      before?: string | null;
+
+      failure?: string | null;
+
+      slow?: string | null;
+    }
+  }
+
+  /**
+   * Makes this a device tool: the device the conversation is on runs it, with the
+   * inputs the agent fills in. It takes no runtime, no calendar, no MCP server and
+   * no transfer. Only a conversation started with channel device can use it. On
+   * update, omitting it makes the tool an ordinary one.
+   */
+  export interface Device {
+    changesData?: boolean;
+
+    messages?: Device.Messages;
+
+    /**
+     * How long the agent waits for the device, 1000 to 30000 ms. Omit for 10 seconds.
+     */
+    timeoutMs?: number | null;
+  }
+
+  export namespace Device {
     export interface Messages {
       before?: string | null;
 
@@ -2052,6 +2277,14 @@ export interface ToolUpdateParams {
    */
   calendar?: ToolUpdateParams.Calendar | null;
 
+  /**
+   * Makes this a device tool: the device the conversation is on runs it, with the
+   * inputs the agent fills in. It takes no runtime, no calendar, no MCP server and
+   * no transfer. Only a conversation started with channel device can use it. On
+   * update, omitting it makes the tool an ordinary one.
+   */
+  device?: ToolUpdateParams.Device | null;
+
   expectedResult?: string | null;
 
   inputs?: Array<ToolUpdateParams.Input>;
@@ -2128,6 +2361,33 @@ export namespace ToolUpdateParams {
       whenToUse?: string | null;
     }
 
+    export interface Messages {
+      before?: string | null;
+
+      failure?: string | null;
+
+      slow?: string | null;
+    }
+  }
+
+  /**
+   * Makes this a device tool: the device the conversation is on runs it, with the
+   * inputs the agent fills in. It takes no runtime, no calendar, no MCP server and
+   * no transfer. Only a conversation started with channel device can use it. On
+   * update, omitting it makes the tool an ordinary one.
+   */
+  export interface Device {
+    changesData?: boolean;
+
+    messages?: Device.Messages;
+
+    /**
+     * How long the agent waits for the device, 1000 to 30000 ms. Omit for 10 seconds.
+     */
+    timeoutMs?: number | null;
+  }
+
+  export namespace Device {
     export interface Messages {
       before?: string | null;
 
