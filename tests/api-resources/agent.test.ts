@@ -32,10 +32,87 @@ describe('resource agent', () => {
         outboundDialType: 'NONE',
         value: 'value',
       },
+      greeting: 'x',
       industry: 'HEALTHCARE',
       industryDescription: 'industryDescription',
+      jobDescription: 'x',
+      knowledgeBases: ['182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e'],
+      language: 'xx',
+      llm: { model: 'x', provider: 'OPENAI' },
+      modalities: ['voice'],
       prompt: 'x',
+      provider: 'roark',
+      setUpMetrics: true,
       setUpTests: true,
+      settings: {
+        backgroundNoise: 'NONE',
+        backgroundNoiseUrl: 'https://example.com',
+        backgroundNoiseVolume: 0,
+        callMaxDurationSeconds: 30,
+        callSilenceTimeoutSeconds: 5,
+        chatInactivityTimeoutSeconds: 60,
+        chatMaxDurationSeconds: 30,
+        deviceToolSource: 'AGENT',
+        endCallGoodbyeMessage: 'x',
+        endDetectionPhrases: ['x'],
+        endDetectionReasons: ['x'],
+        firstMessage: 'x',
+        firstMessageAudioUrl: 'https://example.com',
+        firstMessageMode: 'SPEAK_TEXT',
+        idleMaxCount: 1,
+        idleMessages: ['x'],
+        idleTimeoutSeconds: 1,
+        interruptionMode: 'ALLOW',
+        knowledgeBases: [
+          { knowledgeBaseId: '182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e', pinnedContentHash: 'pinnedContentHash' },
+        ],
+        language: 'xx',
+        modalities: ['voice'],
+        subAgents: [
+          {
+            handoffs: [{ description: 'x', history: 'SHARED', note: 'x', once: true, to: 'main' }],
+            isInitial: true,
+            key: 'main',
+            modelConfigs: [
+              {
+                llm: [{ model: 'x', provider: 'OPENAI', maxTokens: 1, temperature: 0 }],
+                stt: [
+                  {
+                    model: 'x',
+                    provider: 'DEEPGRAM',
+                    endpointingMs: 10,
+                    keyterms: ['x'],
+                    smartFormat: true,
+                    turnDetection: 'pipeline',
+                  },
+                ],
+                tts: [
+                  {
+                    model: 'x',
+                    provider: 'CARTESIA',
+                    voiceId: 'x',
+                    similarityBoost: 0,
+                    speed: 0.5,
+                    stability: 0,
+                  },
+                ],
+                type: 'CASCADE',
+              },
+            ],
+            name: 'x',
+            systemPrompt: 'x',
+            tools: [{ pinnedVersion: 1, toolDefinitionId: '182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e' }],
+          },
+        ],
+        vadMaxSilenceSecs: 0,
+        vadStartSecs: 0,
+        vadStopSecs: 0,
+      },
+      stt: { model: 'x', provider: 'DEEPGRAM' },
+      template: 'HOME_ASSISTANT',
+      tools: ['182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e'],
+      tts: { provider: 'CARTESIA', voiceId: 'x', model: 'x' },
+      voice: 'x',
       websiteUrl: 'https://example.com',
     });
   });
@@ -57,7 +134,12 @@ describe('resource agent', () => {
       client.agent.update(
         'agentId',
         {
-          autoimprove: { autopilot: 'FIX_AND_GO_LIVE', goLive: 'TEST_THEN_DEPLOY', locked: ['PROMPT'] },
+          autoimprove: {
+            autopilot: 'FIX_AND_GO_LIVE',
+            autopilotGoLive: 'TEST_THEN_DEPLOY',
+            goLive: 'TEST_THEN_DEPLOY',
+            locked: ['PROMPT'],
+          },
           capabilities: ['APPOINTMENT_BOOKING'],
           description: 'description',
           industry: 'HEALTHCARE',
@@ -88,6 +170,7 @@ describe('resource agent', () => {
         {
           after: 'after',
           limit: 1,
+          provider: 'roark',
           searchText: 'searchText',
         },
         { path: '/_stainless_unknown_path' },
@@ -95,8 +178,8 @@ describe('resource agent', () => {
     ).rejects.toThrow(Roark.NotFoundError);
   });
 
-  test('build: only required params', async () => {
-    const responsePromise = client.agent.build({ jobDescription: 'x', name: 'x' });
+  test('delete', async () => {
+    const responsePromise = client.agent.delete('agentId');
     const rawResponse = await responsePromise.asResponse();
     expect(rawResponse).toBeInstanceOf(Response);
     const response = await responsePromise;
@@ -106,24 +189,19 @@ describe('resource agent', () => {
     expect(dataAndResponse.response).toBe(rawResponse);
   });
 
-  test('build: required and optional params', async () => {
-    const response = await client.agent.build({
-      jobDescription: 'x',
-      name: 'x',
-      capabilities: ['APPOINTMENT_BOOKING'],
-      industry: 'HEALTHCARE',
-      industryDescription: 'industryDescription',
-      llm: { model: 'x', provider: 'OPENAI' },
-      skipTestSetup: true,
-      stt: { model: 'x', provider: 'DEEPGRAM' },
-      tts: { provider: 'CARTESIA', voiceId: 'x', model: 'x' },
-      voice: 'voice',
-      websiteUrl: 'https://example.com',
-    });
-  });
-
   test('getByID', async () => {
     const responsePromise = client.agent.getByID('agentId');
+    const rawResponse = await responsePromise.asResponse();
+    expect(rawResponse).toBeInstanceOf(Response);
+    const response = await responsePromise;
+    expect(response).not.toBeInstanceOf(Response);
+    const dataAndResponse = await responsePromise.withResponse();
+    expect(dataAndResponse.data).toBe(response);
+    expect(dataAndResponse.response).toBe(rawResponse);
+  });
+
+  test('listOptions', async () => {
+    const responsePromise = client.agent.listOptions();
     const rawResponse = await responsePromise.asResponse();
     expect(rawResponse).toBeInstanceOf(Response);
     const response = await responsePromise;
