@@ -86,9 +86,10 @@ export namespace SimulationJobGetByIDResponse {
     /**
      * Who a FAILED or TIMED_OUT job failed because of. Null when the job did not fail.
      * `AGENT`: your agent under test did not answer, was busy, declined, hung up or
-     * went silent, or its outbound-dial HTTP endpoint refused. This is a real result.
-     * `ROARK`: the simulation itself failed on the Roark platform (pipeline, capacity
-     * or analysis). It says nothing about your agent, and the run report leaves these
+     * went silent, or your endpoint that sets up the call (the outbound dial request,
+     * or the one that creates a LiveKit room) refused. This is a real result. `ROARK`:
+     * the simulation itself failed on the Roark platform (pipeline, capacity or
+     * analysis). It says nothing about your agent, and the run report leaves these
      * jobs out of every count.
      */
     failureOwner: 'ROARK' | 'AGENT' | null;
@@ -683,9 +684,10 @@ export namespace SimulationJobLookupResponse {
     /**
      * Who a FAILED or TIMED_OUT job failed because of. Null when the job did not fail.
      * `AGENT`: your agent under test did not answer, was busy, declined, hung up or
-     * went silent, or its outbound-dial HTTP endpoint refused. This is a real result.
-     * `ROARK`: the simulation itself failed on the Roark platform (pipeline, capacity
-     * or analysis). It says nothing about your agent, and the run report leaves these
+     * went silent, or your endpoint that sets up the call (the outbound dial request,
+     * or the one that creates a LiveKit room) refused. This is a real result. `ROARK`:
+     * the simulation itself failed on the Roark platform (pipeline, capacity or
+     * analysis). It says nothing about your agent, and the run report leaves these
      * jobs out of every count.
      */
     failureOwner: 'ROARK' | 'AGENT' | null;
