@@ -28,8 +28,17 @@ export class Agent extends APIResource {
   }
 
   /**
-   * Updates an existing agent by its ID. Fields left out keep their values,
-   * `autoimprove` included.
+   * Changes an agent in one call. Fields left out keep their values, `autoimprove`
+   * included, and a value the agent already has changes nothing, so a repeated
+   * request is safe. For an agent Roark runs, a change to its prompt, models, tools
+   * or other settings goes live as a new version within seconds, and conversations
+   * in progress finish on the version they started on. Send `saveAsDraft: true` to
+   * save it on the agent's draft instead. An open draft moves onto the new version
+   * with its own changes; when both changed the same setting, the draft is kept as
+   * it was and `update.draft` names what to review. A person can bring that draft up
+   * to date in the Roark app; over the API, discard it and send its settings again
+   * with `saveAsDraft: true`. All of the request is saved or none of it. A field
+   * this update does not know is refused with 400. `PUT` changes only what is sent.
    *
    * @example
    * ```ts
@@ -79,7 +88,9 @@ export class Agent extends APIResource {
   }
 
   /**
-   * Returns a specific agent by its ID.
+   * Returns a specific agent by its ID. For an agent Roark runs it includes the
+   * settings of the live version, by the names an update takes: read it, change what
+   * you want and send it back with `PUT /v1/agent/{agentId}`.
    *
    * @example
    * ```ts
@@ -245,6 +256,68 @@ export namespace AgentCreateResponse {
      * The business's website, which simulation setup reads
      */
     websiteUrl: string | null;
+
+    /**
+     * Where the agent's unpublished draft stands.
+     */
+    draft?: Data.Draft | null;
+
+    /**
+     * The line the agent opens a conversation with. Returned when reading, creating or
+     * updating one agent. Null for an agent Roark does not run, or when it opens
+     * another way (see `settings.firstMessageMode`).
+     */
+    greeting?: string | null;
+
+    /**
+     * The knowledge bases the agent answers from. Returned when reading, creating or
+     * updating one agent. Null for an agent Roark does not run.
+     */
+    knowledgeBases?: Array<Data.KnowledgeBase> | null;
+
+    /**
+     * The language the agent speaks, as ISO 639-1. Returned when reading, creating or
+     * updating one agent. Null for an agent Roark does not run, or when none is set.
+     */
+    language?: string | null;
+
+    /**
+     * The text model the agent thinks with. Returned when reading, creating or
+     * updating one agent. Null for an agent Roark does not run, or when it runs on a
+     * speech-to-speech model.
+     */
+    llm?: Data.Llm | null;
+
+    /**
+     * The prompt the agent runs. Returned when reading, creating or updating one
+     * agent. Null for an agent Roark does not run.
+     */
+    prompt?: string | null;
+
+    /**
+     * Every setting of the version the agent runs.
+     */
+    settings?: Data.Settings | null;
+
+    /**
+     * The transcriber the agent hears with. Returned when reading, creating or
+     * updating one agent. Null for an agent Roark does not run, or when it runs on a
+     * speech-to-speech model.
+     */
+    stt?: Data.Stt | null;
+
+    /**
+     * The project's tools the main agent can call. Returned when reading, creating or
+     * updating one agent. Null for an agent Roark does not run.
+     */
+    tools?: Array<Data.Tool> | null;
+
+    /**
+     * The voice the agent speaks with. Returned when reading, creating or updating one
+     * agent. Null for an agent Roark does not run, or when it runs on a
+     * speech-to-speech model.
+     */
+    tts?: Data.Tts | null;
   }
 
   export namespace Data {
@@ -387,6 +460,576 @@ export namespace AgentCreateResponse {
         status: 'PENDING' | 'RUNNING' | 'NEEDS_INPUT' | 'COMPLETED' | 'FAILED' | 'CANCELLED';
       }
     }
+
+    /**
+     * Where the agent's unpublished draft stands.
+     */
+    export interface Draft {
+      /**
+       * The published version the draft builds on.
+       */
+      baseVersionId: string | null;
+
+      /**
+       * Another version went live since, and the draft was not moved onto it because
+       * both changed the same settings. It cannot be published until it is brought up to
+       * date, which is done in the Roark app. Over the API, discard it with
+       * `DELETE /v1/agent/{agentId}/draft` and send the settings you want to keep again
+       * with `PUT /v1/agent/{agentId}` and `saveAsDraft: true`: the new draft starts
+       * from the live version.
+       */
+      behindLive: boolean;
+
+      /**
+       * The settings that the draft and the live version both changed, to different
+       * values. The draft still holds its own. Empty unless `behindLive`.
+       */
+      needsReview: Array<string>;
+
+      /**
+       * Increases with every edit. Send it back as `expectedRevision` when you publish
+       * the draft.
+       */
+      revision: number;
+    }
+
+    /**
+     * A knowledge base the agent answers from.
+     */
+    export interface KnowledgeBase {
+      /**
+       * The size of the copy this version reads, in bytes. Null when there is no copy to
+       * read yet.
+       */
+      byteSize: number | null;
+
+      /**
+       * Writing the search index of that copy failed. Saving or uploading the knowledge
+       * base again retries it.
+       */
+      indexFailed: boolean;
+
+      /**
+       * Whether the copy this version reads can be searched yet. The agent searches
+       * every knowledge base when it needs to, and a version publishes only once each
+       * one can be searched.
+       */
+      indexed: boolean;
+
+      /**
+       * The knowledge base.
+       */
+      knowledgeBaseId: string;
+
+      /**
+       * The knowledge base was edited after this version was pinned to it. Publishing
+       * again with pinnedContentHash omitted moves the agent to the newer copy.
+       */
+      newerCopyAvailable: boolean;
+
+      /**
+       * The copy of its content this version reads (its contentHash then). Null on a
+       * draft that follows the latest copy; publishing pins it.
+       */
+      pinnedContentHash: string | null;
+    }
+
+    /**
+     * The text model the agent thinks with. Returned when reading, creating or
+     * updating one agent. Null for an agent Roark does not run, or when it runs on a
+     * speech-to-speech model.
+     */
+    export interface Llm {
+      /**
+       * The provider's model id, for example gpt-4.1
+       */
+      model: string;
+
+      /**
+       * Text model provider, for example OPENAI
+       */
+      provider:
+        | 'OPENAI'
+        | 'AZURE'
+        | 'ANTHROPIC'
+        | 'GOOGLE'
+        | 'XAI'
+        | 'ULTRAVOX'
+        | 'AWS'
+        | 'ELEVENLABS'
+        | 'GROQ'
+        | 'META'
+        | 'RIME'
+        | 'PHONIC'
+        | 'SMALLEST';
+    }
+
+    /**
+     * Every setting of the version the agent runs.
+     */
+    export interface Settings {
+      /**
+       * A background preset.
+       */
+      backgroundNoise:
+        | 'NONE'
+        | 'AIRPORT'
+        | 'CHILDREN_PLAYING'
+        | 'CITY'
+        | 'COFFEE_SHOP'
+        | 'CONSTRUCTION'
+        | 'CRYING_BABY'
+        | 'DRIVING'
+        | 'LIBRARY'
+        | 'OFFICE'
+        | 'THUNDERSTORM'
+        | 'TRAIN'
+        | null;
+
+      /**
+       * A custom background recording, instead of a preset.
+       */
+      backgroundNoiseUrl: string | null;
+
+      /**
+       * 0 to 1.
+       */
+      backgroundNoiseVolume: number | null;
+
+      callMaxDurationSeconds: number | null;
+
+      callSilenceTimeoutSeconds: number | null;
+
+      chatInactivityTimeoutSeconds: number | null;
+
+      chatMaxDurationSeconds: number | null;
+
+      /**
+       * Where a device conversation's device tools come from. `AGENT` (or null): the
+       * agent's own. `DEVICE`: the device sends its own as `tools` when it starts or
+       * connects the conversation, and they are used in place of the agent's.
+       */
+      deviceToolSource: 'AGENT' | 'DEVICE' | null;
+
+      endCallGoodbyeMessage: string | null;
+
+      /**
+       * Phrases that end the call when the caller says them, matched anywhere in what
+       * they say.
+       */
+      endDetectionPhrases: Array<string>;
+
+      /**
+       * When the agent may decide to end the call itself.
+       */
+      endDetectionReasons: Array<string>;
+
+      /**
+       * What the agent says first, with firstMessageMode SPEAK_TEXT.
+       */
+      firstMessage: string | null;
+
+      /**
+       * The audio a call opens with, with firstMessageMode PLAY_AUDIO.
+       */
+      firstMessageAudioUrl: string | null;
+
+      firstMessageMode: 'SPEAK_TEXT' | 'PLAY_AUDIO' | 'WAIT_FOR_CALLER' | null;
+
+      idleMaxCount: number | null;
+
+      idleMessages: Array<string>;
+
+      idleTimeoutSeconds: number | null;
+
+      interruptionMode: 'ALLOW' | 'BLOCK' | null;
+
+      /**
+       * The knowledge bases the agent answers from, and the copy of each it reads.
+       */
+      knowledgeBases: Array<Settings.KnowledgeBase>;
+
+      /**
+       * ISO 639-1, e.g. en.
+       */
+      language: string | null;
+
+      /**
+       * Whether the agent talks by voice, in chats, or both: `voice`, `chat`. A new
+       * agent takes both, or voice alone when its model cannot run a chat or its
+       * template starts with voice.
+       */
+      modalities: Array<'voice' | 'chat'>;
+
+      /**
+       * The main agent (key `main`) first, then the sub-agents it can hand the call to.
+       */
+      subAgents: Array<Settings.SubAgent>;
+
+      /**
+       * The longest silence the agent waits through when the caller sounds unfinished,
+       * never shorter than vadStopSecs. Null uses vadStopSecs when that is set, else the
+       * default.
+       */
+      vadMaxSilenceSecs: number | null;
+
+      /**
+       * Seconds of speech before it counts as the caller talking. Null uses the default.
+       */
+      vadStartSecs: number | null;
+
+      /**
+       * Seconds of silence before the agent checks whether the caller has finished. Null
+       * uses the default.
+       */
+      vadStopSecs: number | null;
+    }
+
+    export namespace Settings {
+      export interface KnowledgeBase {
+        knowledgeBaseId: string;
+
+        pinnedContentHash: string | null;
+      }
+
+      /**
+       * A speaker in the conversation. A sub-agent without model configs runs on the
+       * main agent's.
+       */
+      export interface SubAgent {
+        handoffs: Array<SubAgent.Handoff>;
+
+        /**
+         * The call opens as this sub-agent instead of the main agent.
+         */
+        isInitial: boolean;
+
+        /**
+         * `main` for the main agent; otherwise letters, digits, `_` or `-`.
+         */
+        key: string;
+
+        /**
+         * Up to three, in the order a call tries them. Empty on a sub-agent: it runs on
+         * the main agent's. The main agent needs one.
+         */
+        modelConfigs: Array<SubAgent.AgentCascadeModelConfig | SubAgent.AgentSpeechToSpeechModelConfig>;
+
+        /**
+         * How the agent refers to this speaker.
+         */
+        name: string | null;
+
+        /**
+         * The speaker's prompt. Actions go in it as tokens: `#{press_keys:1w2#}` presses
+         * keys on the keypad (`w` waits), `#{caller_keys:1}` is the caller pressing keys,
+         * `#{end_call}` ends the call, `#{tool:<toolDefinitionId>}` calls a bound tool,
+         * and `@{agent:<key>}` hands off to a sub-agent.
+         */
+        systemPrompt: string | null;
+
+        /**
+         * The custom, calendar and MCP tools the speaker can call. Built-in tools are not
+         * bound here: write a `#{press_keys:...}` action in the prompt for the keypad, set
+         * `endDetectionReasons` to end calls, and use `handoffs` to hand off. A bound
+         * dtmf, end_call or handoff tool is refused.
+         */
+        tools: Array<SubAgent.Tool>;
+      }
+
+      export namespace SubAgent {
+        export interface Handoff {
+          /**
+           * When to hand off, in the words the model is given.
+           */
+          description: string;
+
+          /**
+           * SHARED: the new speaker hears the conversation so far. NONE: it starts fresh.
+           */
+          history: 'SHARED' | 'NONE';
+
+          /**
+           * Added to the new speaker's prompt at the handoff, such as a warm-transfer brief.
+           */
+          note: string | null;
+
+          /**
+           * At most once per call.
+           */
+          once: boolean;
+
+          /**
+           * The key of the sub-agent that takes over; `main` for the main agent.
+           */
+          to: string;
+        }
+
+        /**
+         * A transcriber, a text model and a voice. A component that fails during a call
+         * moves to its next entry; the others stay.
+         */
+        export interface AgentCascadeModelConfig {
+          /**
+           * One to three text models, in the order a call tries them.
+           */
+          llm: Array<AgentCascadeModelConfig.Llm>;
+
+          /**
+           * One to three transcribers, in the order a call tries them.
+           */
+          stt: Array<AgentCascadeModelConfig.Stt>;
+
+          /**
+           * One to three voices, in the order a call tries them.
+           */
+          tts: Array<AgentCascadeModelConfig.Tt>;
+
+          type: 'CASCADE';
+        }
+
+        export namespace AgentCascadeModelConfig {
+          /**
+           * A text model. Null settings use the default.
+           */
+          export interface Llm {
+            maxTokens: number | null;
+
+            /**
+             * Any text model id the provider accepts.
+             */
+            model: string;
+
+            provider:
+              | 'OPENAI'
+              | 'AZURE'
+              | 'ANTHROPIC'
+              | 'GOOGLE'
+              | 'XAI'
+              | 'ULTRAVOX'
+              | 'AWS'
+              | 'ELEVENLABS'
+              | 'GROQ'
+              | 'META'
+              | 'RIME'
+              | 'PHONIC'
+              | 'SMALLEST';
+
+            /**
+             * 0 to 2.
+             */
+            temperature: number | null;
+          }
+
+          /**
+           * A transcriber. Null settings use the default.
+           */
+          export interface Stt {
+            /**
+             * How long the transcriber waits before it ends a turn.
+             */
+            endpointingMs: number | null;
+
+            /**
+             * Words and phrases the transcriber should listen for.
+             */
+            keyterms: Array<string>;
+
+            /**
+             * Any transcriber model id the provider accepts.
+             */
+            model: string;
+
+            provider:
+              | 'DEEPGRAM'
+              | 'OPENAI_WHISPER'
+              | 'SPEECHMATICS'
+              | 'ASSEMBLYAI'
+              | 'ELEVENLABS'
+              | 'SONIOX'
+              | 'SMALLEST'
+              | 'AIRCAPS';
+
+            smartFormat: boolean | null;
+
+            turnDetection: 'pipeline' | 'provider' | null;
+          }
+
+          /**
+           * A voice. Null settings use the default.
+           */
+          export interface Tt {
+            /**
+             * Any voice model id the provider accepts.
+             */
+            model: string;
+
+            provider:
+              | 'CARTESIA'
+              | 'ELEVENLABS'
+              | 'OPENAI'
+              | 'RIME'
+              | 'ASSEMBLYAI'
+              | 'DEEPGRAM'
+              | 'FISH_AUDIO'
+              | 'SMALLEST';
+
+            /**
+             * 0 to 1, ElevenLabs.
+             */
+            similarityBoost: number | null;
+
+            /**
+             * 0.5 to 2.
+             */
+            speed: number | null;
+
+            /**
+             * 0 to 1, ElevenLabs.
+             */
+            stability: number | null;
+
+            /**
+             * Any voice id the provider accepts, including your own voices.
+             */
+            voiceId: string;
+          }
+        }
+
+        /**
+         * One model that hears the caller and speaks with its own voice.
+         */
+        export interface AgentSpeechToSpeechModelConfig {
+          /**
+           * A model that hears the caller and speaks with its own voice. Null settings use
+           * the default.
+           */
+          speechToSpeech: AgentSpeechToSpeechModelConfig.SpeechToSpeech;
+
+          type: 'SPEECH_TO_SPEECH';
+        }
+
+        export namespace AgentSpeechToSpeechModelConfig {
+          /**
+           * A model that hears the caller and speaks with its own voice. Null settings use
+           * the default.
+           */
+          export interface SpeechToSpeech {
+            /**
+             * OpenAI Live models only: the text model they delegate to.
+             */
+            backendModel: string | null;
+
+            /**
+             * OpenAI Live models only: how hard that text model reasons.
+             */
+            backendReasoningEffort: 'low' | 'medium' | 'high' | null;
+
+            maxOutputTokens: number | null;
+
+            /**
+             * Any speech-to-speech model id the provider accepts.
+             */
+            model: string;
+
+            provider:
+              | 'OPENAI'
+              | 'AZURE'
+              | 'ANTHROPIC'
+              | 'GOOGLE'
+              | 'XAI'
+              | 'ULTRAVOX'
+              | 'AWS'
+              | 'ELEVENLABS'
+              | 'GROQ'
+              | 'META'
+              | 'RIME'
+              | 'PHONIC'
+              | 'SMALLEST';
+
+            /**
+             * 0 to 2.
+             */
+            temperature: number | null;
+
+            /**
+             * The model's own voice.
+             */
+            voice: string | null;
+          }
+        }
+
+        export interface Tool {
+          /**
+           * The tool version the agent runs; null runs the tool's latest declared version.
+           */
+          pinnedVersion: number | null;
+
+          toolDefinitionId: string;
+        }
+      }
+    }
+
+    /**
+     * The transcriber the agent hears with. Returned when reading, creating or
+     * updating one agent. Null for an agent Roark does not run, or when it runs on a
+     * speech-to-speech model.
+     */
+    export interface Stt {
+      /**
+       * The provider's model id, for example nova-3
+       */
+      model: string;
+
+      /**
+       * Speech-to-text provider, for example DEEPGRAM
+       */
+      provider:
+        | 'DEEPGRAM'
+        | 'OPENAI_WHISPER'
+        | 'SPEECHMATICS'
+        | 'ASSEMBLYAI'
+        | 'ELEVENLABS'
+        | 'SONIOX'
+        | 'SMALLEST'
+        | 'AIRCAPS';
+    }
+
+    export interface Tool {
+      /**
+       * The tool version the agent runs; null runs the tool's latest declared version.
+       */
+      pinnedVersion: number | null;
+
+      toolDefinitionId: string;
+    }
+
+    /**
+     * The voice the agent speaks with. Returned when reading, creating or updating one
+     * agent. Null for an agent Roark does not run, or when it runs on a
+     * speech-to-speech model.
+     */
+    export interface Tts {
+      model: string;
+
+      /**
+       * Text-to-speech provider, for example ELEVENLABS
+       */
+      provider:
+        | 'CARTESIA'
+        | 'ELEVENLABS'
+        | 'OPENAI'
+        | 'RIME'
+        | 'ASSEMBLYAI'
+        | 'DEEPGRAM'
+        | 'FISH_AUDIO'
+        | 'SMALLEST';
+
+      /**
+       * The provider's id for the voice
+       */
+      voiceId: string;
+    }
   }
 }
 
@@ -517,6 +1160,11 @@ export namespace AgentUpdateResponse {
     savedTestsPlanId: string | null;
 
     /**
+     * What the update did.
+     */
+    update: Data.Update;
+
+    /**
      * Last update timestamp in ISO 8601 format
      */
     updatedAt: string;
@@ -525,6 +1173,68 @@ export namespace AgentUpdateResponse {
      * The business's website, which simulation setup reads
      */
     websiteUrl: string | null;
+
+    /**
+     * Where the agent's unpublished draft stands.
+     */
+    draft?: Data.Draft | null;
+
+    /**
+     * The line the agent opens a conversation with. Returned when reading, creating or
+     * updating one agent. Null for an agent Roark does not run, or when it opens
+     * another way (see `settings.firstMessageMode`).
+     */
+    greeting?: string | null;
+
+    /**
+     * The knowledge bases the agent answers from. Returned when reading, creating or
+     * updating one agent. Null for an agent Roark does not run.
+     */
+    knowledgeBases?: Array<Data.KnowledgeBase> | null;
+
+    /**
+     * The language the agent speaks, as ISO 639-1. Returned when reading, creating or
+     * updating one agent. Null for an agent Roark does not run, or when none is set.
+     */
+    language?: string | null;
+
+    /**
+     * The text model the agent thinks with. Returned when reading, creating or
+     * updating one agent. Null for an agent Roark does not run, or when it runs on a
+     * speech-to-speech model.
+     */
+    llm?: Data.Llm | null;
+
+    /**
+     * The prompt the agent runs. Returned when reading, creating or updating one
+     * agent. Null for an agent Roark does not run.
+     */
+    prompt?: string | null;
+
+    /**
+     * Every setting of the version the agent runs.
+     */
+    settings?: Data.Settings | null;
+
+    /**
+     * The transcriber the agent hears with. Returned when reading, creating or
+     * updating one agent. Null for an agent Roark does not run, or when it runs on a
+     * speech-to-speech model.
+     */
+    stt?: Data.Stt | null;
+
+    /**
+     * The project's tools the main agent can call. Returned when reading, creating or
+     * updating one agent. Null for an agent Roark does not run.
+     */
+    tools?: Array<Data.Tool> | null;
+
+    /**
+     * The voice the agent speaks with. Returned when reading, creating or updating one
+     * agent. Null for an agent Roark does not run, or when it runs on a
+     * speech-to-speech model.
+     */
+    tts?: Data.Tts | null;
   }
 
   export namespace Data {
@@ -617,6 +1327,621 @@ export namespace AgentUpdateResponse {
        * 1 for the first version published, then 2 and up
        */
       versionNumber: number;
+    }
+
+    /**
+     * What the update did.
+     */
+    export interface Update {
+      /**
+       * The name of everything that changed. A setting without a field of its own is
+       * `settings.<name>`, and a sub-agent is `settings.subAgents.<key>`.
+       */
+      changed: Array<string>;
+
+      /**
+       * What happened to the agent's draft. Null when it has none, or it was not
+       * involved.
+       */
+      draft: Update.Draft | null;
+
+      /**
+       * PUBLISHED: a new version is live. SAVED_AS_DRAFT: the settings are on the draft
+       * and nothing went live. UPDATED: only fields without versions changed, such as
+       * the name. UNCHANGED: the agent already had every value sent.
+       */
+      outcome: 'PUBLISHED' | 'SAVED_AS_DRAFT' | 'UPDATED' | 'UNCHANGED';
+    }
+
+    export namespace Update {
+      /**
+       * What happened to the agent's draft. Null when it has none, or it was not
+       * involved.
+       */
+      export interface Draft {
+        /**
+         * SAVED: this update is on it. CARRIED_FORWARD: it now builds on the new version
+         * and keeps its own changes. NEEDS_REVIEW: it holds other values than this update
+         * for the settings in `review`, and was left as it was.
+         */
+        outcome: 'SAVED' | 'CARRIED_FORWARD' | 'NEEDS_REVIEW';
+
+        /**
+         * The settings where the draft kept a value of its own that differs from the one
+         * you sent.
+         */
+        review: Array<string>;
+      }
+    }
+
+    /**
+     * Where the agent's unpublished draft stands.
+     */
+    export interface Draft {
+      /**
+       * The published version the draft builds on.
+       */
+      baseVersionId: string | null;
+
+      /**
+       * Another version went live since, and the draft was not moved onto it because
+       * both changed the same settings. It cannot be published until it is brought up to
+       * date, which is done in the Roark app. Over the API, discard it with
+       * `DELETE /v1/agent/{agentId}/draft` and send the settings you want to keep again
+       * with `PUT /v1/agent/{agentId}` and `saveAsDraft: true`: the new draft starts
+       * from the live version.
+       */
+      behindLive: boolean;
+
+      /**
+       * The settings that the draft and the live version both changed, to different
+       * values. The draft still holds its own. Empty unless `behindLive`.
+       */
+      needsReview: Array<string>;
+
+      /**
+       * Increases with every edit. Send it back as `expectedRevision` when you publish
+       * the draft.
+       */
+      revision: number;
+    }
+
+    /**
+     * A knowledge base the agent answers from.
+     */
+    export interface KnowledgeBase {
+      /**
+       * The size of the copy this version reads, in bytes. Null when there is no copy to
+       * read yet.
+       */
+      byteSize: number | null;
+
+      /**
+       * Writing the search index of that copy failed. Saving or uploading the knowledge
+       * base again retries it.
+       */
+      indexFailed: boolean;
+
+      /**
+       * Whether the copy this version reads can be searched yet. The agent searches
+       * every knowledge base when it needs to, and a version publishes only once each
+       * one can be searched.
+       */
+      indexed: boolean;
+
+      /**
+       * The knowledge base.
+       */
+      knowledgeBaseId: string;
+
+      /**
+       * The knowledge base was edited after this version was pinned to it. Publishing
+       * again with pinnedContentHash omitted moves the agent to the newer copy.
+       */
+      newerCopyAvailable: boolean;
+
+      /**
+       * The copy of its content this version reads (its contentHash then). Null on a
+       * draft that follows the latest copy; publishing pins it.
+       */
+      pinnedContentHash: string | null;
+    }
+
+    /**
+     * The text model the agent thinks with. Returned when reading, creating or
+     * updating one agent. Null for an agent Roark does not run, or when it runs on a
+     * speech-to-speech model.
+     */
+    export interface Llm {
+      /**
+       * The provider's model id, for example gpt-4.1
+       */
+      model: string;
+
+      /**
+       * Text model provider, for example OPENAI
+       */
+      provider:
+        | 'OPENAI'
+        | 'AZURE'
+        | 'ANTHROPIC'
+        | 'GOOGLE'
+        | 'XAI'
+        | 'ULTRAVOX'
+        | 'AWS'
+        | 'ELEVENLABS'
+        | 'GROQ'
+        | 'META'
+        | 'RIME'
+        | 'PHONIC'
+        | 'SMALLEST';
+    }
+
+    /**
+     * Every setting of the version the agent runs.
+     */
+    export interface Settings {
+      /**
+       * A background preset.
+       */
+      backgroundNoise:
+        | 'NONE'
+        | 'AIRPORT'
+        | 'CHILDREN_PLAYING'
+        | 'CITY'
+        | 'COFFEE_SHOP'
+        | 'CONSTRUCTION'
+        | 'CRYING_BABY'
+        | 'DRIVING'
+        | 'LIBRARY'
+        | 'OFFICE'
+        | 'THUNDERSTORM'
+        | 'TRAIN'
+        | null;
+
+      /**
+       * A custom background recording, instead of a preset.
+       */
+      backgroundNoiseUrl: string | null;
+
+      /**
+       * 0 to 1.
+       */
+      backgroundNoiseVolume: number | null;
+
+      callMaxDurationSeconds: number | null;
+
+      callSilenceTimeoutSeconds: number | null;
+
+      chatInactivityTimeoutSeconds: number | null;
+
+      chatMaxDurationSeconds: number | null;
+
+      /**
+       * Where a device conversation's device tools come from. `AGENT` (or null): the
+       * agent's own. `DEVICE`: the device sends its own as `tools` when it starts or
+       * connects the conversation, and they are used in place of the agent's.
+       */
+      deviceToolSource: 'AGENT' | 'DEVICE' | null;
+
+      endCallGoodbyeMessage: string | null;
+
+      /**
+       * Phrases that end the call when the caller says them, matched anywhere in what
+       * they say.
+       */
+      endDetectionPhrases: Array<string>;
+
+      /**
+       * When the agent may decide to end the call itself.
+       */
+      endDetectionReasons: Array<string>;
+
+      /**
+       * What the agent says first, with firstMessageMode SPEAK_TEXT.
+       */
+      firstMessage: string | null;
+
+      /**
+       * The audio a call opens with, with firstMessageMode PLAY_AUDIO.
+       */
+      firstMessageAudioUrl: string | null;
+
+      firstMessageMode: 'SPEAK_TEXT' | 'PLAY_AUDIO' | 'WAIT_FOR_CALLER' | null;
+
+      idleMaxCount: number | null;
+
+      idleMessages: Array<string>;
+
+      idleTimeoutSeconds: number | null;
+
+      interruptionMode: 'ALLOW' | 'BLOCK' | null;
+
+      /**
+       * The knowledge bases the agent answers from, and the copy of each it reads.
+       */
+      knowledgeBases: Array<Settings.KnowledgeBase>;
+
+      /**
+       * ISO 639-1, e.g. en.
+       */
+      language: string | null;
+
+      /**
+       * Whether the agent talks by voice, in chats, or both: `voice`, `chat`. A new
+       * agent takes both, or voice alone when its model cannot run a chat or its
+       * template starts with voice.
+       */
+      modalities: Array<'voice' | 'chat'>;
+
+      /**
+       * The main agent (key `main`) first, then the sub-agents it can hand the call to.
+       */
+      subAgents: Array<Settings.SubAgent>;
+
+      /**
+       * The longest silence the agent waits through when the caller sounds unfinished,
+       * never shorter than vadStopSecs. Null uses vadStopSecs when that is set, else the
+       * default.
+       */
+      vadMaxSilenceSecs: number | null;
+
+      /**
+       * Seconds of speech before it counts as the caller talking. Null uses the default.
+       */
+      vadStartSecs: number | null;
+
+      /**
+       * Seconds of silence before the agent checks whether the caller has finished. Null
+       * uses the default.
+       */
+      vadStopSecs: number | null;
+    }
+
+    export namespace Settings {
+      export interface KnowledgeBase {
+        knowledgeBaseId: string;
+
+        pinnedContentHash: string | null;
+      }
+
+      /**
+       * A speaker in the conversation. A sub-agent without model configs runs on the
+       * main agent's.
+       */
+      export interface SubAgent {
+        handoffs: Array<SubAgent.Handoff>;
+
+        /**
+         * The call opens as this sub-agent instead of the main agent.
+         */
+        isInitial: boolean;
+
+        /**
+         * `main` for the main agent; otherwise letters, digits, `_` or `-`.
+         */
+        key: string;
+
+        /**
+         * Up to three, in the order a call tries them. Empty on a sub-agent: it runs on
+         * the main agent's. The main agent needs one.
+         */
+        modelConfigs: Array<SubAgent.AgentCascadeModelConfig | SubAgent.AgentSpeechToSpeechModelConfig>;
+
+        /**
+         * How the agent refers to this speaker.
+         */
+        name: string | null;
+
+        /**
+         * The speaker's prompt. Actions go in it as tokens: `#{press_keys:1w2#}` presses
+         * keys on the keypad (`w` waits), `#{caller_keys:1}` is the caller pressing keys,
+         * `#{end_call}` ends the call, `#{tool:<toolDefinitionId>}` calls a bound tool,
+         * and `@{agent:<key>}` hands off to a sub-agent.
+         */
+        systemPrompt: string | null;
+
+        /**
+         * The custom, calendar and MCP tools the speaker can call. Built-in tools are not
+         * bound here: write a `#{press_keys:...}` action in the prompt for the keypad, set
+         * `endDetectionReasons` to end calls, and use `handoffs` to hand off. A bound
+         * dtmf, end_call or handoff tool is refused.
+         */
+        tools: Array<SubAgent.Tool>;
+      }
+
+      export namespace SubAgent {
+        export interface Handoff {
+          /**
+           * When to hand off, in the words the model is given.
+           */
+          description: string;
+
+          /**
+           * SHARED: the new speaker hears the conversation so far. NONE: it starts fresh.
+           */
+          history: 'SHARED' | 'NONE';
+
+          /**
+           * Added to the new speaker's prompt at the handoff, such as a warm-transfer brief.
+           */
+          note: string | null;
+
+          /**
+           * At most once per call.
+           */
+          once: boolean;
+
+          /**
+           * The key of the sub-agent that takes over; `main` for the main agent.
+           */
+          to: string;
+        }
+
+        /**
+         * A transcriber, a text model and a voice. A component that fails during a call
+         * moves to its next entry; the others stay.
+         */
+        export interface AgentCascadeModelConfig {
+          /**
+           * One to three text models, in the order a call tries them.
+           */
+          llm: Array<AgentCascadeModelConfig.Llm>;
+
+          /**
+           * One to three transcribers, in the order a call tries them.
+           */
+          stt: Array<AgentCascadeModelConfig.Stt>;
+
+          /**
+           * One to three voices, in the order a call tries them.
+           */
+          tts: Array<AgentCascadeModelConfig.Tt>;
+
+          type: 'CASCADE';
+        }
+
+        export namespace AgentCascadeModelConfig {
+          /**
+           * A text model. Null settings use the default.
+           */
+          export interface Llm {
+            maxTokens: number | null;
+
+            /**
+             * Any text model id the provider accepts.
+             */
+            model: string;
+
+            provider:
+              | 'OPENAI'
+              | 'AZURE'
+              | 'ANTHROPIC'
+              | 'GOOGLE'
+              | 'XAI'
+              | 'ULTRAVOX'
+              | 'AWS'
+              | 'ELEVENLABS'
+              | 'GROQ'
+              | 'META'
+              | 'RIME'
+              | 'PHONIC'
+              | 'SMALLEST';
+
+            /**
+             * 0 to 2.
+             */
+            temperature: number | null;
+          }
+
+          /**
+           * A transcriber. Null settings use the default.
+           */
+          export interface Stt {
+            /**
+             * How long the transcriber waits before it ends a turn.
+             */
+            endpointingMs: number | null;
+
+            /**
+             * Words and phrases the transcriber should listen for.
+             */
+            keyterms: Array<string>;
+
+            /**
+             * Any transcriber model id the provider accepts.
+             */
+            model: string;
+
+            provider:
+              | 'DEEPGRAM'
+              | 'OPENAI_WHISPER'
+              | 'SPEECHMATICS'
+              | 'ASSEMBLYAI'
+              | 'ELEVENLABS'
+              | 'SONIOX'
+              | 'SMALLEST'
+              | 'AIRCAPS';
+
+            smartFormat: boolean | null;
+
+            turnDetection: 'pipeline' | 'provider' | null;
+          }
+
+          /**
+           * A voice. Null settings use the default.
+           */
+          export interface Tt {
+            /**
+             * Any voice model id the provider accepts.
+             */
+            model: string;
+
+            provider:
+              | 'CARTESIA'
+              | 'ELEVENLABS'
+              | 'OPENAI'
+              | 'RIME'
+              | 'ASSEMBLYAI'
+              | 'DEEPGRAM'
+              | 'FISH_AUDIO'
+              | 'SMALLEST';
+
+            /**
+             * 0 to 1, ElevenLabs.
+             */
+            similarityBoost: number | null;
+
+            /**
+             * 0.5 to 2.
+             */
+            speed: number | null;
+
+            /**
+             * 0 to 1, ElevenLabs.
+             */
+            stability: number | null;
+
+            /**
+             * Any voice id the provider accepts, including your own voices.
+             */
+            voiceId: string;
+          }
+        }
+
+        /**
+         * One model that hears the caller and speaks with its own voice.
+         */
+        export interface AgentSpeechToSpeechModelConfig {
+          /**
+           * A model that hears the caller and speaks with its own voice. Null settings use
+           * the default.
+           */
+          speechToSpeech: AgentSpeechToSpeechModelConfig.SpeechToSpeech;
+
+          type: 'SPEECH_TO_SPEECH';
+        }
+
+        export namespace AgentSpeechToSpeechModelConfig {
+          /**
+           * A model that hears the caller and speaks with its own voice. Null settings use
+           * the default.
+           */
+          export interface SpeechToSpeech {
+            /**
+             * OpenAI Live models only: the text model they delegate to.
+             */
+            backendModel: string | null;
+
+            /**
+             * OpenAI Live models only: how hard that text model reasons.
+             */
+            backendReasoningEffort: 'low' | 'medium' | 'high' | null;
+
+            maxOutputTokens: number | null;
+
+            /**
+             * Any speech-to-speech model id the provider accepts.
+             */
+            model: string;
+
+            provider:
+              | 'OPENAI'
+              | 'AZURE'
+              | 'ANTHROPIC'
+              | 'GOOGLE'
+              | 'XAI'
+              | 'ULTRAVOX'
+              | 'AWS'
+              | 'ELEVENLABS'
+              | 'GROQ'
+              | 'META'
+              | 'RIME'
+              | 'PHONIC'
+              | 'SMALLEST';
+
+            /**
+             * 0 to 2.
+             */
+            temperature: number | null;
+
+            /**
+             * The model's own voice.
+             */
+            voice: string | null;
+          }
+        }
+
+        export interface Tool {
+          /**
+           * The tool version the agent runs; null runs the tool's latest declared version.
+           */
+          pinnedVersion: number | null;
+
+          toolDefinitionId: string;
+        }
+      }
+    }
+
+    /**
+     * The transcriber the agent hears with. Returned when reading, creating or
+     * updating one agent. Null for an agent Roark does not run, or when it runs on a
+     * speech-to-speech model.
+     */
+    export interface Stt {
+      /**
+       * The provider's model id, for example nova-3
+       */
+      model: string;
+
+      /**
+       * Speech-to-text provider, for example DEEPGRAM
+       */
+      provider:
+        | 'DEEPGRAM'
+        | 'OPENAI_WHISPER'
+        | 'SPEECHMATICS'
+        | 'ASSEMBLYAI'
+        | 'ELEVENLABS'
+        | 'SONIOX'
+        | 'SMALLEST'
+        | 'AIRCAPS';
+    }
+
+    export interface Tool {
+      /**
+       * The tool version the agent runs; null runs the tool's latest declared version.
+       */
+      pinnedVersion: number | null;
+
+      toolDefinitionId: string;
+    }
+
+    /**
+     * The voice the agent speaks with. Returned when reading, creating or updating one
+     * agent. Null for an agent Roark does not run, or when it runs on a
+     * speech-to-speech model.
+     */
+    export interface Tts {
+      model: string;
+
+      /**
+       * Text-to-speech provider, for example ELEVENLABS
+       */
+      provider:
+        | 'CARTESIA'
+        | 'ELEVENLABS'
+        | 'OPENAI'
+        | 'RIME'
+        | 'ASSEMBLYAI'
+        | 'DEEPGRAM'
+        | 'FISH_AUDIO'
+        | 'SMALLEST';
+
+      /**
+       * The provider's id for the voice
+       */
+      voiceId: string;
     }
   }
 }
@@ -758,6 +2083,68 @@ export namespace AgentListResponse {
      * The business's website, which simulation setup reads
      */
     websiteUrl: string | null;
+
+    /**
+     * Where the agent's unpublished draft stands.
+     */
+    draft?: Data.Draft | null;
+
+    /**
+     * The line the agent opens a conversation with. Returned when reading, creating or
+     * updating one agent. Null for an agent Roark does not run, or when it opens
+     * another way (see `settings.firstMessageMode`).
+     */
+    greeting?: string | null;
+
+    /**
+     * The knowledge bases the agent answers from. Returned when reading, creating or
+     * updating one agent. Null for an agent Roark does not run.
+     */
+    knowledgeBases?: Array<Data.KnowledgeBase> | null;
+
+    /**
+     * The language the agent speaks, as ISO 639-1. Returned when reading, creating or
+     * updating one agent. Null for an agent Roark does not run, or when none is set.
+     */
+    language?: string | null;
+
+    /**
+     * The text model the agent thinks with. Returned when reading, creating or
+     * updating one agent. Null for an agent Roark does not run, or when it runs on a
+     * speech-to-speech model.
+     */
+    llm?: Data.Llm | null;
+
+    /**
+     * The prompt the agent runs. Returned when reading, creating or updating one
+     * agent. Null for an agent Roark does not run.
+     */
+    prompt?: string | null;
+
+    /**
+     * Every setting of the version the agent runs.
+     */
+    settings?: Data.Settings | null;
+
+    /**
+     * The transcriber the agent hears with. Returned when reading, creating or
+     * updating one agent. Null for an agent Roark does not run, or when it runs on a
+     * speech-to-speech model.
+     */
+    stt?: Data.Stt | null;
+
+    /**
+     * The project's tools the main agent can call. Returned when reading, creating or
+     * updating one agent. Null for an agent Roark does not run.
+     */
+    tools?: Array<Data.Tool> | null;
+
+    /**
+     * The voice the agent speaks with. Returned when reading, creating or updating one
+     * agent. Null for an agent Roark does not run, or when it runs on a
+     * speech-to-speech model.
+     */
+    tts?: Data.Tts | null;
   }
 
   export namespace Data {
@@ -850,6 +2237,576 @@ export namespace AgentListResponse {
        * 1 for the first version published, then 2 and up
        */
       versionNumber: number;
+    }
+
+    /**
+     * Where the agent's unpublished draft stands.
+     */
+    export interface Draft {
+      /**
+       * The published version the draft builds on.
+       */
+      baseVersionId: string | null;
+
+      /**
+       * Another version went live since, and the draft was not moved onto it because
+       * both changed the same settings. It cannot be published until it is brought up to
+       * date, which is done in the Roark app. Over the API, discard it with
+       * `DELETE /v1/agent/{agentId}/draft` and send the settings you want to keep again
+       * with `PUT /v1/agent/{agentId}` and `saveAsDraft: true`: the new draft starts
+       * from the live version.
+       */
+      behindLive: boolean;
+
+      /**
+       * The settings that the draft and the live version both changed, to different
+       * values. The draft still holds its own. Empty unless `behindLive`.
+       */
+      needsReview: Array<string>;
+
+      /**
+       * Increases with every edit. Send it back as `expectedRevision` when you publish
+       * the draft.
+       */
+      revision: number;
+    }
+
+    /**
+     * A knowledge base the agent answers from.
+     */
+    export interface KnowledgeBase {
+      /**
+       * The size of the copy this version reads, in bytes. Null when there is no copy to
+       * read yet.
+       */
+      byteSize: number | null;
+
+      /**
+       * Writing the search index of that copy failed. Saving or uploading the knowledge
+       * base again retries it.
+       */
+      indexFailed: boolean;
+
+      /**
+       * Whether the copy this version reads can be searched yet. The agent searches
+       * every knowledge base when it needs to, and a version publishes only once each
+       * one can be searched.
+       */
+      indexed: boolean;
+
+      /**
+       * The knowledge base.
+       */
+      knowledgeBaseId: string;
+
+      /**
+       * The knowledge base was edited after this version was pinned to it. Publishing
+       * again with pinnedContentHash omitted moves the agent to the newer copy.
+       */
+      newerCopyAvailable: boolean;
+
+      /**
+       * The copy of its content this version reads (its contentHash then). Null on a
+       * draft that follows the latest copy; publishing pins it.
+       */
+      pinnedContentHash: string | null;
+    }
+
+    /**
+     * The text model the agent thinks with. Returned when reading, creating or
+     * updating one agent. Null for an agent Roark does not run, or when it runs on a
+     * speech-to-speech model.
+     */
+    export interface Llm {
+      /**
+       * The provider's model id, for example gpt-4.1
+       */
+      model: string;
+
+      /**
+       * Text model provider, for example OPENAI
+       */
+      provider:
+        | 'OPENAI'
+        | 'AZURE'
+        | 'ANTHROPIC'
+        | 'GOOGLE'
+        | 'XAI'
+        | 'ULTRAVOX'
+        | 'AWS'
+        | 'ELEVENLABS'
+        | 'GROQ'
+        | 'META'
+        | 'RIME'
+        | 'PHONIC'
+        | 'SMALLEST';
+    }
+
+    /**
+     * Every setting of the version the agent runs.
+     */
+    export interface Settings {
+      /**
+       * A background preset.
+       */
+      backgroundNoise:
+        | 'NONE'
+        | 'AIRPORT'
+        | 'CHILDREN_PLAYING'
+        | 'CITY'
+        | 'COFFEE_SHOP'
+        | 'CONSTRUCTION'
+        | 'CRYING_BABY'
+        | 'DRIVING'
+        | 'LIBRARY'
+        | 'OFFICE'
+        | 'THUNDERSTORM'
+        | 'TRAIN'
+        | null;
+
+      /**
+       * A custom background recording, instead of a preset.
+       */
+      backgroundNoiseUrl: string | null;
+
+      /**
+       * 0 to 1.
+       */
+      backgroundNoiseVolume: number | null;
+
+      callMaxDurationSeconds: number | null;
+
+      callSilenceTimeoutSeconds: number | null;
+
+      chatInactivityTimeoutSeconds: number | null;
+
+      chatMaxDurationSeconds: number | null;
+
+      /**
+       * Where a device conversation's device tools come from. `AGENT` (or null): the
+       * agent's own. `DEVICE`: the device sends its own as `tools` when it starts or
+       * connects the conversation, and they are used in place of the agent's.
+       */
+      deviceToolSource: 'AGENT' | 'DEVICE' | null;
+
+      endCallGoodbyeMessage: string | null;
+
+      /**
+       * Phrases that end the call when the caller says them, matched anywhere in what
+       * they say.
+       */
+      endDetectionPhrases: Array<string>;
+
+      /**
+       * When the agent may decide to end the call itself.
+       */
+      endDetectionReasons: Array<string>;
+
+      /**
+       * What the agent says first, with firstMessageMode SPEAK_TEXT.
+       */
+      firstMessage: string | null;
+
+      /**
+       * The audio a call opens with, with firstMessageMode PLAY_AUDIO.
+       */
+      firstMessageAudioUrl: string | null;
+
+      firstMessageMode: 'SPEAK_TEXT' | 'PLAY_AUDIO' | 'WAIT_FOR_CALLER' | null;
+
+      idleMaxCount: number | null;
+
+      idleMessages: Array<string>;
+
+      idleTimeoutSeconds: number | null;
+
+      interruptionMode: 'ALLOW' | 'BLOCK' | null;
+
+      /**
+       * The knowledge bases the agent answers from, and the copy of each it reads.
+       */
+      knowledgeBases: Array<Settings.KnowledgeBase>;
+
+      /**
+       * ISO 639-1, e.g. en.
+       */
+      language: string | null;
+
+      /**
+       * Whether the agent talks by voice, in chats, or both: `voice`, `chat`. A new
+       * agent takes both, or voice alone when its model cannot run a chat or its
+       * template starts with voice.
+       */
+      modalities: Array<'voice' | 'chat'>;
+
+      /**
+       * The main agent (key `main`) first, then the sub-agents it can hand the call to.
+       */
+      subAgents: Array<Settings.SubAgent>;
+
+      /**
+       * The longest silence the agent waits through when the caller sounds unfinished,
+       * never shorter than vadStopSecs. Null uses vadStopSecs when that is set, else the
+       * default.
+       */
+      vadMaxSilenceSecs: number | null;
+
+      /**
+       * Seconds of speech before it counts as the caller talking. Null uses the default.
+       */
+      vadStartSecs: number | null;
+
+      /**
+       * Seconds of silence before the agent checks whether the caller has finished. Null
+       * uses the default.
+       */
+      vadStopSecs: number | null;
+    }
+
+    export namespace Settings {
+      export interface KnowledgeBase {
+        knowledgeBaseId: string;
+
+        pinnedContentHash: string | null;
+      }
+
+      /**
+       * A speaker in the conversation. A sub-agent without model configs runs on the
+       * main agent's.
+       */
+      export interface SubAgent {
+        handoffs: Array<SubAgent.Handoff>;
+
+        /**
+         * The call opens as this sub-agent instead of the main agent.
+         */
+        isInitial: boolean;
+
+        /**
+         * `main` for the main agent; otherwise letters, digits, `_` or `-`.
+         */
+        key: string;
+
+        /**
+         * Up to three, in the order a call tries them. Empty on a sub-agent: it runs on
+         * the main agent's. The main agent needs one.
+         */
+        modelConfigs: Array<SubAgent.AgentCascadeModelConfig | SubAgent.AgentSpeechToSpeechModelConfig>;
+
+        /**
+         * How the agent refers to this speaker.
+         */
+        name: string | null;
+
+        /**
+         * The speaker's prompt. Actions go in it as tokens: `#{press_keys:1w2#}` presses
+         * keys on the keypad (`w` waits), `#{caller_keys:1}` is the caller pressing keys,
+         * `#{end_call}` ends the call, `#{tool:<toolDefinitionId>}` calls a bound tool,
+         * and `@{agent:<key>}` hands off to a sub-agent.
+         */
+        systemPrompt: string | null;
+
+        /**
+         * The custom, calendar and MCP tools the speaker can call. Built-in tools are not
+         * bound here: write a `#{press_keys:...}` action in the prompt for the keypad, set
+         * `endDetectionReasons` to end calls, and use `handoffs` to hand off. A bound
+         * dtmf, end_call or handoff tool is refused.
+         */
+        tools: Array<SubAgent.Tool>;
+      }
+
+      export namespace SubAgent {
+        export interface Handoff {
+          /**
+           * When to hand off, in the words the model is given.
+           */
+          description: string;
+
+          /**
+           * SHARED: the new speaker hears the conversation so far. NONE: it starts fresh.
+           */
+          history: 'SHARED' | 'NONE';
+
+          /**
+           * Added to the new speaker's prompt at the handoff, such as a warm-transfer brief.
+           */
+          note: string | null;
+
+          /**
+           * At most once per call.
+           */
+          once: boolean;
+
+          /**
+           * The key of the sub-agent that takes over; `main` for the main agent.
+           */
+          to: string;
+        }
+
+        /**
+         * A transcriber, a text model and a voice. A component that fails during a call
+         * moves to its next entry; the others stay.
+         */
+        export interface AgentCascadeModelConfig {
+          /**
+           * One to three text models, in the order a call tries them.
+           */
+          llm: Array<AgentCascadeModelConfig.Llm>;
+
+          /**
+           * One to three transcribers, in the order a call tries them.
+           */
+          stt: Array<AgentCascadeModelConfig.Stt>;
+
+          /**
+           * One to three voices, in the order a call tries them.
+           */
+          tts: Array<AgentCascadeModelConfig.Tt>;
+
+          type: 'CASCADE';
+        }
+
+        export namespace AgentCascadeModelConfig {
+          /**
+           * A text model. Null settings use the default.
+           */
+          export interface Llm {
+            maxTokens: number | null;
+
+            /**
+             * Any text model id the provider accepts.
+             */
+            model: string;
+
+            provider:
+              | 'OPENAI'
+              | 'AZURE'
+              | 'ANTHROPIC'
+              | 'GOOGLE'
+              | 'XAI'
+              | 'ULTRAVOX'
+              | 'AWS'
+              | 'ELEVENLABS'
+              | 'GROQ'
+              | 'META'
+              | 'RIME'
+              | 'PHONIC'
+              | 'SMALLEST';
+
+            /**
+             * 0 to 2.
+             */
+            temperature: number | null;
+          }
+
+          /**
+           * A transcriber. Null settings use the default.
+           */
+          export interface Stt {
+            /**
+             * How long the transcriber waits before it ends a turn.
+             */
+            endpointingMs: number | null;
+
+            /**
+             * Words and phrases the transcriber should listen for.
+             */
+            keyterms: Array<string>;
+
+            /**
+             * Any transcriber model id the provider accepts.
+             */
+            model: string;
+
+            provider:
+              | 'DEEPGRAM'
+              | 'OPENAI_WHISPER'
+              | 'SPEECHMATICS'
+              | 'ASSEMBLYAI'
+              | 'ELEVENLABS'
+              | 'SONIOX'
+              | 'SMALLEST'
+              | 'AIRCAPS';
+
+            smartFormat: boolean | null;
+
+            turnDetection: 'pipeline' | 'provider' | null;
+          }
+
+          /**
+           * A voice. Null settings use the default.
+           */
+          export interface Tt {
+            /**
+             * Any voice model id the provider accepts.
+             */
+            model: string;
+
+            provider:
+              | 'CARTESIA'
+              | 'ELEVENLABS'
+              | 'OPENAI'
+              | 'RIME'
+              | 'ASSEMBLYAI'
+              | 'DEEPGRAM'
+              | 'FISH_AUDIO'
+              | 'SMALLEST';
+
+            /**
+             * 0 to 1, ElevenLabs.
+             */
+            similarityBoost: number | null;
+
+            /**
+             * 0.5 to 2.
+             */
+            speed: number | null;
+
+            /**
+             * 0 to 1, ElevenLabs.
+             */
+            stability: number | null;
+
+            /**
+             * Any voice id the provider accepts, including your own voices.
+             */
+            voiceId: string;
+          }
+        }
+
+        /**
+         * One model that hears the caller and speaks with its own voice.
+         */
+        export interface AgentSpeechToSpeechModelConfig {
+          /**
+           * A model that hears the caller and speaks with its own voice. Null settings use
+           * the default.
+           */
+          speechToSpeech: AgentSpeechToSpeechModelConfig.SpeechToSpeech;
+
+          type: 'SPEECH_TO_SPEECH';
+        }
+
+        export namespace AgentSpeechToSpeechModelConfig {
+          /**
+           * A model that hears the caller and speaks with its own voice. Null settings use
+           * the default.
+           */
+          export interface SpeechToSpeech {
+            /**
+             * OpenAI Live models only: the text model they delegate to.
+             */
+            backendModel: string | null;
+
+            /**
+             * OpenAI Live models only: how hard that text model reasons.
+             */
+            backendReasoningEffort: 'low' | 'medium' | 'high' | null;
+
+            maxOutputTokens: number | null;
+
+            /**
+             * Any speech-to-speech model id the provider accepts.
+             */
+            model: string;
+
+            provider:
+              | 'OPENAI'
+              | 'AZURE'
+              | 'ANTHROPIC'
+              | 'GOOGLE'
+              | 'XAI'
+              | 'ULTRAVOX'
+              | 'AWS'
+              | 'ELEVENLABS'
+              | 'GROQ'
+              | 'META'
+              | 'RIME'
+              | 'PHONIC'
+              | 'SMALLEST';
+
+            /**
+             * 0 to 2.
+             */
+            temperature: number | null;
+
+            /**
+             * The model's own voice.
+             */
+            voice: string | null;
+          }
+        }
+
+        export interface Tool {
+          /**
+           * The tool version the agent runs; null runs the tool's latest declared version.
+           */
+          pinnedVersion: number | null;
+
+          toolDefinitionId: string;
+        }
+      }
+    }
+
+    /**
+     * The transcriber the agent hears with. Returned when reading, creating or
+     * updating one agent. Null for an agent Roark does not run, or when it runs on a
+     * speech-to-speech model.
+     */
+    export interface Stt {
+      /**
+       * The provider's model id, for example nova-3
+       */
+      model: string;
+
+      /**
+       * Speech-to-text provider, for example DEEPGRAM
+       */
+      provider:
+        | 'DEEPGRAM'
+        | 'OPENAI_WHISPER'
+        | 'SPEECHMATICS'
+        | 'ASSEMBLYAI'
+        | 'ELEVENLABS'
+        | 'SONIOX'
+        | 'SMALLEST'
+        | 'AIRCAPS';
+    }
+
+    export interface Tool {
+      /**
+       * The tool version the agent runs; null runs the tool's latest declared version.
+       */
+      pinnedVersion: number | null;
+
+      toolDefinitionId: string;
+    }
+
+    /**
+     * The voice the agent speaks with. Returned when reading, creating or updating one
+     * agent. Null for an agent Roark does not run, or when it runs on a
+     * speech-to-speech model.
+     */
+    export interface Tts {
+      model: string;
+
+      /**
+       * Text-to-speech provider, for example ELEVENLABS
+       */
+      provider:
+        | 'CARTESIA'
+        | 'ELEVENLABS'
+        | 'OPENAI'
+        | 'RIME'
+        | 'ASSEMBLYAI'
+        | 'DEEPGRAM'
+        | 'FISH_AUDIO'
+        | 'SMALLEST';
+
+      /**
+       * The provider's id for the voice
+       */
+      voiceId: string;
     }
   }
 
@@ -1024,6 +2981,68 @@ export namespace AgentGetByIDResponse {
      * The business's website, which simulation setup reads
      */
     websiteUrl: string | null;
+
+    /**
+     * Where the agent's unpublished draft stands.
+     */
+    draft?: Data.Draft | null;
+
+    /**
+     * The line the agent opens a conversation with. Returned when reading, creating or
+     * updating one agent. Null for an agent Roark does not run, or when it opens
+     * another way (see `settings.firstMessageMode`).
+     */
+    greeting?: string | null;
+
+    /**
+     * The knowledge bases the agent answers from. Returned when reading, creating or
+     * updating one agent. Null for an agent Roark does not run.
+     */
+    knowledgeBases?: Array<Data.KnowledgeBase> | null;
+
+    /**
+     * The language the agent speaks, as ISO 639-1. Returned when reading, creating or
+     * updating one agent. Null for an agent Roark does not run, or when none is set.
+     */
+    language?: string | null;
+
+    /**
+     * The text model the agent thinks with. Returned when reading, creating or
+     * updating one agent. Null for an agent Roark does not run, or when it runs on a
+     * speech-to-speech model.
+     */
+    llm?: Data.Llm | null;
+
+    /**
+     * The prompt the agent runs. Returned when reading, creating or updating one
+     * agent. Null for an agent Roark does not run.
+     */
+    prompt?: string | null;
+
+    /**
+     * Every setting of the version the agent runs.
+     */
+    settings?: Data.Settings | null;
+
+    /**
+     * The transcriber the agent hears with. Returned when reading, creating or
+     * updating one agent. Null for an agent Roark does not run, or when it runs on a
+     * speech-to-speech model.
+     */
+    stt?: Data.Stt | null;
+
+    /**
+     * The project's tools the main agent can call. Returned when reading, creating or
+     * updating one agent. Null for an agent Roark does not run.
+     */
+    tools?: Array<Data.Tool> | null;
+
+    /**
+     * The voice the agent speaks with. Returned when reading, creating or updating one
+     * agent. Null for an agent Roark does not run, or when it runs on a
+     * speech-to-speech model.
+     */
+    tts?: Data.Tts | null;
   }
 
   export namespace Data {
@@ -1116,6 +3135,576 @@ export namespace AgentGetByIDResponse {
        * 1 for the first version published, then 2 and up
        */
       versionNumber: number;
+    }
+
+    /**
+     * Where the agent's unpublished draft stands.
+     */
+    export interface Draft {
+      /**
+       * The published version the draft builds on.
+       */
+      baseVersionId: string | null;
+
+      /**
+       * Another version went live since, and the draft was not moved onto it because
+       * both changed the same settings. It cannot be published until it is brought up to
+       * date, which is done in the Roark app. Over the API, discard it with
+       * `DELETE /v1/agent/{agentId}/draft` and send the settings you want to keep again
+       * with `PUT /v1/agent/{agentId}` and `saveAsDraft: true`: the new draft starts
+       * from the live version.
+       */
+      behindLive: boolean;
+
+      /**
+       * The settings that the draft and the live version both changed, to different
+       * values. The draft still holds its own. Empty unless `behindLive`.
+       */
+      needsReview: Array<string>;
+
+      /**
+       * Increases with every edit. Send it back as `expectedRevision` when you publish
+       * the draft.
+       */
+      revision: number;
+    }
+
+    /**
+     * A knowledge base the agent answers from.
+     */
+    export interface KnowledgeBase {
+      /**
+       * The size of the copy this version reads, in bytes. Null when there is no copy to
+       * read yet.
+       */
+      byteSize: number | null;
+
+      /**
+       * Writing the search index of that copy failed. Saving or uploading the knowledge
+       * base again retries it.
+       */
+      indexFailed: boolean;
+
+      /**
+       * Whether the copy this version reads can be searched yet. The agent searches
+       * every knowledge base when it needs to, and a version publishes only once each
+       * one can be searched.
+       */
+      indexed: boolean;
+
+      /**
+       * The knowledge base.
+       */
+      knowledgeBaseId: string;
+
+      /**
+       * The knowledge base was edited after this version was pinned to it. Publishing
+       * again with pinnedContentHash omitted moves the agent to the newer copy.
+       */
+      newerCopyAvailable: boolean;
+
+      /**
+       * The copy of its content this version reads (its contentHash then). Null on a
+       * draft that follows the latest copy; publishing pins it.
+       */
+      pinnedContentHash: string | null;
+    }
+
+    /**
+     * The text model the agent thinks with. Returned when reading, creating or
+     * updating one agent. Null for an agent Roark does not run, or when it runs on a
+     * speech-to-speech model.
+     */
+    export interface Llm {
+      /**
+       * The provider's model id, for example gpt-4.1
+       */
+      model: string;
+
+      /**
+       * Text model provider, for example OPENAI
+       */
+      provider:
+        | 'OPENAI'
+        | 'AZURE'
+        | 'ANTHROPIC'
+        | 'GOOGLE'
+        | 'XAI'
+        | 'ULTRAVOX'
+        | 'AWS'
+        | 'ELEVENLABS'
+        | 'GROQ'
+        | 'META'
+        | 'RIME'
+        | 'PHONIC'
+        | 'SMALLEST';
+    }
+
+    /**
+     * Every setting of the version the agent runs.
+     */
+    export interface Settings {
+      /**
+       * A background preset.
+       */
+      backgroundNoise:
+        | 'NONE'
+        | 'AIRPORT'
+        | 'CHILDREN_PLAYING'
+        | 'CITY'
+        | 'COFFEE_SHOP'
+        | 'CONSTRUCTION'
+        | 'CRYING_BABY'
+        | 'DRIVING'
+        | 'LIBRARY'
+        | 'OFFICE'
+        | 'THUNDERSTORM'
+        | 'TRAIN'
+        | null;
+
+      /**
+       * A custom background recording, instead of a preset.
+       */
+      backgroundNoiseUrl: string | null;
+
+      /**
+       * 0 to 1.
+       */
+      backgroundNoiseVolume: number | null;
+
+      callMaxDurationSeconds: number | null;
+
+      callSilenceTimeoutSeconds: number | null;
+
+      chatInactivityTimeoutSeconds: number | null;
+
+      chatMaxDurationSeconds: number | null;
+
+      /**
+       * Where a device conversation's device tools come from. `AGENT` (or null): the
+       * agent's own. `DEVICE`: the device sends its own as `tools` when it starts or
+       * connects the conversation, and they are used in place of the agent's.
+       */
+      deviceToolSource: 'AGENT' | 'DEVICE' | null;
+
+      endCallGoodbyeMessage: string | null;
+
+      /**
+       * Phrases that end the call when the caller says them, matched anywhere in what
+       * they say.
+       */
+      endDetectionPhrases: Array<string>;
+
+      /**
+       * When the agent may decide to end the call itself.
+       */
+      endDetectionReasons: Array<string>;
+
+      /**
+       * What the agent says first, with firstMessageMode SPEAK_TEXT.
+       */
+      firstMessage: string | null;
+
+      /**
+       * The audio a call opens with, with firstMessageMode PLAY_AUDIO.
+       */
+      firstMessageAudioUrl: string | null;
+
+      firstMessageMode: 'SPEAK_TEXT' | 'PLAY_AUDIO' | 'WAIT_FOR_CALLER' | null;
+
+      idleMaxCount: number | null;
+
+      idleMessages: Array<string>;
+
+      idleTimeoutSeconds: number | null;
+
+      interruptionMode: 'ALLOW' | 'BLOCK' | null;
+
+      /**
+       * The knowledge bases the agent answers from, and the copy of each it reads.
+       */
+      knowledgeBases: Array<Settings.KnowledgeBase>;
+
+      /**
+       * ISO 639-1, e.g. en.
+       */
+      language: string | null;
+
+      /**
+       * Whether the agent talks by voice, in chats, or both: `voice`, `chat`. A new
+       * agent takes both, or voice alone when its model cannot run a chat or its
+       * template starts with voice.
+       */
+      modalities: Array<'voice' | 'chat'>;
+
+      /**
+       * The main agent (key `main`) first, then the sub-agents it can hand the call to.
+       */
+      subAgents: Array<Settings.SubAgent>;
+
+      /**
+       * The longest silence the agent waits through when the caller sounds unfinished,
+       * never shorter than vadStopSecs. Null uses vadStopSecs when that is set, else the
+       * default.
+       */
+      vadMaxSilenceSecs: number | null;
+
+      /**
+       * Seconds of speech before it counts as the caller talking. Null uses the default.
+       */
+      vadStartSecs: number | null;
+
+      /**
+       * Seconds of silence before the agent checks whether the caller has finished. Null
+       * uses the default.
+       */
+      vadStopSecs: number | null;
+    }
+
+    export namespace Settings {
+      export interface KnowledgeBase {
+        knowledgeBaseId: string;
+
+        pinnedContentHash: string | null;
+      }
+
+      /**
+       * A speaker in the conversation. A sub-agent without model configs runs on the
+       * main agent's.
+       */
+      export interface SubAgent {
+        handoffs: Array<SubAgent.Handoff>;
+
+        /**
+         * The call opens as this sub-agent instead of the main agent.
+         */
+        isInitial: boolean;
+
+        /**
+         * `main` for the main agent; otherwise letters, digits, `_` or `-`.
+         */
+        key: string;
+
+        /**
+         * Up to three, in the order a call tries them. Empty on a sub-agent: it runs on
+         * the main agent's. The main agent needs one.
+         */
+        modelConfigs: Array<SubAgent.AgentCascadeModelConfig | SubAgent.AgentSpeechToSpeechModelConfig>;
+
+        /**
+         * How the agent refers to this speaker.
+         */
+        name: string | null;
+
+        /**
+         * The speaker's prompt. Actions go in it as tokens: `#{press_keys:1w2#}` presses
+         * keys on the keypad (`w` waits), `#{caller_keys:1}` is the caller pressing keys,
+         * `#{end_call}` ends the call, `#{tool:<toolDefinitionId>}` calls a bound tool,
+         * and `@{agent:<key>}` hands off to a sub-agent.
+         */
+        systemPrompt: string | null;
+
+        /**
+         * The custom, calendar and MCP tools the speaker can call. Built-in tools are not
+         * bound here: write a `#{press_keys:...}` action in the prompt for the keypad, set
+         * `endDetectionReasons` to end calls, and use `handoffs` to hand off. A bound
+         * dtmf, end_call or handoff tool is refused.
+         */
+        tools: Array<SubAgent.Tool>;
+      }
+
+      export namespace SubAgent {
+        export interface Handoff {
+          /**
+           * When to hand off, in the words the model is given.
+           */
+          description: string;
+
+          /**
+           * SHARED: the new speaker hears the conversation so far. NONE: it starts fresh.
+           */
+          history: 'SHARED' | 'NONE';
+
+          /**
+           * Added to the new speaker's prompt at the handoff, such as a warm-transfer brief.
+           */
+          note: string | null;
+
+          /**
+           * At most once per call.
+           */
+          once: boolean;
+
+          /**
+           * The key of the sub-agent that takes over; `main` for the main agent.
+           */
+          to: string;
+        }
+
+        /**
+         * A transcriber, a text model and a voice. A component that fails during a call
+         * moves to its next entry; the others stay.
+         */
+        export interface AgentCascadeModelConfig {
+          /**
+           * One to three text models, in the order a call tries them.
+           */
+          llm: Array<AgentCascadeModelConfig.Llm>;
+
+          /**
+           * One to three transcribers, in the order a call tries them.
+           */
+          stt: Array<AgentCascadeModelConfig.Stt>;
+
+          /**
+           * One to three voices, in the order a call tries them.
+           */
+          tts: Array<AgentCascadeModelConfig.Tt>;
+
+          type: 'CASCADE';
+        }
+
+        export namespace AgentCascadeModelConfig {
+          /**
+           * A text model. Null settings use the default.
+           */
+          export interface Llm {
+            maxTokens: number | null;
+
+            /**
+             * Any text model id the provider accepts.
+             */
+            model: string;
+
+            provider:
+              | 'OPENAI'
+              | 'AZURE'
+              | 'ANTHROPIC'
+              | 'GOOGLE'
+              | 'XAI'
+              | 'ULTRAVOX'
+              | 'AWS'
+              | 'ELEVENLABS'
+              | 'GROQ'
+              | 'META'
+              | 'RIME'
+              | 'PHONIC'
+              | 'SMALLEST';
+
+            /**
+             * 0 to 2.
+             */
+            temperature: number | null;
+          }
+
+          /**
+           * A transcriber. Null settings use the default.
+           */
+          export interface Stt {
+            /**
+             * How long the transcriber waits before it ends a turn.
+             */
+            endpointingMs: number | null;
+
+            /**
+             * Words and phrases the transcriber should listen for.
+             */
+            keyterms: Array<string>;
+
+            /**
+             * Any transcriber model id the provider accepts.
+             */
+            model: string;
+
+            provider:
+              | 'DEEPGRAM'
+              | 'OPENAI_WHISPER'
+              | 'SPEECHMATICS'
+              | 'ASSEMBLYAI'
+              | 'ELEVENLABS'
+              | 'SONIOX'
+              | 'SMALLEST'
+              | 'AIRCAPS';
+
+            smartFormat: boolean | null;
+
+            turnDetection: 'pipeline' | 'provider' | null;
+          }
+
+          /**
+           * A voice. Null settings use the default.
+           */
+          export interface Tt {
+            /**
+             * Any voice model id the provider accepts.
+             */
+            model: string;
+
+            provider:
+              | 'CARTESIA'
+              | 'ELEVENLABS'
+              | 'OPENAI'
+              | 'RIME'
+              | 'ASSEMBLYAI'
+              | 'DEEPGRAM'
+              | 'FISH_AUDIO'
+              | 'SMALLEST';
+
+            /**
+             * 0 to 1, ElevenLabs.
+             */
+            similarityBoost: number | null;
+
+            /**
+             * 0.5 to 2.
+             */
+            speed: number | null;
+
+            /**
+             * 0 to 1, ElevenLabs.
+             */
+            stability: number | null;
+
+            /**
+             * Any voice id the provider accepts, including your own voices.
+             */
+            voiceId: string;
+          }
+        }
+
+        /**
+         * One model that hears the caller and speaks with its own voice.
+         */
+        export interface AgentSpeechToSpeechModelConfig {
+          /**
+           * A model that hears the caller and speaks with its own voice. Null settings use
+           * the default.
+           */
+          speechToSpeech: AgentSpeechToSpeechModelConfig.SpeechToSpeech;
+
+          type: 'SPEECH_TO_SPEECH';
+        }
+
+        export namespace AgentSpeechToSpeechModelConfig {
+          /**
+           * A model that hears the caller and speaks with its own voice. Null settings use
+           * the default.
+           */
+          export interface SpeechToSpeech {
+            /**
+             * OpenAI Live models only: the text model they delegate to.
+             */
+            backendModel: string | null;
+
+            /**
+             * OpenAI Live models only: how hard that text model reasons.
+             */
+            backendReasoningEffort: 'low' | 'medium' | 'high' | null;
+
+            maxOutputTokens: number | null;
+
+            /**
+             * Any speech-to-speech model id the provider accepts.
+             */
+            model: string;
+
+            provider:
+              | 'OPENAI'
+              | 'AZURE'
+              | 'ANTHROPIC'
+              | 'GOOGLE'
+              | 'XAI'
+              | 'ULTRAVOX'
+              | 'AWS'
+              | 'ELEVENLABS'
+              | 'GROQ'
+              | 'META'
+              | 'RIME'
+              | 'PHONIC'
+              | 'SMALLEST';
+
+            /**
+             * 0 to 2.
+             */
+            temperature: number | null;
+
+            /**
+             * The model's own voice.
+             */
+            voice: string | null;
+          }
+        }
+
+        export interface Tool {
+          /**
+           * The tool version the agent runs; null runs the tool's latest declared version.
+           */
+          pinnedVersion: number | null;
+
+          toolDefinitionId: string;
+        }
+      }
+    }
+
+    /**
+     * The transcriber the agent hears with. Returned when reading, creating or
+     * updating one agent. Null for an agent Roark does not run, or when it runs on a
+     * speech-to-speech model.
+     */
+    export interface Stt {
+      /**
+       * The provider's model id, for example nova-3
+       */
+      model: string;
+
+      /**
+       * Speech-to-text provider, for example DEEPGRAM
+       */
+      provider:
+        | 'DEEPGRAM'
+        | 'OPENAI_WHISPER'
+        | 'SPEECHMATICS'
+        | 'ASSEMBLYAI'
+        | 'ELEVENLABS'
+        | 'SONIOX'
+        | 'SMALLEST'
+        | 'AIRCAPS';
+    }
+
+    export interface Tool {
+      /**
+       * The tool version the agent runs; null runs the tool's latest declared version.
+       */
+      pinnedVersion: number | null;
+
+      toolDefinitionId: string;
+    }
+
+    /**
+     * The voice the agent speaks with. Returned when reading, creating or updating one
+     * agent. Null for an agent Roark does not run, or when it runs on a
+     * speech-to-speech model.
+     */
+    export interface Tts {
+      model: string;
+
+      /**
+       * Text-to-speech provider, for example ELEVENLABS
+       */
+      provider:
+        | 'CARTESIA'
+        | 'ELEVENLABS'
+        | 'OPENAI'
+        | 'RIME'
+        | 'ASSEMBLYAI'
+        | 'DEEPGRAM'
+        | 'FISH_AUDIO'
+        | 'SMALLEST';
+
+      /**
+       * The provider's id for the voice
+       */
+      voiceId: string;
     }
   }
 }
@@ -1923,6 +4512,20 @@ export namespace AgentCreateParams {
 
 export interface AgentUpdateParams {
   /**
+   * For an agent Roark runs only. Knowledge bases to give the agent, keeping the
+   * ones it has. Not together with `knowledgeBases`. An id alone keeps the version
+   * the agent already has of it, and starts a new one on the latest.
+   */
+  addKnowledgeBases?: Array<string | AgentUpdateParams.AgentKnowledgeBasePin>;
+
+  /**
+   * For an agent Roark runs only. Tools to give the main agent, keeping the ones it
+   * has. Not together with `tools`. An id alone keeps the version the agent already
+   * has of it, and starts a new one on the latest.
+   */
+  addTools?: Array<string | AgentUpdateParams.AgentToolPin>;
+
+  /**
    * What Roarky may change on the agent, and how far it takes a fix by itself. A
    * field left out stays as it is.
    */
@@ -1946,9 +4549,27 @@ export interface AgentUpdateParams {
   > | null;
 
   /**
+   * Custom identifier for the agent. Must be unique in the project. Null clears it.
+   */
+  customId?: string | null;
+
+  /**
    * Description of the agent
    */
   description?: string | null;
+
+  /**
+   * For an agent Roark runs only. The `liveVersion.id` you read. When sent, a change
+   * to the settings is refused with 409 `agent_live_version_changed` if another
+   * version went live since. A request that changes no setting is not refused.
+   */
+  expectedLiveVersionId?: string | null;
+
+  /**
+   * For an agent Roark runs only. The line the agent opens a conversation with. Null
+   * leaves the opening to the default.
+   */
+  greeting?: string | null;
 
   /**
    * The industry the agent serves.
@@ -1980,9 +4601,116 @@ export interface AgentUpdateParams {
   industryDescription?: string | null;
 
   /**
+   * For an agent Roark runs only. The knowledge bases the agent answers from.
+   * Replaces the list: send [] to remove them all. An id alone keeps the version the
+   * agent already has of it, and starts a new one on the latest. Null is taken only
+   * where it is what you read.
+   */
+  knowledgeBases?: Array<string | AgentUpdateParams.AgentKnowledgeBasePin> | null;
+
+  /**
+   * For an agent Roark runs only. The language the agent speaks, as ISO 639-1, for
+   * example en. Null uses the default.
+   */
+  language?: string | null;
+
+  /**
+   * For an agent Roark runs only. The text model the main agent thinks with, and the
+   * one chats run on. On the same provider its tuning stays. Null is taken only
+   * where it is what you read.
+   */
+  llm?: AgentUpdateParams.Llm | null;
+
+  /**
+   * For an agent Roark runs only. Whether the agent talks by voice, in chats, or
+   * both: `voice`, `chat`. Null is taken only where it is what you read.
+   */
+  modalities?: Array<'voice' | 'chat' | 'call'> | null;
+
+  /**
    * Name of the agent
    */
   name?: string;
+
+  /**
+   * The agent's system prompt. For an agent Roark runs it is the main agent's, at
+   * most 100,000 characters. Otherwise Roark keeps it for reference. Null is taken
+   * only where it is what you read.
+   */
+  prompt?: string | null;
+
+  /**
+   * Who runs the agent. It cannot be changed: leave it out, or send it back as you
+   * read it.
+   */
+  provider?:
+    | 'roark'
+    | 'custom'
+    | 'vapi'
+    | 'retell'
+    | 'elevenlabs'
+    | 'livekit'
+    | 'livekit-self-hosted'
+    | 'bland'
+    | 'kore'
+    | 'google-ces'
+    | 'pipecat-cloud'
+    | 'pipecat-self-hosted';
+
+  /**
+   * For an agent Roark runs only. The ids of knowledge bases to take from the agent.
+   * One it does not have is ignored. Not together with `knowledgeBases`.
+   */
+  removeKnowledgeBases?: Array<string>;
+
+  /**
+   * For an agent Roark runs only. The ids of tools to take from the main agent. One
+   * it does not have is ignored. Not together with `tools`.
+   */
+  removeTools?: Array<string>;
+
+  /**
+   * For an agent Roark runs only. Save the settings on the agent's draft instead of
+   * making them live. The name, the description and the other fields that have no
+   * versions are saved at once either way. A value the live version already has is
+   * not a change, so a draft that holds another one keeps it and
+   * `update.draft.review` names it. Off by default.
+   */
+  saveAsDraft?: boolean | null;
+
+  /**
+   * For an agent Roark runs only. Any other setting, such as sub-agents, fallback
+   * models, turn taking and limits. Each one you send is replaced and the others
+   * stay; null uses the default. `subAgents` replaces every speaker, so send all of
+   * them, `main` included. A setting with a field of its own above can be sent in
+   * either place; two different changes to it are refused.
+   */
+  settings?: AgentUpdateParams.Settings | null;
+
+  /**
+   * For an agent Roark runs only. The transcriber the main agent hears with. On the
+   * same provider its tuning stays. Null is taken only where it is what you read.
+   */
+  stt?: AgentUpdateParams.Stt | null;
+
+  /**
+   * For an agent Roark runs only. What changed, kept on the new version.
+   */
+  summary?: string | null;
+
+  /**
+   * For an agent Roark runs only. The project's tools the main agent can call.
+   * Replaces the list: send [] to remove them all. An id alone keeps the version the
+   * agent already has of it, and starts a new one on the latest. Null is taken only
+   * where it is what you read.
+   */
+  tools?: Array<string | AgentUpdateParams.AgentToolPin> | null;
+
+  /**
+   * For an agent Roark runs only. The voice the main agent speaks with. On the same
+   * provider its tuning stays. Null is taken only where it is what you read.
+   */
+  tts?: AgentUpdateParams.Tts | null;
 
   /**
    * The business's website. Simulation setup reads it.
@@ -1991,6 +4719,37 @@ export interface AgentUpdateParams {
 }
 
 export namespace AgentUpdateParams {
+  /**
+   * A knowledge base, held at one copy of its content.
+   */
+  export interface AgentKnowledgeBasePin {
+    /**
+     * The knowledge base's id.
+     */
+    knowledgeBaseId: string;
+
+    /**
+     * The copy of its content the agent reads. Null or left out moves it to the
+     * newest.
+     */
+    pinnedContentHash?: string | null;
+  }
+
+  /**
+   * A tool, held at one of its versions.
+   */
+  export interface AgentToolPin {
+    /**
+     * The tool's id.
+     */
+    toolDefinitionId: string;
+
+    /**
+     * The version of the tool the agent runs. Null or left out moves it to the latest.
+     */
+    pinnedVersion?: number | null;
+  }
+
   /**
    * What Roarky may change on the agent, and how far it takes a fix by itself. A
    * field left out stays as it is.
@@ -2065,6 +4824,332 @@ export namespace AgentUpdateParams {
       | 'TOOLS'
       | 'OTHER'
     >;
+  }
+
+  /**
+   * For an agent Roark runs only. The text model the main agent thinks with, and the
+   * one chats run on. On the same provider its tuning stays. Null is taken only
+   * where it is what you read.
+   */
+  export interface Llm {
+    /**
+     * The provider's model id, for example gpt-4.1
+     */
+    model: string;
+
+    /**
+     * Text model provider, for example OPENAI
+     */
+    provider:
+      | 'OPENAI'
+      | 'AZURE'
+      | 'ANTHROPIC'
+      | 'GOOGLE'
+      | 'XAI'
+      | 'ULTRAVOX'
+      | 'AWS'
+      | 'ELEVENLABS'
+      | 'GROQ'
+      | 'META'
+      | 'RIME'
+      | 'PHONIC'
+      | 'SMALLEST';
+  }
+
+  /**
+   * For an agent Roark runs only. Any other setting, such as sub-agents, fallback
+   * models, turn taking and limits. Each one you send is replaced and the others
+   * stay; null uses the default. `subAgents` replaces every speaker, so send all of
+   * them, `main` included. A setting with a field of its own above can be sent in
+   * either place; two different changes to it are refused.
+   */
+  export interface Settings {
+    backgroundNoise?:
+      | 'NONE'
+      | 'AIRPORT'
+      | 'CHILDREN_PLAYING'
+      | 'CITY'
+      | 'COFFEE_SHOP'
+      | 'CONSTRUCTION'
+      | 'CRYING_BABY'
+      | 'DRIVING'
+      | 'LIBRARY'
+      | 'OFFICE'
+      | 'THUNDERSTORM'
+      | 'TRAIN'
+      | null;
+
+    backgroundNoiseUrl?: string | null;
+
+    backgroundNoiseVolume?: number | null;
+
+    callMaxDurationSeconds?: number | null;
+
+    callSilenceTimeoutSeconds?: number | null;
+
+    chatInactivityTimeoutSeconds?: number | null;
+
+    chatMaxDurationSeconds?: number | null;
+
+    deviceToolSource?: 'AGENT' | 'DEVICE' | null;
+
+    endCallGoodbyeMessage?: string | null;
+
+    endDetectionPhrases?: Array<string>;
+
+    endDetectionReasons?: Array<string>;
+
+    firstMessage?: string | null;
+
+    firstMessageAudioUrl?: string | null;
+
+    firstMessageMode?: 'SPEAK_TEXT' | 'PLAY_AUDIO' | 'WAIT_FOR_CALLER' | null;
+
+    idleMaxCount?: number | null;
+
+    idleMessages?: Array<string>;
+
+    idleTimeoutSeconds?: number | null;
+
+    interruptionMode?: 'ALLOW' | 'BLOCK' | null;
+
+    /**
+     * Replaces every knowledge base, at most 20.
+     */
+    knowledgeBases?: Array<Settings.KnowledgeBase>;
+
+    language?: string | null;
+
+    modalities?: Array<'voice' | 'chat' | 'call'>;
+
+    subAgents?: Array<Settings.SubAgent>;
+
+    vadMaxSilenceSecs?: number | null;
+
+    vadStartSecs?: number | null;
+
+    vadStopSecs?: number | null;
+  }
+
+  export namespace Settings {
+    export interface KnowledgeBase {
+      /**
+       * A knowledge base of the project.
+       */
+      knowledgeBaseId: string;
+
+      /**
+       * Omit to follow the latest copy until the next publish. Send back the
+       * pinnedContentHash you read to keep that copy.
+       */
+      pinnedContentHash?: string | null;
+    }
+
+    export interface SubAgent {
+      handoffs: Array<SubAgent.Handoff>;
+
+      isInitial: boolean;
+
+      key: 'main' | string;
+
+      modelConfigs: Array<SubAgent.UnionMember0 | SubAgent.UnionMember1>;
+
+      name: string | null;
+
+      systemPrompt: string | null;
+
+      tools: Array<SubAgent.Tool>;
+    }
+
+    export namespace SubAgent {
+      export interface Handoff {
+        description: string;
+
+        history: 'SHARED' | 'NONE';
+
+        note: string | null;
+
+        once: boolean;
+
+        to: 'main' | string;
+      }
+
+      export interface UnionMember0 {
+        llm: Array<UnionMember0.Llm>;
+
+        stt: Array<UnionMember0.Stt>;
+
+        tts: Array<UnionMember0.Tt>;
+
+        type: 'CASCADE';
+      }
+
+      export namespace UnionMember0 {
+        export interface Llm {
+          model: string;
+
+          provider:
+            | 'OPENAI'
+            | 'AZURE'
+            | 'ANTHROPIC'
+            | 'GOOGLE'
+            | 'XAI'
+            | 'ULTRAVOX'
+            | 'AWS'
+            | 'ELEVENLABS'
+            | 'GROQ'
+            | 'META'
+            | 'RIME'
+            | 'PHONIC'
+            | 'SMALLEST';
+
+          maxTokens?: number | null;
+
+          temperature?: number | null;
+        }
+
+        export interface Stt {
+          model: string;
+
+          provider:
+            | 'DEEPGRAM'
+            | 'OPENAI_WHISPER'
+            | 'SPEECHMATICS'
+            | 'ASSEMBLYAI'
+            | 'ELEVENLABS'
+            | 'SONIOX'
+            | 'SMALLEST'
+            | 'AIRCAPS';
+
+          endpointingMs?: number | null;
+
+          keyterms?: Array<string>;
+
+          smartFormat?: boolean | null;
+
+          turnDetection?: 'pipeline' | 'provider' | null;
+        }
+
+        export interface Tt {
+          model: string;
+
+          provider:
+            | 'CARTESIA'
+            | 'ELEVENLABS'
+            | 'OPENAI'
+            | 'RIME'
+            | 'ASSEMBLYAI'
+            | 'DEEPGRAM'
+            | 'FISH_AUDIO'
+            | 'SMALLEST';
+
+          voiceId: string;
+
+          similarityBoost?: number | null;
+
+          speed?: number | null;
+
+          stability?: number | null;
+        }
+      }
+
+      export interface UnionMember1 {
+        speechToSpeech: UnionMember1.SpeechToSpeech;
+
+        type: 'SPEECH_TO_SPEECH';
+      }
+
+      export namespace UnionMember1 {
+        export interface SpeechToSpeech {
+          model: string;
+
+          provider:
+            | 'OPENAI'
+            | 'AZURE'
+            | 'ANTHROPIC'
+            | 'GOOGLE'
+            | 'XAI'
+            | 'ULTRAVOX'
+            | 'AWS'
+            | 'ELEVENLABS'
+            | 'GROQ'
+            | 'META'
+            | 'RIME'
+            | 'PHONIC'
+            | 'SMALLEST';
+
+          backendModel?: string | null;
+
+          backendReasoningEffort?: 'low' | 'medium' | 'high' | null;
+
+          maxOutputTokens?: number | null;
+
+          temperature?: number | null;
+
+          voice?: string | null;
+        }
+      }
+
+      export interface Tool {
+        pinnedVersion: number | null;
+
+        toolDefinitionId: string;
+      }
+    }
+  }
+
+  /**
+   * For an agent Roark runs only. The transcriber the main agent hears with. On the
+   * same provider its tuning stays. Null is taken only where it is what you read.
+   */
+  export interface Stt {
+    /**
+     * The provider's model id, for example nova-3
+     */
+    model: string;
+
+    /**
+     * Speech-to-text provider, for example DEEPGRAM
+     */
+    provider:
+      | 'DEEPGRAM'
+      | 'OPENAI_WHISPER'
+      | 'SPEECHMATICS'
+      | 'ASSEMBLYAI'
+      | 'ELEVENLABS'
+      | 'SONIOX'
+      | 'SMALLEST'
+      | 'AIRCAPS';
+  }
+
+  /**
+   * For an agent Roark runs only. The voice the main agent speaks with. On the same
+   * provider its tuning stays. Null is taken only where it is what you read.
+   */
+  export interface Tts {
+    /**
+     * Text-to-speech provider, for example ELEVENLABS
+     */
+    provider:
+      | 'CARTESIA'
+      | 'ELEVENLABS'
+      | 'OPENAI'
+      | 'RIME'
+      | 'ASSEMBLYAI'
+      | 'DEEPGRAM'
+      | 'FISH_AUDIO'
+      | 'SMALLEST';
+
+    /**
+     * The provider's id for the voice
+     */
+    voiceId: string;
+
+    /**
+     * The provider's voice model. Left out, the agent keeps the one it has, or takes
+     * the current one of a new provider.
+     */
+    model?: string | null;
   }
 }
 

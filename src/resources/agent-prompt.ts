@@ -10,8 +10,9 @@ export class AgentPrompt extends APIResource {
    * Sets the agent's API-managed prompt. This is its own version history
    * (`source: API_MANAGED`), separate from prompts observed on calls, edited in the
    * app, or managed by config-as-code. Setting the same content twice is a no-op (no
-   * new version). Roark does not run your agent and no metric reads this prompt: it
-   * is stored and versioned for your reference.
+   * new version). No metric reads this prompt: it is stored and versioned for your
+   * reference. An agent Roark runs is refused with 400: change its prompt with
+   * `PUT /v1/agent/{agentId}`.
    *
    * @example
    * ```ts
