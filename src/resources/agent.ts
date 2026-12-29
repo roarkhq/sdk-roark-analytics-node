@@ -329,9 +329,9 @@ export namespace AgentCreateResponse {
     tts?: Data.Tts | null;
 
     /**
-     * Who decides when the caller has finished: `roark`, by the vad settings, else the
-     * model the agent runs on, by its entry of `turnTaking`. Read-only. Null while the
-     * agent has no model or takes only chats.
+     * Who decides when the caller has finished: `roark`, by the vad settings and its
+     * entry of `turnTaking`, else the model the agent runs on, by its entry of
+     * `turnTaking`. Read-only. Null while the agent has no model or takes only chats.
      */
     turnTakingInUse?:
       | 'roark'
@@ -700,10 +700,23 @@ export namespace AgentCreateResponse {
       subAgents: Array<Settings.SubAgent>;
 
       /**
-       * What voice models that decide themselves when the caller has finished are set
-       * to, one entry per family of models. The entry of the model the agent runs on
-       * applies; the others are kept in case it switches back. A setting left out uses
-       * the default of the model. Null sets nothing.
+       * Settings of whoever decides when the caller has finished, one entry per
+       * detector. The entry of the one in use applies; the others are kept and used when
+       * the agent switches to them. A setting left out is not sent, and the model's own
+       * default applies. `roark.interruptMinSpeechSecs`: Roark's detector: Speech needed
+       * to interrupt. How long the caller must talk over the agent. 0.2 to 3 seconds.
+       * Left out, it is 0.2, or off when "Words needed to interrupt" is set.
+       * `roark.interruptMinWords`: Roark's detector: Words needed to interrupt. How many
+       * words the caller must say over the agent. 1 to 10 words. Left out, it is 1, or
+       * off when "Speech needed to interrupt" is set. `roark.interruptPhrases`: Roark's
+       * detector: Words that always interrupt. One of these stops the agent, however
+       * short. Up to 100 phrases of 40 characters each. Left out, there are none.
+       * `openaiLive.speechEagerness`: GPT Live: Response timing. How soon the agent
+       * starts to reply when the caller pauses. "high" is Quick: Replies sooner during a
+       * pause. Suits short answers, such as yes or no. "medium" is Balanced: Replies
+       * when the caller sounds done. "low" is Patient: Gives callers more time to
+       * finish, such as an order number read in groups. Left out, it is "medium". Null
+       * sets nothing.
        */
       turnTaking: Settings.TurnTaking | null;
 
@@ -1016,10 +1029,23 @@ export namespace AgentCreateResponse {
       }
 
       /**
-       * What voice models that decide themselves when the caller has finished are set
-       * to, one entry per family of models. The entry of the model the agent runs on
-       * applies; the others are kept in case it switches back. A setting left out uses
-       * the default of the model. Null sets nothing.
+       * Settings of whoever decides when the caller has finished, one entry per
+       * detector. The entry of the one in use applies; the others are kept and used when
+       * the agent switches to them. A setting left out is not sent, and the model's own
+       * default applies. `roark.interruptMinSpeechSecs`: Roark's detector: Speech needed
+       * to interrupt. How long the caller must talk over the agent. 0.2 to 3 seconds.
+       * Left out, it is 0.2, or off when "Words needed to interrupt" is set.
+       * `roark.interruptMinWords`: Roark's detector: Words needed to interrupt. How many
+       * words the caller must say over the agent. 1 to 10 words. Left out, it is 1, or
+       * off when "Speech needed to interrupt" is set. `roark.interruptPhrases`: Roark's
+       * detector: Words that always interrupt. One of these stops the agent, however
+       * short. Up to 100 phrases of 40 characters each. Left out, there are none.
+       * `openaiLive.speechEagerness`: GPT Live: Response timing. How soon the agent
+       * starts to reply when the caller pauses. "high" is Quick: Replies sooner during a
+       * pause. Suits short answers, such as yes or no. "medium" is Balanced: Replies
+       * when the caller sounds done. "low" is Patient: Gives callers more time to
+       * finish, such as an order number read in groups. Left out, it is "medium". Null
+       * sets nothing.
        */
       export interface TurnTaking {
         aircaps?: { [key: string]: unknown };
@@ -1041,6 +1067,8 @@ export namespace AgentCreateResponse {
         phonic?: TurnTaking.Phonic;
 
         rimePrism?: TurnTaking.RimePrism;
+
+        roark?: TurnTaking.Roark;
 
         smallestHydra?: TurnTaking.SmallestHydra;
 
@@ -1086,6 +1114,14 @@ export namespace AgentCreateResponse {
 
         export interface RimePrism {
           detector?: 'roark' | 'model';
+        }
+
+        export interface Roark {
+          interruptMinSpeechSecs?: number;
+
+          interruptMinWords?: number;
+
+          interruptPhrases?: Array<string>;
         }
 
         export interface SmallestHydra {
@@ -1365,9 +1401,9 @@ export namespace AgentUpdateResponse {
     tts?: Data.Tts | null;
 
     /**
-     * Who decides when the caller has finished: `roark`, by the vad settings, else the
-     * model the agent runs on, by its entry of `turnTaking`. Read-only. Null while the
-     * agent has no model or takes only chats.
+     * Who decides when the caller has finished: `roark`, by the vad settings and its
+     * entry of `turnTaking`, else the model the agent runs on, by its entry of
+     * `turnTaking`. Read-only. Null while the agent has no model or takes only chats.
      */
     turnTakingInUse?:
       | 'roark'
@@ -1743,10 +1779,23 @@ export namespace AgentUpdateResponse {
       subAgents: Array<Settings.SubAgent>;
 
       /**
-       * What voice models that decide themselves when the caller has finished are set
-       * to, one entry per family of models. The entry of the model the agent runs on
-       * applies; the others are kept in case it switches back. A setting left out uses
-       * the default of the model. Null sets nothing.
+       * Settings of whoever decides when the caller has finished, one entry per
+       * detector. The entry of the one in use applies; the others are kept and used when
+       * the agent switches to them. A setting left out is not sent, and the model's own
+       * default applies. `roark.interruptMinSpeechSecs`: Roark's detector: Speech needed
+       * to interrupt. How long the caller must talk over the agent. 0.2 to 3 seconds.
+       * Left out, it is 0.2, or off when "Words needed to interrupt" is set.
+       * `roark.interruptMinWords`: Roark's detector: Words needed to interrupt. How many
+       * words the caller must say over the agent. 1 to 10 words. Left out, it is 1, or
+       * off when "Speech needed to interrupt" is set. `roark.interruptPhrases`: Roark's
+       * detector: Words that always interrupt. One of these stops the agent, however
+       * short. Up to 100 phrases of 40 characters each. Left out, there are none.
+       * `openaiLive.speechEagerness`: GPT Live: Response timing. How soon the agent
+       * starts to reply when the caller pauses. "high" is Quick: Replies sooner during a
+       * pause. Suits short answers, such as yes or no. "medium" is Balanced: Replies
+       * when the caller sounds done. "low" is Patient: Gives callers more time to
+       * finish, such as an order number read in groups. Left out, it is "medium". Null
+       * sets nothing.
        */
       turnTaking: Settings.TurnTaking | null;
 
@@ -2059,10 +2108,23 @@ export namespace AgentUpdateResponse {
       }
 
       /**
-       * What voice models that decide themselves when the caller has finished are set
-       * to, one entry per family of models. The entry of the model the agent runs on
-       * applies; the others are kept in case it switches back. A setting left out uses
-       * the default of the model. Null sets nothing.
+       * Settings of whoever decides when the caller has finished, one entry per
+       * detector. The entry of the one in use applies; the others are kept and used when
+       * the agent switches to them. A setting left out is not sent, and the model's own
+       * default applies. `roark.interruptMinSpeechSecs`: Roark's detector: Speech needed
+       * to interrupt. How long the caller must talk over the agent. 0.2 to 3 seconds.
+       * Left out, it is 0.2, or off when "Words needed to interrupt" is set.
+       * `roark.interruptMinWords`: Roark's detector: Words needed to interrupt. How many
+       * words the caller must say over the agent. 1 to 10 words. Left out, it is 1, or
+       * off when "Speech needed to interrupt" is set. `roark.interruptPhrases`: Roark's
+       * detector: Words that always interrupt. One of these stops the agent, however
+       * short. Up to 100 phrases of 40 characters each. Left out, there are none.
+       * `openaiLive.speechEagerness`: GPT Live: Response timing. How soon the agent
+       * starts to reply when the caller pauses. "high" is Quick: Replies sooner during a
+       * pause. Suits short answers, such as yes or no. "medium" is Balanced: Replies
+       * when the caller sounds done. "low" is Patient: Gives callers more time to
+       * finish, such as an order number read in groups. Left out, it is "medium". Null
+       * sets nothing.
        */
       export interface TurnTaking {
         aircaps?: { [key: string]: unknown };
@@ -2084,6 +2146,8 @@ export namespace AgentUpdateResponse {
         phonic?: TurnTaking.Phonic;
 
         rimePrism?: TurnTaking.RimePrism;
+
+        roark?: TurnTaking.Roark;
 
         smallestHydra?: TurnTaking.SmallestHydra;
 
@@ -2129,6 +2193,14 @@ export namespace AgentUpdateResponse {
 
         export interface RimePrism {
           detector?: 'roark' | 'model';
+        }
+
+        export interface Roark {
+          interruptMinSpeechSecs?: number;
+
+          interruptMinWords?: number;
+
+          interruptPhrases?: Array<string>;
         }
 
         export interface SmallestHydra {
@@ -2405,9 +2477,9 @@ export namespace AgentListResponse {
     tts?: Data.Tts | null;
 
     /**
-     * Who decides when the caller has finished: `roark`, by the vad settings, else the
-     * model the agent runs on, by its entry of `turnTaking`. Read-only. Null while the
-     * agent has no model or takes only chats.
+     * Who decides when the caller has finished: `roark`, by the vad settings and its
+     * entry of `turnTaking`, else the model the agent runs on, by its entry of
+     * `turnTaking`. Read-only. Null while the agent has no model or takes only chats.
      */
     turnTakingInUse?:
       | 'roark'
@@ -2727,10 +2799,23 @@ export namespace AgentListResponse {
       subAgents: Array<Settings.SubAgent>;
 
       /**
-       * What voice models that decide themselves when the caller has finished are set
-       * to, one entry per family of models. The entry of the model the agent runs on
-       * applies; the others are kept in case it switches back. A setting left out uses
-       * the default of the model. Null sets nothing.
+       * Settings of whoever decides when the caller has finished, one entry per
+       * detector. The entry of the one in use applies; the others are kept and used when
+       * the agent switches to them. A setting left out is not sent, and the model's own
+       * default applies. `roark.interruptMinSpeechSecs`: Roark's detector: Speech needed
+       * to interrupt. How long the caller must talk over the agent. 0.2 to 3 seconds.
+       * Left out, it is 0.2, or off when "Words needed to interrupt" is set.
+       * `roark.interruptMinWords`: Roark's detector: Words needed to interrupt. How many
+       * words the caller must say over the agent. 1 to 10 words. Left out, it is 1, or
+       * off when "Speech needed to interrupt" is set. `roark.interruptPhrases`: Roark's
+       * detector: Words that always interrupt. One of these stops the agent, however
+       * short. Up to 100 phrases of 40 characters each. Left out, there are none.
+       * `openaiLive.speechEagerness`: GPT Live: Response timing. How soon the agent
+       * starts to reply when the caller pauses. "high" is Quick: Replies sooner during a
+       * pause. Suits short answers, such as yes or no. "medium" is Balanced: Replies
+       * when the caller sounds done. "low" is Patient: Gives callers more time to
+       * finish, such as an order number read in groups. Left out, it is "medium". Null
+       * sets nothing.
        */
       turnTaking: Settings.TurnTaking | null;
 
@@ -3043,10 +3128,23 @@ export namespace AgentListResponse {
       }
 
       /**
-       * What voice models that decide themselves when the caller has finished are set
-       * to, one entry per family of models. The entry of the model the agent runs on
-       * applies; the others are kept in case it switches back. A setting left out uses
-       * the default of the model. Null sets nothing.
+       * Settings of whoever decides when the caller has finished, one entry per
+       * detector. The entry of the one in use applies; the others are kept and used when
+       * the agent switches to them. A setting left out is not sent, and the model's own
+       * default applies. `roark.interruptMinSpeechSecs`: Roark's detector: Speech needed
+       * to interrupt. How long the caller must talk over the agent. 0.2 to 3 seconds.
+       * Left out, it is 0.2, or off when "Words needed to interrupt" is set.
+       * `roark.interruptMinWords`: Roark's detector: Words needed to interrupt. How many
+       * words the caller must say over the agent. 1 to 10 words. Left out, it is 1, or
+       * off when "Speech needed to interrupt" is set. `roark.interruptPhrases`: Roark's
+       * detector: Words that always interrupt. One of these stops the agent, however
+       * short. Up to 100 phrases of 40 characters each. Left out, there are none.
+       * `openaiLive.speechEagerness`: GPT Live: Response timing. How soon the agent
+       * starts to reply when the caller pauses. "high" is Quick: Replies sooner during a
+       * pause. Suits short answers, such as yes or no. "medium" is Balanced: Replies
+       * when the caller sounds done. "low" is Patient: Gives callers more time to
+       * finish, such as an order number read in groups. Left out, it is "medium". Null
+       * sets nothing.
        */
       export interface TurnTaking {
         aircaps?: { [key: string]: unknown };
@@ -3068,6 +3166,8 @@ export namespace AgentListResponse {
         phonic?: TurnTaking.Phonic;
 
         rimePrism?: TurnTaking.RimePrism;
+
+        roark?: TurnTaking.Roark;
 
         smallestHydra?: TurnTaking.SmallestHydra;
 
@@ -3113,6 +3213,14 @@ export namespace AgentListResponse {
 
         export interface RimePrism {
           detector?: 'roark' | 'model';
+        }
+
+        export interface Roark {
+          interruptMinSpeechSecs?: number;
+
+          interruptMinWords?: number;
+
+          interruptPhrases?: Array<string>;
         }
 
         export interface SmallestHydra {
@@ -3422,9 +3530,9 @@ export namespace AgentGetByIDResponse {
     tts?: Data.Tts | null;
 
     /**
-     * Who decides when the caller has finished: `roark`, by the vad settings, else the
-     * model the agent runs on, by its entry of `turnTaking`. Read-only. Null while the
-     * agent has no model or takes only chats.
+     * Who decides when the caller has finished: `roark`, by the vad settings and its
+     * entry of `turnTaking`, else the model the agent runs on, by its entry of
+     * `turnTaking`. Read-only. Null while the agent has no model or takes only chats.
      */
     turnTakingInUse?:
       | 'roark'
@@ -3744,10 +3852,23 @@ export namespace AgentGetByIDResponse {
       subAgents: Array<Settings.SubAgent>;
 
       /**
-       * What voice models that decide themselves when the caller has finished are set
-       * to, one entry per family of models. The entry of the model the agent runs on
-       * applies; the others are kept in case it switches back. A setting left out uses
-       * the default of the model. Null sets nothing.
+       * Settings of whoever decides when the caller has finished, one entry per
+       * detector. The entry of the one in use applies; the others are kept and used when
+       * the agent switches to them. A setting left out is not sent, and the model's own
+       * default applies. `roark.interruptMinSpeechSecs`: Roark's detector: Speech needed
+       * to interrupt. How long the caller must talk over the agent. 0.2 to 3 seconds.
+       * Left out, it is 0.2, or off when "Words needed to interrupt" is set.
+       * `roark.interruptMinWords`: Roark's detector: Words needed to interrupt. How many
+       * words the caller must say over the agent. 1 to 10 words. Left out, it is 1, or
+       * off when "Speech needed to interrupt" is set. `roark.interruptPhrases`: Roark's
+       * detector: Words that always interrupt. One of these stops the agent, however
+       * short. Up to 100 phrases of 40 characters each. Left out, there are none.
+       * `openaiLive.speechEagerness`: GPT Live: Response timing. How soon the agent
+       * starts to reply when the caller pauses. "high" is Quick: Replies sooner during a
+       * pause. Suits short answers, such as yes or no. "medium" is Balanced: Replies
+       * when the caller sounds done. "low" is Patient: Gives callers more time to
+       * finish, such as an order number read in groups. Left out, it is "medium". Null
+       * sets nothing.
        */
       turnTaking: Settings.TurnTaking | null;
 
@@ -4060,10 +4181,23 @@ export namespace AgentGetByIDResponse {
       }
 
       /**
-       * What voice models that decide themselves when the caller has finished are set
-       * to, one entry per family of models. The entry of the model the agent runs on
-       * applies; the others are kept in case it switches back. A setting left out uses
-       * the default of the model. Null sets nothing.
+       * Settings of whoever decides when the caller has finished, one entry per
+       * detector. The entry of the one in use applies; the others are kept and used when
+       * the agent switches to them. A setting left out is not sent, and the model's own
+       * default applies. `roark.interruptMinSpeechSecs`: Roark's detector: Speech needed
+       * to interrupt. How long the caller must talk over the agent. 0.2 to 3 seconds.
+       * Left out, it is 0.2, or off when "Words needed to interrupt" is set.
+       * `roark.interruptMinWords`: Roark's detector: Words needed to interrupt. How many
+       * words the caller must say over the agent. 1 to 10 words. Left out, it is 1, or
+       * off when "Speech needed to interrupt" is set. `roark.interruptPhrases`: Roark's
+       * detector: Words that always interrupt. One of these stops the agent, however
+       * short. Up to 100 phrases of 40 characters each. Left out, there are none.
+       * `openaiLive.speechEagerness`: GPT Live: Response timing. How soon the agent
+       * starts to reply when the caller pauses. "high" is Quick: Replies sooner during a
+       * pause. Suits short answers, such as yes or no. "medium" is Balanced: Replies
+       * when the caller sounds done. "low" is Patient: Gives callers more time to
+       * finish, such as an order number read in groups. Left out, it is "medium". Null
+       * sets nothing.
        */
       export interface TurnTaking {
         aircaps?: { [key: string]: unknown };
@@ -4085,6 +4219,8 @@ export namespace AgentGetByIDResponse {
         phonic?: TurnTaking.Phonic;
 
         rimePrism?: TurnTaking.RimePrism;
+
+        roark?: TurnTaking.Roark;
 
         smallestHydra?: TurnTaking.SmallestHydra;
 
@@ -4130,6 +4266,14 @@ export namespace AgentGetByIDResponse {
 
         export interface RimePrism {
           detector?: 'roark' | 'model';
+        }
+
+        export interface Roark {
+          interruptMinSpeechSecs?: number;
+
+          interruptMinWords?: number;
+
+          interruptPhrases?: Array<string>;
         }
 
         export interface SmallestHydra {
@@ -4775,10 +4919,23 @@ export namespace AgentCreateParams {
     subAgents?: Array<Settings.SubAgent>;
 
     /**
-     * What voice models that decide themselves when the caller has finished are set
-     * to, one entry per family of models. The entry of the model the agent runs on
-     * applies; the others are kept in case it switches back. A setting left out uses
-     * the default of the model. Replaces every entry; null clears them all.
+     * Settings of whoever decides when the caller has finished, one entry per
+     * detector. The entry of the one in use applies; the others are kept and used when
+     * the agent switches to them. A setting left out is not sent, and the model's own
+     * default applies. `roark.interruptMinSpeechSecs`: Roark's detector: Speech needed
+     * to interrupt. How long the caller must talk over the agent. 0.2 to 3 seconds.
+     * Left out, it is 0.2, or off when "Words needed to interrupt" is set.
+     * `roark.interruptMinWords`: Roark's detector: Words needed to interrupt. How many
+     * words the caller must say over the agent. 1 to 10 words. Left out, it is 1, or
+     * off when "Speech needed to interrupt" is set. `roark.interruptPhrases`: Roark's
+     * detector: Words that always interrupt. One of these stops the agent, however
+     * short. Up to 100 phrases of 40 characters each. Left out, there are none.
+     * `openaiLive.speechEagerness`: GPT Live: Response timing. How soon the agent
+     * starts to reply when the caller pauses. "high" is Quick: Replies sooner during a
+     * pause. Suits short answers, such as yes or no. "medium" is Balanced: Replies
+     * when the caller sounds done. "low" is Patient: Gives callers more time to
+     * finish, such as an order number read in groups. Left out, it is "medium".
+     * Replaces every entry; null clears them all.
      */
     turnTaking?: Settings.TurnTaking | null;
 
@@ -4956,10 +5113,23 @@ export namespace AgentCreateParams {
     }
 
     /**
-     * What voice models that decide themselves when the caller has finished are set
-     * to, one entry per family of models. The entry of the model the agent runs on
-     * applies; the others are kept in case it switches back. A setting left out uses
-     * the default of the model. Replaces every entry; null clears them all.
+     * Settings of whoever decides when the caller has finished, one entry per
+     * detector. The entry of the one in use applies; the others are kept and used when
+     * the agent switches to them. A setting left out is not sent, and the model's own
+     * default applies. `roark.interruptMinSpeechSecs`: Roark's detector: Speech needed
+     * to interrupt. How long the caller must talk over the agent. 0.2 to 3 seconds.
+     * Left out, it is 0.2, or off when "Words needed to interrupt" is set.
+     * `roark.interruptMinWords`: Roark's detector: Words needed to interrupt. How many
+     * words the caller must say over the agent. 1 to 10 words. Left out, it is 1, or
+     * off when "Speech needed to interrupt" is set. `roark.interruptPhrases`: Roark's
+     * detector: Words that always interrupt. One of these stops the agent, however
+     * short. Up to 100 phrases of 40 characters each. Left out, there are none.
+     * `openaiLive.speechEagerness`: GPT Live: Response timing. How soon the agent
+     * starts to reply when the caller pauses. "high" is Quick: Replies sooner during a
+     * pause. Suits short answers, such as yes or no. "medium" is Balanced: Replies
+     * when the caller sounds done. "low" is Patient: Gives callers more time to
+     * finish, such as an order number read in groups. Left out, it is "medium".
+     * Replaces every entry; null clears them all.
      */
     export interface TurnTaking {
       aircaps?: { [key: string]: unknown };
@@ -4981,6 +5151,8 @@ export namespace AgentCreateParams {
       phonic?: TurnTaking.Phonic;
 
       rimePrism?: TurnTaking.RimePrism;
+
+      roark?: TurnTaking.Roark;
 
       smallestHydra?: TurnTaking.SmallestHydra;
 
@@ -5026,6 +5198,14 @@ export namespace AgentCreateParams {
 
       export interface RimePrism {
         detector?: 'roark' | 'model';
+      }
+
+      export interface Roark {
+        interruptMinSpeechSecs?: number;
+
+        interruptMinWords?: number;
+
+        interruptPhrases?: Array<string>;
       }
 
       export interface SmallestHydra {
@@ -5511,10 +5691,23 @@ export namespace AgentUpdateParams {
     subAgents?: Array<Settings.SubAgent>;
 
     /**
-     * What voice models that decide themselves when the caller has finished are set
-     * to, one entry per family of models. The entry of the model the agent runs on
-     * applies; the others are kept in case it switches back. A setting left out uses
-     * the default of the model. Replaces every entry; null clears them all.
+     * Settings of whoever decides when the caller has finished, one entry per
+     * detector. The entry of the one in use applies; the others are kept and used when
+     * the agent switches to them. A setting left out is not sent, and the model's own
+     * default applies. `roark.interruptMinSpeechSecs`: Roark's detector: Speech needed
+     * to interrupt. How long the caller must talk over the agent. 0.2 to 3 seconds.
+     * Left out, it is 0.2, or off when "Words needed to interrupt" is set.
+     * `roark.interruptMinWords`: Roark's detector: Words needed to interrupt. How many
+     * words the caller must say over the agent. 1 to 10 words. Left out, it is 1, or
+     * off when "Speech needed to interrupt" is set. `roark.interruptPhrases`: Roark's
+     * detector: Words that always interrupt. One of these stops the agent, however
+     * short. Up to 100 phrases of 40 characters each. Left out, there are none.
+     * `openaiLive.speechEagerness`: GPT Live: Response timing. How soon the agent
+     * starts to reply when the caller pauses. "high" is Quick: Replies sooner during a
+     * pause. Suits short answers, such as yes or no. "medium" is Balanced: Replies
+     * when the caller sounds done. "low" is Patient: Gives callers more time to
+     * finish, such as an order number read in groups. Left out, it is "medium".
+     * Replaces every entry; null clears them all.
      */
     turnTaking?: Settings.TurnTaking | null;
 
@@ -5692,10 +5885,23 @@ export namespace AgentUpdateParams {
     }
 
     /**
-     * What voice models that decide themselves when the caller has finished are set
-     * to, one entry per family of models. The entry of the model the agent runs on
-     * applies; the others are kept in case it switches back. A setting left out uses
-     * the default of the model. Replaces every entry; null clears them all.
+     * Settings of whoever decides when the caller has finished, one entry per
+     * detector. The entry of the one in use applies; the others are kept and used when
+     * the agent switches to them. A setting left out is not sent, and the model's own
+     * default applies. `roark.interruptMinSpeechSecs`: Roark's detector: Speech needed
+     * to interrupt. How long the caller must talk over the agent. 0.2 to 3 seconds.
+     * Left out, it is 0.2, or off when "Words needed to interrupt" is set.
+     * `roark.interruptMinWords`: Roark's detector: Words needed to interrupt. How many
+     * words the caller must say over the agent. 1 to 10 words. Left out, it is 1, or
+     * off when "Speech needed to interrupt" is set. `roark.interruptPhrases`: Roark's
+     * detector: Words that always interrupt. One of these stops the agent, however
+     * short. Up to 100 phrases of 40 characters each. Left out, there are none.
+     * `openaiLive.speechEagerness`: GPT Live: Response timing. How soon the agent
+     * starts to reply when the caller pauses. "high" is Quick: Replies sooner during a
+     * pause. Suits short answers, such as yes or no. "medium" is Balanced: Replies
+     * when the caller sounds done. "low" is Patient: Gives callers more time to
+     * finish, such as an order number read in groups. Left out, it is "medium".
+     * Replaces every entry; null clears them all.
      */
     export interface TurnTaking {
       aircaps?: { [key: string]: unknown };
@@ -5717,6 +5923,8 @@ export namespace AgentUpdateParams {
       phonic?: TurnTaking.Phonic;
 
       rimePrism?: TurnTaking.RimePrism;
+
+      roark?: TurnTaking.Roark;
 
       smallestHydra?: TurnTaking.SmallestHydra;
 
@@ -5762,6 +5970,14 @@ export namespace AgentUpdateParams {
 
       export interface RimePrism {
         detector?: 'roark' | 'model';
+      }
+
+      export interface Roark {
+        interruptMinSpeechSecs?: number;
+
+        interruptMinWords?: number;
+
+        interruptPhrases?: Array<string>;
       }
 
       export interface SmallestHydra {
