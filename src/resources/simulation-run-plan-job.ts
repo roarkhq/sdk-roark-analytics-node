@@ -105,9 +105,9 @@ export class SimulationRunPlanJob extends APIResource {
    * with the spend of each simulated call in it. Safe to call while the run is in
    * progress: totals reflect the costs recorded so far. Amounts are billable spend
    * only, in exact micro-dollars (`\*UsdMicros`) and dollars (`\*Usd`, for display).
-   * A simulated call invalidated by an issue on Roark's side is not charged: it adds
-   * nothing to the totals and is not listed. Requires an API key with the
-   * `billing:read` permission.
+   * A simulated call invalidated because nobody spoke on it, or by an issue on
+   * Roark's side, is not charged: it adds nothing to the totals and is not listed.
+   * Requires an API key with the `billing:read` permission.
    *
    * @example
    * ```ts
