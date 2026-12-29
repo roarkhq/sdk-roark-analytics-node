@@ -286,6 +286,12 @@ export namespace CallCreateResponse {
        */
       agentVersionId?: string | null;
 
+      /**
+       * Present and true when the agent has been deleted since. Its id then no longer
+       * reads at `/v1/agent/{agentId}`.
+       */
+      deleted?: boolean;
+
       endpoint?: Agent.Endpoint | null;
 
       /**
@@ -510,6 +516,12 @@ export namespace CallListResponse {
        * For an agent hosted on Roark, the version of it that handled the conversation
        */
       agentVersionId?: string | null;
+
+      /**
+       * Present and true when the agent has been deleted since. Its id then no longer
+       * reads at `/v1/agent/{agentId}`.
+       */
+      deleted?: boolean;
 
       endpoint?: Agent.Endpoint | null;
 
@@ -904,6 +916,12 @@ export namespace CallGetByIDResponse {
        * For an agent hosted on Roark, the version of it that handled the conversation
        */
       agentVersionId?: string | null;
+
+      /**
+       * Present and true when the agent has been deleted since. Its id then no longer
+       * reads at `/v1/agent/{agentId}`.
+       */
+      deleted?: boolean;
 
       endpoint?: Agent.Endpoint | null;
 

@@ -94,6 +94,12 @@ export namespace ConversationGetByIDResponse {
       agentVersionId?: string | null;
 
       /**
+       * Present and true when the agent has been deleted since. Its id then no longer
+       * reads at `/v1/agent/{agentId}`.
+       */
+      deleted?: boolean;
+
+      /**
        * The models the agent ran on, in order of first use where that is known, the rest
        * by kind: `LLM`, `STT`, `TTS`, `SPEECH_TO_SPEECH`. Empty when `modelsSource` is
        * null.
