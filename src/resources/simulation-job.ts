@@ -322,12 +322,13 @@ export namespace SimulationJobGetByIDResponse {
        * `REQUIRED_STAGE_INCOMPLETE`: the call ended before it got through a stage its
        * flow requires. `AGENT_NEVER_SPOKE`: your agent answered and never said a word
        * (it hung up within seconds, or the line stayed silent until the simulated caller
-       * gave up), so there was nothing to grade. `ROARK_ISSUE`: something on Roark’s
-       * side (our simulated caller, its speech recognition or our platform) affected the
-       * call. Not counted against your agent. Not charged on current billing plans.
-       * `CALLER_NEVER_TOOK_OVER`: the flow’s opening persona never handed the phone to
-       * the persona under test, an issue on Roark’s side. Not charged on current billing
-       * plans.
+       * gave up), so there was nothing to grade. It also covers a simulation nobody
+       * spoke on because both sides waited for the other: `detail` then says so.
+       * `ROARK_ISSUE`: something on Roark’s side (our simulated caller, its speech
+       * recognition or our platform) affected the call. Not counted against your agent.
+       * Not charged on current billing plans. `CALLER_NEVER_TOOK_OVER`: the flow’s
+       * opening persona never handed the phone to the persona under test, an issue on
+       * Roark’s side. Not charged on current billing plans.
        */
       reason:
         | 'SCRIPT_DIVERGED'
@@ -920,12 +921,13 @@ export namespace SimulationJobLookupResponse {
        * `REQUIRED_STAGE_INCOMPLETE`: the call ended before it got through a stage its
        * flow requires. `AGENT_NEVER_SPOKE`: your agent answered and never said a word
        * (it hung up within seconds, or the line stayed silent until the simulated caller
-       * gave up), so there was nothing to grade. `ROARK_ISSUE`: something on Roark’s
-       * side (our simulated caller, its speech recognition or our platform) affected the
-       * call. Not counted against your agent. Not charged on current billing plans.
-       * `CALLER_NEVER_TOOK_OVER`: the flow’s opening persona never handed the phone to
-       * the persona under test, an issue on Roark’s side. Not charged on current billing
-       * plans.
+       * gave up), so there was nothing to grade. It also covers a simulation nobody
+       * spoke on because both sides waited for the other: `detail` then says so.
+       * `ROARK_ISSUE`: something on Roark’s side (our simulated caller, its speech
+       * recognition or our platform) affected the call. Not counted against your agent.
+       * Not charged on current billing plans. `CALLER_NEVER_TOOK_OVER`: the flow’s
+       * opening persona never handed the phone to the persona under test, an issue on
+       * Roark’s side. Not charged on current billing plans.
        */
       reason:
         | 'SCRIPT_DIVERGED'
