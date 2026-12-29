@@ -131,8 +131,9 @@ export class Call extends APIResource {
    * line behind it. Simulated calls include the costs their simulation incurred
    * before the call connected. Amounts are billable spend only, in exact
    * micro-dollars (`\*UsdMicros`) and dollars (`\*Usd`, for display). A simulated
-   * call invalidated by an issue on Roark's side is not charged: its total is 0 and
-   * it has no lines. Requires an API key with the `billing:read` permission.
+   * call invalidated because nobody spoke on it, or by an issue on Roark's side, is
+   * not charged: its total is 0 and it has no lines. Requires an API key with the
+   * `billing:read` permission.
    *
    * @example
    * ```ts

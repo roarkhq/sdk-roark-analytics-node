@@ -296,12 +296,13 @@ export namespace SimulationRunPlanCreateResponse {
        *
        * Each retry is a separate attempt, so a plan retrying N times can place up to N +
        * 1 calls per test case. A retry is billed like any other attempt, except that
-       * calls invalidated by an issue on Roark’s side are never charged. A retry after
-       * your agent never responded waits `noResponseRetryBackoffSeconds`; any other
-       * retry starts straight away. Every invalidated attempt stays on the run with its
-       * own call, and the run settles once each test case has a final attempt. A flow
-       * sequence step is retried only when your agent never responded: the sequence
-       * decides a step as soon as its call ends.
+       * calls invalidated because nobody spoke, or by an issue on Roark’s side, are
+       * never charged. A retry after your agent never responded waits
+       * `noResponseRetryBackoffSeconds`; any other retry starts straight away. Every
+       * invalidated attempt stays on the run with its own call, and the run settles once
+       * each test case has a final attempt. A flow sequence step is retried only when
+       * your agent never responded: the sequence decides a step as soon as its call
+       * ends.
        */
       maxInvalidatedRetries: number;
 
@@ -897,12 +898,13 @@ export namespace SimulationRunPlanUpdateResponse {
      *
      * Each retry is a separate attempt, so a plan retrying N times can place up to N +
      * 1 calls per test case. A retry is billed like any other attempt, except that
-     * calls invalidated by an issue on Roark’s side are never charged. A retry after
-     * your agent never responded waits `noResponseRetryBackoffSeconds`; any other
-     * retry starts straight away. Every invalidated attempt stays on the run with its
-     * own call, and the run settles once each test case has a final attempt. A flow
-     * sequence step is retried only when your agent never responded: the sequence
-     * decides a step as soon as its call ends.
+     * calls invalidated because nobody spoke, or by an issue on Roark’s side, are
+     * never charged. A retry after your agent never responded waits
+     * `noResponseRetryBackoffSeconds`; any other retry starts straight away. Every
+     * invalidated attempt stays on the run with its own call, and the run settles once
+     * each test case has a final attempt. A flow sequence step is retried only when
+     * your agent never responded: the sequence decides a step as soon as its call
+     * ends.
      */
     maxInvalidatedRetries: number;
 
@@ -1462,12 +1464,13 @@ export namespace SimulationRunPlanListResponse {
      *
      * Each retry is a separate attempt, so a plan retrying N times can place up to N +
      * 1 calls per test case. A retry is billed like any other attempt, except that
-     * calls invalidated by an issue on Roark’s side are never charged. A retry after
-     * your agent never responded waits `noResponseRetryBackoffSeconds`; any other
-     * retry starts straight away. Every invalidated attempt stays on the run with its
-     * own call, and the run settles once each test case has a final attempt. A flow
-     * sequence step is retried only when your agent never responded: the sequence
-     * decides a step as soon as its call ends.
+     * calls invalidated because nobody spoke, or by an issue on Roark’s side, are
+     * never charged. A retry after your agent never responded waits
+     * `noResponseRetryBackoffSeconds`; any other retry starts straight away. Every
+     * invalidated attempt stays on the run with its own call, and the run settles once
+     * each test case has a final attempt. A flow sequence step is retried only when
+     * your agent never responded: the sequence decides a step as soon as its call
+     * ends.
      */
     maxInvalidatedRetries: number;
 
@@ -2055,12 +2058,13 @@ export namespace SimulationRunPlanGetByIDResponse {
      *
      * Each retry is a separate attempt, so a plan retrying N times can place up to N +
      * 1 calls per test case. A retry is billed like any other attempt, except that
-     * calls invalidated by an issue on Roark’s side are never charged. A retry after
-     * your agent never responded waits `noResponseRetryBackoffSeconds`; any other
-     * retry starts straight away. Every invalidated attempt stays on the run with its
-     * own call, and the run settles once each test case has a final attempt. A flow
-     * sequence step is retried only when your agent never responded: the sequence
-     * decides a step as soon as its call ends.
+     * calls invalidated because nobody spoke, or by an issue on Roark’s side, are
+     * never charged. A retry after your agent never responded waits
+     * `noResponseRetryBackoffSeconds`; any other retry starts straight away. Every
+     * invalidated attempt stays on the run with its own call, and the run settles once
+     * each test case has a final attempt. A flow sequence step is retried only when
+     * your agent never responded: the sequence decides a step as soon as its call
+     * ends.
      */
     maxInvalidatedRetries: number;
 
@@ -2672,12 +2676,13 @@ export declare namespace SimulationRunPlanCreateParams {
      *
      * Each retry is a separate attempt, so a plan retrying N times can place up to N +
      * 1 calls per test case. A retry is billed like any other attempt, except that
-     * calls invalidated by an issue on Roark’s side are never charged. A retry after
-     * your agent never responded waits `noResponseRetryBackoffSeconds`; any other
-     * retry starts straight away. Every invalidated attempt stays on the run with its
-     * own call, and the run settles once each test case has a final attempt. A flow
-     * sequence step is retried only when your agent never responded: the sequence
-     * decides a step as soon as its call ends.
+     * calls invalidated because nobody spoke, or by an issue on Roark’s side, are
+     * never charged. A retry after your agent never responded waits
+     * `noResponseRetryBackoffSeconds`; any other retry starts straight away. Every
+     * invalidated attempt stays on the run with its own call, and the run settles once
+     * each test case has a final attempt. A flow sequence step is retried only when
+     * your agent never responded: the sequence decides a step as soon as its call
+     * ends.
      *
      * Defaults to 0.
      */
@@ -3313,12 +3318,13 @@ export declare namespace SimulationRunPlanCreateParams {
      *
      * Each retry is a separate attempt, so a plan retrying N times can place up to N +
      * 1 calls per test case. A retry is billed like any other attempt, except that
-     * calls invalidated by an issue on Roark’s side are never charged. A retry after
-     * your agent never responded waits `noResponseRetryBackoffSeconds`; any other
-     * retry starts straight away. Every invalidated attempt stays on the run with its
-     * own call, and the run settles once each test case has a final attempt. A flow
-     * sequence step is retried only when your agent never responded: the sequence
-     * decides a step as soon as its call ends.
+     * calls invalidated because nobody spoke, or by an issue on Roark’s side, are
+     * never charged. A retry after your agent never responded waits
+     * `noResponseRetryBackoffSeconds`; any other retry starts straight away. Every
+     * invalidated attempt stays on the run with its own call, and the run settles once
+     * each test case has a final attempt. A flow sequence step is retried only when
+     * your agent never responded: the sequence decides a step as soon as its call
+     * ends.
      *
      * Defaults to 0.
      */
@@ -3956,12 +3962,13 @@ export interface SimulationRunPlanUpdateParams {
    *
    * Each retry is a separate attempt, so a plan retrying N times can place up to N +
    * 1 calls per test case. A retry is billed like any other attempt, except that
-   * calls invalidated by an issue on Roark’s side are never charged. A retry after
-   * your agent never responded waits `noResponseRetryBackoffSeconds`; any other
-   * retry starts straight away. Every invalidated attempt stays on the run with its
-   * own call, and the run settles once each test case has a final attempt. A flow
-   * sequence step is retried only when your agent never responded: the sequence
-   * decides a step as soon as its call ends.
+   * calls invalidated because nobody spoke, or by an issue on Roark’s side, are
+   * never charged. A retry after your agent never responded waits
+   * `noResponseRetryBackoffSeconds`; any other retry starts straight away. Every
+   * invalidated attempt stays on the run with its own call, and the run settles once
+   * each test case has a final attempt. A flow sequence step is retried only when
+   * your agent never responded: the sequence decides a step as soon as its call
+   * ends.
    */
   maxInvalidatedRetries?: number;
 
