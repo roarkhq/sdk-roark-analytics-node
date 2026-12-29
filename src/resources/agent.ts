@@ -28,21 +28,26 @@ export class Agent extends APIResource {
   }
 
   /**
-   * Changes an agent in one call. Fields left out keep their values, `autoimprove`
-   * included, and a value the agent already has changes nothing, so a repeated
-   * request is safe. For an agent Roark runs, a change to its prompt, models, tools
-   * or other settings goes live as a new version within seconds, and conversations
-   * in progress finish on the version they started on. Send `saveAsDraft: true` to
-   * save it on the agent's draft instead. An open draft moves onto the new version
-   * with its own changes; when both changed the same setting, the draft is kept as
-   * it was and `update.draft` names what to review. A person can bring that draft up
-   * to date in the Roark app; over the API, discard it and send its settings again
-   * with `saveAsDraft: true`. All of the request is saved or none of it. A field
-   * this update does not know is refused with 400. `PUT` changes only what is sent.
+   * Changes an agent in one call: its prompt, greeting, voice, model, transcriber,
+   * language, turn taking, tools or knowledge base. Fields left out keep their
+   * values, `autoimprove` included, and a value the agent already has changes
+   * nothing, so a repeated request is safe. For an agent Roark runs, a change to its
+   * prompt, models, tools or other settings goes live as a new version within
+   * seconds, and conversations in progress finish on the version they started on.
+   * Send `saveAsDraft: true` to save it on the agent's draft instead. An open draft
+   * moves onto the new version with its own changes; when both changed the same
+   * setting, the draft is kept as it was and `update.draft` names what to review,
+   * which includes settings an earlier version changed. A person can bring that
+   * draft up to date in the Roark app; over the API, discard it and send its
+   * settings again with `saveAsDraft: true`. All of the request is saved or none of
+   * it. A field this update does not know is refused with 400. `PUT` changes only
+   * what is sent.
    *
    * @example
    * ```ts
-   * const agent = await client.agent.update('agentId');
+   * const agent = await client.agent.update(
+   *   '182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e',
+   * );
    * ```
    */
   update(
@@ -80,7 +85,9 @@ export class Agent extends APIResource {
    *
    * @example
    * ```ts
-   * const agent = await client.agent.delete('agentId');
+   * const agent = await client.agent.delete(
+   *   '182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e',
+   * );
    * ```
    */
   delete(agentID: string, options?: RequestOptions): APIPromise<AgentDeleteResponse> {
@@ -94,7 +101,9 @@ export class Agent extends APIResource {
    *
    * @example
    * ```ts
-   * const response = await client.agent.getByID('agentId');
+   * const response = await client.agent.getByID(
+   *   '182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e',
+   * );
    * ```
    */
   getByID(agentID: string, options?: RequestOptions): APIPromise<AgentGetByIDResponse> {
@@ -1360,15 +1369,26 @@ export namespace AgentUpdateResponse {
        */
       export interface Draft {
         /**
-         * SAVED: this update is on it. CARRIED_FORWARD: it now builds on the new version
-         * and keeps its own changes. NEEDS_REVIEW: it holds other values than this update
-         * for the settings in `review`, and was left as it was.
+         * Only with `saveAsDraft`: the settings you sent with the value that is already
+         * live, where the draft holds another. The draft kept its own. To change it, edit
+         * the draft.
          */
-        outcome: 'SAVED' | 'CARRIED_FORWARD' | 'NEEDS_REVIEW';
+        kept: Array<string>;
 
         /**
-         * The settings where the draft kept a value of its own that differs from the one
-         * you sent.
+         * SAVED: this update is on it. CARRIED_FORWARD: it now builds on the new version
+         * and keeps its own changes. NEEDS_REVIEW: the draft and the live version hold
+         * different changes to the settings in `review`, so it was left as it was and is
+         * behind the live version. UNCHANGED: nothing was saved on it, because it kept its
+         * own value of everything in `kept`.
+         */
+        outcome: 'SAVED' | 'CARRIED_FORWARD' | 'NEEDS_REVIEW' | 'UNCHANGED';
+
+        /**
+         * The settings that the draft and the live version both changed, to different
+         * values: the same list as `draft.needsReview`. It covers every version that went
+         * live since the draft was started, so when the draft was already behind it can
+         * name a setting this update did not send.
          */
         review: Array<string>;
       }
@@ -4673,8 +4693,8 @@ export interface AgentUpdateParams {
    * For an agent Roark runs only. Save the settings on the agent's draft instead of
    * making them live. The name, the description and the other fields that have no
    * versions are saved at once either way. A value the live version already has is
-   * not a change, so a draft that holds another one keeps it and
-   * `update.draft.review` names it. Off by default.
+   * not a change, so a draft that holds another one keeps it and `update.draft.kept`
+   * names it. Off by default.
    */
   saveAsDraft?: boolean | null;
 
