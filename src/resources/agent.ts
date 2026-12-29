@@ -327,6 +327,30 @@ export namespace AgentCreateResponse {
      * speech-to-speech model.
      */
     tts?: Data.Tts | null;
+
+    /**
+     * Who decides when the caller has finished: `roark`, by the vad settings, else the
+     * model the agent runs on, by its entry of `turnTaking`. Read-only. Null while the
+     * agent has no model or takes only chats.
+     */
+    turnTakingInUse?:
+      | 'roark'
+      | 'openaiLive'
+      | 'openaiRealtime'
+      | 'geminiLive'
+      | 'grokVoice'
+      | 'novaSonic'
+      | 'ultravox'
+      | 'elevenRealtime'
+      | 'rimePrism'
+      | 'phonic'
+      | 'smallestHydra'
+      | 'deepgramFlux'
+      | 'speechmaticsAgent'
+      | 'soniox'
+      | 'smallestPulse'
+      | 'aircaps'
+      | null;
   }
 
   export namespace Data {
@@ -676,6 +700,14 @@ export namespace AgentCreateResponse {
       subAgents: Array<Settings.SubAgent>;
 
       /**
+       * What voice models that decide themselves when the caller has finished are set
+       * to, one entry per family of models. The entry of the model the agent runs on
+       * applies; the others are kept in case it switches back. A setting left out uses
+       * the default of the model. Null sets nothing.
+       */
+      turnTaking: Settings.TurnTaking | null;
+
+      /**
        * The longest silence the agent waits through when the caller sounds unfinished,
        * never shorter than vadStopSecs. Null uses vadStopSecs when that is set, else the
        * default.
@@ -861,6 +893,11 @@ export namespace AgentCreateResponse {
 
             smartFormat: boolean | null;
 
+            /**
+             * Who decides when the caller has finished: `pipeline` for Roark, `provider` for a
+             * transcriber that can. Null uses the default of the model. Changing `stt` to
+             * another model puts it back to null.
+             */
             turnDetection: 'pipeline' | 'provider' | null;
           }
 
@@ -975,6 +1012,88 @@ export namespace AgentCreateResponse {
           pinnedVersion: number | null;
 
           toolDefinitionId: string;
+        }
+      }
+
+      /**
+       * What voice models that decide themselves when the caller has finished are set
+       * to, one entry per family of models. The entry of the model the agent runs on
+       * applies; the others are kept in case it switches back. A setting left out uses
+       * the default of the model. Null sets nothing.
+       */
+      export interface TurnTaking {
+        aircaps?: { [key: string]: unknown };
+
+        deepgramFlux?: { [key: string]: unknown };
+
+        elevenRealtime?: TurnTaking.ElevenRealtime;
+
+        geminiLive?: TurnTaking.GeminiLive;
+
+        grokVoice?: TurnTaking.GrokVoice;
+
+        novaSonic?: TurnTaking.NovaSonic;
+
+        openaiLive?: TurnTaking.OpenaiLive;
+
+        openaiRealtime?: TurnTaking.OpenaiRealtime;
+
+        phonic?: TurnTaking.Phonic;
+
+        rimePrism?: TurnTaking.RimePrism;
+
+        smallestHydra?: TurnTaking.SmallestHydra;
+
+        smallestPulse?: { [key: string]: unknown };
+
+        soniox?: { [key: string]: unknown };
+
+        speechmaticsAgent?: { [key: string]: unknown };
+
+        ultravox?: TurnTaking.Ultravox;
+      }
+
+      export namespace TurnTaking {
+        export interface ElevenRealtime {
+          detector?: 'roark' | 'model';
+        }
+
+        export interface GeminiLive {
+          detector?: 'roark' | 'model';
+        }
+
+        export interface GrokVoice {
+          detector?: 'roark' | 'model';
+        }
+
+        export interface NovaSonic {
+          detector?: 'roark' | 'model';
+        }
+
+        export interface OpenaiLive {
+          detector?: 'roark' | 'model';
+
+          speechEagerness?: 'high' | 'medium' | 'low';
+        }
+
+        export interface OpenaiRealtime {
+          detector?: 'roark' | 'model';
+        }
+
+        export interface Phonic {
+          detector?: 'roark' | 'model';
+        }
+
+        export interface RimePrism {
+          detector?: 'roark' | 'model';
+        }
+
+        export interface SmallestHydra {
+          detector?: 'roark' | 'model';
+        }
+
+        export interface Ultravox {
+          detector?: 'roark' | 'model';
         }
       }
     }
@@ -1244,6 +1363,30 @@ export namespace AgentUpdateResponse {
      * speech-to-speech model.
      */
     tts?: Data.Tts | null;
+
+    /**
+     * Who decides when the caller has finished: `roark`, by the vad settings, else the
+     * model the agent runs on, by its entry of `turnTaking`. Read-only. Null while the
+     * agent has no model or takes only chats.
+     */
+    turnTakingInUse?:
+      | 'roark'
+      | 'openaiLive'
+      | 'openaiRealtime'
+      | 'geminiLive'
+      | 'grokVoice'
+      | 'novaSonic'
+      | 'ultravox'
+      | 'elevenRealtime'
+      | 'rimePrism'
+      | 'phonic'
+      | 'smallestHydra'
+      | 'deepgramFlux'
+      | 'speechmaticsAgent'
+      | 'soniox'
+      | 'smallestPulse'
+      | 'aircaps'
+      | null;
   }
 
   export namespace Data {
@@ -1600,6 +1743,14 @@ export namespace AgentUpdateResponse {
       subAgents: Array<Settings.SubAgent>;
 
       /**
+       * What voice models that decide themselves when the caller has finished are set
+       * to, one entry per family of models. The entry of the model the agent runs on
+       * applies; the others are kept in case it switches back. A setting left out uses
+       * the default of the model. Null sets nothing.
+       */
+      turnTaking: Settings.TurnTaking | null;
+
+      /**
        * The longest silence the agent waits through when the caller sounds unfinished,
        * never shorter than vadStopSecs. Null uses vadStopSecs when that is set, else the
        * default.
@@ -1785,6 +1936,11 @@ export namespace AgentUpdateResponse {
 
             smartFormat: boolean | null;
 
+            /**
+             * Who decides when the caller has finished: `pipeline` for Roark, `provider` for a
+             * transcriber that can. Null uses the default of the model. Changing `stt` to
+             * another model puts it back to null.
+             */
             turnDetection: 'pipeline' | 'provider' | null;
           }
 
@@ -1899,6 +2055,88 @@ export namespace AgentUpdateResponse {
           pinnedVersion: number | null;
 
           toolDefinitionId: string;
+        }
+      }
+
+      /**
+       * What voice models that decide themselves when the caller has finished are set
+       * to, one entry per family of models. The entry of the model the agent runs on
+       * applies; the others are kept in case it switches back. A setting left out uses
+       * the default of the model. Null sets nothing.
+       */
+      export interface TurnTaking {
+        aircaps?: { [key: string]: unknown };
+
+        deepgramFlux?: { [key: string]: unknown };
+
+        elevenRealtime?: TurnTaking.ElevenRealtime;
+
+        geminiLive?: TurnTaking.GeminiLive;
+
+        grokVoice?: TurnTaking.GrokVoice;
+
+        novaSonic?: TurnTaking.NovaSonic;
+
+        openaiLive?: TurnTaking.OpenaiLive;
+
+        openaiRealtime?: TurnTaking.OpenaiRealtime;
+
+        phonic?: TurnTaking.Phonic;
+
+        rimePrism?: TurnTaking.RimePrism;
+
+        smallestHydra?: TurnTaking.SmallestHydra;
+
+        smallestPulse?: { [key: string]: unknown };
+
+        soniox?: { [key: string]: unknown };
+
+        speechmaticsAgent?: { [key: string]: unknown };
+
+        ultravox?: TurnTaking.Ultravox;
+      }
+
+      export namespace TurnTaking {
+        export interface ElevenRealtime {
+          detector?: 'roark' | 'model';
+        }
+
+        export interface GeminiLive {
+          detector?: 'roark' | 'model';
+        }
+
+        export interface GrokVoice {
+          detector?: 'roark' | 'model';
+        }
+
+        export interface NovaSonic {
+          detector?: 'roark' | 'model';
+        }
+
+        export interface OpenaiLive {
+          detector?: 'roark' | 'model';
+
+          speechEagerness?: 'high' | 'medium' | 'low';
+        }
+
+        export interface OpenaiRealtime {
+          detector?: 'roark' | 'model';
+        }
+
+        export interface Phonic {
+          detector?: 'roark' | 'model';
+        }
+
+        export interface RimePrism {
+          detector?: 'roark' | 'model';
+        }
+
+        export interface SmallestHydra {
+          detector?: 'roark' | 'model';
+        }
+
+        export interface Ultravox {
+          detector?: 'roark' | 'model';
         }
       }
     }
@@ -2165,6 +2403,30 @@ export namespace AgentListResponse {
      * speech-to-speech model.
      */
     tts?: Data.Tts | null;
+
+    /**
+     * Who decides when the caller has finished: `roark`, by the vad settings, else the
+     * model the agent runs on, by its entry of `turnTaking`. Read-only. Null while the
+     * agent has no model or takes only chats.
+     */
+    turnTakingInUse?:
+      | 'roark'
+      | 'openaiLive'
+      | 'openaiRealtime'
+      | 'geminiLive'
+      | 'grokVoice'
+      | 'novaSonic'
+      | 'ultravox'
+      | 'elevenRealtime'
+      | 'rimePrism'
+      | 'phonic'
+      | 'smallestHydra'
+      | 'deepgramFlux'
+      | 'speechmaticsAgent'
+      | 'soniox'
+      | 'smallestPulse'
+      | 'aircaps'
+      | null;
   }
 
   export namespace Data {
@@ -2465,6 +2727,14 @@ export namespace AgentListResponse {
       subAgents: Array<Settings.SubAgent>;
 
       /**
+       * What voice models that decide themselves when the caller has finished are set
+       * to, one entry per family of models. The entry of the model the agent runs on
+       * applies; the others are kept in case it switches back. A setting left out uses
+       * the default of the model. Null sets nothing.
+       */
+      turnTaking: Settings.TurnTaking | null;
+
+      /**
        * The longest silence the agent waits through when the caller sounds unfinished,
        * never shorter than vadStopSecs. Null uses vadStopSecs when that is set, else the
        * default.
@@ -2650,6 +2920,11 @@ export namespace AgentListResponse {
 
             smartFormat: boolean | null;
 
+            /**
+             * Who decides when the caller has finished: `pipeline` for Roark, `provider` for a
+             * transcriber that can. Null uses the default of the model. Changing `stt` to
+             * another model puts it back to null.
+             */
             turnDetection: 'pipeline' | 'provider' | null;
           }
 
@@ -2764,6 +3039,88 @@ export namespace AgentListResponse {
           pinnedVersion: number | null;
 
           toolDefinitionId: string;
+        }
+      }
+
+      /**
+       * What voice models that decide themselves when the caller has finished are set
+       * to, one entry per family of models. The entry of the model the agent runs on
+       * applies; the others are kept in case it switches back. A setting left out uses
+       * the default of the model. Null sets nothing.
+       */
+      export interface TurnTaking {
+        aircaps?: { [key: string]: unknown };
+
+        deepgramFlux?: { [key: string]: unknown };
+
+        elevenRealtime?: TurnTaking.ElevenRealtime;
+
+        geminiLive?: TurnTaking.GeminiLive;
+
+        grokVoice?: TurnTaking.GrokVoice;
+
+        novaSonic?: TurnTaking.NovaSonic;
+
+        openaiLive?: TurnTaking.OpenaiLive;
+
+        openaiRealtime?: TurnTaking.OpenaiRealtime;
+
+        phonic?: TurnTaking.Phonic;
+
+        rimePrism?: TurnTaking.RimePrism;
+
+        smallestHydra?: TurnTaking.SmallestHydra;
+
+        smallestPulse?: { [key: string]: unknown };
+
+        soniox?: { [key: string]: unknown };
+
+        speechmaticsAgent?: { [key: string]: unknown };
+
+        ultravox?: TurnTaking.Ultravox;
+      }
+
+      export namespace TurnTaking {
+        export interface ElevenRealtime {
+          detector?: 'roark' | 'model';
+        }
+
+        export interface GeminiLive {
+          detector?: 'roark' | 'model';
+        }
+
+        export interface GrokVoice {
+          detector?: 'roark' | 'model';
+        }
+
+        export interface NovaSonic {
+          detector?: 'roark' | 'model';
+        }
+
+        export interface OpenaiLive {
+          detector?: 'roark' | 'model';
+
+          speechEagerness?: 'high' | 'medium' | 'low';
+        }
+
+        export interface OpenaiRealtime {
+          detector?: 'roark' | 'model';
+        }
+
+        export interface Phonic {
+          detector?: 'roark' | 'model';
+        }
+
+        export interface RimePrism {
+          detector?: 'roark' | 'model';
+        }
+
+        export interface SmallestHydra {
+          detector?: 'roark' | 'model';
+        }
+
+        export interface Ultravox {
+          detector?: 'roark' | 'model';
         }
       }
     }
@@ -3063,6 +3420,30 @@ export namespace AgentGetByIDResponse {
      * speech-to-speech model.
      */
     tts?: Data.Tts | null;
+
+    /**
+     * Who decides when the caller has finished: `roark`, by the vad settings, else the
+     * model the agent runs on, by its entry of `turnTaking`. Read-only. Null while the
+     * agent has no model or takes only chats.
+     */
+    turnTakingInUse?:
+      | 'roark'
+      | 'openaiLive'
+      | 'openaiRealtime'
+      | 'geminiLive'
+      | 'grokVoice'
+      | 'novaSonic'
+      | 'ultravox'
+      | 'elevenRealtime'
+      | 'rimePrism'
+      | 'phonic'
+      | 'smallestHydra'
+      | 'deepgramFlux'
+      | 'speechmaticsAgent'
+      | 'soniox'
+      | 'smallestPulse'
+      | 'aircaps'
+      | null;
   }
 
   export namespace Data {
@@ -3363,6 +3744,14 @@ export namespace AgentGetByIDResponse {
       subAgents: Array<Settings.SubAgent>;
 
       /**
+       * What voice models that decide themselves when the caller has finished are set
+       * to, one entry per family of models. The entry of the model the agent runs on
+       * applies; the others are kept in case it switches back. A setting left out uses
+       * the default of the model. Null sets nothing.
+       */
+      turnTaking: Settings.TurnTaking | null;
+
+      /**
        * The longest silence the agent waits through when the caller sounds unfinished,
        * never shorter than vadStopSecs. Null uses vadStopSecs when that is set, else the
        * default.
@@ -3548,6 +3937,11 @@ export namespace AgentGetByIDResponse {
 
             smartFormat: boolean | null;
 
+            /**
+             * Who decides when the caller has finished: `pipeline` for Roark, `provider` for a
+             * transcriber that can. Null uses the default of the model. Changing `stt` to
+             * another model puts it back to null.
+             */
             turnDetection: 'pipeline' | 'provider' | null;
           }
 
@@ -3662,6 +4056,88 @@ export namespace AgentGetByIDResponse {
           pinnedVersion: number | null;
 
           toolDefinitionId: string;
+        }
+      }
+
+      /**
+       * What voice models that decide themselves when the caller has finished are set
+       * to, one entry per family of models. The entry of the model the agent runs on
+       * applies; the others are kept in case it switches back. A setting left out uses
+       * the default of the model. Null sets nothing.
+       */
+      export interface TurnTaking {
+        aircaps?: { [key: string]: unknown };
+
+        deepgramFlux?: { [key: string]: unknown };
+
+        elevenRealtime?: TurnTaking.ElevenRealtime;
+
+        geminiLive?: TurnTaking.GeminiLive;
+
+        grokVoice?: TurnTaking.GrokVoice;
+
+        novaSonic?: TurnTaking.NovaSonic;
+
+        openaiLive?: TurnTaking.OpenaiLive;
+
+        openaiRealtime?: TurnTaking.OpenaiRealtime;
+
+        phonic?: TurnTaking.Phonic;
+
+        rimePrism?: TurnTaking.RimePrism;
+
+        smallestHydra?: TurnTaking.SmallestHydra;
+
+        smallestPulse?: { [key: string]: unknown };
+
+        soniox?: { [key: string]: unknown };
+
+        speechmaticsAgent?: { [key: string]: unknown };
+
+        ultravox?: TurnTaking.Ultravox;
+      }
+
+      export namespace TurnTaking {
+        export interface ElevenRealtime {
+          detector?: 'roark' | 'model';
+        }
+
+        export interface GeminiLive {
+          detector?: 'roark' | 'model';
+        }
+
+        export interface GrokVoice {
+          detector?: 'roark' | 'model';
+        }
+
+        export interface NovaSonic {
+          detector?: 'roark' | 'model';
+        }
+
+        export interface OpenaiLive {
+          detector?: 'roark' | 'model';
+
+          speechEagerness?: 'high' | 'medium' | 'low';
+        }
+
+        export interface OpenaiRealtime {
+          detector?: 'roark' | 'model';
+        }
+
+        export interface Phonic {
+          detector?: 'roark' | 'model';
+        }
+
+        export interface RimePrism {
+          detector?: 'roark' | 'model';
+        }
+
+        export interface SmallestHydra {
+          detector?: 'roark' | 'model';
+        }
+
+        export interface Ultravox {
+          detector?: 'roark' | 'model';
         }
       }
     }
@@ -4298,6 +4774,14 @@ export namespace AgentCreateParams {
 
     subAgents?: Array<Settings.SubAgent>;
 
+    /**
+     * What voice models that decide themselves when the caller has finished are set
+     * to, one entry per family of models. The entry of the model the agent runs on
+     * applies; the others are kept in case it switches back. A setting left out uses
+     * the default of the model. Replaces every entry; null clears them all.
+     */
+    turnTaking?: Settings.TurnTaking | null;
+
     vadMaxSilenceSecs?: number | null;
 
     vadStartSecs?: number | null;
@@ -4468,6 +4952,88 @@ export namespace AgentCreateParams {
         pinnedVersion: number | null;
 
         toolDefinitionId: string;
+      }
+    }
+
+    /**
+     * What voice models that decide themselves when the caller has finished are set
+     * to, one entry per family of models. The entry of the model the agent runs on
+     * applies; the others are kept in case it switches back. A setting left out uses
+     * the default of the model. Replaces every entry; null clears them all.
+     */
+    export interface TurnTaking {
+      aircaps?: { [key: string]: unknown };
+
+      deepgramFlux?: { [key: string]: unknown };
+
+      elevenRealtime?: TurnTaking.ElevenRealtime;
+
+      geminiLive?: TurnTaking.GeminiLive;
+
+      grokVoice?: TurnTaking.GrokVoice;
+
+      novaSonic?: TurnTaking.NovaSonic;
+
+      openaiLive?: TurnTaking.OpenaiLive;
+
+      openaiRealtime?: TurnTaking.OpenaiRealtime;
+
+      phonic?: TurnTaking.Phonic;
+
+      rimePrism?: TurnTaking.RimePrism;
+
+      smallestHydra?: TurnTaking.SmallestHydra;
+
+      smallestPulse?: { [key: string]: unknown };
+
+      soniox?: { [key: string]: unknown };
+
+      speechmaticsAgent?: { [key: string]: unknown };
+
+      ultravox?: TurnTaking.Ultravox;
+    }
+
+    export namespace TurnTaking {
+      export interface ElevenRealtime {
+        detector?: 'roark' | 'model';
+      }
+
+      export interface GeminiLive {
+        detector?: 'roark' | 'model';
+      }
+
+      export interface GrokVoice {
+        detector?: 'roark' | 'model';
+      }
+
+      export interface NovaSonic {
+        detector?: 'roark' | 'model';
+      }
+
+      export interface OpenaiLive {
+        detector?: 'roark' | 'model';
+
+        speechEagerness?: 'high' | 'medium' | 'low';
+      }
+
+      export interface OpenaiRealtime {
+        detector?: 'roark' | 'model';
+      }
+
+      export interface Phonic {
+        detector?: 'roark' | 'model';
+      }
+
+      export interface RimePrism {
+        detector?: 'roark' | 'model';
+      }
+
+      export interface SmallestHydra {
+        detector?: 'roark' | 'model';
+      }
+
+      export interface Ultravox {
+        detector?: 'roark' | 'model';
       }
     }
   }
@@ -4944,6 +5510,14 @@ export namespace AgentUpdateParams {
 
     subAgents?: Array<Settings.SubAgent>;
 
+    /**
+     * What voice models that decide themselves when the caller has finished are set
+     * to, one entry per family of models. The entry of the model the agent runs on
+     * applies; the others are kept in case it switches back. A setting left out uses
+     * the default of the model. Replaces every entry; null clears them all.
+     */
+    turnTaking?: Settings.TurnTaking | null;
+
     vadMaxSilenceSecs?: number | null;
 
     vadStartSecs?: number | null;
@@ -5114,6 +5688,88 @@ export namespace AgentUpdateParams {
         pinnedVersion: number | null;
 
         toolDefinitionId: string;
+      }
+    }
+
+    /**
+     * What voice models that decide themselves when the caller has finished are set
+     * to, one entry per family of models. The entry of the model the agent runs on
+     * applies; the others are kept in case it switches back. A setting left out uses
+     * the default of the model. Replaces every entry; null clears them all.
+     */
+    export interface TurnTaking {
+      aircaps?: { [key: string]: unknown };
+
+      deepgramFlux?: { [key: string]: unknown };
+
+      elevenRealtime?: TurnTaking.ElevenRealtime;
+
+      geminiLive?: TurnTaking.GeminiLive;
+
+      grokVoice?: TurnTaking.GrokVoice;
+
+      novaSonic?: TurnTaking.NovaSonic;
+
+      openaiLive?: TurnTaking.OpenaiLive;
+
+      openaiRealtime?: TurnTaking.OpenaiRealtime;
+
+      phonic?: TurnTaking.Phonic;
+
+      rimePrism?: TurnTaking.RimePrism;
+
+      smallestHydra?: TurnTaking.SmallestHydra;
+
+      smallestPulse?: { [key: string]: unknown };
+
+      soniox?: { [key: string]: unknown };
+
+      speechmaticsAgent?: { [key: string]: unknown };
+
+      ultravox?: TurnTaking.Ultravox;
+    }
+
+    export namespace TurnTaking {
+      export interface ElevenRealtime {
+        detector?: 'roark' | 'model';
+      }
+
+      export interface GeminiLive {
+        detector?: 'roark' | 'model';
+      }
+
+      export interface GrokVoice {
+        detector?: 'roark' | 'model';
+      }
+
+      export interface NovaSonic {
+        detector?: 'roark' | 'model';
+      }
+
+      export interface OpenaiLive {
+        detector?: 'roark' | 'model';
+
+        speechEagerness?: 'high' | 'medium' | 'low';
+      }
+
+      export interface OpenaiRealtime {
+        detector?: 'roark' | 'model';
+      }
+
+      export interface Phonic {
+        detector?: 'roark' | 'model';
+      }
+
+      export interface RimePrism {
+        detector?: 'roark' | 'model';
+      }
+
+      export interface SmallestHydra {
+        detector?: 'roark' | 'model';
+      }
+
+      export interface Ultravox {
+        detector?: 'roark' | 'model';
       }
     }
   }

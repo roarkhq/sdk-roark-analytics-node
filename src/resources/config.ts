@@ -240,6 +240,8 @@ export namespace Bundle {
 
       subAgents?: Array<Settings.SubAgent>;
 
+      turnTaking?: Settings.TurnTaking | null;
+
       vadMaxSilenceSecs?: number | null;
 
       vadStartSecs?: number | null;
@@ -391,6 +393,82 @@ export namespace Bundle {
 
             voice?: string | null;
           }
+        }
+      }
+
+      export interface TurnTaking {
+        aircaps?: { [key: string]: unknown };
+
+        deepgramFlux?: { [key: string]: unknown };
+
+        elevenRealtime?: TurnTaking.ElevenRealtime;
+
+        geminiLive?: TurnTaking.GeminiLive;
+
+        grokVoice?: TurnTaking.GrokVoice;
+
+        novaSonic?: TurnTaking.NovaSonic;
+
+        openaiLive?: TurnTaking.OpenaiLive;
+
+        openaiRealtime?: TurnTaking.OpenaiRealtime;
+
+        phonic?: TurnTaking.Phonic;
+
+        rimePrism?: TurnTaking.RimePrism;
+
+        smallestHydra?: TurnTaking.SmallestHydra;
+
+        smallestPulse?: { [key: string]: unknown };
+
+        soniox?: { [key: string]: unknown };
+
+        speechmaticsAgent?: { [key: string]: unknown };
+
+        ultravox?: TurnTaking.Ultravox;
+      }
+
+      export namespace TurnTaking {
+        export interface ElevenRealtime {
+          detector?: 'roark' | 'model';
+        }
+
+        export interface GeminiLive {
+          detector?: 'roark' | 'model';
+        }
+
+        export interface GrokVoice {
+          detector?: 'roark' | 'model';
+        }
+
+        export interface NovaSonic {
+          detector?: 'roark' | 'model';
+        }
+
+        export interface OpenaiLive {
+          detector?: 'roark' | 'model';
+
+          speechEagerness?: 'high' | 'medium' | 'low';
+        }
+
+        export interface OpenaiRealtime {
+          detector?: 'roark' | 'model';
+        }
+
+        export interface Phonic {
+          detector?: 'roark' | 'model';
+        }
+
+        export interface RimePrism {
+          detector?: 'roark' | 'model';
+        }
+
+        export interface SmallestHydra {
+          detector?: 'roark' | 'model';
+        }
+
+        export interface Ultravox {
+          detector?: 'roark' | 'model';
         }
       }
     }
@@ -2340,6 +2418,8 @@ export namespace Bundle {
 
         subAgents?: Array<Settings.SubAgent>;
 
+        turnTaking?: Settings.TurnTaking | null;
+
         vadMaxSilenceSecs?: number | null;
 
         vadStartSecs?: number | null;
@@ -2491,6 +2571,82 @@ export namespace Bundle {
 
               voice?: string | null;
             }
+          }
+        }
+
+        export interface TurnTaking {
+          aircaps?: { [key: string]: unknown };
+
+          deepgramFlux?: { [key: string]: unknown };
+
+          elevenRealtime?: TurnTaking.ElevenRealtime;
+
+          geminiLive?: TurnTaking.GeminiLive;
+
+          grokVoice?: TurnTaking.GrokVoice;
+
+          novaSonic?: TurnTaking.NovaSonic;
+
+          openaiLive?: TurnTaking.OpenaiLive;
+
+          openaiRealtime?: TurnTaking.OpenaiRealtime;
+
+          phonic?: TurnTaking.Phonic;
+
+          rimePrism?: TurnTaking.RimePrism;
+
+          smallestHydra?: TurnTaking.SmallestHydra;
+
+          smallestPulse?: { [key: string]: unknown };
+
+          soniox?: { [key: string]: unknown };
+
+          speechmaticsAgent?: { [key: string]: unknown };
+
+          ultravox?: TurnTaking.Ultravox;
+        }
+
+        export namespace TurnTaking {
+          export interface ElevenRealtime {
+            detector?: 'roark' | 'model';
+          }
+
+          export interface GeminiLive {
+            detector?: 'roark' | 'model';
+          }
+
+          export interface GrokVoice {
+            detector?: 'roark' | 'model';
+          }
+
+          export interface NovaSonic {
+            detector?: 'roark' | 'model';
+          }
+
+          export interface OpenaiLive {
+            detector?: 'roark' | 'model';
+
+            speechEagerness?: 'high' | 'medium' | 'low';
+          }
+
+          export interface OpenaiRealtime {
+            detector?: 'roark' | 'model';
+          }
+
+          export interface Phonic {
+            detector?: 'roark' | 'model';
+          }
+
+          export interface RimePrism {
+            detector?: 'roark' | 'model';
+          }
+
+          export interface SmallestHydra {
+            detector?: 'roark' | 'model';
+          }
+
+          export interface Ultravox {
+            detector?: 'roark' | 'model';
           }
         }
       }
@@ -4615,6 +4771,8 @@ export namespace ConfigApplyParams {
 
       subAgents?: Array<Settings.SubAgent>;
 
+      turnTaking?: Settings.TurnTaking | null;
+
       vadMaxSilenceSecs?: number | null;
 
       vadStartSecs?: number | null;
@@ -4766,6 +4924,82 @@ export namespace ConfigApplyParams {
 
             voice?: string | null;
           }
+        }
+      }
+
+      export interface TurnTaking {
+        aircaps?: { [key: string]: unknown };
+
+        deepgramFlux?: { [key: string]: unknown };
+
+        elevenRealtime?: TurnTaking.ElevenRealtime;
+
+        geminiLive?: TurnTaking.GeminiLive;
+
+        grokVoice?: TurnTaking.GrokVoice;
+
+        novaSonic?: TurnTaking.NovaSonic;
+
+        openaiLive?: TurnTaking.OpenaiLive;
+
+        openaiRealtime?: TurnTaking.OpenaiRealtime;
+
+        phonic?: TurnTaking.Phonic;
+
+        rimePrism?: TurnTaking.RimePrism;
+
+        smallestHydra?: TurnTaking.SmallestHydra;
+
+        smallestPulse?: { [key: string]: unknown };
+
+        soniox?: { [key: string]: unknown };
+
+        speechmaticsAgent?: { [key: string]: unknown };
+
+        ultravox?: TurnTaking.Ultravox;
+      }
+
+      export namespace TurnTaking {
+        export interface ElevenRealtime {
+          detector?: 'roark' | 'model';
+        }
+
+        export interface GeminiLive {
+          detector?: 'roark' | 'model';
+        }
+
+        export interface GrokVoice {
+          detector?: 'roark' | 'model';
+        }
+
+        export interface NovaSonic {
+          detector?: 'roark' | 'model';
+        }
+
+        export interface OpenaiLive {
+          detector?: 'roark' | 'model';
+
+          speechEagerness?: 'high' | 'medium' | 'low';
+        }
+
+        export interface OpenaiRealtime {
+          detector?: 'roark' | 'model';
+        }
+
+        export interface Phonic {
+          detector?: 'roark' | 'model';
+        }
+
+        export interface RimePrism {
+          detector?: 'roark' | 'model';
+        }
+
+        export interface SmallestHydra {
+          detector?: 'roark' | 'model';
+        }
+
+        export interface Ultravox {
+          detector?: 'roark' | 'model';
         }
       }
     }
@@ -6715,6 +6949,8 @@ export namespace ConfigApplyParams {
 
         subAgents?: Array<Settings.SubAgent>;
 
+        turnTaking?: Settings.TurnTaking | null;
+
         vadMaxSilenceSecs?: number | null;
 
         vadStartSecs?: number | null;
@@ -6866,6 +7102,82 @@ export namespace ConfigApplyParams {
 
               voice?: string | null;
             }
+          }
+        }
+
+        export interface TurnTaking {
+          aircaps?: { [key: string]: unknown };
+
+          deepgramFlux?: { [key: string]: unknown };
+
+          elevenRealtime?: TurnTaking.ElevenRealtime;
+
+          geminiLive?: TurnTaking.GeminiLive;
+
+          grokVoice?: TurnTaking.GrokVoice;
+
+          novaSonic?: TurnTaking.NovaSonic;
+
+          openaiLive?: TurnTaking.OpenaiLive;
+
+          openaiRealtime?: TurnTaking.OpenaiRealtime;
+
+          phonic?: TurnTaking.Phonic;
+
+          rimePrism?: TurnTaking.RimePrism;
+
+          smallestHydra?: TurnTaking.SmallestHydra;
+
+          smallestPulse?: { [key: string]: unknown };
+
+          soniox?: { [key: string]: unknown };
+
+          speechmaticsAgent?: { [key: string]: unknown };
+
+          ultravox?: TurnTaking.Ultravox;
+        }
+
+        export namespace TurnTaking {
+          export interface ElevenRealtime {
+            detector?: 'roark' | 'model';
+          }
+
+          export interface GeminiLive {
+            detector?: 'roark' | 'model';
+          }
+
+          export interface GrokVoice {
+            detector?: 'roark' | 'model';
+          }
+
+          export interface NovaSonic {
+            detector?: 'roark' | 'model';
+          }
+
+          export interface OpenaiLive {
+            detector?: 'roark' | 'model';
+
+            speechEagerness?: 'high' | 'medium' | 'low';
+          }
+
+          export interface OpenaiRealtime {
+            detector?: 'roark' | 'model';
+          }
+
+          export interface Phonic {
+            detector?: 'roark' | 'model';
+          }
+
+          export interface RimePrism {
+            detector?: 'roark' | 'model';
+          }
+
+          export interface SmallestHydra {
+            detector?: 'roark' | 'model';
+          }
+
+          export interface Ultravox {
+            detector?: 'roark' | 'model';
           }
         }
       }
@@ -8797,6 +9109,8 @@ export namespace ConfigDiffParams {
 
       subAgents?: Array<Settings.SubAgent>;
 
+      turnTaking?: Settings.TurnTaking | null;
+
       vadMaxSilenceSecs?: number | null;
 
       vadStartSecs?: number | null;
@@ -8948,6 +9262,82 @@ export namespace ConfigDiffParams {
 
             voice?: string | null;
           }
+        }
+      }
+
+      export interface TurnTaking {
+        aircaps?: { [key: string]: unknown };
+
+        deepgramFlux?: { [key: string]: unknown };
+
+        elevenRealtime?: TurnTaking.ElevenRealtime;
+
+        geminiLive?: TurnTaking.GeminiLive;
+
+        grokVoice?: TurnTaking.GrokVoice;
+
+        novaSonic?: TurnTaking.NovaSonic;
+
+        openaiLive?: TurnTaking.OpenaiLive;
+
+        openaiRealtime?: TurnTaking.OpenaiRealtime;
+
+        phonic?: TurnTaking.Phonic;
+
+        rimePrism?: TurnTaking.RimePrism;
+
+        smallestHydra?: TurnTaking.SmallestHydra;
+
+        smallestPulse?: { [key: string]: unknown };
+
+        soniox?: { [key: string]: unknown };
+
+        speechmaticsAgent?: { [key: string]: unknown };
+
+        ultravox?: TurnTaking.Ultravox;
+      }
+
+      export namespace TurnTaking {
+        export interface ElevenRealtime {
+          detector?: 'roark' | 'model';
+        }
+
+        export interface GeminiLive {
+          detector?: 'roark' | 'model';
+        }
+
+        export interface GrokVoice {
+          detector?: 'roark' | 'model';
+        }
+
+        export interface NovaSonic {
+          detector?: 'roark' | 'model';
+        }
+
+        export interface OpenaiLive {
+          detector?: 'roark' | 'model';
+
+          speechEagerness?: 'high' | 'medium' | 'low';
+        }
+
+        export interface OpenaiRealtime {
+          detector?: 'roark' | 'model';
+        }
+
+        export interface Phonic {
+          detector?: 'roark' | 'model';
+        }
+
+        export interface RimePrism {
+          detector?: 'roark' | 'model';
+        }
+
+        export interface SmallestHydra {
+          detector?: 'roark' | 'model';
+        }
+
+        export interface Ultravox {
+          detector?: 'roark' | 'model';
         }
       }
     }
@@ -10897,6 +11287,8 @@ export namespace ConfigDiffParams {
 
         subAgents?: Array<Settings.SubAgent>;
 
+        turnTaking?: Settings.TurnTaking | null;
+
         vadMaxSilenceSecs?: number | null;
 
         vadStartSecs?: number | null;
@@ -11048,6 +11440,82 @@ export namespace ConfigDiffParams {
 
               voice?: string | null;
             }
+          }
+        }
+
+        export interface TurnTaking {
+          aircaps?: { [key: string]: unknown };
+
+          deepgramFlux?: { [key: string]: unknown };
+
+          elevenRealtime?: TurnTaking.ElevenRealtime;
+
+          geminiLive?: TurnTaking.GeminiLive;
+
+          grokVoice?: TurnTaking.GrokVoice;
+
+          novaSonic?: TurnTaking.NovaSonic;
+
+          openaiLive?: TurnTaking.OpenaiLive;
+
+          openaiRealtime?: TurnTaking.OpenaiRealtime;
+
+          phonic?: TurnTaking.Phonic;
+
+          rimePrism?: TurnTaking.RimePrism;
+
+          smallestHydra?: TurnTaking.SmallestHydra;
+
+          smallestPulse?: { [key: string]: unknown };
+
+          soniox?: { [key: string]: unknown };
+
+          speechmaticsAgent?: { [key: string]: unknown };
+
+          ultravox?: TurnTaking.Ultravox;
+        }
+
+        export namespace TurnTaking {
+          export interface ElevenRealtime {
+            detector?: 'roark' | 'model';
+          }
+
+          export interface GeminiLive {
+            detector?: 'roark' | 'model';
+          }
+
+          export interface GrokVoice {
+            detector?: 'roark' | 'model';
+          }
+
+          export interface NovaSonic {
+            detector?: 'roark' | 'model';
+          }
+
+          export interface OpenaiLive {
+            detector?: 'roark' | 'model';
+
+            speechEagerness?: 'high' | 'medium' | 'low';
+          }
+
+          export interface OpenaiRealtime {
+            detector?: 'roark' | 'model';
+          }
+
+          export interface Phonic {
+            detector?: 'roark' | 'model';
+          }
+
+          export interface RimePrism {
+            detector?: 'roark' | 'model';
+          }
+
+          export interface SmallestHydra {
+            detector?: 'roark' | 'model';
+          }
+
+          export interface Ultravox {
+            detector?: 'roark' | 'model';
           }
         }
       }
