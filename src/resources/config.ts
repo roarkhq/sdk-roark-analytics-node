@@ -417,6 +417,8 @@ export namespace Bundle {
 
         rimePrism?: TurnTaking.RimePrism;
 
+        roark?: TurnTaking.Roark;
+
         smallestHydra?: TurnTaking.SmallestHydra;
 
         smallestPulse?: { [key: string]: unknown };
@@ -461,6 +463,14 @@ export namespace Bundle {
 
         export interface RimePrism {
           detector?: 'roark' | 'model';
+        }
+
+        export interface Roark {
+          interruptMinSpeechSecs?: number;
+
+          interruptMinWords?: number;
+
+          interruptPhrases?: Array<string>;
         }
 
         export interface SmallestHydra {
@@ -2595,6 +2605,8 @@ export namespace Bundle {
 
           rimePrism?: TurnTaking.RimePrism;
 
+          roark?: TurnTaking.Roark;
+
           smallestHydra?: TurnTaking.SmallestHydra;
 
           smallestPulse?: { [key: string]: unknown };
@@ -2639,6 +2651,14 @@ export namespace Bundle {
 
           export interface RimePrism {
             detector?: 'roark' | 'model';
+          }
+
+          export interface Roark {
+            interruptMinSpeechSecs?: number;
+
+            interruptMinWords?: number;
+
+            interruptPhrases?: Array<string>;
           }
 
           export interface SmallestHydra {
@@ -4948,6 +4968,8 @@ export namespace ConfigApplyParams {
 
         rimePrism?: TurnTaking.RimePrism;
 
+        roark?: TurnTaking.Roark;
+
         smallestHydra?: TurnTaking.SmallestHydra;
 
         smallestPulse?: { [key: string]: unknown };
@@ -4992,6 +5014,14 @@ export namespace ConfigApplyParams {
 
         export interface RimePrism {
           detector?: 'roark' | 'model';
+        }
+
+        export interface Roark {
+          interruptMinSpeechSecs?: number;
+
+          interruptMinWords?: number;
+
+          interruptPhrases?: Array<string>;
         }
 
         export interface SmallestHydra {
@@ -7126,6 +7156,8 @@ export namespace ConfigApplyParams {
 
           rimePrism?: TurnTaking.RimePrism;
 
+          roark?: TurnTaking.Roark;
+
           smallestHydra?: TurnTaking.SmallestHydra;
 
           smallestPulse?: { [key: string]: unknown };
@@ -7170,6 +7202,14 @@ export namespace ConfigApplyParams {
 
           export interface RimePrism {
             detector?: 'roark' | 'model';
+          }
+
+          export interface Roark {
+            interruptMinSpeechSecs?: number;
+
+            interruptMinWords?: number;
+
+            interruptPhrases?: Array<string>;
           }
 
           export interface SmallestHydra {
@@ -9286,6 +9326,8 @@ export namespace ConfigDiffParams {
 
         rimePrism?: TurnTaking.RimePrism;
 
+        roark?: TurnTaking.Roark;
+
         smallestHydra?: TurnTaking.SmallestHydra;
 
         smallestPulse?: { [key: string]: unknown };
@@ -9330,6 +9372,14 @@ export namespace ConfigDiffParams {
 
         export interface RimePrism {
           detector?: 'roark' | 'model';
+        }
+
+        export interface Roark {
+          interruptMinSpeechSecs?: number;
+
+          interruptMinWords?: number;
+
+          interruptPhrases?: Array<string>;
         }
 
         export interface SmallestHydra {
@@ -11464,6 +11514,8 @@ export namespace ConfigDiffParams {
 
           rimePrism?: TurnTaking.RimePrism;
 
+          roark?: TurnTaking.Roark;
+
           smallestHydra?: TurnTaking.SmallestHydra;
 
           smallestPulse?: { [key: string]: unknown };
@@ -11508,6 +11560,14 @@ export namespace ConfigDiffParams {
 
           export interface RimePrism {
             detector?: 'roark' | 'model';
+          }
+
+          export interface Roark {
+            interruptMinSpeechSecs?: number;
+
+            interruptMinWords?: number;
+
+            interruptPhrases?: Array<string>;
           }
 
           export interface SmallestHydra {

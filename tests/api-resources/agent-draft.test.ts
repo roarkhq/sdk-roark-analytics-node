@@ -118,6 +118,7 @@ describe('resource agentDraft', () => {
           openaiRealtime: { detector: 'roark' },
           phonic: { detector: 'roark' },
           rimePrism: { detector: 'roark' },
+          roark: { interruptMinSpeechSecs: 0.2, interruptMinWords: 1, interruptPhrases: ['x'] },
           smallestHydra: { detector: 'roark' },
           smallestPulse: {},
           soniox: {},
