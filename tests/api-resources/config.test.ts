@@ -122,6 +122,21 @@ describe('resource config', () => {
       ],
       prune: true,
       saveAsDraft: true,
+      source: {
+        agents: [
+          {
+            name: 'name',
+            file: 'roark/agents/lobby.yaml',
+            project: 'project',
+            valueFiles: [{ at: 'at', file: 'file' }],
+          },
+        ],
+        branch: 'branch',
+        commitSha: 'commitSha',
+        origin: 'GITHUB_ACTIONS',
+        repository: 'acme/voice-agents',
+        repositoryHost: 'github.com',
+      },
     });
   });
 
@@ -239,6 +254,21 @@ describe('resource config', () => {
       ],
       prune: true,
       saveAsDraft: true,
+      source: {
+        agents: [
+          {
+            name: 'name',
+            file: 'roark/agents/lobby.yaml',
+            project: 'project',
+            valueFiles: [{ at: 'at', file: 'file' }],
+          },
+        ],
+        branch: 'branch',
+        commitSha: 'commitSha',
+        origin: 'GITHUB_ACTIONS',
+        repository: 'acme/voice-agents',
+        repositoryHost: 'github.com',
+      },
     });
   });
 });
