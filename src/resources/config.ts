@@ -247,6 +247,12 @@ export namespace Bundle {
       vadStartSecs?: number | null;
 
       vadStopSecs?: number | null;
+
+      whileToolRunsAfterSeconds?: number | null;
+
+      whileToolRunsMessage?: string | null;
+
+      whileToolRunsMode?: 'MODEL_DECIDES' | 'SAY_NOTHING' | 'SPEAK_TEXT' | null;
     }
 
     export namespace Settings {
@@ -2435,6 +2441,12 @@ export namespace Bundle {
         vadStartSecs?: number | null;
 
         vadStopSecs?: number | null;
+
+        whileToolRunsAfterSeconds?: number | null;
+
+        whileToolRunsMessage?: string | null;
+
+        whileToolRunsMode?: 'MODEL_DECIDES' | 'SAY_NOTHING' | 'SPEAK_TEXT' | null;
       }
 
       export namespace Settings {
@@ -4798,6 +4810,12 @@ export namespace ConfigApplyParams {
       vadStartSecs?: number | null;
 
       vadStopSecs?: number | null;
+
+      whileToolRunsAfterSeconds?: number | null;
+
+      whileToolRunsMessage?: string | null;
+
+      whileToolRunsMode?: 'MODEL_DECIDES' | 'SAY_NOTHING' | 'SPEAK_TEXT' | null;
     }
 
     export namespace Settings {
@@ -6986,6 +7004,12 @@ export namespace ConfigApplyParams {
         vadStartSecs?: number | null;
 
         vadStopSecs?: number | null;
+
+        whileToolRunsAfterSeconds?: number | null;
+
+        whileToolRunsMessage?: string | null;
+
+        whileToolRunsMode?: 'MODEL_DECIDES' | 'SAY_NOTHING' | 'SPEAK_TEXT' | null;
       }
 
       export namespace Settings {
@@ -9156,6 +9180,12 @@ export namespace ConfigDiffParams {
       vadStartSecs?: number | null;
 
       vadStopSecs?: number | null;
+
+      whileToolRunsAfterSeconds?: number | null;
+
+      whileToolRunsMessage?: string | null;
+
+      whileToolRunsMode?: 'MODEL_DECIDES' | 'SAY_NOTHING' | 'SPEAK_TEXT' | null;
     }
 
     export namespace Settings {
@@ -11344,6 +11374,12 @@ export namespace ConfigDiffParams {
         vadStartSecs?: number | null;
 
         vadStopSecs?: number | null;
+
+        whileToolRunsAfterSeconds?: number | null;
+
+        whileToolRunsMessage?: string | null;
+
+        whileToolRunsMode?: 'MODEL_DECIDES' | 'SAY_NOTHING' | 'SPEAK_TEXT' | null;
       }
 
       export namespace Settings {
