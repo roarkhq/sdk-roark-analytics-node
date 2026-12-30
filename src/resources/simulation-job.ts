@@ -204,7 +204,8 @@ export namespace SimulationJobGetByIDResponse {
         | 'KORE'
         | 'GOOGLE_CES'
         | 'DAILY'
-        | 'ROARK_WEBRTC';
+        | 'ROARK_WEBRTC'
+        | 'ROARK_DEVICE';
     }
 
     /**
@@ -803,7 +804,8 @@ export namespace SimulationJobLookupResponse {
         | 'KORE'
         | 'GOOGLE_CES'
         | 'DAILY'
-        | 'ROARK_WEBRTC';
+        | 'ROARK_WEBRTC'
+        | 'ROARK_DEVICE';
     }
 
     /**

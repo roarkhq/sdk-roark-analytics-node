@@ -1386,7 +1386,8 @@ export namespace SimulationRunPlanJobGetByIDResponse {
           | 'KORE'
           | 'GOOGLE_CES'
           | 'DAILY'
-          | 'ROARK_WEBRTC';
+          | 'ROARK_WEBRTC'
+          | 'ROARK_DEVICE';
       }
 
       /**
