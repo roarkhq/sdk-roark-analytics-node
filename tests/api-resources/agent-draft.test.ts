@@ -128,6 +128,9 @@ describe('resource agentDraft', () => {
         vadMaxSilenceSecs: 0,
         vadStartSecs: 0,
         vadStopSecs: 0,
+        whileToolRunsAfterSeconds: 1,
+        whileToolRunsMessage: 'x',
+        whileToolRunsMode: 'MODEL_DECIDES',
       },
       expectedRevision: 1,
     });

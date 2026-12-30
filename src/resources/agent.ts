@@ -401,15 +401,16 @@ export namespace AgentCreateResponse {
        * improves the agent by itself, and still changes them when a person asks it to.
        * Every other part Roarky may change. PROMPT: the instructions the agent and its
        * sub-agents follow; CALL_SETTINGS: how a conversation starts and ends: the first
-       * message, end phrases and timeouts; TRANSCRIBER: the transcriber that hears the
-       * caller, with its key terms; LLM_MODEL: the language model, with its temperature
-       * and token limit; VOICE: the voice the agent speaks in, with its speed and
-       * stability; LANGUAGE: the language the agent listens and speaks in; TURN_TAKING:
-       * when the agent replies and whether callers can interrupt; SUB_AGENTS: the
-       * sub-agents the agent hands a conversation to, and when; TOOLS: the tools the
-       * agent can use during a conversation; OTHER: any other setting of an agent Roark
-       * connects to. Read: the agent's own setting, else the project's default. Empty
-       * when Roarky may change everything, the default.
+       * message, end phrases and timeouts, and what the agent says while a tool runs;
+       * TRANSCRIBER: the transcriber that hears the caller, with its key terms;
+       * LLM_MODEL: the language model, with its temperature and token limit; VOICE: the
+       * voice the agent speaks in, with its speed and stability; LANGUAGE: the language
+       * the agent listens and speaks in; TURN_TAKING: when the agent replies and whether
+       * callers can interrupt; SUB_AGENTS: the sub-agents the agent hands a conversation
+       * to, and when; TOOLS: the tools the agent can use during a conversation; OTHER:
+       * any other setting of an agent Roark connects to. Read: the agent's own setting,
+       * else the project's default. Empty when Roarky may change everything, the
+       * default.
        */
       locked: Array<
         | 'PROMPT'
@@ -737,6 +738,27 @@ export namespace AgentCreateResponse {
        * uses the default.
        */
       vadStopSecs: number | null;
+
+      /**
+       * How many seconds a tool runs before whileToolRunsMessage is said, 1 to 30.
+       */
+      whileToolRunsAfterSeconds: number | null;
+
+      /**
+       * The line the agent says with whileToolRunsMode SPEAK_TEXT. A tool with a line of
+       * its own says that instead.
+       */
+      whileToolRunsMessage: string | null;
+
+      /**
+       * What the agent says on a call while a tool runs. `MODEL_DECIDES`: whatever its
+       * model says by itself. `SAY_NOTHING`: the model is kept quiet; some models can
+       * still say a few words of their own. `SPEAK_TEXT`: `whileToolRunsMessage` once a
+       * tool has run for `whileToolRunsAfterSeconds`, both then required. A choice the
+       * model of the agent does not have is refused. Null: the model decides on phone
+       * and web calls, and says nothing on a device where the model can be kept quiet.
+       */
+      whileToolRunsMode: 'MODEL_DECIDES' | 'SAY_NOTHING' | 'SPEAK_TEXT' | null;
     }
 
     export namespace Settings {
@@ -1473,15 +1495,16 @@ export namespace AgentUpdateResponse {
        * improves the agent by itself, and still changes them when a person asks it to.
        * Every other part Roarky may change. PROMPT: the instructions the agent and its
        * sub-agents follow; CALL_SETTINGS: how a conversation starts and ends: the first
-       * message, end phrases and timeouts; TRANSCRIBER: the transcriber that hears the
-       * caller, with its key terms; LLM_MODEL: the language model, with its temperature
-       * and token limit; VOICE: the voice the agent speaks in, with its speed and
-       * stability; LANGUAGE: the language the agent listens and speaks in; TURN_TAKING:
-       * when the agent replies and whether callers can interrupt; SUB_AGENTS: the
-       * sub-agents the agent hands a conversation to, and when; TOOLS: the tools the
-       * agent can use during a conversation; OTHER: any other setting of an agent Roark
-       * connects to. Read: the agent's own setting, else the project's default. Empty
-       * when Roarky may change everything, the default.
+       * message, end phrases and timeouts, and what the agent says while a tool runs;
+       * TRANSCRIBER: the transcriber that hears the caller, with its key terms;
+       * LLM_MODEL: the language model, with its temperature and token limit; VOICE: the
+       * voice the agent speaks in, with its speed and stability; LANGUAGE: the language
+       * the agent listens and speaks in; TURN_TAKING: when the agent replies and whether
+       * callers can interrupt; SUB_AGENTS: the sub-agents the agent hands a conversation
+       * to, and when; TOOLS: the tools the agent can use during a conversation; OTHER:
+       * any other setting of an agent Roark connects to. Read: the agent's own setting,
+       * else the project's default. Empty when Roarky may change everything, the
+       * default.
        */
       locked: Array<
         | 'PROMPT'
@@ -1816,6 +1839,27 @@ export namespace AgentUpdateResponse {
        * uses the default.
        */
       vadStopSecs: number | null;
+
+      /**
+       * How many seconds a tool runs before whileToolRunsMessage is said, 1 to 30.
+       */
+      whileToolRunsAfterSeconds: number | null;
+
+      /**
+       * The line the agent says with whileToolRunsMode SPEAK_TEXT. A tool with a line of
+       * its own says that instead.
+       */
+      whileToolRunsMessage: string | null;
+
+      /**
+       * What the agent says on a call while a tool runs. `MODEL_DECIDES`: whatever its
+       * model says by itself. `SAY_NOTHING`: the model is kept quiet; some models can
+       * still say a few words of their own. `SPEAK_TEXT`: `whileToolRunsMessage` once a
+       * tool has run for `whileToolRunsAfterSeconds`, both then required. A choice the
+       * model of the agent does not have is refused. Null: the model decides on phone
+       * and web calls, and says nothing on a device where the model can be kept quiet.
+       */
+      whileToolRunsMode: 'MODEL_DECIDES' | 'SAY_NOTHING' | 'SPEAK_TEXT' | null;
     }
 
     export namespace Settings {
@@ -2549,15 +2593,16 @@ export namespace AgentListResponse {
        * improves the agent by itself, and still changes them when a person asks it to.
        * Every other part Roarky may change. PROMPT: the instructions the agent and its
        * sub-agents follow; CALL_SETTINGS: how a conversation starts and ends: the first
-       * message, end phrases and timeouts; TRANSCRIBER: the transcriber that hears the
-       * caller, with its key terms; LLM_MODEL: the language model, with its temperature
-       * and token limit; VOICE: the voice the agent speaks in, with its speed and
-       * stability; LANGUAGE: the language the agent listens and speaks in; TURN_TAKING:
-       * when the agent replies and whether callers can interrupt; SUB_AGENTS: the
-       * sub-agents the agent hands a conversation to, and when; TOOLS: the tools the
-       * agent can use during a conversation; OTHER: any other setting of an agent Roark
-       * connects to. Read: the agent's own setting, else the project's default. Empty
-       * when Roarky may change everything, the default.
+       * message, end phrases and timeouts, and what the agent says while a tool runs;
+       * TRANSCRIBER: the transcriber that hears the caller, with its key terms;
+       * LLM_MODEL: the language model, with its temperature and token limit; VOICE: the
+       * voice the agent speaks in, with its speed and stability; LANGUAGE: the language
+       * the agent listens and speaks in; TURN_TAKING: when the agent replies and whether
+       * callers can interrupt; SUB_AGENTS: the sub-agents the agent hands a conversation
+       * to, and when; TOOLS: the tools the agent can use during a conversation; OTHER:
+       * any other setting of an agent Roark connects to. Read: the agent's own setting,
+       * else the project's default. Empty when Roarky may change everything, the
+       * default.
        */
       locked: Array<
         | 'PROMPT'
@@ -2836,6 +2881,27 @@ export namespace AgentListResponse {
        * uses the default.
        */
       vadStopSecs: number | null;
+
+      /**
+       * How many seconds a tool runs before whileToolRunsMessage is said, 1 to 30.
+       */
+      whileToolRunsAfterSeconds: number | null;
+
+      /**
+       * The line the agent says with whileToolRunsMode SPEAK_TEXT. A tool with a line of
+       * its own says that instead.
+       */
+      whileToolRunsMessage: string | null;
+
+      /**
+       * What the agent says on a call while a tool runs. `MODEL_DECIDES`: whatever its
+       * model says by itself. `SAY_NOTHING`: the model is kept quiet; some models can
+       * still say a few words of their own. `SPEAK_TEXT`: `whileToolRunsMessage` once a
+       * tool has run for `whileToolRunsAfterSeconds`, both then required. A choice the
+       * model of the agent does not have is refused. Null: the model decides on phone
+       * and web calls, and says nothing on a device where the model can be kept quiet.
+       */
+      whileToolRunsMode: 'MODEL_DECIDES' | 'SAY_NOTHING' | 'SPEAK_TEXT' | null;
     }
 
     export namespace Settings {
@@ -3602,15 +3668,16 @@ export namespace AgentGetByIDResponse {
        * improves the agent by itself, and still changes them when a person asks it to.
        * Every other part Roarky may change. PROMPT: the instructions the agent and its
        * sub-agents follow; CALL_SETTINGS: how a conversation starts and ends: the first
-       * message, end phrases and timeouts; TRANSCRIBER: the transcriber that hears the
-       * caller, with its key terms; LLM_MODEL: the language model, with its temperature
-       * and token limit; VOICE: the voice the agent speaks in, with its speed and
-       * stability; LANGUAGE: the language the agent listens and speaks in; TURN_TAKING:
-       * when the agent replies and whether callers can interrupt; SUB_AGENTS: the
-       * sub-agents the agent hands a conversation to, and when; TOOLS: the tools the
-       * agent can use during a conversation; OTHER: any other setting of an agent Roark
-       * connects to. Read: the agent's own setting, else the project's default. Empty
-       * when Roarky may change everything, the default.
+       * message, end phrases and timeouts, and what the agent says while a tool runs;
+       * TRANSCRIBER: the transcriber that hears the caller, with its key terms;
+       * LLM_MODEL: the language model, with its temperature and token limit; VOICE: the
+       * voice the agent speaks in, with its speed and stability; LANGUAGE: the language
+       * the agent listens and speaks in; TURN_TAKING: when the agent replies and whether
+       * callers can interrupt; SUB_AGENTS: the sub-agents the agent hands a conversation
+       * to, and when; TOOLS: the tools the agent can use during a conversation; OTHER:
+       * any other setting of an agent Roark connects to. Read: the agent's own setting,
+       * else the project's default. Empty when Roarky may change everything, the
+       * default.
        */
       locked: Array<
         | 'PROMPT'
@@ -3889,6 +3956,27 @@ export namespace AgentGetByIDResponse {
        * uses the default.
        */
       vadStopSecs: number | null;
+
+      /**
+       * How many seconds a tool runs before whileToolRunsMessage is said, 1 to 30.
+       */
+      whileToolRunsAfterSeconds: number | null;
+
+      /**
+       * The line the agent says with whileToolRunsMode SPEAK_TEXT. A tool with a line of
+       * its own says that instead.
+       */
+      whileToolRunsMessage: string | null;
+
+      /**
+       * What the agent says on a call while a tool runs. `MODEL_DECIDES`: whatever its
+       * model says by itself. `SAY_NOTHING`: the model is kept quiet; some models can
+       * still say a few words of their own. `SPEAK_TEXT`: `whileToolRunsMessage` once a
+       * tool has run for `whileToolRunsAfterSeconds`, both then required. A choice the
+       * model of the agent does not have is refused. Null: the model decides on phone
+       * and web calls, and says nothing on a device where the model can be kept quiet.
+       */
+      whileToolRunsMode: 'MODEL_DECIDES' | 'SAY_NOTHING' | 'SPEAK_TEXT' | null;
     }
 
     export namespace Settings {
@@ -4944,6 +5032,12 @@ export namespace AgentCreateParams {
     vadStartSecs?: number | null;
 
     vadStopSecs?: number | null;
+
+    whileToolRunsAfterSeconds?: number | null;
+
+    whileToolRunsMessage?: string | null;
+
+    whileToolRunsMode?: 'MODEL_DECIDES' | 'SAY_NOTHING' | 'SPEAK_TEXT' | null;
   }
 
   export namespace Settings {
@@ -5568,15 +5662,15 @@ export namespace AgentUpdateParams {
      * improves the agent by itself, and still changes them when a person asks it to.
      * Every other part Roarky may change. PROMPT: the instructions the agent and its
      * sub-agents follow; CALL_SETTINGS: how a conversation starts and ends: the first
-     * message, end phrases and timeouts; TRANSCRIBER: the transcriber that hears the
-     * caller, with its key terms; LLM_MODEL: the language model, with its temperature
-     * and token limit; VOICE: the voice the agent speaks in, with its speed and
-     * stability; LANGUAGE: the language the agent listens and speaks in; TURN_TAKING:
-     * when the agent replies and whether callers can interrupt; SUB_AGENTS: the
-     * sub-agents the agent hands a conversation to, and when; TOOLS: the tools the
-     * agent can use during a conversation; OTHER: any other setting of an agent Roark
-     * connects to. Replaces the agent's list: send every part you keep, and [] to let
-     * Roarky change everything.
+     * message, end phrases and timeouts, and what the agent says while a tool runs;
+     * TRANSCRIBER: the transcriber that hears the caller, with its key terms;
+     * LLM_MODEL: the language model, with its temperature and token limit; VOICE: the
+     * voice the agent speaks in, with its speed and stability; LANGUAGE: the language
+     * the agent listens and speaks in; TURN_TAKING: when the agent replies and whether
+     * callers can interrupt; SUB_AGENTS: the sub-agents the agent hands a conversation
+     * to, and when; TOOLS: the tools the agent can use during a conversation; OTHER:
+     * any other setting of an agent Roark connects to. Replaces the agent's list: send
+     * every part you keep, and [] to let Roarky change everything.
      */
     locked?: Array<
       | 'PROMPT'
@@ -5716,6 +5810,12 @@ export namespace AgentUpdateParams {
     vadStartSecs?: number | null;
 
     vadStopSecs?: number | null;
+
+    whileToolRunsAfterSeconds?: number | null;
+
+    whileToolRunsMessage?: string | null;
+
+    whileToolRunsMode?: 'MODEL_DECIDES' | 'SAY_NOTHING' | 'SPEAK_TEXT' | null;
   }
 
   export namespace Settings {
