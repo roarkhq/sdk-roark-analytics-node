@@ -68,6 +68,8 @@ export interface Bundle {
   prune?: boolean;
 
   saveAsDraft?: boolean;
+
+  source?: Bundle.Source;
 }
 
 export namespace Bundle {
@@ -4410,6 +4412,59 @@ export namespace Bundle {
       url?: string;
     }
   }
+
+  export interface Source {
+    agents?: Array<Source.Agent>;
+
+    branch?: string;
+
+    commitSha?: string;
+
+    /**
+     * Whether the client read this from a GitHub Actions run or from git in the folder
+     */
+    origin?: 'GITHUB_ACTIONS' | 'GIT';
+
+    /**
+     * The repository on its host, without an address or a sign-in
+     */
+    repository?: string;
+
+    repositoryHost?: string;
+  }
+
+  export namespace Source {
+    export interface Agent {
+      /**
+       * The name the config gives the agent
+       */
+      name: string;
+
+      /**
+       * The config file of the agent, from the top of the repository
+       */
+      file?: string;
+
+      /**
+       * The project the agent is listed under, in a bundle sent with an organization key
+       */
+      project?: string;
+
+      /**
+       * The files its values were loaded from with `file://`. `at` is where the value
+       * is, such as `prompt` or `settings.subAgents.0.systemPrompt`
+       */
+      valueFiles?: Array<Agent.ValueFile>;
+    }
+
+    export namespace Agent {
+      export interface ValueFile {
+        at: string;
+
+        file: string;
+      }
+    }
+  }
 }
 
 export interface ConfigFlowStep {
@@ -4631,6 +4686,8 @@ export interface ConfigApplyParams {
   prune?: boolean;
 
   saveAsDraft?: boolean;
+
+  source?: ConfigApplyParams.Source;
 }
 
 export namespace ConfigApplyParams {
@@ -8973,6 +9030,59 @@ export namespace ConfigApplyParams {
       url?: string;
     }
   }
+
+  export interface Source {
+    agents?: Array<Source.Agent>;
+
+    branch?: string;
+
+    commitSha?: string;
+
+    /**
+     * Whether the client read this from a GitHub Actions run or from git in the folder
+     */
+    origin?: 'GITHUB_ACTIONS' | 'GIT';
+
+    /**
+     * The repository on its host, without an address or a sign-in
+     */
+    repository?: string;
+
+    repositoryHost?: string;
+  }
+
+  export namespace Source {
+    export interface Agent {
+      /**
+       * The name the config gives the agent
+       */
+      name: string;
+
+      /**
+       * The config file of the agent, from the top of the repository
+       */
+      file?: string;
+
+      /**
+       * The project the agent is listed under, in a bundle sent with an organization key
+       */
+      project?: string;
+
+      /**
+       * The files its values were loaded from with `file://`. `at` is where the value
+       * is, such as `prompt` or `settings.subAgents.0.systemPrompt`
+       */
+      valueFiles?: Array<Agent.ValueFile>;
+    }
+
+    export namespace Agent {
+      export interface ValueFile {
+        at: string;
+
+        file: string;
+      }
+    }
+  }
 }
 
 export interface ConfigDiffParams {
@@ -9001,6 +9111,8 @@ export interface ConfigDiffParams {
   prune?: boolean;
 
   saveAsDraft?: boolean;
+
+  source?: ConfigDiffParams.Source;
 }
 
 export namespace ConfigDiffParams {
@@ -13341,6 +13453,59 @@ export namespace ConfigDiffParams {
       displayName?: string;
 
       url?: string;
+    }
+  }
+
+  export interface Source {
+    agents?: Array<Source.Agent>;
+
+    branch?: string;
+
+    commitSha?: string;
+
+    /**
+     * Whether the client read this from a GitHub Actions run or from git in the folder
+     */
+    origin?: 'GITHUB_ACTIONS' | 'GIT';
+
+    /**
+     * The repository on its host, without an address or a sign-in
+     */
+    repository?: string;
+
+    repositoryHost?: string;
+  }
+
+  export namespace Source {
+    export interface Agent {
+      /**
+       * The name the config gives the agent
+       */
+      name: string;
+
+      /**
+       * The config file of the agent, from the top of the repository
+       */
+      file?: string;
+
+      /**
+       * The project the agent is listed under, in a bundle sent with an organization key
+       */
+      project?: string;
+
+      /**
+       * The files its values were loaded from with `file://`. `at` is where the value
+       * is, such as `prompt` or `settings.subAgents.0.systemPrompt`
+       */
+      valueFiles?: Array<Agent.ValueFile>;
+    }
+
+    export namespace Agent {
+      export interface ValueFile {
+        at: string;
+
+        file: string;
+      }
     }
   }
 }

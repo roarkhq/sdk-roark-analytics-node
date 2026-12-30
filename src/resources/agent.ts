@@ -267,6 +267,12 @@ export namespace AgentCreateResponse {
     websiteUrl: string | null;
 
     /**
+     * Where the config of an agent managed by config as code lives, as the CLI that
+     * applied it said. Read only: the next apply sets it.
+     */
+    configSource?: Data.ConfigSource | null;
+
+    /**
      * Where the agent's unpublished draft stands.
      */
     draft?: Data.Draft | null;
@@ -493,6 +499,56 @@ export namespace AgentCreateResponse {
          */
         status: 'PENDING' | 'RUNNING' | 'NEEDS_INPUT' | 'COMPLETED' | 'FAILED' | 'CANCELLED';
       }
+    }
+
+    /**
+     * Where the config of an agent managed by config as code lives, as the CLI that
+     * applied it said. Read only: the next apply sets it.
+     */
+    export interface ConfigSource {
+      /**
+       * When the config of the agent was last applied, in ISO 8601 format
+       */
+      appliedAt: string;
+
+      branch: string | null;
+
+      /**
+       * The commit that was applied. Null when the files had changes that were not
+       * committed
+       */
+      commitSha: string | null;
+
+      /**
+       * The config file of the agent, from the top of the repository
+       */
+      file: string | null;
+
+      /**
+       * Whether the CLI read this from a GitHub Actions run or from git in the folder
+       */
+      origin: 'GITHUB_ACTIONS' | 'GIT' | null;
+
+      /**
+       * The repository the config was applied from. Null when no apply named it
+       */
+      repository: string | null;
+
+      /**
+       * The host of the repository. Null when no apply named it
+       */
+      repositoryHost: string | null;
+
+      /**
+       * When an apply last said where it ran, in ISO 8601 format. Earlier than
+       * `appliedAt` when the later ones did not say
+       */
+      sourceAt: string | null;
+
+      /**
+       * The files its values are loaded from, by the field that loads each
+       */
+      valueFiles: { [key: string]: string };
     }
 
     /**
@@ -1361,6 +1417,12 @@ export namespace AgentUpdateResponse {
     websiteUrl: string | null;
 
     /**
+     * Where the config of an agent managed by config as code lives, as the CLI that
+     * applied it said. Read only: the next apply sets it.
+     */
+    configSource?: Data.ConfigSource | null;
+
+    /**
      * Where the agent's unpublished draft stands.
      */
     draft?: Data.Draft | null;
@@ -1594,6 +1656,56 @@ export namespace AgentUpdateResponse {
          */
         review: Array<string>;
       }
+    }
+
+    /**
+     * Where the config of an agent managed by config as code lives, as the CLI that
+     * applied it said. Read only: the next apply sets it.
+     */
+    export interface ConfigSource {
+      /**
+       * When the config of the agent was last applied, in ISO 8601 format
+       */
+      appliedAt: string;
+
+      branch: string | null;
+
+      /**
+       * The commit that was applied. Null when the files had changes that were not
+       * committed
+       */
+      commitSha: string | null;
+
+      /**
+       * The config file of the agent, from the top of the repository
+       */
+      file: string | null;
+
+      /**
+       * Whether the CLI read this from a GitHub Actions run or from git in the folder
+       */
+      origin: 'GITHUB_ACTIONS' | 'GIT' | null;
+
+      /**
+       * The repository the config was applied from. Null when no apply named it
+       */
+      repository: string | null;
+
+      /**
+       * The host of the repository. Null when no apply named it
+       */
+      repositoryHost: string | null;
+
+      /**
+       * When an apply last said where it ran, in ISO 8601 format. Earlier than
+       * `appliedAt` when the later ones did not say
+       */
+      sourceAt: string | null;
+
+      /**
+       * The files its values are loaded from, by the field that loads each
+       */
+      valueFiles: { [key: string]: string };
     }
 
     /**
@@ -2459,6 +2571,12 @@ export namespace AgentListResponse {
     websiteUrl: string | null;
 
     /**
+     * Where the config of an agent managed by config as code lives, as the CLI that
+     * applied it said. Read only: the next apply sets it.
+     */
+    configSource?: Data.ConfigSource | null;
+
+    /**
      * Where the agent's unpublished draft stands.
      */
     draft?: Data.Draft | null;
@@ -2636,6 +2754,56 @@ export namespace AgentListResponse {
        * 1 for the first version published, then 2 and up
        */
       versionNumber: number;
+    }
+
+    /**
+     * Where the config of an agent managed by config as code lives, as the CLI that
+     * applied it said. Read only: the next apply sets it.
+     */
+    export interface ConfigSource {
+      /**
+       * When the config of the agent was last applied, in ISO 8601 format
+       */
+      appliedAt: string;
+
+      branch: string | null;
+
+      /**
+       * The commit that was applied. Null when the files had changes that were not
+       * committed
+       */
+      commitSha: string | null;
+
+      /**
+       * The config file of the agent, from the top of the repository
+       */
+      file: string | null;
+
+      /**
+       * Whether the CLI read this from a GitHub Actions run or from git in the folder
+       */
+      origin: 'GITHUB_ACTIONS' | 'GIT' | null;
+
+      /**
+       * The repository the config was applied from. Null when no apply named it
+       */
+      repository: string | null;
+
+      /**
+       * The host of the repository. Null when no apply named it
+       */
+      repositoryHost: string | null;
+
+      /**
+       * When an apply last said where it ran, in ISO 8601 format. Earlier than
+       * `appliedAt` when the later ones did not say
+       */
+      sourceAt: string | null;
+
+      /**
+       * The files its values are loaded from, by the field that loads each
+       */
+      valueFiles: { [key: string]: string };
     }
 
     /**
@@ -3534,6 +3702,12 @@ export namespace AgentGetByIDResponse {
     websiteUrl: string | null;
 
     /**
+     * Where the config of an agent managed by config as code lives, as the CLI that
+     * applied it said. Read only: the next apply sets it.
+     */
+    configSource?: Data.ConfigSource | null;
+
+    /**
      * Where the agent's unpublished draft stands.
      */
     draft?: Data.Draft | null;
@@ -3711,6 +3885,56 @@ export namespace AgentGetByIDResponse {
        * 1 for the first version published, then 2 and up
        */
       versionNumber: number;
+    }
+
+    /**
+     * Where the config of an agent managed by config as code lives, as the CLI that
+     * applied it said. Read only: the next apply sets it.
+     */
+    export interface ConfigSource {
+      /**
+       * When the config of the agent was last applied, in ISO 8601 format
+       */
+      appliedAt: string;
+
+      branch: string | null;
+
+      /**
+       * The commit that was applied. Null when the files had changes that were not
+       * committed
+       */
+      commitSha: string | null;
+
+      /**
+       * The config file of the agent, from the top of the repository
+       */
+      file: string | null;
+
+      /**
+       * Whether the CLI read this from a GitHub Actions run or from git in the folder
+       */
+      origin: 'GITHUB_ACTIONS' | 'GIT' | null;
+
+      /**
+       * The repository the config was applied from. Null when no apply named it
+       */
+      repository: string | null;
+
+      /**
+       * The host of the repository. Null when no apply named it
+       */
+      repositoryHost: string | null;
+
+      /**
+       * When an apply last said where it ran, in ISO 8601 format. Earlier than
+       * `appliedAt` when the later ones did not say
+       */
+      sourceAt: string | null;
+
+      /**
+       * The files its values are loaded from, by the field that loads each
+       */
+      valueFiles: { [key: string]: string };
     }
 
     /**
