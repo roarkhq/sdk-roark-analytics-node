@@ -8,7 +8,9 @@ import { path } from '../internal/utils/path';
 export class AgentDraft extends APIResource {
   /**
    * Opens the agent's one shared draft, a copy of the live version or of an older
-   * published version. Fails with 409 when a draft is already open.
+   * published version. Fails with 409 when a draft is already open. An agent managed
+   * by config as code is refused with 409 (`agent_config_managed`): change it in
+   * your config and apply.
    *
    * @example
    * ```ts
@@ -28,7 +30,9 @@ export class AgentDraft extends APIResource {
   /**
    * Changes settings on the draft. Omitted settings stay as they are. Pass the
    * revision you read as expectedRevision to fail with 409 if anyone edited the
-   * draft since, instead of applying on top of their edit.
+   * draft since, instead of applying on top of their edit. An agent managed by
+   * config as code is refused with 409 (`agent_config_managed`): change it in your
+   * config and apply.
    *
    * @example
    * ```ts
@@ -47,7 +51,8 @@ export class AgentDraft extends APIResource {
   }
 
   /**
-   * Throws the open draft away and returns it. The live version is unchanged.
+   * Throws the open draft away and returns it. The live version is unchanged. Works
+   * on an agent managed by config as code too.
    *
    * @example
    * ```ts
@@ -80,7 +85,10 @@ export class AgentDraft extends APIResource {
    * changed the same setting (`agent_draft_base_changed`: over the API, discard the
    * draft and send its settings again with `PUT /v1/agent/{agentId}` and
    * `saveAsDraft: true`), or if it changes nothing; with 400 and the issues if the
-   * version cannot run.
+   * version cannot run. On an agent managed by config as code, only a draft that a
+   * config apply saved and nobody edited since can be published. Any other is
+   * refused with 409 (`agent_config_managed`). When that draft needs review, bring
+   * it up to date in the Roark app or change the config and apply.
    *
    * @example
    * ```ts

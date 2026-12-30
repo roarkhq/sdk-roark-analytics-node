@@ -11,7 +11,8 @@ export class AgentConfig extends APIResource {
    * Write a new revision onto a channel. Writing production creates the key when it
    * does not exist; writing staging stages a candidate that only Roark-recognized
    * simulation sessions will read. Every write is a new revision; nothing is
-   * overwritten.
+   * overwritten. The document of an agent managed by config as code is refused with
+   * 409 (`agent_config_managed`): change the agent in your config and apply.
    *
    * @example
    * ```ts
@@ -71,7 +72,8 @@ export class AgentConfig extends APIResource {
   /**
    * Point the production channel at the staging revision. Real traffic reads it from
    * the next session onward; roll back by writing the prior revision id to
-   * production (the chain preserves every state).
+   * production (the chain preserves every state). The document of an agent managed
+   * by config as code is refused with 409 (`agent_config_managed`).
    *
    * @example
    * ```ts
