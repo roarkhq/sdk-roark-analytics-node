@@ -149,7 +149,8 @@ export namespace AgentEndpointCreateResponse {
       | 'KORE'
       | 'GOOGLE_CES'
       | 'DAILY'
-      | 'ROARK_WEBRTC';
+      | 'ROARK_WEBRTC'
+      | 'ROARK_DEVICE';
 
     /**
      * Last update timestamp
@@ -223,7 +224,8 @@ export namespace AgentEndpointUpdateResponse {
       | 'KORE'
       | 'GOOGLE_CES'
       | 'DAILY'
-      | 'ROARK_WEBRTC';
+      | 'ROARK_WEBRTC'
+      | 'ROARK_DEVICE';
 
     /**
      * Last update timestamp
@@ -296,7 +298,8 @@ export namespace AgentEndpointListResponse {
       | 'KORE'
       | 'GOOGLE_CES'
       | 'DAILY'
-      | 'ROARK_WEBRTC';
+      | 'ROARK_WEBRTC'
+      | 'ROARK_DEVICE';
 
     /**
      * Last update timestamp
@@ -411,7 +414,8 @@ export namespace AgentEndpointGetByIDResponse {
       | 'KORE'
       | 'GOOGLE_CES'
       | 'DAILY'
-      | 'ROARK_WEBRTC';
+      | 'ROARK_WEBRTC'
+      | 'ROARK_DEVICE';
 
     /**
      * Last update timestamp
