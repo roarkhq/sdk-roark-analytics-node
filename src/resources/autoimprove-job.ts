@@ -127,7 +127,9 @@ export class AutoimproveJob extends APIResource {
   /**
    * Fetch one job with its full worklog: every step Roark took, the validation
    * batches with their pass-rate movement, any question it is waiting on, and its
-   * final report once concluded.
+   * final report once concluded. For an agent managed by config as code it also has
+   * the lines to put in the config, in `configChange`: Roark marks the job live when
+   * an apply of the config has them.
    *
    * @example
    * ```ts
@@ -171,6 +173,12 @@ export class AutoimproveJob extends APIResource {
    * Only the latest change can be undone this way. Once a version with other changes
    * is live, roll back to the version you want through the agent version endpoints
    * instead.
+   *
+   * A job that went live through an apply of a config as code (`configOutcome` is
+   * LIVE_AS_TESTED or LIVE_WITH_CHANGES) is not rolled back here: it returns a
+   * conflict with the code `agent_config_managed`. Take its change out of the config
+   * and apply again, and Roark marks the job rolled back. `configChange` of the job
+   * has the lines to take out.
    *
    * The body is optional. Send `reopenIssue: true` to reopen the issue the job
    * resolved at the same time (issueReopenedAt says when it did). Roark does not
@@ -437,6 +445,22 @@ export namespace AutoimproveJobCreateResponse {
     concludedAt: string | null;
 
     /**
+     * For an agent managed by config as code: what an apply of the config did with the
+     * job. LIVE_AS_TESTED: the config has the job's changes as they were tested.
+     * LIVE_WITH_CHANGES: it has all of them, with other edits in the same settings.
+     * UNDONE: the changes were live and a later apply took them out. OUT_OF_DATE: the
+     * job waited, and an apply changed the same settings to something else, so it
+     * ended. Null when no apply decided it.
+     */
+    configOutcome: 'LIVE_AS_TESTED' | 'LIVE_WITH_CHANGES' | 'UNDONE' | 'OUT_OF_DATE' | null;
+
+    /**
+     * The version of the agent made by the apply that `configOutcome` is about. Null
+     * with it.
+     */
+    configVersionId: string | null;
+
+    /**
      * When the job was created (ISO 8601).
      */
     createdAt: string;
@@ -649,6 +673,22 @@ export namespace AutoimproveJobListResponse {
      * When the job reached a terminal status (ISO 8601).
      */
     concludedAt: string | null;
+
+    /**
+     * For an agent managed by config as code: what an apply of the config did with the
+     * job. LIVE_AS_TESTED: the config has the job's changes as they were tested.
+     * LIVE_WITH_CHANGES: it has all of them, with other edits in the same settings.
+     * UNDONE: the changes were live and a later apply took them out. OUT_OF_DATE: the
+     * job waited, and an apply changed the same settings to something else, so it
+     * ended. Null when no apply decided it.
+     */
+    configOutcome: 'LIVE_AS_TESTED' | 'LIVE_WITH_CHANGES' | 'UNDONE' | 'OUT_OF_DATE' | null;
+
+    /**
+     * The version of the agent made by the apply that `configOutcome` is about. Null
+     * with it.
+     */
+    configVersionId: string | null;
 
     /**
      * When the job was created (ISO 8601).
@@ -892,6 +932,22 @@ export namespace AutoimproveJobDismissResponse {
     concludedAt: string | null;
 
     /**
+     * For an agent managed by config as code: what an apply of the config did with the
+     * job. LIVE_AS_TESTED: the config has the job's changes as they were tested.
+     * LIVE_WITH_CHANGES: it has all of them, with other edits in the same settings.
+     * UNDONE: the changes were live and a later apply took them out. OUT_OF_DATE: the
+     * job waited, and an apply changed the same settings to something else, so it
+     * ended. Null when no apply decided it.
+     */
+    configOutcome: 'LIVE_AS_TESTED' | 'LIVE_WITH_CHANGES' | 'UNDONE' | 'OUT_OF_DATE' | null;
+
+    /**
+     * The version of the agent made by the apply that `configOutcome` is about. Null
+     * with it.
+     */
+    configVersionId: string | null;
+
+    /**
      * When the job was created (ISO 8601).
      */
     createdAt: string;
@@ -1106,6 +1162,30 @@ export namespace AutoimproveJobGetByIDResponse {
     concludedAt: string | null;
 
     /**
+     * For an agent managed by config as code: what to change in its config. While the
+     * job is in AWAITING_PROMOTE, the change that makes it live; once it is live
+     * through the config, the change that undoes it. Worked out from the agent's live
+     * settings on each read. Null for any other job, and when it cannot be worked out.
+     */
+    configChange: Data.ConfigChange | null;
+
+    /**
+     * For an agent managed by config as code: what an apply of the config did with the
+     * job. LIVE_AS_TESTED: the config has the job's changes as they were tested.
+     * LIVE_WITH_CHANGES: it has all of them, with other edits in the same settings.
+     * UNDONE: the changes were live and a later apply took them out. OUT_OF_DATE: the
+     * job waited, and an apply changed the same settings to something else, so it
+     * ended. Null when no apply decided it.
+     */
+    configOutcome: 'LIVE_AS_TESTED' | 'LIVE_WITH_CHANGES' | 'UNDONE' | 'OUT_OF_DATE' | null;
+
+    /**
+     * The version of the agent made by the apply that `configOutcome` is about. Null
+     * with it.
+     */
+    configVersionId: string | null;
+
+    /**
      * When the job was created (ISO 8601).
      */
     createdAt: string;
@@ -1298,6 +1378,58 @@ export namespace AutoimproveJobGetByIDResponse {
 
     workingMemory: string | null;
   }
+
+  export namespace Data {
+    /**
+     * For an agent managed by config as code: what to change in its config. While the
+     * job is in AWAITING_PROMOTE, the change that makes it live; once it is live
+     * through the config, the change that undoes it. Worked out from the agent's live
+     * settings on each read. Null for any other job, and when it cannot be worked out.
+     */
+    export interface ConfigChange {
+      commitSha: string | null;
+
+      files: Array<ConfigChange.File>;
+
+      leftOut: Array<ConfigChange.LeftOut>;
+
+      note: string | null;
+
+      purpose: 'APPLY' | 'UNDO';
+
+      text: string;
+
+      title: string;
+    }
+
+    export namespace ConfigChange {
+      export interface File {
+        action: 'SET' | 'INSERT' | 'REMOVE' | 'REPLACE';
+
+        afterLine: string | null;
+
+        file: string | null;
+
+        hint: string | null;
+
+        instruction: string;
+
+        lines: string;
+
+        promptText: string | null;
+
+        settings: Array<string>;
+
+        takeOut: Array<string>;
+      }
+
+      export interface LeftOut {
+        reason: string;
+
+        settings: Array<string>;
+      }
+    }
+  }
 }
 
 export interface AutoimproveJobPromoteResponse {
@@ -1330,6 +1462,22 @@ export namespace AutoimproveJobPromoteResponse {
      * When the job reached a terminal status (ISO 8601).
      */
     concludedAt: string | null;
+
+    /**
+     * For an agent managed by config as code: what an apply of the config did with the
+     * job. LIVE_AS_TESTED: the config has the job's changes as they were tested.
+     * LIVE_WITH_CHANGES: it has all of them, with other edits in the same settings.
+     * UNDONE: the changes were live and a later apply took them out. OUT_OF_DATE: the
+     * job waited, and an apply changed the same settings to something else, so it
+     * ended. Null when no apply decided it.
+     */
+    configOutcome: 'LIVE_AS_TESTED' | 'LIVE_WITH_CHANGES' | 'UNDONE' | 'OUT_OF_DATE' | null;
+
+    /**
+     * The version of the agent made by the apply that `configOutcome` is about. Null
+     * with it.
+     */
+    configVersionId: string | null;
 
     /**
      * When the job was created (ISO 8601).
@@ -1551,6 +1699,22 @@ export namespace AutoimproveJobRollbackResponse {
      * When the job reached a terminal status (ISO 8601).
      */
     concludedAt: string | null;
+
+    /**
+     * For an agent managed by config as code: what an apply of the config did with the
+     * job. LIVE_AS_TESTED: the config has the job's changes as they were tested.
+     * LIVE_WITH_CHANGES: it has all of them, with other edits in the same settings.
+     * UNDONE: the changes were live and a later apply took them out. OUT_OF_DATE: the
+     * job waited, and an apply changed the same settings to something else, so it
+     * ended. Null when no apply decided it.
+     */
+    configOutcome: 'LIVE_AS_TESTED' | 'LIVE_WITH_CHANGES' | 'UNDONE' | 'OUT_OF_DATE' | null;
+
+    /**
+     * The version of the agent made by the apply that `configOutcome` is about. Null
+     * with it.
+     */
+    configVersionId: string | null;
 
     /**
      * When the job was created (ISO 8601).
