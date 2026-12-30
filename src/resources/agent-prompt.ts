@@ -12,7 +12,8 @@ export class AgentPrompt extends APIResource {
    * app, or managed by config-as-code. Setting the same content twice is a no-op (no
    * new version). No metric reads this prompt: it is stored and versioned for your
    * reference. An agent Roark runs is refused with 400: change its prompt with
-   * `PUT /v1/agent/{agentId}`.
+   * `PUT /v1/agent/{agentId}`. An agent managed by config as code is refused with
+   * 409 (`agent_config_managed`): change it in your config and apply.
    *
    * @example
    * ```ts

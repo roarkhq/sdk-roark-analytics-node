@@ -41,7 +41,8 @@ export class Agent extends APIResource {
    * draft up to date in the Roark app; over the API, discard it and send its
    * settings again with `saveAsDraft: true`. All of the request is saved or none of
    * it. A field this update does not know is refused with 400. `PUT` changes only
-   * what is sent.
+   * what is sent. An agent managed by config as code is refused with 409
+   * (`agent_config_managed`): change it in your config and apply.
    *
    * @example
    * ```ts
@@ -566,7 +567,8 @@ export namespace AgentCreateResponse {
        * date, which is done in the Roark app. Over the API, discard it with
        * `DELETE /v1/agent/{agentId}/draft` and send the settings you want to keep again
        * with `PUT /v1/agent/{agentId}` and `saveAsDraft: true`: the new draft starts
-       * from the live version.
+       * from the live version. On an agent managed by config as code, change them in
+       * your config and apply instead.
        */
       behindLive: boolean;
 
@@ -1723,7 +1725,8 @@ export namespace AgentUpdateResponse {
        * date, which is done in the Roark app. Over the API, discard it with
        * `DELETE /v1/agent/{agentId}/draft` and send the settings you want to keep again
        * with `PUT /v1/agent/{agentId}` and `saveAsDraft: true`: the new draft starts
-       * from the live version.
+       * from the live version. On an agent managed by config as code, change them in
+       * your config and apply instead.
        */
       behindLive: boolean;
 
@@ -2821,7 +2824,8 @@ export namespace AgentListResponse {
        * date, which is done in the Roark app. Over the API, discard it with
        * `DELETE /v1/agent/{agentId}/draft` and send the settings you want to keep again
        * with `PUT /v1/agent/{agentId}` and `saveAsDraft: true`: the new draft starts
-       * from the live version.
+       * from the live version. On an agent managed by config as code, change them in
+       * your config and apply instead.
        */
       behindLive: boolean;
 
@@ -3952,7 +3956,8 @@ export namespace AgentGetByIDResponse {
        * date, which is done in the Roark app. Over the API, discard it with
        * `DELETE /v1/agent/{agentId}/draft` and send the settings you want to keep again
        * with `PUT /v1/agent/{agentId}` and `saveAsDraft: true`: the new draft starts
-       * from the live version.
+       * from the live version. On an agent managed by config as code, change them in
+       * your config and apply instead.
        */
       behindLive: boolean;
 

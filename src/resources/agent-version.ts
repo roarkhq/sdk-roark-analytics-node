@@ -53,7 +53,9 @@ export class AgentVersion extends APIResource {
    * brought up to date in the Roark app. Over the API, discard it and send its
    * settings again with `PUT /v1/agent/{agentId}` and `saveAsDraft: true`. Pass
    * `expectedLiveVersionId` to be refused (409 `agent_live_version_changed`) if
-   * another version went live since you read it.
+   * another version went live since you read it. An agent managed by config as code
+   * is refused with 409 (`agent_config_managed`): change it in your config and
+   * apply.
    *
    * @example
    * ```ts

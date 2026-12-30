@@ -155,6 +155,12 @@ export class AutoimproveJob extends APIResource {
    * immediately before the write, so the promote is fully rollbackable. After the
    * promote the staging shadow and its phone number are cleaned up.
    *
+   * A job on an agent managed by config as code is not promoted here: it returns a
+   * conflict with the code `agent_config_managed`. For an agent hosted on Roark, put
+   * the lines of `configChange` of the job in your config and apply, and Roark marks
+   * the job live. For any other agent, make the changes where the agent is built,
+   * then dismiss the job.
+   *
    * @example
    * ```ts
    * const response = await client.autoimproveJob.promote(
