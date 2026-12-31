@@ -555,8 +555,9 @@ export namespace AgentCreateResponse {
       repositoryHost: string | null;
 
       /**
-       * The config folder, from the top of the repository, and empty when it is the top
-       * itself. Null when no apply named it
+       * The folder the paths in the config are read from, from the top of the
+       * repository: the config folder, or for a TypeScript config the folder the apply
+       * ran in. Empty when it is the top itself, and null when no apply named it
        */
       root: string | null;
 
@@ -2055,8 +2056,9 @@ export namespace AgentUpdateResponse {
       repositoryHost: string | null;
 
       /**
-       * The config folder, from the top of the repository, and empty when it is the top
-       * itself. Null when no apply named it
+       * The folder the paths in the config are read from, from the top of the
+       * repository: the config folder, or for a TypeScript config the folder the apply
+       * ran in. Empty when it is the top itself, and null when no apply named it
        */
       root: string | null;
 
@@ -3496,8 +3498,9 @@ export namespace AgentListResponse {
       repositoryHost: string | null;
 
       /**
-       * The config folder, from the top of the repository, and empty when it is the top
-       * itself. Null when no apply named it
+       * The folder the paths in the config are read from, from the top of the
+       * repository: the config folder, or for a TypeScript config the folder the apply
+       * ran in. Empty when it is the top itself, and null when no apply named it
        */
       root: string | null;
 
@@ -4970,8 +4973,9 @@ export namespace AgentGetByIDResponse {
       repositoryHost: string | null;
 
       /**
-       * The config folder, from the top of the repository, and empty when it is the top
-       * itself. Null when no apply named it
+       * The folder the paths in the config are read from, from the top of the
+       * repository: the config folder, or for a TypeScript config the folder the apply
+       * ran in. Empty when it is the top itself, and null when no apply named it
        */
       root: string | null;
 
