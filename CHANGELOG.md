@@ -1,5 +1,21 @@
 # Changelog
 
+## [13.0.0](https://github.com/roarkhq/sdk-roark-analytics-node/compare/v12.12.0...v13.0.0) (2026-12-31)
+
+
+### ⚠ BREAKING CHANGES
+
+* **api:** agent turn-taking `openaiRealtime` is now a union of two shapes (`TurnTaking.UnionMember0 | TurnTaking.UnionMember1`, by pauses or by meaning), so the 21 nested `...TurnTaking.OpenaiRealtime` types are gone. The live report document returned by `liveReport.getDocument` is now the named type `LiveReportDocumentDetail`, and the 35 nested types under `LiveReportGetDocumentResponse` (`.Data`, `.Data.Document`, `.Theme`, `.SuggestedMetric`, ...) are now under `LiveReportDocumentDetail`. JSON fields are unchanged.
+
+### Features
+
+* **api:** api update ([#1838](https://github.com/roarkhq/sdk-roark-analytics-node/issues/1838)) ([eab4f78](https://github.com/roarkhq/sdk-roark-analytics-node/commit/eab4f7827f0b1c247c5d5d6dccccec64b6d35f05))
+
+
+### Chores
+
+* fold next into main ([f31b8d0](https://github.com/roarkhq/sdk-roark-analytics-node/commit/f31b8d00bbaffcc438574ff4ab56dfe5b495dc85))
+
 ## [12.12.0](https://github.com/roarkhq/sdk-roark-analytics-node/compare/v12.11.0...v12.12.0) (2026-12-30)
 
 
