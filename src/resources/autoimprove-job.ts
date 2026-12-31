@@ -102,9 +102,42 @@ export class AutoimproveJob extends APIResource {
   }
 
   /**
+   * Ask Roark for a GitHub pull request on the repository the agent is applied from.
+   * The agent has to be managed by config as code, and GitHub connected to the
+   * organization.
+   *
+   * For a fix that is ready after GitHub was connected, Roark opens it by itself the
+   * first time. Ask for the fixes that waited before that, and to try one again
+   * after what stood in its way is gone.
+   *
+   * Roark opens it in the background. Read `pullRequest` of the job for its number
+   * and link, or for `reasonText` when there is none. One that Roark is already
+   * opening keeps its place, and asking again does not speed it up. Roark never
+   * merges a pull request.
+   *
+   * @example
+   * ```ts
+   * const response =
+   *   await client.autoimproveJob.createPullRequest(
+   *     '182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e',
+   *   );
+   * ```
+   */
+  createPullRequest(
+    jobID: string,
+    options?: RequestOptions,
+  ): APIPromise<AutoimproveJobCreatePullRequestResponse> {
+    return this._client.post(path`/v1/autoimprove/job/${jobID}/pull-request`, options);
+  }
+
+  /**
    * Discard a verified job without promoting: production stays untouched and the
    * staging resources are cleaned up. Only a job in AWAITING_PROMOTE can be
    * dismissed.
+   *
+   * Roark closes the open pull request of the job, but a change that is already
+   * merged stays in your repository and goes live with your next config apply,
+   * unless you revert it on GitHub first.
    *
    * The job ends as DISMISSED, with who dismissed it and when. The body is optional:
    * send a reason, a note, both or neither.
@@ -129,7 +162,8 @@ export class AutoimproveJob extends APIResource {
    * batches with their pass-rate movement, any question it is waiting on, and its
    * final report once concluded. For an agent managed by config as code it also has
    * the lines to put in the config, in `configChange`: Roark marks the job live when
-   * an apply of the config has them.
+   * an apply of the config has them. `pullRequest` says where the GitHub pull
+   * request with those lines stands.
    *
    * @example
    * ```ts
@@ -421,6 +455,70 @@ export interface AutoimproveJobEffect {
   state: 'WATCHING' | 'HELD' | 'HELD_FEW_CALLS' | 'CAME_BACK';
 }
 
+export interface AutoimproveJobPullRequest {
+  baseBranch: string | null;
+
+  /**
+   * Whether asking for it again makes sense: there is none now, and what stood in
+   * the way can have passed. When false, asking is refused.
+   */
+  canTryAgain: boolean;
+
+  /**
+   * In ISO 8601 format.
+   */
+  closedAt: string | null;
+
+  headBranch: string | null;
+
+  /**
+   * In ISO 8601 format.
+   */
+  mergedAt: string | null;
+
+  number: number | null;
+
+  /**
+   * In ISO 8601 format.
+   */
+  openedAt: string | null;
+
+  /**
+   * A code for why there is no pull request, or why Roark closed it.
+   * `configSource.pullRequests` of the agent uses the same codes. May get new
+   * values: for one you do not know, go by `reasonText`. Null while there is nothing
+   * to say.
+   */
+  reason: string | null;
+
+  /**
+   * The file, the branch or the limit the reason is about. Null when it is about
+   * none.
+   */
+  reasonDetail: string | null;
+
+  /**
+   * The reason in words, to stand after "No pull request for this fix: ". Null
+   * without a reason.
+   */
+  reasonText: string | null;
+
+  repository: string | null;
+
+  /**
+   * QUEUED: Roark is about to open it, or tries again by itself. WAITING: something
+   * has to change first, see `reasonText`. REFUSED: there is none, see `reasonText`.
+   * OPEN and MERGED: as on GitHub. A merged one takes effect with the next apply of
+   * the config. With the reason `MERGED_NOT_LIVE`, an apply came after it and left
+   * the fix out. CLOSED: closed on GitHub without merging, and not by Roark. When a
+   * person closed it the fix is rejected. WITHDRAWN: Roark closed it. LOST: Roark
+   * lost access to the repository, so it may still be open on GitHub.
+   */
+  status: 'QUEUED' | 'WAITING' | 'REFUSED' | 'OPEN' | 'MERGED' | 'CLOSED' | 'WITHDRAWN' | 'LOST';
+
+  url: string | null;
+}
+
 export interface AutoimproveJobCreateResponse {
   /**
    * One Autoimprove job: Roark autonomously improving one agent toward one objective
@@ -485,10 +583,17 @@ export namespace AutoimproveJobCreateResponse {
 
     /**
      * Why the job was dismissed: NOT_A_REAL_PROBLEM, FIX_IS_WRONG, WANTED_BEHAVIOUR
-     * (the agent should keep doing this) or OTHER. Null unless it was dismissed with a
-     * reason.
+     * (the agent should keep doing this), OTHER, or PULL_REQUEST_CLOSED (its pull
+     * request on GitHub was closed without merging). Null unless it was dismissed with
+     * a reason.
      */
-    dismissReason: 'NOT_A_REAL_PROBLEM' | 'FIX_IS_WRONG' | 'WANTED_BEHAVIOUR' | 'OTHER' | null;
+    dismissReason:
+      | 'NOT_A_REAL_PROBLEM'
+      | 'FIX_IS_WRONG'
+      | 'WANTED_BEHAVIOUR'
+      | 'OTHER'
+      | 'PULL_REQUEST_CLOSED'
+      | null;
 
     /**
      * When a person dismissed the job (ISO 8601). Null unless it was.
@@ -715,10 +820,17 @@ export namespace AutoimproveJobListResponse {
 
     /**
      * Why the job was dismissed: NOT_A_REAL_PROBLEM, FIX_IS_WRONG, WANTED_BEHAVIOUR
-     * (the agent should keep doing this) or OTHER. Null unless it was dismissed with a
-     * reason.
+     * (the agent should keep doing this), OTHER, or PULL_REQUEST_CLOSED (its pull
+     * request on GitHub was closed without merging). Null unless it was dismissed with
+     * a reason.
      */
-    dismissReason: 'NOT_A_REAL_PROBLEM' | 'FIX_IS_WRONG' | 'WANTED_BEHAVIOUR' | 'OTHER' | null;
+    dismissReason:
+      | 'NOT_A_REAL_PROBLEM'
+      | 'FIX_IS_WRONG'
+      | 'WANTED_BEHAVIOUR'
+      | 'OTHER'
+      | 'PULL_REQUEST_CLOSED'
+      | null;
 
     /**
      * When a person dismissed the job (ISO 8601). Null unless it was.
@@ -908,6 +1020,10 @@ export namespace AutoimproveJobCancelResponse {
   }
 }
 
+export interface AutoimproveJobCreatePullRequestResponse {
+  data: AutoimproveJobAPI.AutoimproveJobPullRequest;
+}
+
 export interface AutoimproveJobDismissResponse {
   /**
    * One Autoimprove job: Roark autonomously improving one agent toward one objective
@@ -972,10 +1088,17 @@ export namespace AutoimproveJobDismissResponse {
 
     /**
      * Why the job was dismissed: NOT_A_REAL_PROBLEM, FIX_IS_WRONG, WANTED_BEHAVIOUR
-     * (the agent should keep doing this) or OTHER. Null unless it was dismissed with a
-     * reason.
+     * (the agent should keep doing this), OTHER, or PULL_REQUEST_CLOSED (its pull
+     * request on GitHub was closed without merging). Null unless it was dismissed with
+     * a reason.
      */
-    dismissReason: 'NOT_A_REAL_PROBLEM' | 'FIX_IS_WRONG' | 'WANTED_BEHAVIOUR' | 'OTHER' | null;
+    dismissReason:
+      | 'NOT_A_REAL_PROBLEM'
+      | 'FIX_IS_WRONG'
+      | 'WANTED_BEHAVIOUR'
+      | 'OTHER'
+      | 'PULL_REQUEST_CLOSED'
+      | null;
 
     /**
      * When a person dismissed the job (ISO 8601). Null unless it was.
@@ -1210,10 +1333,17 @@ export namespace AutoimproveJobGetByIDResponse {
 
     /**
      * Why the job was dismissed: NOT_A_REAL_PROBLEM, FIX_IS_WRONG, WANTED_BEHAVIOUR
-     * (the agent should keep doing this) or OTHER. Null unless it was dismissed with a
-     * reason.
+     * (the agent should keep doing this), OTHER, or PULL_REQUEST_CLOSED (its pull
+     * request on GitHub was closed without merging). Null unless it was dismissed with
+     * a reason.
      */
-    dismissReason: 'NOT_A_REAL_PROBLEM' | 'FIX_IS_WRONG' | 'WANTED_BEHAVIOUR' | 'OTHER' | null;
+    dismissReason:
+      | 'NOT_A_REAL_PROBLEM'
+      | 'FIX_IS_WRONG'
+      | 'WANTED_BEHAVIOUR'
+      | 'OTHER'
+      | 'PULL_REQUEST_CLOSED'
+      | null;
 
     /**
      * When a person dismissed the job (ISO 8601). Null unless it was.
@@ -1285,6 +1415,12 @@ export namespace AutoimproveJobGetByIDResponse {
      * until then.
      */
     promotedVersionId: string | null;
+
+    /**
+     * The GitHub pull request that makes the fix live, for an agent managed by config
+     * as code whose repository is connected. Null when there is none.
+     */
+    pullRequest: AutoimproveJobAPI.AutoimproveJobPullRequest | null;
 
     /**
      * When the promoted changes were rolled back (ISO 8601). Null otherwise.
@@ -1504,10 +1640,17 @@ export namespace AutoimproveJobPromoteResponse {
 
     /**
      * Why the job was dismissed: NOT_A_REAL_PROBLEM, FIX_IS_WRONG, WANTED_BEHAVIOUR
-     * (the agent should keep doing this) or OTHER. Null unless it was dismissed with a
-     * reason.
+     * (the agent should keep doing this), OTHER, or PULL_REQUEST_CLOSED (its pull
+     * request on GitHub was closed without merging). Null unless it was dismissed with
+     * a reason.
      */
-    dismissReason: 'NOT_A_REAL_PROBLEM' | 'FIX_IS_WRONG' | 'WANTED_BEHAVIOUR' | 'OTHER' | null;
+    dismissReason:
+      | 'NOT_A_REAL_PROBLEM'
+      | 'FIX_IS_WRONG'
+      | 'WANTED_BEHAVIOUR'
+      | 'OTHER'
+      | 'PULL_REQUEST_CLOSED'
+      | null;
 
     /**
      * When a person dismissed the job (ISO 8601). Null unless it was.
@@ -1741,10 +1884,17 @@ export namespace AutoimproveJobRollbackResponse {
 
     /**
      * Why the job was dismissed: NOT_A_REAL_PROBLEM, FIX_IS_WRONG, WANTED_BEHAVIOUR
-     * (the agent should keep doing this) or OTHER. Null unless it was dismissed with a
-     * reason.
+     * (the agent should keep doing this), OTHER, or PULL_REQUEST_CLOSED (its pull
+     * request on GitHub was closed without merging). Null unless it was dismissed with
+     * a reason.
      */
-    dismissReason: 'NOT_A_REAL_PROBLEM' | 'FIX_IS_WRONG' | 'WANTED_BEHAVIOUR' | 'OTHER' | null;
+    dismissReason:
+      | 'NOT_A_REAL_PROBLEM'
+      | 'FIX_IS_WRONG'
+      | 'WANTED_BEHAVIOUR'
+      | 'OTHER'
+      | 'PULL_REQUEST_CLOSED'
+      | null;
 
     /**
      * When a person dismissed the job (ISO 8601). Null unless it was.
@@ -2032,10 +2182,12 @@ export declare namespace AutoimproveJob {
   export {
     type AutoimproveLogEntry as AutoimproveLogEntry,
     type AutoimproveJobEffect as AutoimproveJobEffect,
+    type AutoimproveJobPullRequest as AutoimproveJobPullRequest,
     type AutoimproveJobCreateResponse as AutoimproveJobCreateResponse,
     type AutoimproveJobListResponse as AutoimproveJobListResponse,
     type AutoimproveJobAnswerQuestionResponse as AutoimproveJobAnswerQuestionResponse,
     type AutoimproveJobCancelResponse as AutoimproveJobCancelResponse,
+    type AutoimproveJobCreatePullRequestResponse as AutoimproveJobCreatePullRequestResponse,
     type AutoimproveJobDismissResponse as AutoimproveJobDismissResponse,
     type AutoimproveJobGetByIDResponse as AutoimproveJobGetByIDResponse,
     type AutoimproveJobPromoteResponse as AutoimproveJobPromoteResponse,
