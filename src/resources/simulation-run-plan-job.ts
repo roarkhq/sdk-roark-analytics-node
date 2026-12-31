@@ -2739,9 +2739,9 @@ export namespace SimulationRunPlanJobGetResultsResponse {
       /**
        * QUEUED, CONNECTING, IN_CALL and PROCESSING while the simulation runs. Once
        * settled: COMPLETED, TIMED_OUT (ran to the maximum duration, still graded), ERROR
-       * (failed on the agent’s side), NOT_RUN (failed on Roark’s side before producing a
-       * result), CANCELLED, or INVALIDATED (ran, but was invalidated, so its result does
-       * not count).
+       * (failed on the agent’s side), NOT_RUN (failed on Roark’s side, or was refused,
+       * before producing a result), CANCELLED, or INVALIDATED (ran, but was invalidated,
+       * so its result does not count).
        */
       status:
         | 'QUEUED'

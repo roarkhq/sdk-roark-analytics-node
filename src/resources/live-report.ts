@@ -1,6 +1,7 @@
 // File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
 
 import { APIResource } from '../core/resource';
+import * as LiveReportAPI from './live-report';
 import { APIPromise } from '../core/api-promise';
 import { RequestOptions } from '../internal/request-options';
 import { path } from '../internal/utils/path';
@@ -152,6 +153,711 @@ export class LiveReport extends APIResource {
     options?: RequestOptions,
   ): APIPromise<LiveReportRunResponse> {
     return this._client.post(path`/v1/live-report/${reportID}/generate`, { body, ...options });
+  }
+}
+
+/**
+ * One written report, with the metrics suggested from it.
+ */
+export interface LiveReportDocumentDetail {
+  id: string;
+
+  announcedAt: string | null;
+
+  cadence: 'DAILY' | 'WEEKLY' | 'MONTHLY' | null;
+
+  completedAt: string | null;
+
+  createdAt: string;
+
+  definition: LiveReportDocumentDetail.Definition;
+
+  document: LiveReportDocumentDetail.Document | null;
+
+  errorMessage: string | null;
+
+  liveReportId: string | null;
+
+  periodEnd: string;
+
+  periodStart: string;
+
+  projectId: string;
+
+  status: 'PENDING' | 'GENERATING' | 'READY' | 'FAILED';
+
+  /**
+   * Metrics that would catch this report's themes on later calls. Suggested on daily
+   * reports only. Dismissed ones are left out.
+   */
+  suggestedMetrics: Array<LiveReportDocumentDetail.SuggestedMetric>;
+
+  /**
+   * True while `suggestedMetrics` are still being worked out, which goes on for a
+   * few minutes after the report is ready.
+   */
+  suggestedMetricsPending: boolean;
+
+  timezone: string;
+
+  trigger: 'SCHEDULED' | 'MANUAL' | 'FIRST_CALLS';
+}
+
+export namespace LiveReportDocumentDetail {
+  export interface Definition {
+    agentId: string | null;
+
+    agentName: string | null;
+
+    dashboardId: string | null;
+
+    description: string | null;
+
+    filters: Array<Definition.Filter>;
+
+    includeTranscriptExcerpts: boolean;
+
+    name: string;
+
+    targets: Array<Definition.Target>;
+  }
+
+  export namespace Definition {
+    export interface Filter {
+      /**
+       * What the filter narrows on. GET /v1/analytics/schema lists each type.
+       */
+      type:
+        | 'METRIC_PROPERTY'
+        | 'CALL_PROPERTY'
+        | 'AGENT_PROPERTY'
+        | 'CALL_ID'
+        | 'MODALITY'
+        | 'DATASET'
+        | 'METRIC_VALUE';
+
+      /**
+       * Defaults to EQUALS. IS_SET / IS_NOT_SET (CALL_PROPERTY only) keep conversations
+       * where the property is set, whatever the value, or missing (never sent, sent as
+       * null, or removed); they take no value.
+       */
+      operator?:
+        | 'EQUALS'
+        | 'NOT_EQUALS'
+        | 'GREATER_THAN'
+        | 'GREATER_THAN_OR_EQUAL_TO'
+        | 'LESS_THAN'
+        | 'LESS_THAN_OR_EQUAL_TO'
+        | 'CONTAINS'
+        | 'STARTS_WITH'
+        | 'IS_SET'
+        | 'IS_NOT_SET';
+
+      /**
+       * The property to compare. Required for CALL_PROPERTY and METRIC_PROPERTY; may be
+       * omitted for AGENT_PROPERTY, DATASET, MODALITY and CALL_ID.
+       */
+      property?: string;
+
+      /**
+       * The value to compare against (an agent id, "call" / "chat", a property value).
+       * Required except with IS_SET / IS_NOT_SET.
+       */
+      value?: string | number | boolean;
+    }
+
+    export interface Target {
+      /**
+       * The metric's slug (e.g. `task_completion`) or id.
+       */
+      metric: string;
+
+      /**
+       * The bar, in display units. A PASS_RATE bar is a percentage, 0-100.
+       */
+      value: number;
+
+      /**
+       * Defaults to PASS_RATE for thresholds and booleans, AVG for anything numeric.
+       */
+      aggregation?: 'PASS_RATE' | 'AVG' | 'MEDIAN' | 'PERCENTILE' | 'MIN' | 'MAX';
+
+      /**
+       * AT_LEAST (default for PASS_RATE) or AT_MOST (default for every other
+       * aggregation).
+       */
+      comparator?: 'AT_LEAST' | 'AT_MOST';
+
+      /**
+       * Shown instead of the metric's name.
+       */
+      label?: string;
+
+      /**
+       * PASS_RATE on a metric that isn't a threshold: the per-call condition a call
+       * passes on.
+       */
+      passOperator?:
+        | 'EQUALS'
+        | 'NOT_EQUALS'
+        | 'GREATER_THAN'
+        | 'GREATER_THAN_OR_EQUAL_TO'
+        | 'LESS_THAN'
+        | 'LESS_THAN_OR_EQUAL_TO';
+
+      passValue?: string | number | boolean;
+
+      /**
+       * Required with PERCENTILE, e.g. 95.
+       */
+      percentile?: number;
+    }
+  }
+
+  export interface Document {
+    agents: Array<Document.Agent>;
+
+    appendix: Document.Appendix;
+
+    charts: Array<Document.Chart>;
+
+    checks: Array<Document.Check>;
+
+    evidence: Document.Evidence;
+
+    executiveSummary: Document.ExecutiveSummary;
+
+    generatedAtIso: string;
+
+    headline: Document.Headline;
+
+    liveReportId: string | null;
+
+    model: string;
+
+    recommendations: Array<Document.Recommendation>;
+
+    targets: Array<Document.Target>;
+
+    themes: Array<Document.Theme>;
+
+    version: 1;
+
+    volume: Document.Volume;
+  }
+
+  export namespace Document {
+    export interface Agent {
+      agentId: string;
+
+      agentName: string;
+
+      conversationCount: number;
+
+      sharePct: number;
+
+      targets: Array<Agent.Target>;
+    }
+
+    export namespace Agent {
+      export interface Target {
+        actual: number | null;
+
+        actualLabel: string | null;
+
+        key: string;
+
+        status: 'MET' | 'MISSED' | 'NO_DATA';
+      }
+    }
+
+    export interface Appendix {
+      methodology: string;
+
+      notes: Array<string>;
+    }
+
+    export interface Chart {
+      blocked: boolean;
+
+      description: string | null;
+
+      display: 'LINE' | 'NUMBER' | 'RADAR' | 'STACKED_BAR' | 'TABLE';
+
+      error: string | null;
+
+      interval: 'HOUR' | 'DAY' | 'WEEK' | 'MONTH';
+
+      name: string;
+
+      omittedSeries: number;
+
+      series: Array<Chart.Sery>;
+    }
+
+    export namespace Chart {
+      export interface Sery {
+        aggregation: 'COUNT' | 'AVG' | 'MIN' | 'MAX' | 'SUM' | 'MEDIAN' | 'PERCENTILE' | 'PASS_RATE';
+
+        breakdownValue: string | null;
+
+        buckets: Array<Sery.Bucket>;
+
+        comparisonGroup: string | null;
+
+        comparisonValue: number | null;
+
+        measureIndex: number;
+
+        metric: string | null;
+
+        percentageOfBaseline: number | null;
+
+        sampleSize: number | null;
+
+        type: 'METRIC' | 'CONVERSATION' | 'UPTIME';
+
+        value: number;
+      }
+
+      export namespace Sery {
+        export interface Bucket {
+          date: string;
+
+          value: number;
+
+          comparisonDate?: string;
+
+          comparisonValue?: number;
+
+          passed?: number;
+
+          percentageOfBaseline?: number;
+
+          sampleSize?: number;
+        }
+      }
+    }
+
+    export interface Check {
+      checkName: string;
+
+      comparable: boolean;
+
+      deltaPts: number | null;
+
+      evaluatedCount: number;
+
+      failedCount: number;
+
+      isTarget: boolean;
+
+      metricDefinitionId: string;
+
+      metricSlug: string;
+
+      passRatePct: number | null;
+
+      previousPassRatePct: number | null;
+    }
+
+    export interface Evidence {
+      failingConversationCount: number;
+
+      failingCountIsLowerBound: boolean;
+
+      readConversationCount: number;
+
+      sampled: boolean;
+    }
+
+    export interface ExecutiveSummary {
+      keyFindings: Array<ExecutiveSummary.KeyFinding>;
+
+      paragraphs: Array<string>;
+
+      sections?: Array<ExecutiveSummary.Section>;
+    }
+
+    export namespace ExecutiveSummary {
+      export interface KeyFinding {
+        body: string;
+
+        title: string;
+
+        calls?: Array<KeyFinding.Call>;
+
+        metricDefinitionIds?: Array<string>;
+
+        themeSlugs?: Array<string>;
+      }
+
+      export namespace KeyFinding {
+        export interface Call {
+          callId: string | null;
+
+          conversationId: string;
+
+          cueMs: number | null;
+
+          personaName: string | null;
+
+          fact?: Call.Fact | null;
+        }
+
+        export namespace Call {
+          export interface Fact {
+            basis: 'CONTRADICTS_GIVEN' | 'CONTRADICTS_CONVERSATION' | 'NOT_GIVEN';
+
+            truthQuote: string | null;
+
+            truthRef: string | null;
+
+            truthSourceKind: 'AGENT_PROMPT' | 'KNOWLEDGE_BASE' | 'TOOL_RESULT' | 'CALLER' | null;
+          }
+        }
+      }
+
+      export interface Section {
+        body: string;
+
+        heading: string | null;
+
+        metricDefinitionIds?: Array<string>;
+
+        themeSlugs?: Array<string>;
+      }
+    }
+
+    export interface Headline {
+      agentName: string | null;
+
+      cadence: 'DAILY' | 'WEEKLY' | 'MONTHLY' | null;
+
+      periodEndIso: string;
+
+      periodLabel: string;
+
+      periodStartIso: string;
+
+      reportName: string;
+
+      statTiles: Array<Headline.StatTile>;
+
+      timezone: string;
+
+      verdict: 'ON_TARGET' | 'OFF_TARGET' | 'NO_TARGETS' | 'NO_DATA';
+
+      verdictProse: string;
+    }
+
+    export namespace Headline {
+      export interface StatTile {
+        deltaDirection: 'POSITIVE' | 'NEGATIVE' | 'NEUTRAL' | null;
+
+        label: string;
+
+        sub: string | null;
+
+        value: string;
+      }
+    }
+
+    export interface Recommendation {
+      afterText: string | null;
+
+      beforeText: string | null;
+
+      body: string;
+
+      channel: 'PROMPT' | 'VOICE_CONFIG' | 'STT' | 'SPEECH_MODEL' | 'LLM_MODEL' | 'INFRA' | 'EXTERNAL' | null;
+
+      order: number;
+
+      promptOptimizationFindingId: string | null;
+
+      severity: 'HIGH' | 'MEDIUM' | 'LOW' | null;
+
+      source: 'PROMPT_OPTIMIZER' | 'DEBRIEF';
+
+      themeSlugs: Array<string>;
+
+      title: string;
+    }
+
+    export interface Target {
+      actual: number | null;
+
+      actualLabel: string | null;
+
+      aggregation: 'PASS_RATE' | 'AVG' | 'MEDIAN' | 'PERCENTILE' | 'MIN' | 'MAX';
+
+      comparator: 'AT_LEAST' | 'AT_MOST';
+
+      deltaDirection: 'POSITIVE' | 'NEGATIVE' | 'NEUTRAL' | null;
+
+      deltaLabel: string | null;
+
+      error: string | null;
+
+      failingConversationCount: number | null;
+
+      key: string;
+
+      label: string;
+
+      lifecycle: 'NEW_MISS' | 'STILL_MISSED' | 'RECOVERED' | 'HOLDING' | null;
+
+      metricDefinitionId: string | null;
+
+      metricName: string;
+
+      metricSlug: string;
+
+      percentile: number | null;
+
+      previous: number | null;
+
+      previousLabel: string | null;
+
+      sampleSize: number;
+
+      series: Array<Target.Sery>;
+
+      status: 'MET' | 'MISSED' | 'NO_DATA';
+
+      targetLabel: string;
+
+      targetValue: number;
+
+      unit: 'PERCENT' | 'VALUE';
+    }
+
+    export namespace Target {
+      export interface Sery {
+        date: string;
+
+        sampleSize: number | null;
+
+        value: number | null;
+      }
+    }
+
+    export interface Theme {
+      affectedConversationCount: number;
+
+      analysis: string;
+
+      checkNames: Array<string>;
+
+      collectorQuote: Theme.CollectorQuote | null;
+
+      estimatedAffectedConversationCount: number | null;
+
+      excerpts: Array<Theme.Excerpt>;
+
+      flaggedForImpact: boolean;
+
+      impact: 'CRITICAL' | 'HIGH' | 'MEDIUM' | 'LOW' | null;
+
+      impactReason: string | null;
+
+      issue: Theme.Issue | null;
+
+      lifecycle: 'NEW' | 'PERSISTENT' | 'IMPROVING' | 'FIXED' | null;
+
+      memberConversationIds: Array<string>;
+
+      metricDefinitionIds: Array<string>;
+
+      prevalence: 'WIDESPREAD' | 'RECURRING' | 'ISOLATED' | null;
+
+      rootCauseChannel:
+        | 'PROMPT'
+        | 'VOICE_CONFIG'
+        | 'STT'
+        | 'SPEECH_MODEL'
+        | 'LLM_MODEL'
+        | 'INFRA'
+        | 'EXTERNAL'
+        | null;
+
+      severity: 'HIGH' | 'MEDIUM' | 'LOW';
+
+      slug: string;
+
+      title: string;
+
+      totalConversationCount: number;
+
+      checks?: Array<Theme.Check>;
+
+      issueId?: string;
+
+      memberCalls?: Array<Theme.MemberCall>;
+
+      missedByMetrics?: Array<string>;
+
+      notAnIssue?: boolean;
+
+      reviewFindingId?: string;
+
+      seenOnce?: boolean;
+
+      source?: 'CHECK' | 'REVIEW';
+
+      supportedByTranscript?: boolean;
+    }
+
+    export namespace Theme {
+      export interface CollectorQuote {
+        conversationId: string;
+
+        metricName: string;
+
+        quote: string;
+      }
+
+      export interface Excerpt {
+        callId: string | null;
+
+        caption: string | null;
+
+        conversationId: string;
+
+        personaName: string | null;
+
+        scenarioName: string | null;
+
+        turns: Array<Excerpt.Turn>;
+      }
+
+      export namespace Excerpt {
+        export interface Turn {
+          flagNote: string | null;
+
+          flagged: boolean;
+
+          offsetMs: number | null;
+
+          role: 'AGENT' | 'CUSTOMER' | 'SIMULATED_CUSTOMER' | 'BACKGROUND_SPEAKER';
+
+          text: string;
+        }
+      }
+
+      export interface Issue {
+        id: string;
+
+        firstSeenAtIso: string | null;
+
+        status: string;
+
+        title: string;
+      }
+
+      export interface Check {
+        checkName: string;
+
+        conversationIds: Array<string>;
+
+        metricDefinitionId: string;
+      }
+
+      export interface MemberCall {
+        callId: string | null;
+
+        conversationId: string;
+
+        cueMs: number | null;
+
+        personaName: string | null;
+
+        fact?: MemberCall.Fact | null;
+      }
+
+      export namespace MemberCall {
+        export interface Fact {
+          basis: 'CONTRADICTS_GIVEN' | 'CONTRADICTS_CONVERSATION' | 'NOT_GIVEN';
+
+          truthQuote: string | null;
+
+          truthRef: string | null;
+
+          truthSourceKind: 'AGENT_PROMPT' | 'KNOWLEDGE_BASE' | 'TOOL_RESULT' | 'CALLER' | null;
+        }
+      }
+    }
+
+    export interface Volume {
+      conversationCount: number;
+
+      deltaPct: number | null;
+
+      endings: Array<Volume.Ending>;
+
+      previousConversationCount: number | null;
+
+      series: Array<Volume.Sery>;
+    }
+
+    export namespace Volume {
+      export interface Ending {
+        count: number;
+
+        label: string;
+
+        sharePct: number;
+
+        value: string;
+      }
+
+      export interface Sery {
+        date: string;
+
+        sampleSize: number | null;
+
+        value: number | null;
+      }
+    }
+  }
+
+  export interface SuggestedMetric {
+    /**
+     * What the metric measures. For CREATE_METRIC this is the rule the agent is held
+     * to: use it as the instructions of a new custom metric.
+     */
+    description: string;
+
+    /**
+     * ADD_METRIC: a metric the project already has measures this and does not score
+     * these calls. CREATE_METRIC: a yes/no metric drafted for it.
+     */
+    kind: 'ADD_METRIC' | 'CREATE_METRIC';
+
+    /**
+     * The metric to add to a metric policy. Null for a drafted metric that has not
+     * been created.
+     */
+    metricDefinitionId: string | null;
+
+    /**
+     * The metric policy it was added to once APPLIED, else null.
+     */
+    metricPolicyId: string | null;
+
+    name: string;
+
+    /**
+     * The theme it is for: the `reviewFindingId` of one of `document.themes`.
+     */
+    reviewFindingId: string;
+
+    /**
+     * PROPOSED until it is added to a metric policy, then APPLIED. Nothing is scored
+     * or billed before that.
+     */
+    status: 'PROPOSED' | 'APPLIED' | 'DISMISSED';
   }
 }
 
@@ -851,722 +1557,7 @@ export interface LiveReportGetDocumentResponse {
   /**
    * One written report, with the metrics suggested from it.
    */
-  data: LiveReportGetDocumentResponse.Data;
-}
-
-export namespace LiveReportGetDocumentResponse {
-  /**
-   * One written report, with the metrics suggested from it.
-   */
-  export interface Data {
-    id: string;
-
-    announcedAt: string | null;
-
-    cadence: 'DAILY' | 'WEEKLY' | 'MONTHLY' | null;
-
-    completedAt: string | null;
-
-    createdAt: string;
-
-    definition: Data.Definition;
-
-    document: Data.Document | null;
-
-    errorMessage: string | null;
-
-    liveReportId: string | null;
-
-    periodEnd: string;
-
-    periodStart: string;
-
-    projectId: string;
-
-    status: 'PENDING' | 'GENERATING' | 'READY' | 'FAILED';
-
-    /**
-     * Metrics that would catch this report's themes on later calls. Suggested on daily
-     * reports only. Dismissed ones are left out.
-     */
-    suggestedMetrics: Array<Data.SuggestedMetric>;
-
-    /**
-     * True while `suggestedMetrics` are still being worked out, which goes on for a
-     * few minutes after the report is ready.
-     */
-    suggestedMetricsPending: boolean;
-
-    timezone: string;
-
-    trigger: 'SCHEDULED' | 'MANUAL' | 'FIRST_CALLS';
-  }
-
-  export namespace Data {
-    export interface Definition {
-      agentId: string | null;
-
-      agentName: string | null;
-
-      dashboardId: string | null;
-
-      description: string | null;
-
-      filters: Array<Definition.Filter>;
-
-      includeTranscriptExcerpts: boolean;
-
-      name: string;
-
-      targets: Array<Definition.Target>;
-    }
-
-    export namespace Definition {
-      export interface Filter {
-        /**
-         * What the filter narrows on. GET /v1/analytics/schema lists each type.
-         */
-        type:
-          | 'METRIC_PROPERTY'
-          | 'CALL_PROPERTY'
-          | 'AGENT_PROPERTY'
-          | 'CALL_ID'
-          | 'MODALITY'
-          | 'DATASET'
-          | 'METRIC_VALUE';
-
-        /**
-         * Defaults to EQUALS. IS_SET / IS_NOT_SET (CALL_PROPERTY only) keep conversations
-         * where the property is set, whatever the value, or missing (never sent, sent as
-         * null, or removed); they take no value.
-         */
-        operator?:
-          | 'EQUALS'
-          | 'NOT_EQUALS'
-          | 'GREATER_THAN'
-          | 'GREATER_THAN_OR_EQUAL_TO'
-          | 'LESS_THAN'
-          | 'LESS_THAN_OR_EQUAL_TO'
-          | 'CONTAINS'
-          | 'STARTS_WITH'
-          | 'IS_SET'
-          | 'IS_NOT_SET';
-
-        /**
-         * The property to compare. Required for CALL_PROPERTY and METRIC_PROPERTY; may be
-         * omitted for AGENT_PROPERTY, DATASET, MODALITY and CALL_ID.
-         */
-        property?: string;
-
-        /**
-         * The value to compare against (an agent id, "call" / "chat", a property value).
-         * Required except with IS_SET / IS_NOT_SET.
-         */
-        value?: string | number | boolean;
-      }
-
-      export interface Target {
-        /**
-         * The metric's slug (e.g. `task_completion`) or id.
-         */
-        metric: string;
-
-        /**
-         * The bar, in display units. A PASS_RATE bar is a percentage, 0-100.
-         */
-        value: number;
-
-        /**
-         * Defaults to PASS_RATE for thresholds and booleans, AVG for anything numeric.
-         */
-        aggregation?: 'PASS_RATE' | 'AVG' | 'MEDIAN' | 'PERCENTILE' | 'MIN' | 'MAX';
-
-        /**
-         * AT_LEAST (default for PASS_RATE) or AT_MOST (default for every other
-         * aggregation).
-         */
-        comparator?: 'AT_LEAST' | 'AT_MOST';
-
-        /**
-         * Shown instead of the metric's name.
-         */
-        label?: string;
-
-        /**
-         * PASS_RATE on a metric that isn't a threshold: the per-call condition a call
-         * passes on.
-         */
-        passOperator?:
-          | 'EQUALS'
-          | 'NOT_EQUALS'
-          | 'GREATER_THAN'
-          | 'GREATER_THAN_OR_EQUAL_TO'
-          | 'LESS_THAN'
-          | 'LESS_THAN_OR_EQUAL_TO';
-
-        passValue?: string | number | boolean;
-
-        /**
-         * Required with PERCENTILE, e.g. 95.
-         */
-        percentile?: number;
-      }
-    }
-
-    export interface Document {
-      agents: Array<Document.Agent>;
-
-      appendix: Document.Appendix;
-
-      charts: Array<Document.Chart>;
-
-      checks: Array<Document.Check>;
-
-      evidence: Document.Evidence;
-
-      executiveSummary: Document.ExecutiveSummary;
-
-      generatedAtIso: string;
-
-      headline: Document.Headline;
-
-      liveReportId: string | null;
-
-      model: string;
-
-      recommendations: Array<Document.Recommendation>;
-
-      targets: Array<Document.Target>;
-
-      themes: Array<Document.Theme>;
-
-      version: 1;
-
-      volume: Document.Volume;
-    }
-
-    export namespace Document {
-      export interface Agent {
-        agentId: string;
-
-        agentName: string;
-
-        conversationCount: number;
-
-        sharePct: number;
-
-        targets: Array<Agent.Target>;
-      }
-
-      export namespace Agent {
-        export interface Target {
-          actual: number | null;
-
-          actualLabel: string | null;
-
-          key: string;
-
-          status: 'MET' | 'MISSED' | 'NO_DATA';
-        }
-      }
-
-      export interface Appendix {
-        methodology: string;
-
-        notes: Array<string>;
-      }
-
-      export interface Chart {
-        blocked: boolean;
-
-        description: string | null;
-
-        display: 'LINE' | 'NUMBER' | 'RADAR' | 'STACKED_BAR' | 'TABLE';
-
-        error: string | null;
-
-        interval: 'HOUR' | 'DAY' | 'WEEK' | 'MONTH';
-
-        name: string;
-
-        omittedSeries: number;
-
-        series: Array<Chart.Sery>;
-      }
-
-      export namespace Chart {
-        export interface Sery {
-          aggregation: 'COUNT' | 'AVG' | 'MIN' | 'MAX' | 'SUM' | 'MEDIAN' | 'PERCENTILE' | 'PASS_RATE';
-
-          breakdownValue: string | null;
-
-          buckets: Array<Sery.Bucket>;
-
-          comparisonGroup: string | null;
-
-          comparisonValue: number | null;
-
-          measureIndex: number;
-
-          metric: string | null;
-
-          percentageOfBaseline: number | null;
-
-          sampleSize: number | null;
-
-          type: 'METRIC' | 'CONVERSATION' | 'UPTIME';
-
-          value: number;
-        }
-
-        export namespace Sery {
-          export interface Bucket {
-            date: string;
-
-            value: number;
-
-            comparisonDate?: string;
-
-            comparisonValue?: number;
-
-            passed?: number;
-
-            percentageOfBaseline?: number;
-
-            sampleSize?: number;
-          }
-        }
-      }
-
-      export interface Check {
-        checkName: string;
-
-        comparable: boolean;
-
-        deltaPts: number | null;
-
-        evaluatedCount: number;
-
-        failedCount: number;
-
-        isTarget: boolean;
-
-        metricDefinitionId: string;
-
-        metricSlug: string;
-
-        passRatePct: number | null;
-
-        previousPassRatePct: number | null;
-      }
-
-      export interface Evidence {
-        failingConversationCount: number;
-
-        failingCountIsLowerBound: boolean;
-
-        readConversationCount: number;
-
-        sampled: boolean;
-      }
-
-      export interface ExecutiveSummary {
-        keyFindings: Array<ExecutiveSummary.KeyFinding>;
-
-        paragraphs: Array<string>;
-
-        sections?: Array<ExecutiveSummary.Section>;
-      }
-
-      export namespace ExecutiveSummary {
-        export interface KeyFinding {
-          body: string;
-
-          title: string;
-
-          calls?: Array<KeyFinding.Call>;
-
-          metricDefinitionIds?: Array<string>;
-
-          themeSlugs?: Array<string>;
-        }
-
-        export namespace KeyFinding {
-          export interface Call {
-            callId: string | null;
-
-            conversationId: string;
-
-            cueMs: number | null;
-
-            personaName: string | null;
-
-            fact?: Call.Fact | null;
-          }
-
-          export namespace Call {
-            export interface Fact {
-              basis: 'CONTRADICTS_GIVEN' | 'CONTRADICTS_CONVERSATION' | 'NOT_GIVEN';
-
-              truthQuote: string | null;
-
-              truthRef: string | null;
-
-              truthSourceKind: 'AGENT_PROMPT' | 'KNOWLEDGE_BASE' | 'TOOL_RESULT' | 'CALLER' | null;
-            }
-          }
-        }
-
-        export interface Section {
-          body: string;
-
-          heading: string | null;
-
-          metricDefinitionIds?: Array<string>;
-
-          themeSlugs?: Array<string>;
-        }
-      }
-
-      export interface Headline {
-        agentName: string | null;
-
-        cadence: 'DAILY' | 'WEEKLY' | 'MONTHLY' | null;
-
-        periodEndIso: string;
-
-        periodLabel: string;
-
-        periodStartIso: string;
-
-        reportName: string;
-
-        statTiles: Array<Headline.StatTile>;
-
-        timezone: string;
-
-        verdict: 'ON_TARGET' | 'OFF_TARGET' | 'NO_TARGETS' | 'NO_DATA';
-
-        verdictProse: string;
-      }
-
-      export namespace Headline {
-        export interface StatTile {
-          deltaDirection: 'POSITIVE' | 'NEGATIVE' | 'NEUTRAL' | null;
-
-          label: string;
-
-          sub: string | null;
-
-          value: string;
-        }
-      }
-
-      export interface Recommendation {
-        afterText: string | null;
-
-        beforeText: string | null;
-
-        body: string;
-
-        channel:
-          | 'PROMPT'
-          | 'VOICE_CONFIG'
-          | 'STT'
-          | 'SPEECH_MODEL'
-          | 'LLM_MODEL'
-          | 'INFRA'
-          | 'EXTERNAL'
-          | null;
-
-        order: number;
-
-        promptOptimizationFindingId: string | null;
-
-        severity: 'HIGH' | 'MEDIUM' | 'LOW' | null;
-
-        source: 'PROMPT_OPTIMIZER' | 'DEBRIEF';
-
-        themeSlugs: Array<string>;
-
-        title: string;
-      }
-
-      export interface Target {
-        actual: number | null;
-
-        actualLabel: string | null;
-
-        aggregation: 'PASS_RATE' | 'AVG' | 'MEDIAN' | 'PERCENTILE' | 'MIN' | 'MAX';
-
-        comparator: 'AT_LEAST' | 'AT_MOST';
-
-        deltaDirection: 'POSITIVE' | 'NEGATIVE' | 'NEUTRAL' | null;
-
-        deltaLabel: string | null;
-
-        error: string | null;
-
-        failingConversationCount: number | null;
-
-        key: string;
-
-        label: string;
-
-        lifecycle: 'NEW_MISS' | 'STILL_MISSED' | 'RECOVERED' | 'HOLDING' | null;
-
-        metricDefinitionId: string | null;
-
-        metricName: string;
-
-        metricSlug: string;
-
-        percentile: number | null;
-
-        previous: number | null;
-
-        previousLabel: string | null;
-
-        sampleSize: number;
-
-        series: Array<Target.Sery>;
-
-        status: 'MET' | 'MISSED' | 'NO_DATA';
-
-        targetLabel: string;
-
-        targetValue: number;
-
-        unit: 'PERCENT' | 'VALUE';
-      }
-
-      export namespace Target {
-        export interface Sery {
-          date: string;
-
-          sampleSize: number | null;
-
-          value: number | null;
-        }
-      }
-
-      export interface Theme {
-        affectedConversationCount: number;
-
-        analysis: string;
-
-        checkNames: Array<string>;
-
-        collectorQuote: Theme.CollectorQuote | null;
-
-        estimatedAffectedConversationCount: number | null;
-
-        excerpts: Array<Theme.Excerpt>;
-
-        flaggedForImpact: boolean;
-
-        impact: 'CRITICAL' | 'HIGH' | 'MEDIUM' | 'LOW' | null;
-
-        impactReason: string | null;
-
-        issue: Theme.Issue | null;
-
-        lifecycle: 'NEW' | 'PERSISTENT' | 'IMPROVING' | 'FIXED' | null;
-
-        memberConversationIds: Array<string>;
-
-        metricDefinitionIds: Array<string>;
-
-        prevalence: 'WIDESPREAD' | 'RECURRING' | 'ISOLATED' | null;
-
-        rootCauseChannel:
-          | 'PROMPT'
-          | 'VOICE_CONFIG'
-          | 'STT'
-          | 'SPEECH_MODEL'
-          | 'LLM_MODEL'
-          | 'INFRA'
-          | 'EXTERNAL'
-          | null;
-
-        severity: 'HIGH' | 'MEDIUM' | 'LOW';
-
-        slug: string;
-
-        title: string;
-
-        totalConversationCount: number;
-
-        checks?: Array<Theme.Check>;
-
-        issueId?: string;
-
-        memberCalls?: Array<Theme.MemberCall>;
-
-        missedByMetrics?: Array<string>;
-
-        notAnIssue?: boolean;
-
-        reviewFindingId?: string;
-
-        seenOnce?: boolean;
-
-        source?: 'CHECK' | 'REVIEW';
-
-        supportedByTranscript?: boolean;
-      }
-
-      export namespace Theme {
-        export interface CollectorQuote {
-          conversationId: string;
-
-          metricName: string;
-
-          quote: string;
-        }
-
-        export interface Excerpt {
-          callId: string | null;
-
-          caption: string | null;
-
-          conversationId: string;
-
-          personaName: string | null;
-
-          scenarioName: string | null;
-
-          turns: Array<Excerpt.Turn>;
-        }
-
-        export namespace Excerpt {
-          export interface Turn {
-            flagNote: string | null;
-
-            flagged: boolean;
-
-            offsetMs: number | null;
-
-            role: 'AGENT' | 'CUSTOMER' | 'SIMULATED_CUSTOMER' | 'BACKGROUND_SPEAKER';
-
-            text: string;
-          }
-        }
-
-        export interface Issue {
-          id: string;
-
-          firstSeenAtIso: string | null;
-
-          status: string;
-
-          title: string;
-        }
-
-        export interface Check {
-          checkName: string;
-
-          conversationIds: Array<string>;
-
-          metricDefinitionId: string;
-        }
-
-        export interface MemberCall {
-          callId: string | null;
-
-          conversationId: string;
-
-          cueMs: number | null;
-
-          personaName: string | null;
-
-          fact?: MemberCall.Fact | null;
-        }
-
-        export namespace MemberCall {
-          export interface Fact {
-            basis: 'CONTRADICTS_GIVEN' | 'CONTRADICTS_CONVERSATION' | 'NOT_GIVEN';
-
-            truthQuote: string | null;
-
-            truthRef: string | null;
-
-            truthSourceKind: 'AGENT_PROMPT' | 'KNOWLEDGE_BASE' | 'TOOL_RESULT' | 'CALLER' | null;
-          }
-        }
-      }
-
-      export interface Volume {
-        conversationCount: number;
-
-        deltaPct: number | null;
-
-        endings: Array<Volume.Ending>;
-
-        previousConversationCount: number | null;
-
-        series: Array<Volume.Sery>;
-      }
-
-      export namespace Volume {
-        export interface Ending {
-          count: number;
-
-          label: string;
-
-          sharePct: number;
-
-          value: string;
-        }
-
-        export interface Sery {
-          date: string;
-
-          sampleSize: number | null;
-
-          value: number | null;
-        }
-      }
-    }
-
-    export interface SuggestedMetric {
-      /**
-       * What the metric measures. For CREATE_METRIC this is the rule the agent is held
-       * to: use it as the instructions of a new custom metric.
-       */
-      description: string;
-
-      /**
-       * ADD_METRIC: a metric the project already has measures this and does not score
-       * these calls. CREATE_METRIC: a yes/no metric drafted for it.
-       */
-      kind: 'ADD_METRIC' | 'CREATE_METRIC';
-
-      /**
-       * The metric to add to a metric policy. Null for a drafted metric that has not
-       * been created.
-       */
-      metricDefinitionId: string | null;
-
-      /**
-       * The metric policy it was added to once APPLIED, else null.
-       */
-      metricPolicyId: string | null;
-
-      name: string;
-
-      /**
-       * The theme it is for: the `reviewFindingId` of one of `document.themes`.
-       */
-      reviewFindingId: string;
-
-      /**
-       * PROPOSED until it is added to a metric policy, then APPLIED. Nothing is scored
-       * or billed before that.
-       */
-      status: 'PROPOSED' | 'APPLIED' | 'DISMISSED';
-    }
-  }
+  data: LiveReportAPI.LiveReportDocumentDetail;
 }
 
 export interface LiveReportListDocumentsResponse {
@@ -3244,6 +3235,7 @@ export interface LiveReportRunParams {
 
 export declare namespace LiveReport {
   export {
+    type LiveReportDocumentDetail as LiveReportDocumentDetail,
     type LiveReportCreateResponse as LiveReportCreateResponse,
     type LiveReportUpdateResponse as LiveReportUpdateResponse,
     type LiveReportListResponse as LiveReportListResponse,

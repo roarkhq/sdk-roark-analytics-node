@@ -50,6 +50,13 @@ export {
   type AgentConversationCreateParams,
 } from './agent-conversation';
 export {
+  AgentDeviceToolList,
+  type AgentDeviceToolListUpdateResponse,
+  type AgentDeviceToolListDeleteResponse,
+  type AgentDeviceToolListGetResponse,
+  type AgentDeviceToolListUpdateParams,
+} from './agent-device-tool-list';
+export {
   AgentDraft,
   type AgentDraftCreateResponse,
   type AgentDraftUpdateResponse,
@@ -290,6 +297,7 @@ export {
 } from './knowledge-base';
 export {
   LiveReport,
+  type LiveReportDocumentDetail,
   type LiveReportCreateResponse,
   type LiveReportUpdateResponse,
   type LiveReportListResponse,

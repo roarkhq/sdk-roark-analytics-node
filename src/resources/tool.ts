@@ -32,8 +32,9 @@ export class Tool extends APIResource {
    * Replaces the tool: its name, scope, inputs, description, grading hints, runtime,
    * calendar, MCP tool, transfer and device. A field left out is cleared, so
    * omitting agentId makes the tool project-wide and omitting calendar, mcp,
-   * transfer or device makes it an ordinary tool. A change declares a new version;
-   * agent versions pinned to an older one keep it. A tool managed by config-as-code
+   * transfer or device makes it an ordinary tool. Only `inTests` stays as it is when
+   * left out: it is not part of a version. A change declares a new version; agent
+   * versions pinned to an older one keep it. A tool managed by config-as-code
    * returns 409.
    *
    * @example
@@ -130,6 +131,16 @@ export namespace ToolCreateResponse {
      * How it should handle the result, for grading
      */
     expectedResult: string | null;
+
+    /**
+     * What a tool with a `runtime` or `mcp` does in tests of an agent hosted on Roark:
+     * `REAL` really calls it, `MOCK` never does and gives its mock answers (the tool
+     * fixtures), or "Done." without one that fits. Null when nobody chose: it is then
+     * really called. A new tool that changes data starts as `MOCK`. A flow with its
+     * own answers for the tool always mocks it. Always null for any other tool: a
+     * device tool is always mocked, and calendar and transfer tools are acted out.
+     */
+    inTests: 'REAL' | 'MOCK' | null;
 
     inputs: Array<Data.Input>;
 
@@ -586,6 +597,16 @@ export namespace ToolUpdateResponse {
      */
     expectedResult: string | null;
 
+    /**
+     * What a tool with a `runtime` or `mcp` does in tests of an agent hosted on Roark:
+     * `REAL` really calls it, `MOCK` never does and gives its mock answers (the tool
+     * fixtures), or "Done." without one that fits. Null when nobody chose: it is then
+     * really called. A new tool that changes data starts as `MOCK`. A flow with its
+     * own answers for the tool always mocks it. Always null for any other tool: a
+     * device tool is always mocked, and calendar and transfer tools are acted out.
+     */
+    inTests: 'REAL' | 'MOCK' | null;
+
     inputs: Array<Data.Input>;
 
     /**
@@ -1040,6 +1061,16 @@ export namespace ToolListResponse {
      * How it should handle the result, for grading
      */
     expectedResult: string | null;
+
+    /**
+     * What a tool with a `runtime` or `mcp` does in tests of an agent hosted on Roark:
+     * `REAL` really calls it, `MOCK` never does and gives its mock answers (the tool
+     * fixtures), or "Done." without one that fits. Null when nobody chose: it is then
+     * really called. A new tool that changes data starts as `MOCK`. A flow with its
+     * own answers for the tool always mocks it. Always null for any other tool: a
+     * device tool is always mocked, and calendar and transfer tools are acted out.
+     */
+    inTests: 'REAL' | 'MOCK' | null;
 
     inputs: Array<Data.Input>;
 
@@ -1508,6 +1539,16 @@ export namespace ToolGetByIDResponse {
      */
     expectedResult: string | null;
 
+    /**
+     * What a tool with a `runtime` or `mcp` does in tests of an agent hosted on Roark:
+     * `REAL` really calls it, `MOCK` never does and gives its mock answers (the tool
+     * fixtures), or "Done." without one that fits. Null when nobody chose: it is then
+     * really called. A new tool that changes data starts as `MOCK`. A flow with its
+     * own answers for the tool always mocks it. Always null for any other tool: a
+     * device tool is always mocked, and calendar and transfer tools are acted out.
+     */
+    inTests: 'REAL' | 'MOCK' | null;
+
     inputs: Array<Data.Input>;
 
     /**
@@ -1956,6 +1997,17 @@ export interface ToolCreateParams {
 
   expectedResult?: string | null;
 
+  /**
+   * What the tool does in tests: `REAL` really calls it, `MOCK` never does, and
+   * `null` takes the choice back. Only for a tool with `runtime` or `mcp`: a choice
+   * is refused with 400 on any other. Leave it out on an update to keep what is
+   * chosen. Leave it out on a new tool and it starts as `MOCK` when a real call
+   * could change data (`runtime.changesData`, or an `mcp` tool whose server does not
+   * say that it only reads), and with no choice otherwise, which really calls it.
+   * Send `null` to start one with no choice.
+   */
+  inTests?: 'REAL' | 'MOCK' | null;
+
   inputs?: Array<ToolCreateParams.Input>;
 
   invocationCriteria?: string | null;
@@ -2286,6 +2338,17 @@ export interface ToolUpdateParams {
   device?: ToolUpdateParams.Device | null;
 
   expectedResult?: string | null;
+
+  /**
+   * What the tool does in tests: `REAL` really calls it, `MOCK` never does, and
+   * `null` takes the choice back. Only for a tool with `runtime` or `mcp`: a choice
+   * is refused with 400 on any other. Leave it out on an update to keep what is
+   * chosen. Leave it out on a new tool and it starts as `MOCK` when a real call
+   * could change data (`runtime.changesData`, or an `mcp` tool whose server does not
+   * say that it only reads), and with no choice otherwise, which really calls it.
+   * Send `null` to start one with no choice.
+   */
+  inTests?: 'REAL' | 'MOCK' | null;
 
   inputs?: Array<ToolUpdateParams.Input>;
 
