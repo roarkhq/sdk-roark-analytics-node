@@ -201,6 +201,7 @@ describe('resource config', () => {
         origin: 'GITHUB_ACTIONS',
         repository: 'acme/voice-agents',
         repositoryHost: 'github.com',
+        root: 'roark',
       },
     });
   });
@@ -398,6 +399,7 @@ describe('resource config', () => {
         origin: 'GITHUB_ACTIONS',
         repository: 'acme/voice-agents',
         repositoryHost: 'github.com',
+        root: 'roark',
       },
     });
   });
