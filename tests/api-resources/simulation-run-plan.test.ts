@@ -103,6 +103,7 @@ describe('resource simulationRunPlan', () => {
           id: '182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e',
           metricId: 'x',
           minPassRate: 80,
+          runsOnFlows: 'SYSTEM',
           settings: {
             pronunciation: { listId: '182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e', strictness: 'STRICT' },
           },
@@ -219,6 +220,7 @@ describe('resource simulationRunPlan', () => {
               id: '182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e',
               metricId: 'x',
               minPassRate: 80,
+              runsOnFlows: 'SYSTEM',
               settings: {
                 pronunciation: { listId: '182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e', strictness: 'STRICT' },
               },

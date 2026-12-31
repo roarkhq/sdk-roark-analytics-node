@@ -142,8 +142,9 @@ export namespace SimulationAutoOptimizationListResponse {
 
     /**
      * What is held against the cap so far, in millionths of a dollar: each round is
-     * counted at its price when it starts, so this runs ahead of `spentUsdMicros`.
-     * Null when the key does not have the `billing:read` permission.
+     * counted at its price when it starts, and at what it was charged once that is
+     * more, so this usually runs ahead of `spentUsdMicros`. Null when the key does not
+     * have the `billing:read` permission.
      */
     countedTowardCapUsdMicros: number | null;
 
@@ -189,13 +190,15 @@ export namespace SimulationAutoOptimizationListResponse {
     simulationRunPlanId: string | null;
 
     /**
-     * The most it may spend, in millionths of a dollar.
+     * The limit on what it spends, in millionths of a dollar. It starts no round
+     * expected to pass it, but a round of calls longer than expected can end past it.
      */
     spendCapUsdMicros: number;
 
     /**
-     * What it has been charged so far, in millionths of a dollar. Null when it cannot
-     * be read, or when the key does not have the `billing:read` permission.
+     * What it has been charged so far, in millionths of a dollar, with the build rate
+     * of calls an agent built on Roark answered. Null when it cannot be read, or when
+     * the key does not have the `billing:read` permission.
      */
     spentUsdMicros: number | null;
 
@@ -266,8 +269,9 @@ export namespace SimulationAutoOptimizationListResponse {
       conversationCount: number | null;
 
       /**
-       * What its conversations were priced at when it started, in millionths of a
-       * dollar. Null when the key does not have the `billing:read` permission.
+       * What its conversations were priced at when it started, raised to what they were
+       * charged once that is more, in millionths of a dollar. Null when the key does not
+       * have the `billing:read` permission.
        */
       estimatedCostUsdMicros: number | null;
 
@@ -294,8 +298,9 @@ export namespace SimulationAutoOptimizationListResponse {
       simulationRunPlanJobIds: Array<string>;
 
       /**
-       * What it has been charged so far, in millionths of a dollar. Null when it cannot
-       * be read, or when the key does not have the `billing:read` permission.
+       * What it has been charged so far, in millionths of a dollar, with the build rate
+       * of calls an agent built on Roark answered. Null when it cannot be read, or when
+       * the key does not have the `billing:read` permission.
        */
       spentUsdMicros: number | null;
 
@@ -359,8 +364,9 @@ export namespace SimulationAutoOptimizationCancelResponse {
 
     /**
      * What is held against the cap so far, in millionths of a dollar: each round is
-     * counted at its price when it starts, so this runs ahead of `spentUsdMicros`.
-     * Null when the key does not have the `billing:read` permission.
+     * counted at its price when it starts, and at what it was charged once that is
+     * more, so this usually runs ahead of `spentUsdMicros`. Null when the key does not
+     * have the `billing:read` permission.
      */
     countedTowardCapUsdMicros: number | null;
 
@@ -406,13 +412,15 @@ export namespace SimulationAutoOptimizationCancelResponse {
     simulationRunPlanId: string | null;
 
     /**
-     * The most it may spend, in millionths of a dollar.
+     * The limit on what it spends, in millionths of a dollar. It starts no round
+     * expected to pass it, but a round of calls longer than expected can end past it.
      */
     spendCapUsdMicros: number;
 
     /**
-     * What it has been charged so far, in millionths of a dollar. Null when it cannot
-     * be read, or when the key does not have the `billing:read` permission.
+     * What it has been charged so far, in millionths of a dollar, with the build rate
+     * of calls an agent built on Roark answered. Null when it cannot be read, or when
+     * the key does not have the `billing:read` permission.
      */
     spentUsdMicros: number | null;
 
@@ -483,8 +491,9 @@ export namespace SimulationAutoOptimizationCancelResponse {
       conversationCount: number | null;
 
       /**
-       * What its conversations were priced at when it started, in millionths of a
-       * dollar. Null when the key does not have the `billing:read` permission.
+       * What its conversations were priced at when it started, raised to what they were
+       * charged once that is more, in millionths of a dollar. Null when the key does not
+       * have the `billing:read` permission.
        */
       estimatedCostUsdMicros: number | null;
 
@@ -511,8 +520,9 @@ export namespace SimulationAutoOptimizationCancelResponse {
       simulationRunPlanJobIds: Array<string>;
 
       /**
-       * What it has been charged so far, in millionths of a dollar. Null when it cannot
-       * be read, or when the key does not have the `billing:read` permission.
+       * What it has been charged so far, in millionths of a dollar, with the build rate
+       * of calls an agent built on Roark answered. Null when it cannot be read, or when
+       * the key does not have the `billing:read` permission.
        */
       spentUsdMicros: number | null;
 
@@ -559,8 +569,9 @@ export namespace SimulationAutoOptimizationGetByIDResponse {
 
     /**
      * What is held against the cap so far, in millionths of a dollar: each round is
-     * counted at its price when it starts, so this runs ahead of `spentUsdMicros`.
-     * Null when the key does not have the `billing:read` permission.
+     * counted at its price when it starts, and at what it was charged once that is
+     * more, so this usually runs ahead of `spentUsdMicros`. Null when the key does not
+     * have the `billing:read` permission.
      */
     countedTowardCapUsdMicros: number | null;
 
@@ -606,13 +617,15 @@ export namespace SimulationAutoOptimizationGetByIDResponse {
     simulationRunPlanId: string | null;
 
     /**
-     * The most it may spend, in millionths of a dollar.
+     * The limit on what it spends, in millionths of a dollar. It starts no round
+     * expected to pass it, but a round of calls longer than expected can end past it.
      */
     spendCapUsdMicros: number;
 
     /**
-     * What it has been charged so far, in millionths of a dollar. Null when it cannot
-     * be read, or when the key does not have the `billing:read` permission.
+     * What it has been charged so far, in millionths of a dollar, with the build rate
+     * of calls an agent built on Roark answered. Null when it cannot be read, or when
+     * the key does not have the `billing:read` permission.
      */
     spentUsdMicros: number | null;
 
@@ -683,8 +696,9 @@ export namespace SimulationAutoOptimizationGetByIDResponse {
       conversationCount: number | null;
 
       /**
-       * What its conversations were priced at when it started, in millionths of a
-       * dollar. Null when the key does not have the `billing:read` permission.
+       * What its conversations were priced at when it started, raised to what they were
+       * charged once that is more, in millionths of a dollar. Null when the key does not
+       * have the `billing:read` permission.
        */
       estimatedCostUsdMicros: number | null;
 
@@ -711,8 +725,9 @@ export namespace SimulationAutoOptimizationGetByIDResponse {
       simulationRunPlanJobIds: Array<string>;
 
       /**
-       * What it has been charged so far, in millionths of a dollar. Null when it cannot
-       * be read, or when the key does not have the `billing:read` permission.
+       * What it has been charged so far, in millionths of a dollar, with the build rate
+       * of calls an agent built on Roark answered. Null when it cannot be read, or when
+       * the key does not have the `billing:read` permission.
        */
       spentUsdMicros: number | null;
 
@@ -759,8 +774,9 @@ export namespace SimulationAutoOptimizationStartResponse {
 
     /**
      * What is held against the cap so far, in millionths of a dollar: each round is
-     * counted at its price when it starts, so this runs ahead of `spentUsdMicros`.
-     * Null when the key does not have the `billing:read` permission.
+     * counted at its price when it starts, and at what it was charged once that is
+     * more, so this usually runs ahead of `spentUsdMicros`. Null when the key does not
+     * have the `billing:read` permission.
      */
     countedTowardCapUsdMicros: number | null;
 
@@ -806,13 +822,15 @@ export namespace SimulationAutoOptimizationStartResponse {
     simulationRunPlanId: string | null;
 
     /**
-     * The most it may spend, in millionths of a dollar.
+     * The limit on what it spends, in millionths of a dollar. It starts no round
+     * expected to pass it, but a round of calls longer than expected can end past it.
      */
     spendCapUsdMicros: number;
 
     /**
-     * What it has been charged so far, in millionths of a dollar. Null when it cannot
-     * be read, or when the key does not have the `billing:read` permission.
+     * What it has been charged so far, in millionths of a dollar, with the build rate
+     * of calls an agent built on Roark answered. Null when it cannot be read, or when
+     * the key does not have the `billing:read` permission.
      */
     spentUsdMicros: number | null;
 
@@ -883,8 +901,9 @@ export namespace SimulationAutoOptimizationStartResponse {
       conversationCount: number | null;
 
       /**
-       * What its conversations were priced at when it started, in millionths of a
-       * dollar. Null when the key does not have the `billing:read` permission.
+       * What its conversations were priced at when it started, raised to what they were
+       * charged once that is more, in millionths of a dollar. Null when the key does not
+       * have the `billing:read` permission.
        */
       estimatedCostUsdMicros: number | null;
 
@@ -911,8 +930,9 @@ export namespace SimulationAutoOptimizationStartResponse {
       simulationRunPlanJobIds: Array<string>;
 
       /**
-       * What it has been charged so far, in millionths of a dollar. Null when it cannot
-       * be read, or when the key does not have the `billing:read` permission.
+       * What it has been charged so far, in millionths of a dollar, with the build rate
+       * of calls an agent built on Roark answered. Null when it cannot be read, or when
+       * the key does not have the `billing:read` permission.
        */
       spentUsdMicros: number | null;
 
@@ -971,10 +991,15 @@ export declare namespace SimulationAutoOptimizationStartParams {
     plan: StartAutoOptimizationFromConfig.Plan;
 
     /**
-     * The most it may spend on its conversations and its own analysis, in millionths
-     * of a dollar: a whole number from 10,000 (one cent) to 2,000,000,000 (2,000
-     * dollars). It starts no round that would take it past the cap, and is refused at
-     * the start when one round of the simulation already costs more.
+     * The limit on what it spends on its conversations and its own analysis, in
+     * millionths of a dollar: a whole number from 10,000 (one cent) to 2,000,000,000
+     * (2,000 dollars). It starts no round whose expected cost would take it past the
+     * cap, and is refused at the start when one round of the simulation is already
+     * expected to cost more. A round that has started is not cut short: a call is
+     * expected to last 2.5 minutes and is charged for as long as it lasts, up to the
+     * plan's `maxSimulationDurationSeconds`, so a round of long calls can end past the
+     * cap. The next round is then expected to cost as much per conversation as that
+     * one did.
      */
     spendCapUsdMicros: number;
 
@@ -1589,6 +1614,18 @@ export declare namespace SimulationAutoOptimizationStartParams {
         minPassRate?: number | null;
 
         /**
+         * Which conversations this metric runs on: `CUSTOM` for those of your own flows,
+         * `SYSTEM` for those of Roark's flows, such as the attack tests. You are charged
+         * for a metric only on the conversations it runs on.
+         *
+         * `null` runs it on every conversation. When you leave it out, a metric already on
+         * the plan keeps what it has, a new check runs where its metric does, and any
+         * other new metric runs on every conversation. A metric that a check reads runs
+         * wherever the check does.
+         */
+        runsOnFlows?: 'SYSTEM' | 'CUSTOM' | null;
+
+        /**
          * Per-metric settings on a plan. A field the metric does not take is rejected with
          * a 400.
          */
@@ -1659,10 +1696,15 @@ export declare namespace SimulationAutoOptimizationStartParams {
     planId: string;
 
     /**
-     * The most it may spend on its conversations and its own analysis, in millionths
-     * of a dollar: a whole number from 10,000 (one cent) to 2,000,000,000 (2,000
-     * dollars). It starts no round that would take it past the cap, and is refused at
-     * the start when one round of the simulation already costs more.
+     * The limit on what it spends on its conversations and its own analysis, in
+     * millionths of a dollar: a whole number from 10,000 (one cent) to 2,000,000,000
+     * (2,000 dollars). It starts no round whose expected cost would take it past the
+     * cap, and is refused at the start when one round of the simulation is already
+     * expected to cost more. A round that has started is not cut short: a call is
+     * expected to last 2.5 minutes and is charged for as long as it lasts, up to the
+     * plan's `maxSimulationDurationSeconds`, so a round of long calls can end past the
+     * cap. The next round is then expected to cost as much per conversation as that
+     * one did.
      */
     spendCapUsdMicros: number;
 
@@ -1693,10 +1735,15 @@ export declare namespace SimulationAutoOptimizationStartParams {
     planConfigKey: string;
 
     /**
-     * The most it may spend on its conversations and its own analysis, in millionths
-     * of a dollar: a whole number from 10,000 (one cent) to 2,000,000,000 (2,000
-     * dollars). It starts no round that would take it past the cap, and is refused at
-     * the start when one round of the simulation already costs more.
+     * The limit on what it spends on its conversations and its own analysis, in
+     * millionths of a dollar: a whole number from 10,000 (one cent) to 2,000,000,000
+     * (2,000 dollars). It starts no round whose expected cost would take it past the
+     * cap, and is refused at the start when one round of the simulation is already
+     * expected to cost more. A round that has started is not cut short: a call is
+     * expected to last 2.5 minutes and is charged for as long as it lasts, up to the
+     * plan's `maxSimulationDurationSeconds`, so a round of long calls can end past the
+     * cap. The next round is then expected to cost as much per conversation as that
+     * one did.
      */
     spendCapUsdMicros: number;
 
@@ -1730,10 +1777,15 @@ export declare namespace SimulationAutoOptimizationStartParams {
     maxRounds: number;
 
     /**
-     * The most it may spend on its conversations and its own analysis, in millionths
-     * of a dollar: a whole number from 10,000 (one cent) to 2,000,000,000 (2,000
-     * dollars). It starts no round that would take it past the cap, and is refused at
-     * the start when one round of the simulation already costs more.
+     * The limit on what it spends on its conversations and its own analysis, in
+     * millionths of a dollar: a whole number from 10,000 (one cent) to 2,000,000,000
+     * (2,000 dollars). It starts no round whose expected cost would take it past the
+     * cap, and is refused at the start when one round of the simulation is already
+     * expected to cost more. A round that has started is not cut short: a call is
+     * expected to last 2.5 minutes and is charged for as long as it lasts, up to the
+     * plan's `maxSimulationDurationSeconds`, so a round of long calls can end past the
+     * cap. The next round is then expected to cost as much per conversation as that
+     * one did.
      */
     spendCapUsdMicros: number;
 
@@ -2027,6 +2079,18 @@ export declare namespace SimulationAutoOptimizationStartParams {
        * word count. Omit or `null` for the 80% default.
        */
       minPassRate?: number | null;
+
+      /**
+       * Which conversations this metric runs on: `CUSTOM` for those of your own flows,
+       * `SYSTEM` for those of Roark's flows, such as the attack tests. You are charged
+       * for a metric only on the conversations it runs on.
+       *
+       * `null` runs it on every conversation. When you leave it out, a metric already on
+       * the plan keeps what it has, a new check runs where its metric does, and any
+       * other new metric runs on every conversation. A metric that a check reads runs
+       * wherever the check does.
+       */
+      runsOnFlows?: 'SYSTEM' | 'CUSTOM' | null;
 
       /**
        * Per-metric settings on a plan. A field the metric does not take is rejected with

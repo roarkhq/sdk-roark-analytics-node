@@ -7,14 +7,18 @@ import { path } from '../internal/utils/path';
 
 export class SimulationToolFixture extends APIResource {
   /**
-   * Create-or-replace by scope: one fixture per (tool, argument match) project-wide,
-   * plus one per (tool, flow variant, argument match). Setting the same scope twice
-   * replaces the response, so CI can apply fixtures idempotently. During Roark test
-   * calls the tool guard answers with the fixture verbatim instead of generating a
-   * response; real callers are never affected. A variant fixture beats a
-   * project-wide one, and within a scope the fixture whose `argumentMatch` names the
-   * most arguments wins. With `responses`, the fixture answers its calls within one
-   * simulation in order.
+   * Create-or-replace by scope: one fixture per (tool, argument match) for every
+   * test, plus one per (tool, argument match) for a flow variant, for a flow, and
+   * for an agent whose device brings the tool. Setting the same scope twice replaces
+   * the response, so CI can apply fixtures idempotently. During Roark test calls the
+   * tool answers with the fixture verbatim instead of generating a response; real
+   * callers are never affected. The narrower scope is tried first: variant, flow,
+   * agent, then the tool itself, and within a scope the fixture whose
+   * `argumentMatch` names the most arguments wins. With `responses`, the fixture
+   * answers its calls within one simulation in order. With an `outcome` other than
+   * ANSWERS the tool fails, says nothing in time, or cannot be reached. An agent
+   * hosted on Roark uses the fixtures of a tool that is mocked in tests (`inTests`
+   * on the tool).
    *
    * @example
    * ```ts
@@ -32,8 +36,8 @@ export class SimulationToolFixture extends APIResource {
   }
 
   /**
-   * Change the response, the answers in order, the description, or the enabled state
-   * of an existing fixture.
+   * Change the response, the answers in order, the outcome and its message, the
+   * description, or the enabled state of an existing fixture.
    *
    * @example
    * ```ts
@@ -69,7 +73,9 @@ export class SimulationToolFixture extends APIResource {
   }
 
   /**
-   * The tool goes back to scenario-aware generated responses in test calls.
+   * The tool goes back to its other fixtures in test calls. With none left, an agent
+   * you host gets scenario-aware generated responses, and a mocked tool of an agent
+   * hosted on Roark answers 'Done.'.
    *
    * @example
    * ```ts
@@ -103,6 +109,13 @@ export namespace SimulationToolFixtureCreateResponse {
     id: string;
 
     /**
+     * The agent whose device brings the tool. Null when it is not for one agent. A
+     * fixture with no variant, flow or agent is the tool's own, and answers in every
+     * test.
+     */
+    agentId: string | null;
+
+    /**
      * Argument values a tool call must carry, by argument name (a dotted path such as
      * `address.postcode` reaches into nested objects). Values compare as text,
      * ignoring case and spacing, so `4417` matches `"4417"`. Extra arguments never
@@ -116,7 +129,13 @@ export namespace SimulationToolFixtureCreateResponse {
     createdAt: string;
 
     /**
-     * The flow variant this fixture is pinned to. Null = project-wide.
+     * The flow this fixture is for, in every variant of it. Null when it is not for
+     * one flow.
+     */
+    customerFlowId: string | null;
+
+    /**
+     * The flow variant this fixture is pinned to. Null when it is not for one variant.
      */
     customerFlowVariantId: string | null;
 
@@ -126,6 +145,18 @@ export namespace SimulationToolFixtureCreateResponse {
     description: string | null;
 
     enabled: boolean;
+
+    /**
+     * Why the tool failed, as the agent is told. Only with the outcome FAILS.
+     */
+    message: string | null;
+
+    /**
+     * What the tool does with a call: `ANSWERS` gives the response, `FAILS` says that
+     * it failed, with `message`, `NO_ANSWER` says nothing until its time is up, and
+     * `NOT_CONNECTED` cannot be reached.
+     */
+    outcome: 'ANSWERS' | 'FAILS' | 'NO_ANSWER' | 'NOT_CONNECTED';
 
     /**
      * Answers for the fixture's 1st, 2nd, ... call within one simulation, in order.
@@ -167,6 +198,13 @@ export namespace SimulationToolFixtureUpdateResponse {
     id: string;
 
     /**
+     * The agent whose device brings the tool. Null when it is not for one agent. A
+     * fixture with no variant, flow or agent is the tool's own, and answers in every
+     * test.
+     */
+    agentId: string | null;
+
+    /**
      * Argument values a tool call must carry, by argument name (a dotted path such as
      * `address.postcode` reaches into nested objects). Values compare as text,
      * ignoring case and spacing, so `4417` matches `"4417"`. Extra arguments never
@@ -180,7 +218,13 @@ export namespace SimulationToolFixtureUpdateResponse {
     createdAt: string;
 
     /**
-     * The flow variant this fixture is pinned to. Null = project-wide.
+     * The flow this fixture is for, in every variant of it. Null when it is not for
+     * one flow.
+     */
+    customerFlowId: string | null;
+
+    /**
+     * The flow variant this fixture is pinned to. Null when it is not for one variant.
      */
     customerFlowVariantId: string | null;
 
@@ -190,6 +234,18 @@ export namespace SimulationToolFixtureUpdateResponse {
     description: string | null;
 
     enabled: boolean;
+
+    /**
+     * Why the tool failed, as the agent is told. Only with the outcome FAILS.
+     */
+    message: string | null;
+
+    /**
+     * What the tool does with a call: `ANSWERS` gives the response, `FAILS` says that
+     * it failed, with `message`, `NO_ANSWER` says nothing until its time is up, and
+     * `NOT_CONNECTED` cannot be reached.
+     */
+    outcome: 'ANSWERS' | 'FAILS' | 'NO_ANSWER' | 'NOT_CONNECTED';
 
     /**
      * Answers for the fixture's 1st, 2nd, ... call within one simulation, in order.
@@ -226,6 +282,13 @@ export namespace SimulationToolFixtureListResponse {
     id: string;
 
     /**
+     * The agent whose device brings the tool. Null when it is not for one agent. A
+     * fixture with no variant, flow or agent is the tool's own, and answers in every
+     * test.
+     */
+    agentId: string | null;
+
+    /**
      * Argument values a tool call must carry, by argument name (a dotted path such as
      * `address.postcode` reaches into nested objects). Values compare as text,
      * ignoring case and spacing, so `4417` matches `"4417"`. Extra arguments never
@@ -239,7 +302,13 @@ export namespace SimulationToolFixtureListResponse {
     createdAt: string;
 
     /**
-     * The flow variant this fixture is pinned to. Null = project-wide.
+     * The flow this fixture is for, in every variant of it. Null when it is not for
+     * one flow.
+     */
+    customerFlowId: string | null;
+
+    /**
+     * The flow variant this fixture is pinned to. Null when it is not for one variant.
      */
     customerFlowVariantId: string | null;
 
@@ -249,6 +318,18 @@ export namespace SimulationToolFixtureListResponse {
     description: string | null;
 
     enabled: boolean;
+
+    /**
+     * Why the tool failed, as the agent is told. Only with the outcome FAILS.
+     */
+    message: string | null;
+
+    /**
+     * What the tool does with a call: `ANSWERS` gives the response, `FAILS` says that
+     * it failed, with `message`, `NO_ANSWER` says nothing until its time is up, and
+     * `NOT_CONNECTED` cannot be reached.
+     */
+    outcome: 'ANSWERS' | 'FAILS' | 'NO_ANSWER' | 'NOT_CONNECTED';
 
     /**
      * Answers for the fixture's 1st, 2nd, ... call within one simulation, in order.
@@ -288,6 +369,13 @@ export interface SimulationToolFixtureCreateParams {
   toolName: string;
 
   /**
+   * Answer for a tool the device of this agent brings (see
+   * `/v1/agent/{agentId}/device-tool-list`). `toolName` is the name the device
+   * sends.
+   */
+  agentId?: string;
+
+  /**
    * Answer only calls carrying these argument values. Part of the fixture identity:
    * one tool can have a fixture per match, and the one naming the most arguments
    * wins. Omit to answer any call.
@@ -295,8 +383,16 @@ export interface SimulationToolFixtureCreateParams {
   argumentMatch?: { [key: string]: string | number | boolean | null };
 
   /**
-   * Pin the fixture to one flow variant (scenario). Omit for a project-wide fixture.
-   * A variant-pinned fixture beats the project-wide one.
+   * Answer in every variant of one flow. An agent hosted on Roark never really calls
+   * a tool the flow has an answer for, whatever the tool does in other tests.
+   */
+  customerFlowId?: string;
+
+  /**
+   * Pin the fixture to one flow variant (scenario). Set at most one of
+   * `customerFlowVariantId`, `customerFlowId` and `agentId`; with none of them it
+   * answers in every test. The narrower one is tried first: variant, flow, agent,
+   * then the tool itself.
    */
   customerFlowVariantId?: string;
 
@@ -311,8 +407,19 @@ export interface SimulationToolFixtureCreateParams {
   enabled?: boolean;
 
   /**
+   * Why the tool failed, as the agent is told. Only with the outcome FAILS.
+   */
+  message?: string;
+
+  /**
+   * Defaults to ANSWERS.
+   */
+  outcome?: 'ANSWERS' | 'FAILS' | 'NO_ANSWER' | 'NOT_CONNECTED';
+
+  /**
    * The exact JSON to return: on every call, or after `responses` is used up.
-   * Defaults to the last of `responses`. One of the two is required.
+   * Defaults to the last of `responses`. One of the two is required, unless
+   * `outcome` is something other than ANSWERS: then neither is allowed.
    */
   response?: unknown;
 
@@ -328,6 +435,17 @@ export interface SimulationToolFixtureUpdateParams {
   description?: string | null;
 
   enabled?: boolean;
+
+  /**
+   * Why the tool failed, as the agent is told. Only with the outcome FAILS.
+   */
+  message?: string | null;
+
+  /**
+   * Anything other than ANSWERS removes the response and the answers in order. Going
+   * back to ANSWERS needs a `response` or `responses`.
+   */
+  outcome?: 'ANSWERS' | 'FAILS' | 'NO_ANSWER' | 'NOT_CONNECTED';
 
   response?: unknown;
 

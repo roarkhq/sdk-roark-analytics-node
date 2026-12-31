@@ -236,7 +236,9 @@ export class AutoimproveJob extends APIResource {
  * QUESTION entries carry the quick-reply options Roark is waiting on, and
  * questionKind FACT when Roark asks for a fact about the business that no source
  * states (answer it in your own words: the answer goes into the agent's prompt
- * through the job's next change); CHANGE entries carry the facts they wrote.
+ * through the job's next change) or TOOL_TEST_MODE when it asks whether tests mock
+ * tools that change data or really call them (the answer is saved as the `inTests`
+ * of those tools); CHANGE entries carry the facts they wrote.
  */
 export interface AutoimproveLogEntry {
   id: string;
@@ -285,7 +287,7 @@ export interface AutoimproveLogEntry {
    */
   questionDefault: string | null;
 
-  questionKind: 'FACT' | null;
+  questionKind: 'FACT' | 'TOOL_TEST_MODE' | null;
 
   questionOptions: Array<string> | null;
 

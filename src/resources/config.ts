@@ -84,6 +84,13 @@ export namespace Bundle {
 
     description?: string | null;
 
+    /**
+     * What the device the agent runs on brings to a call: its tools, and what it says
+     * about where it is. Tests use it when the agent's `deviceToolSource` is `DEVICE`,
+     * and always mock its tools.
+     */
+    deviceTools?: AgentConfig.DeviceTools | null;
+
     displayName?: string;
 
     endpoints?: Array<AgentConfig.Endpoint>;
@@ -151,6 +158,90 @@ export namespace Bundle {
       >;
     }
 
+    /**
+     * What the device the agent runs on brings to a call: its tools, and what it says
+     * about where it is. Tests use it when the agent's `deviceToolSource` is `DEVICE`,
+     * and always mock its tools.
+     */
+    export interface DeviceTools {
+      /**
+       * The tools of the device, at most 64, and 64 KB as JSON without their answers.
+       */
+      tools: Array<DeviceTools.Tool>;
+
+      /**
+       * A name for the device, shown where a test used it.
+       */
+      name?: string;
+
+      /**
+       * What a device would tell the agent about where it is, at most 8192 bytes.
+       */
+      place?: string;
+
+      /**
+       * The IANA timezone of the place. The agent is told the current time there when a
+       * test starts.
+       */
+      timezone?: string;
+    }
+
+    export namespace DeviceTools {
+      /**
+       * One tool the device brings, as the device sends it, and with `answers` what it
+       * answers in tests. No test reaches a real device. Left out, `answers` stay as
+       * they are.
+       */
+      export interface Tool {
+        description: string;
+
+        name: string;
+
+        answers?: Array<Tool.Answer>;
+
+        changesData?: boolean;
+
+        parameters?: Tool.Parameters;
+
+        timeoutMs?: number;
+      }
+
+      export namespace Tool {
+        /**
+         * One mock answer of a tool. `argumentMatch` lists the arguments it is for, by
+         * name, and without it the answer is for every call. `outcome` is what the tool
+         * does: `ANSWERS` (the default) gives `response`, `FAILS` says that it failed,
+         * with `message`, `NO_ANSWER` says nothing until its time is up, and
+         * `NOT_CONNECTED` cannot be reached. `responses` are given one after the other,
+         * then `response`. `response` and `responses` go only with `ANSWERS`, and
+         * `message` only with `FAILS`.
+         */
+        export interface Answer {
+          argumentMatch?: { [key: string]: string | number | boolean | null };
+
+          message?: string;
+
+          outcome?: 'ANSWERS' | 'FAILS' | 'NO_ANSWER' | 'NOT_CONNECTED';
+
+          response?: unknown;
+
+          responses?: Array<unknown>;
+        }
+
+        export interface Parameters {
+          type: 'object';
+
+          $defs?: { [key: string]: { [key: string]: unknown } };
+
+          definitions?: { [key: string]: { [key: string]: unknown } };
+
+          properties?: { [key: string]: { [key: string]: unknown } };
+
+          required?: Array<string>;
+        }
+      }
+    }
+
     export interface Endpoint {
       direction?: 'INCOMING' | 'OUTGOING' | 'INCOMING_AND_OUTGOING';
 
@@ -215,6 +306,8 @@ export namespace Bundle {
       deviceToolSource?: 'AGENT' | 'DEVICE' | null;
 
       endCallGoodbyeMessage?: string | null;
+
+      endCallGoodbyeMode?: 'MODEL_DECIDES' | 'SPEAK_TEXT' | 'SAY_NOTHING' | null;
 
       endDetectionPhrases?: Array<string>;
 
@@ -405,9 +498,9 @@ export namespace Bundle {
       }
 
       export interface TurnTaking {
-        aircaps?: { [key: string]: unknown };
+        aircaps?: TurnTaking.Aircaps;
 
-        deepgramFlux?: { [key: string]: unknown };
+        deepgramFlux?: TurnTaking.DeepgramFlux;
 
         elevenRealtime?: TurnTaking.ElevenRealtime;
 
@@ -419,7 +512,7 @@ export namespace Bundle {
 
         openaiLive?: TurnTaking.OpenaiLive;
 
-        openaiRealtime?: TurnTaking.OpenaiRealtime;
+        openaiRealtime?: TurnTaking.UnionMember0 | TurnTaking.UnionMember1;
 
         phonic?: TurnTaking.Phonic;
 
@@ -431,20 +524,46 @@ export namespace Bundle {
 
         smallestPulse?: { [key: string]: unknown };
 
-        soniox?: { [key: string]: unknown };
+        soniox?: TurnTaking.Soniox;
 
-        speechmaticsAgent?: { [key: string]: unknown };
+        speechmaticsAgent?: TurnTaking.SpeechmaticsAgent;
 
         ultravox?: TurnTaking.Ultravox;
       }
 
       export namespace TurnTaking {
+        export interface Aircaps {
+          endCertainty?: number;
+
+          maxSilenceSecs?: number;
+
+          speechEagerness?: 'high' | 'medium' | 'low';
+
+          speechLevel?: number;
+
+          stopSecs?: number;
+        }
+
+        export interface DeepgramFlux {
+          endCertainty?: number;
+
+          maxSilenceSecs?: number;
+        }
+
         export interface ElevenRealtime {
           detector?: 'roark' | 'model';
         }
 
         export interface GeminiLive {
           detector?: 'roark' | 'model';
+
+          preSpeechSecs?: number;
+
+          speechEagerness?: 'high' | 'low';
+
+          speechPickup?: 'easily' | 'clear';
+
+          stopSecs?: number;
         }
 
         export interface GrokVoice {
@@ -453,6 +572,8 @@ export namespace Bundle {
 
         export interface NovaSonic {
           detector?: 'roark' | 'model';
+
+          speechEagerness?: 'high' | 'medium' | 'low';
         }
 
         export interface OpenaiLive {
@@ -461,16 +582,58 @@ export namespace Bundle {
           speechEagerness?: 'high' | 'medium' | 'low';
         }
 
-        export interface OpenaiRealtime {
+        export interface UnionMember0 {
           detector?: 'roark' | 'model';
+
+          noiseFilter?: 'none' | 'near' | 'far';
+
+          noiseFilterStrength?: number;
+
+          preSpeechSecs?: number;
+
+          speechLevel?: number;
+
+          stopSecs?: number;
+
+          type?: 'pauses';
+        }
+
+        export interface UnionMember1 {
+          type: 'meaning';
+
+          detector?: 'roark' | 'model';
+
+          noiseFilter?: 'none' | 'near' | 'far';
+
+          noiseFilterStrength?: number;
+
+          speechEagerness?: 'high' | 'medium' | 'low';
         }
 
         export interface Phonic {
           detector?: 'roark' | 'model';
+
+          interruptMinWords?: number;
+
+          speechEagerness?: 'high' | 'medium' | 'relaxed' | 'measured' | 'low' | 'lowest';
         }
 
         export interface RimePrism {
           detector?: 'roark' | 'model';
+
+          interruptMinWords?: number;
+
+          interruptPhrases?: Array<string>;
+
+          maxSilenceSecs?: number;
+
+          neverInterruptPhrases?: Array<string>;
+
+          replyOpener?: 'none' | 'auto';
+
+          speechEagerness?: 'auto' | 'high' | 'medium' | 'low';
+
+          stopSecs?: number;
         }
 
         export interface Roark {
@@ -485,8 +648,28 @@ export namespace Bundle {
           detector?: 'roark' | 'model';
         }
 
+        export interface Soniox {
+          endReadiness?: number;
+
+          endSooner?: 'none' | 'little' | 'more' | 'most';
+
+          maxSilenceSecs?: number;
+        }
+
+        export interface SpeechmaticsAgent {
+          stopSecs?: number;
+        }
+
         export interface Ultravox {
           detector?: 'roark' | 'model';
+
+          interruptMinSpeechSecs?: number;
+
+          speechLevel?: number;
+
+          startSecs?: number;
+
+          stopSecs?: number;
         }
       }
     }
@@ -708,6 +891,8 @@ export namespace Bundle {
 
     folder?: string;
 
+    mockAnswers?: Array<ImprovFlowConfig.MockAnswer>;
+
     title?: string;
   }
 
@@ -747,6 +932,8 @@ export namespace Bundle {
 
       includeFlowExpectations?: boolean;
 
+      mockAnswers?: Array<EdgeCase.MockAnswer>;
+
       openingLine?: string;
 
       persona?: string;
@@ -754,6 +941,54 @@ export namespace Bundle {
       prompt?: string;
 
       title?: string;
+    }
+
+    export namespace EdgeCase {
+      /**
+       * One mock answer of a tool in one flow or edge case, naming its `toolName`.
+       * `argumentMatch` lists the arguments it is for, by name, and without it the
+       * answer is for every call. `outcome` is what the tool does: `ANSWERS` (the
+       * default) gives `response`, `FAILS` says that it failed, with `message`,
+       * `NO_ANSWER` says nothing until its time is up, and `NOT_CONNECTED` cannot be
+       * reached. `responses` are given one after the other, then `response`. `response`
+       * and `responses` go only with `ANSWERS`, and `message` only with `FAILS`.
+       */
+      export interface MockAnswer {
+        toolName: string;
+
+        argumentMatch?: { [key: string]: string | number | boolean | null };
+
+        message?: string;
+
+        outcome?: 'ANSWERS' | 'FAILS' | 'NO_ANSWER' | 'NOT_CONNECTED';
+
+        response?: unknown;
+
+        responses?: Array<unknown>;
+      }
+    }
+
+    /**
+     * One mock answer of a tool in one flow or edge case, naming its `toolName`.
+     * `argumentMatch` lists the arguments it is for, by name, and without it the
+     * answer is for every call. `outcome` is what the tool does: `ANSWERS` (the
+     * default) gives `response`, `FAILS` says that it failed, with `message`,
+     * `NO_ANSWER` says nothing until its time is up, and `NOT_CONNECTED` cannot be
+     * reached. `responses` are given one after the other, then `response`. `response`
+     * and `responses` go only with `ANSWERS`, and `message` only with `FAILS`.
+     */
+    export interface MockAnswer {
+      toolName: string;
+
+      argumentMatch?: { [key: string]: string | number | boolean | null };
+
+      message?: string;
+
+      outcome?: 'ANSWERS' | 'FAILS' | 'NO_ANSWER' | 'NOT_CONNECTED';
+
+      response?: unknown;
+
+      responses?: Array<unknown>;
     }
   }
 
@@ -780,6 +1015,8 @@ export namespace Bundle {
 
     folder?: string;
 
+    mockAnswers?: Array<ScriptedFlowConfig.MockAnswer>;
+
     offScript?: ScriptedFlowConfig.OffScript;
 
     persona?: string;
@@ -788,6 +1025,29 @@ export namespace Bundle {
   }
 
   export namespace ScriptedFlowConfig {
+    /**
+     * One mock answer of a tool in one flow or edge case, naming its `toolName`.
+     * `argumentMatch` lists the arguments it is for, by name, and without it the
+     * answer is for every call. `outcome` is what the tool does: `ANSWERS` (the
+     * default) gives `response`, `FAILS` says that it failed, with `message`,
+     * `NO_ANSWER` says nothing until its time is up, and `NOT_CONNECTED` cannot be
+     * reached. `responses` are given one after the other, then `response`. `response`
+     * and `responses` go only with `ANSWERS`, and `message` only with `FAILS`.
+     */
+    export interface MockAnswer {
+      toolName: string;
+
+      argumentMatch?: { [key: string]: string | number | boolean | null };
+
+      message?: string;
+
+      outcome?: 'ANSWERS' | 'FAILS' | 'NO_ANSWER' | 'NOT_CONNECTED';
+
+      response?: unknown;
+
+      responses?: Array<unknown>;
+    }
+
     export interface OffScript {
       maxAttempts?: number;
 
@@ -1705,9 +1965,18 @@ export namespace Bundle {
       | ToolConfig.UnionMember2
       | ToolConfig.ToolDeviceHandler;
 
+    /**
+     * What the tool does in tests: `REAL` really calls it, `MOCK` never does and gives
+     * its mock answers, or "Done." without one that fits. `null` takes the choice
+     * back. A new tool that changes data starts as `MOCK` when this is left out.
+     */
+    inTests?: 'REAL' | 'MOCK' | null;
+
     invocationCriteria?: string | null;
 
     messages?: ToolConfig.Messages;
+
+    mockAnswers?: Array<ToolConfig.MockAnswer>;
 
     parameters?: { [key: string]: 'string' | 'number' | 'boolean' };
 
@@ -1809,6 +2078,27 @@ export namespace Bundle {
       failure?: string;
 
       slow?: string;
+    }
+
+    /**
+     * One mock answer of a tool. `argumentMatch` lists the arguments it is for, by
+     * name, and without it the answer is for every call. `outcome` is what the tool
+     * does: `ANSWERS` (the default) gives `response`, `FAILS` says that it failed,
+     * with `message`, `NO_ANSWER` says nothing until its time is up, and
+     * `NOT_CONNECTED` cannot be reached. `responses` are given one after the other,
+     * then `response`. `response` and `responses` go only with `ANSWERS`, and
+     * `message` only with `FAILS`.
+     */
+    export interface MockAnswer {
+      argumentMatch?: { [key: string]: string | number | boolean | null };
+
+      message?: string;
+
+      outcome?: 'ANSWERS' | 'FAILS' | 'NO_ANSWER' | 'NOT_CONNECTED';
+
+      response?: unknown;
+
+      responses?: Array<unknown>;
     }
   }
 
@@ -2278,6 +2568,13 @@ export namespace Bundle {
 
       description?: string | null;
 
+      /**
+       * What the device the agent runs on brings to a call: its tools, and what it says
+       * about where it is. Tests use it when the agent's `deviceToolSource` is `DEVICE`,
+       * and always mock its tools.
+       */
+      deviceTools?: AgentConfig.DeviceTools | null;
+
       displayName?: string;
 
       endpoints?: Array<AgentConfig.Endpoint>;
@@ -2345,6 +2642,90 @@ export namespace Bundle {
         >;
       }
 
+      /**
+       * What the device the agent runs on brings to a call: its tools, and what it says
+       * about where it is. Tests use it when the agent's `deviceToolSource` is `DEVICE`,
+       * and always mock its tools.
+       */
+      export interface DeviceTools {
+        /**
+         * The tools of the device, at most 64, and 64 KB as JSON without their answers.
+         */
+        tools: Array<DeviceTools.Tool>;
+
+        /**
+         * A name for the device, shown where a test used it.
+         */
+        name?: string;
+
+        /**
+         * What a device would tell the agent about where it is, at most 8192 bytes.
+         */
+        place?: string;
+
+        /**
+         * The IANA timezone of the place. The agent is told the current time there when a
+         * test starts.
+         */
+        timezone?: string;
+      }
+
+      export namespace DeviceTools {
+        /**
+         * One tool the device brings, as the device sends it, and with `answers` what it
+         * answers in tests. No test reaches a real device. Left out, `answers` stay as
+         * they are.
+         */
+        export interface Tool {
+          description: string;
+
+          name: string;
+
+          answers?: Array<Tool.Answer>;
+
+          changesData?: boolean;
+
+          parameters?: Tool.Parameters;
+
+          timeoutMs?: number;
+        }
+
+        export namespace Tool {
+          /**
+           * One mock answer of a tool. `argumentMatch` lists the arguments it is for, by
+           * name, and without it the answer is for every call. `outcome` is what the tool
+           * does: `ANSWERS` (the default) gives `response`, `FAILS` says that it failed,
+           * with `message`, `NO_ANSWER` says nothing until its time is up, and
+           * `NOT_CONNECTED` cannot be reached. `responses` are given one after the other,
+           * then `response`. `response` and `responses` go only with `ANSWERS`, and
+           * `message` only with `FAILS`.
+           */
+          export interface Answer {
+            argumentMatch?: { [key: string]: string | number | boolean | null };
+
+            message?: string;
+
+            outcome?: 'ANSWERS' | 'FAILS' | 'NO_ANSWER' | 'NOT_CONNECTED';
+
+            response?: unknown;
+
+            responses?: Array<unknown>;
+          }
+
+          export interface Parameters {
+            type: 'object';
+
+            $defs?: { [key: string]: { [key: string]: unknown } };
+
+            definitions?: { [key: string]: { [key: string]: unknown } };
+
+            properties?: { [key: string]: { [key: string]: unknown } };
+
+            required?: Array<string>;
+          }
+        }
+      }
+
       export interface Endpoint {
         direction?: 'INCOMING' | 'OUTGOING' | 'INCOMING_AND_OUTGOING';
 
@@ -2409,6 +2790,8 @@ export namespace Bundle {
         deviceToolSource?: 'AGENT' | 'DEVICE' | null;
 
         endCallGoodbyeMessage?: string | null;
+
+        endCallGoodbyeMode?: 'MODEL_DECIDES' | 'SPEAK_TEXT' | 'SAY_NOTHING' | null;
 
         endDetectionPhrases?: Array<string>;
 
@@ -2599,9 +2982,9 @@ export namespace Bundle {
         }
 
         export interface TurnTaking {
-          aircaps?: { [key: string]: unknown };
+          aircaps?: TurnTaking.Aircaps;
 
-          deepgramFlux?: { [key: string]: unknown };
+          deepgramFlux?: TurnTaking.DeepgramFlux;
 
           elevenRealtime?: TurnTaking.ElevenRealtime;
 
@@ -2613,7 +2996,7 @@ export namespace Bundle {
 
           openaiLive?: TurnTaking.OpenaiLive;
 
-          openaiRealtime?: TurnTaking.OpenaiRealtime;
+          openaiRealtime?: TurnTaking.UnionMember0 | TurnTaking.UnionMember1;
 
           phonic?: TurnTaking.Phonic;
 
@@ -2625,20 +3008,46 @@ export namespace Bundle {
 
           smallestPulse?: { [key: string]: unknown };
 
-          soniox?: { [key: string]: unknown };
+          soniox?: TurnTaking.Soniox;
 
-          speechmaticsAgent?: { [key: string]: unknown };
+          speechmaticsAgent?: TurnTaking.SpeechmaticsAgent;
 
           ultravox?: TurnTaking.Ultravox;
         }
 
         export namespace TurnTaking {
+          export interface Aircaps {
+            endCertainty?: number;
+
+            maxSilenceSecs?: number;
+
+            speechEagerness?: 'high' | 'medium' | 'low';
+
+            speechLevel?: number;
+
+            stopSecs?: number;
+          }
+
+          export interface DeepgramFlux {
+            endCertainty?: number;
+
+            maxSilenceSecs?: number;
+          }
+
           export interface ElevenRealtime {
             detector?: 'roark' | 'model';
           }
 
           export interface GeminiLive {
             detector?: 'roark' | 'model';
+
+            preSpeechSecs?: number;
+
+            speechEagerness?: 'high' | 'low';
+
+            speechPickup?: 'easily' | 'clear';
+
+            stopSecs?: number;
           }
 
           export interface GrokVoice {
@@ -2647,6 +3056,8 @@ export namespace Bundle {
 
           export interface NovaSonic {
             detector?: 'roark' | 'model';
+
+            speechEagerness?: 'high' | 'medium' | 'low';
           }
 
           export interface OpenaiLive {
@@ -2655,16 +3066,58 @@ export namespace Bundle {
             speechEagerness?: 'high' | 'medium' | 'low';
           }
 
-          export interface OpenaiRealtime {
+          export interface UnionMember0 {
             detector?: 'roark' | 'model';
+
+            noiseFilter?: 'none' | 'near' | 'far';
+
+            noiseFilterStrength?: number;
+
+            preSpeechSecs?: number;
+
+            speechLevel?: number;
+
+            stopSecs?: number;
+
+            type?: 'pauses';
+          }
+
+          export interface UnionMember1 {
+            type: 'meaning';
+
+            detector?: 'roark' | 'model';
+
+            noiseFilter?: 'none' | 'near' | 'far';
+
+            noiseFilterStrength?: number;
+
+            speechEagerness?: 'high' | 'medium' | 'low';
           }
 
           export interface Phonic {
             detector?: 'roark' | 'model';
+
+            interruptMinWords?: number;
+
+            speechEagerness?: 'high' | 'medium' | 'relaxed' | 'measured' | 'low' | 'lowest';
           }
 
           export interface RimePrism {
             detector?: 'roark' | 'model';
+
+            interruptMinWords?: number;
+
+            interruptPhrases?: Array<string>;
+
+            maxSilenceSecs?: number;
+
+            neverInterruptPhrases?: Array<string>;
+
+            replyOpener?: 'none' | 'auto';
+
+            speechEagerness?: 'auto' | 'high' | 'medium' | 'low';
+
+            stopSecs?: number;
           }
 
           export interface Roark {
@@ -2679,8 +3132,28 @@ export namespace Bundle {
             detector?: 'roark' | 'model';
           }
 
+          export interface Soniox {
+            endReadiness?: number;
+
+            endSooner?: 'none' | 'little' | 'more' | 'most';
+
+            maxSilenceSecs?: number;
+          }
+
+          export interface SpeechmaticsAgent {
+            stopSecs?: number;
+          }
+
           export interface Ultravox {
             detector?: 'roark' | 'model';
+
+            interruptMinSpeechSecs?: number;
+
+            speechLevel?: number;
+
+            startSecs?: number;
+
+            stopSecs?: number;
           }
         }
       }
@@ -2902,6 +3375,8 @@ export namespace Bundle {
 
       folder?: string;
 
+      mockAnswers?: Array<ImprovFlowConfig.MockAnswer>;
+
       title?: string;
     }
 
@@ -2941,6 +3416,8 @@ export namespace Bundle {
 
         includeFlowExpectations?: boolean;
 
+        mockAnswers?: Array<EdgeCase.MockAnswer>;
+
         openingLine?: string;
 
         persona?: string;
@@ -2948,6 +3425,54 @@ export namespace Bundle {
         prompt?: string;
 
         title?: string;
+      }
+
+      export namespace EdgeCase {
+        /**
+         * One mock answer of a tool in one flow or edge case, naming its `toolName`.
+         * `argumentMatch` lists the arguments it is for, by name, and without it the
+         * answer is for every call. `outcome` is what the tool does: `ANSWERS` (the
+         * default) gives `response`, `FAILS` says that it failed, with `message`,
+         * `NO_ANSWER` says nothing until its time is up, and `NOT_CONNECTED` cannot be
+         * reached. `responses` are given one after the other, then `response`. `response`
+         * and `responses` go only with `ANSWERS`, and `message` only with `FAILS`.
+         */
+        export interface MockAnswer {
+          toolName: string;
+
+          argumentMatch?: { [key: string]: string | number | boolean | null };
+
+          message?: string;
+
+          outcome?: 'ANSWERS' | 'FAILS' | 'NO_ANSWER' | 'NOT_CONNECTED';
+
+          response?: unknown;
+
+          responses?: Array<unknown>;
+        }
+      }
+
+      /**
+       * One mock answer of a tool in one flow or edge case, naming its `toolName`.
+       * `argumentMatch` lists the arguments it is for, by name, and without it the
+       * answer is for every call. `outcome` is what the tool does: `ANSWERS` (the
+       * default) gives `response`, `FAILS` says that it failed, with `message`,
+       * `NO_ANSWER` says nothing until its time is up, and `NOT_CONNECTED` cannot be
+       * reached. `responses` are given one after the other, then `response`. `response`
+       * and `responses` go only with `ANSWERS`, and `message` only with `FAILS`.
+       */
+      export interface MockAnswer {
+        toolName: string;
+
+        argumentMatch?: { [key: string]: string | number | boolean | null };
+
+        message?: string;
+
+        outcome?: 'ANSWERS' | 'FAILS' | 'NO_ANSWER' | 'NOT_CONNECTED';
+
+        response?: unknown;
+
+        responses?: Array<unknown>;
       }
     }
 
@@ -2974,6 +3499,8 @@ export namespace Bundle {
 
       folder?: string;
 
+      mockAnswers?: Array<ScriptedFlowConfig.MockAnswer>;
+
       offScript?: ScriptedFlowConfig.OffScript;
 
       persona?: string;
@@ -2982,6 +3509,29 @@ export namespace Bundle {
     }
 
     export namespace ScriptedFlowConfig {
+      /**
+       * One mock answer of a tool in one flow or edge case, naming its `toolName`.
+       * `argumentMatch` lists the arguments it is for, by name, and without it the
+       * answer is for every call. `outcome` is what the tool does: `ANSWERS` (the
+       * default) gives `response`, `FAILS` says that it failed, with `message`,
+       * `NO_ANSWER` says nothing until its time is up, and `NOT_CONNECTED` cannot be
+       * reached. `responses` are given one after the other, then `response`. `response`
+       * and `responses` go only with `ANSWERS`, and `message` only with `FAILS`.
+       */
+      export interface MockAnswer {
+        toolName: string;
+
+        argumentMatch?: { [key: string]: string | number | boolean | null };
+
+        message?: string;
+
+        outcome?: 'ANSWERS' | 'FAILS' | 'NO_ANSWER' | 'NOT_CONNECTED';
+
+        response?: unknown;
+
+        responses?: Array<unknown>;
+      }
+
       export interface OffScript {
         maxAttempts?: number;
 
@@ -3899,9 +4449,18 @@ export namespace Bundle {
         | ToolConfig.UnionMember2
         | ToolConfig.ToolDeviceHandler;
 
+      /**
+       * What the tool does in tests: `REAL` really calls it, `MOCK` never does and gives
+       * its mock answers, or "Done." without one that fits. `null` takes the choice
+       * back. A new tool that changes data starts as `MOCK` when this is left out.
+       */
+      inTests?: 'REAL' | 'MOCK' | null;
+
       invocationCriteria?: string | null;
 
       messages?: ToolConfig.Messages;
+
+      mockAnswers?: Array<ToolConfig.MockAnswer>;
 
       parameters?: { [key: string]: 'string' | 'number' | 'boolean' };
 
@@ -4009,6 +4568,27 @@ export namespace Bundle {
         failure?: string;
 
         slow?: string;
+      }
+
+      /**
+       * One mock answer of a tool. `argumentMatch` lists the arguments it is for, by
+       * name, and without it the answer is for every call. `outcome` is what the tool
+       * does: `ANSWERS` (the default) gives `response`, `FAILS` says that it failed,
+       * with `message`, `NO_ANSWER` says nothing until its time is up, and
+       * `NOT_CONNECTED` cannot be reached. `responses` are given one after the other,
+       * then `response`. `response` and `responses` go only with `ANSWERS`, and
+       * `message` only with `FAILS`.
+       */
+      export interface MockAnswer {
+        argumentMatch?: { [key: string]: string | number | boolean | null };
+
+        message?: string;
+
+        outcome?: 'ANSWERS' | 'FAILS' | 'NO_ANSWER' | 'NOT_CONNECTED';
+
+        response?: unknown;
+
+        responses?: Array<unknown>;
       }
     }
 
@@ -4702,6 +5282,13 @@ export namespace ConfigApplyParams {
 
     description?: string | null;
 
+    /**
+     * What the device the agent runs on brings to a call: its tools, and what it says
+     * about where it is. Tests use it when the agent's `deviceToolSource` is `DEVICE`,
+     * and always mock its tools.
+     */
+    deviceTools?: AgentConfig.DeviceTools | null;
+
     displayName?: string;
 
     endpoints?: Array<AgentConfig.Endpoint>;
@@ -4769,6 +5356,90 @@ export namespace ConfigApplyParams {
       >;
     }
 
+    /**
+     * What the device the agent runs on brings to a call: its tools, and what it says
+     * about where it is. Tests use it when the agent's `deviceToolSource` is `DEVICE`,
+     * and always mock its tools.
+     */
+    export interface DeviceTools {
+      /**
+       * The tools of the device, at most 64, and 64 KB as JSON without their answers.
+       */
+      tools: Array<DeviceTools.Tool>;
+
+      /**
+       * A name for the device, shown where a test used it.
+       */
+      name?: string;
+
+      /**
+       * What a device would tell the agent about where it is, at most 8192 bytes.
+       */
+      place?: string;
+
+      /**
+       * The IANA timezone of the place. The agent is told the current time there when a
+       * test starts.
+       */
+      timezone?: string;
+    }
+
+    export namespace DeviceTools {
+      /**
+       * One tool the device brings, as the device sends it, and with `answers` what it
+       * answers in tests. No test reaches a real device. Left out, `answers` stay as
+       * they are.
+       */
+      export interface Tool {
+        description: string;
+
+        name: string;
+
+        answers?: Array<Tool.Answer>;
+
+        changesData?: boolean;
+
+        parameters?: Tool.Parameters;
+
+        timeoutMs?: number;
+      }
+
+      export namespace Tool {
+        /**
+         * One mock answer of a tool. `argumentMatch` lists the arguments it is for, by
+         * name, and without it the answer is for every call. `outcome` is what the tool
+         * does: `ANSWERS` (the default) gives `response`, `FAILS` says that it failed,
+         * with `message`, `NO_ANSWER` says nothing until its time is up, and
+         * `NOT_CONNECTED` cannot be reached. `responses` are given one after the other,
+         * then `response`. `response` and `responses` go only with `ANSWERS`, and
+         * `message` only with `FAILS`.
+         */
+        export interface Answer {
+          argumentMatch?: { [key: string]: string | number | boolean | null };
+
+          message?: string;
+
+          outcome?: 'ANSWERS' | 'FAILS' | 'NO_ANSWER' | 'NOT_CONNECTED';
+
+          response?: unknown;
+
+          responses?: Array<unknown>;
+        }
+
+        export interface Parameters {
+          type: 'object';
+
+          $defs?: { [key: string]: { [key: string]: unknown } };
+
+          definitions?: { [key: string]: { [key: string]: unknown } };
+
+          properties?: { [key: string]: { [key: string]: unknown } };
+
+          required?: Array<string>;
+        }
+      }
+    }
+
     export interface Endpoint {
       direction?: 'INCOMING' | 'OUTGOING' | 'INCOMING_AND_OUTGOING';
 
@@ -4833,6 +5504,8 @@ export namespace ConfigApplyParams {
       deviceToolSource?: 'AGENT' | 'DEVICE' | null;
 
       endCallGoodbyeMessage?: string | null;
+
+      endCallGoodbyeMode?: 'MODEL_DECIDES' | 'SPEAK_TEXT' | 'SAY_NOTHING' | null;
 
       endDetectionPhrases?: Array<string>;
 
@@ -5023,9 +5696,9 @@ export namespace ConfigApplyParams {
       }
 
       export interface TurnTaking {
-        aircaps?: { [key: string]: unknown };
+        aircaps?: TurnTaking.Aircaps;
 
-        deepgramFlux?: { [key: string]: unknown };
+        deepgramFlux?: TurnTaking.DeepgramFlux;
 
         elevenRealtime?: TurnTaking.ElevenRealtime;
 
@@ -5037,7 +5710,7 @@ export namespace ConfigApplyParams {
 
         openaiLive?: TurnTaking.OpenaiLive;
 
-        openaiRealtime?: TurnTaking.OpenaiRealtime;
+        openaiRealtime?: TurnTaking.UnionMember0 | TurnTaking.UnionMember1;
 
         phonic?: TurnTaking.Phonic;
 
@@ -5049,20 +5722,46 @@ export namespace ConfigApplyParams {
 
         smallestPulse?: { [key: string]: unknown };
 
-        soniox?: { [key: string]: unknown };
+        soniox?: TurnTaking.Soniox;
 
-        speechmaticsAgent?: { [key: string]: unknown };
+        speechmaticsAgent?: TurnTaking.SpeechmaticsAgent;
 
         ultravox?: TurnTaking.Ultravox;
       }
 
       export namespace TurnTaking {
+        export interface Aircaps {
+          endCertainty?: number;
+
+          maxSilenceSecs?: number;
+
+          speechEagerness?: 'high' | 'medium' | 'low';
+
+          speechLevel?: number;
+
+          stopSecs?: number;
+        }
+
+        export interface DeepgramFlux {
+          endCertainty?: number;
+
+          maxSilenceSecs?: number;
+        }
+
         export interface ElevenRealtime {
           detector?: 'roark' | 'model';
         }
 
         export interface GeminiLive {
           detector?: 'roark' | 'model';
+
+          preSpeechSecs?: number;
+
+          speechEagerness?: 'high' | 'low';
+
+          speechPickup?: 'easily' | 'clear';
+
+          stopSecs?: number;
         }
 
         export interface GrokVoice {
@@ -5071,6 +5770,8 @@ export namespace ConfigApplyParams {
 
         export interface NovaSonic {
           detector?: 'roark' | 'model';
+
+          speechEagerness?: 'high' | 'medium' | 'low';
         }
 
         export interface OpenaiLive {
@@ -5079,16 +5780,58 @@ export namespace ConfigApplyParams {
           speechEagerness?: 'high' | 'medium' | 'low';
         }
 
-        export interface OpenaiRealtime {
+        export interface UnionMember0 {
           detector?: 'roark' | 'model';
+
+          noiseFilter?: 'none' | 'near' | 'far';
+
+          noiseFilterStrength?: number;
+
+          preSpeechSecs?: number;
+
+          speechLevel?: number;
+
+          stopSecs?: number;
+
+          type?: 'pauses';
+        }
+
+        export interface UnionMember1 {
+          type: 'meaning';
+
+          detector?: 'roark' | 'model';
+
+          noiseFilter?: 'none' | 'near' | 'far';
+
+          noiseFilterStrength?: number;
+
+          speechEagerness?: 'high' | 'medium' | 'low';
         }
 
         export interface Phonic {
           detector?: 'roark' | 'model';
+
+          interruptMinWords?: number;
+
+          speechEagerness?: 'high' | 'medium' | 'relaxed' | 'measured' | 'low' | 'lowest';
         }
 
         export interface RimePrism {
           detector?: 'roark' | 'model';
+
+          interruptMinWords?: number;
+
+          interruptPhrases?: Array<string>;
+
+          maxSilenceSecs?: number;
+
+          neverInterruptPhrases?: Array<string>;
+
+          replyOpener?: 'none' | 'auto';
+
+          speechEagerness?: 'auto' | 'high' | 'medium' | 'low';
+
+          stopSecs?: number;
         }
 
         export interface Roark {
@@ -5103,8 +5846,28 @@ export namespace ConfigApplyParams {
           detector?: 'roark' | 'model';
         }
 
+        export interface Soniox {
+          endReadiness?: number;
+
+          endSooner?: 'none' | 'little' | 'more' | 'most';
+
+          maxSilenceSecs?: number;
+        }
+
+        export interface SpeechmaticsAgent {
+          stopSecs?: number;
+        }
+
         export interface Ultravox {
           detector?: 'roark' | 'model';
+
+          interruptMinSpeechSecs?: number;
+
+          speechLevel?: number;
+
+          startSecs?: number;
+
+          stopSecs?: number;
         }
       }
     }
@@ -5326,6 +6089,8 @@ export namespace ConfigApplyParams {
 
     folder?: string;
 
+    mockAnswers?: Array<ImprovFlowConfig.MockAnswer>;
+
     title?: string;
   }
 
@@ -5365,6 +6130,8 @@ export namespace ConfigApplyParams {
 
       includeFlowExpectations?: boolean;
 
+      mockAnswers?: Array<EdgeCase.MockAnswer>;
+
       openingLine?: string;
 
       persona?: string;
@@ -5372,6 +6139,54 @@ export namespace ConfigApplyParams {
       prompt?: string;
 
       title?: string;
+    }
+
+    export namespace EdgeCase {
+      /**
+       * One mock answer of a tool in one flow or edge case, naming its `toolName`.
+       * `argumentMatch` lists the arguments it is for, by name, and without it the
+       * answer is for every call. `outcome` is what the tool does: `ANSWERS` (the
+       * default) gives `response`, `FAILS` says that it failed, with `message`,
+       * `NO_ANSWER` says nothing until its time is up, and `NOT_CONNECTED` cannot be
+       * reached. `responses` are given one after the other, then `response`. `response`
+       * and `responses` go only with `ANSWERS`, and `message` only with `FAILS`.
+       */
+      export interface MockAnswer {
+        toolName: string;
+
+        argumentMatch?: { [key: string]: string | number | boolean | null };
+
+        message?: string;
+
+        outcome?: 'ANSWERS' | 'FAILS' | 'NO_ANSWER' | 'NOT_CONNECTED';
+
+        response?: unknown;
+
+        responses?: Array<unknown>;
+      }
+    }
+
+    /**
+     * One mock answer of a tool in one flow or edge case, naming its `toolName`.
+     * `argumentMatch` lists the arguments it is for, by name, and without it the
+     * answer is for every call. `outcome` is what the tool does: `ANSWERS` (the
+     * default) gives `response`, `FAILS` says that it failed, with `message`,
+     * `NO_ANSWER` says nothing until its time is up, and `NOT_CONNECTED` cannot be
+     * reached. `responses` are given one after the other, then `response`. `response`
+     * and `responses` go only with `ANSWERS`, and `message` only with `FAILS`.
+     */
+    export interface MockAnswer {
+      toolName: string;
+
+      argumentMatch?: { [key: string]: string | number | boolean | null };
+
+      message?: string;
+
+      outcome?: 'ANSWERS' | 'FAILS' | 'NO_ANSWER' | 'NOT_CONNECTED';
+
+      response?: unknown;
+
+      responses?: Array<unknown>;
     }
   }
 
@@ -5398,6 +6213,8 @@ export namespace ConfigApplyParams {
 
     folder?: string;
 
+    mockAnswers?: Array<ScriptedFlowConfig.MockAnswer>;
+
     offScript?: ScriptedFlowConfig.OffScript;
 
     persona?: string;
@@ -5406,6 +6223,29 @@ export namespace ConfigApplyParams {
   }
 
   export namespace ScriptedFlowConfig {
+    /**
+     * One mock answer of a tool in one flow or edge case, naming its `toolName`.
+     * `argumentMatch` lists the arguments it is for, by name, and without it the
+     * answer is for every call. `outcome` is what the tool does: `ANSWERS` (the
+     * default) gives `response`, `FAILS` says that it failed, with `message`,
+     * `NO_ANSWER` says nothing until its time is up, and `NOT_CONNECTED` cannot be
+     * reached. `responses` are given one after the other, then `response`. `response`
+     * and `responses` go only with `ANSWERS`, and `message` only with `FAILS`.
+     */
+    export interface MockAnswer {
+      toolName: string;
+
+      argumentMatch?: { [key: string]: string | number | boolean | null };
+
+      message?: string;
+
+      outcome?: 'ANSWERS' | 'FAILS' | 'NO_ANSWER' | 'NOT_CONNECTED';
+
+      response?: unknown;
+
+      responses?: Array<unknown>;
+    }
+
     export interface OffScript {
       maxAttempts?: number;
 
@@ -6323,9 +7163,18 @@ export namespace ConfigApplyParams {
       | ToolConfig.UnionMember2
       | ToolConfig.ToolDeviceHandler;
 
+    /**
+     * What the tool does in tests: `REAL` really calls it, `MOCK` never does and gives
+     * its mock answers, or "Done." without one that fits. `null` takes the choice
+     * back. A new tool that changes data starts as `MOCK` when this is left out.
+     */
+    inTests?: 'REAL' | 'MOCK' | null;
+
     invocationCriteria?: string | null;
 
     messages?: ToolConfig.Messages;
+
+    mockAnswers?: Array<ToolConfig.MockAnswer>;
 
     parameters?: { [key: string]: 'string' | 'number' | 'boolean' };
 
@@ -6427,6 +7276,27 @@ export namespace ConfigApplyParams {
       failure?: string;
 
       slow?: string;
+    }
+
+    /**
+     * One mock answer of a tool. `argumentMatch` lists the arguments it is for, by
+     * name, and without it the answer is for every call. `outcome` is what the tool
+     * does: `ANSWERS` (the default) gives `response`, `FAILS` says that it failed,
+     * with `message`, `NO_ANSWER` says nothing until its time is up, and
+     * `NOT_CONNECTED` cannot be reached. `responses` are given one after the other,
+     * then `response`. `response` and `responses` go only with `ANSWERS`, and
+     * `message` only with `FAILS`.
+     */
+    export interface MockAnswer {
+      argumentMatch?: { [key: string]: string | number | boolean | null };
+
+      message?: string;
+
+      outcome?: 'ANSWERS' | 'FAILS' | 'NO_ANSWER' | 'NOT_CONNECTED';
+
+      response?: unknown;
+
+      responses?: Array<unknown>;
     }
   }
 
@@ -6896,6 +7766,13 @@ export namespace ConfigApplyParams {
 
       description?: string | null;
 
+      /**
+       * What the device the agent runs on brings to a call: its tools, and what it says
+       * about where it is. Tests use it when the agent's `deviceToolSource` is `DEVICE`,
+       * and always mock its tools.
+       */
+      deviceTools?: AgentConfig.DeviceTools | null;
+
       displayName?: string;
 
       endpoints?: Array<AgentConfig.Endpoint>;
@@ -6963,6 +7840,90 @@ export namespace ConfigApplyParams {
         >;
       }
 
+      /**
+       * What the device the agent runs on brings to a call: its tools, and what it says
+       * about where it is. Tests use it when the agent's `deviceToolSource` is `DEVICE`,
+       * and always mock its tools.
+       */
+      export interface DeviceTools {
+        /**
+         * The tools of the device, at most 64, and 64 KB as JSON without their answers.
+         */
+        tools: Array<DeviceTools.Tool>;
+
+        /**
+         * A name for the device, shown where a test used it.
+         */
+        name?: string;
+
+        /**
+         * What a device would tell the agent about where it is, at most 8192 bytes.
+         */
+        place?: string;
+
+        /**
+         * The IANA timezone of the place. The agent is told the current time there when a
+         * test starts.
+         */
+        timezone?: string;
+      }
+
+      export namespace DeviceTools {
+        /**
+         * One tool the device brings, as the device sends it, and with `answers` what it
+         * answers in tests. No test reaches a real device. Left out, `answers` stay as
+         * they are.
+         */
+        export interface Tool {
+          description: string;
+
+          name: string;
+
+          answers?: Array<Tool.Answer>;
+
+          changesData?: boolean;
+
+          parameters?: Tool.Parameters;
+
+          timeoutMs?: number;
+        }
+
+        export namespace Tool {
+          /**
+           * One mock answer of a tool. `argumentMatch` lists the arguments it is for, by
+           * name, and without it the answer is for every call. `outcome` is what the tool
+           * does: `ANSWERS` (the default) gives `response`, `FAILS` says that it failed,
+           * with `message`, `NO_ANSWER` says nothing until its time is up, and
+           * `NOT_CONNECTED` cannot be reached. `responses` are given one after the other,
+           * then `response`. `response` and `responses` go only with `ANSWERS`, and
+           * `message` only with `FAILS`.
+           */
+          export interface Answer {
+            argumentMatch?: { [key: string]: string | number | boolean | null };
+
+            message?: string;
+
+            outcome?: 'ANSWERS' | 'FAILS' | 'NO_ANSWER' | 'NOT_CONNECTED';
+
+            response?: unknown;
+
+            responses?: Array<unknown>;
+          }
+
+          export interface Parameters {
+            type: 'object';
+
+            $defs?: { [key: string]: { [key: string]: unknown } };
+
+            definitions?: { [key: string]: { [key: string]: unknown } };
+
+            properties?: { [key: string]: { [key: string]: unknown } };
+
+            required?: Array<string>;
+          }
+        }
+      }
+
       export interface Endpoint {
         direction?: 'INCOMING' | 'OUTGOING' | 'INCOMING_AND_OUTGOING';
 
@@ -7027,6 +7988,8 @@ export namespace ConfigApplyParams {
         deviceToolSource?: 'AGENT' | 'DEVICE' | null;
 
         endCallGoodbyeMessage?: string | null;
+
+        endCallGoodbyeMode?: 'MODEL_DECIDES' | 'SPEAK_TEXT' | 'SAY_NOTHING' | null;
 
         endDetectionPhrases?: Array<string>;
 
@@ -7217,9 +8180,9 @@ export namespace ConfigApplyParams {
         }
 
         export interface TurnTaking {
-          aircaps?: { [key: string]: unknown };
+          aircaps?: TurnTaking.Aircaps;
 
-          deepgramFlux?: { [key: string]: unknown };
+          deepgramFlux?: TurnTaking.DeepgramFlux;
 
           elevenRealtime?: TurnTaking.ElevenRealtime;
 
@@ -7231,7 +8194,7 @@ export namespace ConfigApplyParams {
 
           openaiLive?: TurnTaking.OpenaiLive;
 
-          openaiRealtime?: TurnTaking.OpenaiRealtime;
+          openaiRealtime?: TurnTaking.UnionMember0 | TurnTaking.UnionMember1;
 
           phonic?: TurnTaking.Phonic;
 
@@ -7243,20 +8206,46 @@ export namespace ConfigApplyParams {
 
           smallestPulse?: { [key: string]: unknown };
 
-          soniox?: { [key: string]: unknown };
+          soniox?: TurnTaking.Soniox;
 
-          speechmaticsAgent?: { [key: string]: unknown };
+          speechmaticsAgent?: TurnTaking.SpeechmaticsAgent;
 
           ultravox?: TurnTaking.Ultravox;
         }
 
         export namespace TurnTaking {
+          export interface Aircaps {
+            endCertainty?: number;
+
+            maxSilenceSecs?: number;
+
+            speechEagerness?: 'high' | 'medium' | 'low';
+
+            speechLevel?: number;
+
+            stopSecs?: number;
+          }
+
+          export interface DeepgramFlux {
+            endCertainty?: number;
+
+            maxSilenceSecs?: number;
+          }
+
           export interface ElevenRealtime {
             detector?: 'roark' | 'model';
           }
 
           export interface GeminiLive {
             detector?: 'roark' | 'model';
+
+            preSpeechSecs?: number;
+
+            speechEagerness?: 'high' | 'low';
+
+            speechPickup?: 'easily' | 'clear';
+
+            stopSecs?: number;
           }
 
           export interface GrokVoice {
@@ -7265,6 +8254,8 @@ export namespace ConfigApplyParams {
 
           export interface NovaSonic {
             detector?: 'roark' | 'model';
+
+            speechEagerness?: 'high' | 'medium' | 'low';
           }
 
           export interface OpenaiLive {
@@ -7273,16 +8264,58 @@ export namespace ConfigApplyParams {
             speechEagerness?: 'high' | 'medium' | 'low';
           }
 
-          export interface OpenaiRealtime {
+          export interface UnionMember0 {
             detector?: 'roark' | 'model';
+
+            noiseFilter?: 'none' | 'near' | 'far';
+
+            noiseFilterStrength?: number;
+
+            preSpeechSecs?: number;
+
+            speechLevel?: number;
+
+            stopSecs?: number;
+
+            type?: 'pauses';
+          }
+
+          export interface UnionMember1 {
+            type: 'meaning';
+
+            detector?: 'roark' | 'model';
+
+            noiseFilter?: 'none' | 'near' | 'far';
+
+            noiseFilterStrength?: number;
+
+            speechEagerness?: 'high' | 'medium' | 'low';
           }
 
           export interface Phonic {
             detector?: 'roark' | 'model';
+
+            interruptMinWords?: number;
+
+            speechEagerness?: 'high' | 'medium' | 'relaxed' | 'measured' | 'low' | 'lowest';
           }
 
           export interface RimePrism {
             detector?: 'roark' | 'model';
+
+            interruptMinWords?: number;
+
+            interruptPhrases?: Array<string>;
+
+            maxSilenceSecs?: number;
+
+            neverInterruptPhrases?: Array<string>;
+
+            replyOpener?: 'none' | 'auto';
+
+            speechEagerness?: 'auto' | 'high' | 'medium' | 'low';
+
+            stopSecs?: number;
           }
 
           export interface Roark {
@@ -7297,8 +8330,28 @@ export namespace ConfigApplyParams {
             detector?: 'roark' | 'model';
           }
 
+          export interface Soniox {
+            endReadiness?: number;
+
+            endSooner?: 'none' | 'little' | 'more' | 'most';
+
+            maxSilenceSecs?: number;
+          }
+
+          export interface SpeechmaticsAgent {
+            stopSecs?: number;
+          }
+
           export interface Ultravox {
             detector?: 'roark' | 'model';
+
+            interruptMinSpeechSecs?: number;
+
+            speechLevel?: number;
+
+            startSecs?: number;
+
+            stopSecs?: number;
           }
         }
       }
@@ -7520,6 +8573,8 @@ export namespace ConfigApplyParams {
 
       folder?: string;
 
+      mockAnswers?: Array<ImprovFlowConfig.MockAnswer>;
+
       title?: string;
     }
 
@@ -7559,6 +8614,8 @@ export namespace ConfigApplyParams {
 
         includeFlowExpectations?: boolean;
 
+        mockAnswers?: Array<EdgeCase.MockAnswer>;
+
         openingLine?: string;
 
         persona?: string;
@@ -7566,6 +8623,54 @@ export namespace ConfigApplyParams {
         prompt?: string;
 
         title?: string;
+      }
+
+      export namespace EdgeCase {
+        /**
+         * One mock answer of a tool in one flow or edge case, naming its `toolName`.
+         * `argumentMatch` lists the arguments it is for, by name, and without it the
+         * answer is for every call. `outcome` is what the tool does: `ANSWERS` (the
+         * default) gives `response`, `FAILS` says that it failed, with `message`,
+         * `NO_ANSWER` says nothing until its time is up, and `NOT_CONNECTED` cannot be
+         * reached. `responses` are given one after the other, then `response`. `response`
+         * and `responses` go only with `ANSWERS`, and `message` only with `FAILS`.
+         */
+        export interface MockAnswer {
+          toolName: string;
+
+          argumentMatch?: { [key: string]: string | number | boolean | null };
+
+          message?: string;
+
+          outcome?: 'ANSWERS' | 'FAILS' | 'NO_ANSWER' | 'NOT_CONNECTED';
+
+          response?: unknown;
+
+          responses?: Array<unknown>;
+        }
+      }
+
+      /**
+       * One mock answer of a tool in one flow or edge case, naming its `toolName`.
+       * `argumentMatch` lists the arguments it is for, by name, and without it the
+       * answer is for every call. `outcome` is what the tool does: `ANSWERS` (the
+       * default) gives `response`, `FAILS` says that it failed, with `message`,
+       * `NO_ANSWER` says nothing until its time is up, and `NOT_CONNECTED` cannot be
+       * reached. `responses` are given one after the other, then `response`. `response`
+       * and `responses` go only with `ANSWERS`, and `message` only with `FAILS`.
+       */
+      export interface MockAnswer {
+        toolName: string;
+
+        argumentMatch?: { [key: string]: string | number | boolean | null };
+
+        message?: string;
+
+        outcome?: 'ANSWERS' | 'FAILS' | 'NO_ANSWER' | 'NOT_CONNECTED';
+
+        response?: unknown;
+
+        responses?: Array<unknown>;
       }
     }
 
@@ -7592,6 +8697,8 @@ export namespace ConfigApplyParams {
 
       folder?: string;
 
+      mockAnswers?: Array<ScriptedFlowConfig.MockAnswer>;
+
       offScript?: ScriptedFlowConfig.OffScript;
 
       persona?: string;
@@ -7600,6 +8707,29 @@ export namespace ConfigApplyParams {
     }
 
     export namespace ScriptedFlowConfig {
+      /**
+       * One mock answer of a tool in one flow or edge case, naming its `toolName`.
+       * `argumentMatch` lists the arguments it is for, by name, and without it the
+       * answer is for every call. `outcome` is what the tool does: `ANSWERS` (the
+       * default) gives `response`, `FAILS` says that it failed, with `message`,
+       * `NO_ANSWER` says nothing until its time is up, and `NOT_CONNECTED` cannot be
+       * reached. `responses` are given one after the other, then `response`. `response`
+       * and `responses` go only with `ANSWERS`, and `message` only with `FAILS`.
+       */
+      export interface MockAnswer {
+        toolName: string;
+
+        argumentMatch?: { [key: string]: string | number | boolean | null };
+
+        message?: string;
+
+        outcome?: 'ANSWERS' | 'FAILS' | 'NO_ANSWER' | 'NOT_CONNECTED';
+
+        response?: unknown;
+
+        responses?: Array<unknown>;
+      }
+
       export interface OffScript {
         maxAttempts?: number;
 
@@ -8517,9 +9647,18 @@ export namespace ConfigApplyParams {
         | ToolConfig.UnionMember2
         | ToolConfig.ToolDeviceHandler;
 
+      /**
+       * What the tool does in tests: `REAL` really calls it, `MOCK` never does and gives
+       * its mock answers, or "Done." without one that fits. `null` takes the choice
+       * back. A new tool that changes data starts as `MOCK` when this is left out.
+       */
+      inTests?: 'REAL' | 'MOCK' | null;
+
       invocationCriteria?: string | null;
 
       messages?: ToolConfig.Messages;
+
+      mockAnswers?: Array<ToolConfig.MockAnswer>;
 
       parameters?: { [key: string]: 'string' | 'number' | 'boolean' };
 
@@ -8627,6 +9766,27 @@ export namespace ConfigApplyParams {
         failure?: string;
 
         slow?: string;
+      }
+
+      /**
+       * One mock answer of a tool. `argumentMatch` lists the arguments it is for, by
+       * name, and without it the answer is for every call. `outcome` is what the tool
+       * does: `ANSWERS` (the default) gives `response`, `FAILS` says that it failed,
+       * with `message`, `NO_ANSWER` says nothing until its time is up, and
+       * `NOT_CONNECTED` cannot be reached. `responses` are given one after the other,
+       * then `response`. `response` and `responses` go only with `ANSWERS`, and
+       * `message` only with `FAILS`.
+       */
+      export interface MockAnswer {
+        argumentMatch?: { [key: string]: string | number | boolean | null };
+
+        message?: string;
+
+        outcome?: 'ANSWERS' | 'FAILS' | 'NO_ANSWER' | 'NOT_CONNECTED';
+
+        response?: unknown;
+
+        responses?: Array<unknown>;
       }
     }
 
@@ -9127,6 +10287,13 @@ export namespace ConfigDiffParams {
 
     description?: string | null;
 
+    /**
+     * What the device the agent runs on brings to a call: its tools, and what it says
+     * about where it is. Tests use it when the agent's `deviceToolSource` is `DEVICE`,
+     * and always mock its tools.
+     */
+    deviceTools?: AgentConfig.DeviceTools | null;
+
     displayName?: string;
 
     endpoints?: Array<AgentConfig.Endpoint>;
@@ -9194,6 +10361,90 @@ export namespace ConfigDiffParams {
       >;
     }
 
+    /**
+     * What the device the agent runs on brings to a call: its tools, and what it says
+     * about where it is. Tests use it when the agent's `deviceToolSource` is `DEVICE`,
+     * and always mock its tools.
+     */
+    export interface DeviceTools {
+      /**
+       * The tools of the device, at most 64, and 64 KB as JSON without their answers.
+       */
+      tools: Array<DeviceTools.Tool>;
+
+      /**
+       * A name for the device, shown where a test used it.
+       */
+      name?: string;
+
+      /**
+       * What a device would tell the agent about where it is, at most 8192 bytes.
+       */
+      place?: string;
+
+      /**
+       * The IANA timezone of the place. The agent is told the current time there when a
+       * test starts.
+       */
+      timezone?: string;
+    }
+
+    export namespace DeviceTools {
+      /**
+       * One tool the device brings, as the device sends it, and with `answers` what it
+       * answers in tests. No test reaches a real device. Left out, `answers` stay as
+       * they are.
+       */
+      export interface Tool {
+        description: string;
+
+        name: string;
+
+        answers?: Array<Tool.Answer>;
+
+        changesData?: boolean;
+
+        parameters?: Tool.Parameters;
+
+        timeoutMs?: number;
+      }
+
+      export namespace Tool {
+        /**
+         * One mock answer of a tool. `argumentMatch` lists the arguments it is for, by
+         * name, and without it the answer is for every call. `outcome` is what the tool
+         * does: `ANSWERS` (the default) gives `response`, `FAILS` says that it failed,
+         * with `message`, `NO_ANSWER` says nothing until its time is up, and
+         * `NOT_CONNECTED` cannot be reached. `responses` are given one after the other,
+         * then `response`. `response` and `responses` go only with `ANSWERS`, and
+         * `message` only with `FAILS`.
+         */
+        export interface Answer {
+          argumentMatch?: { [key: string]: string | number | boolean | null };
+
+          message?: string;
+
+          outcome?: 'ANSWERS' | 'FAILS' | 'NO_ANSWER' | 'NOT_CONNECTED';
+
+          response?: unknown;
+
+          responses?: Array<unknown>;
+        }
+
+        export interface Parameters {
+          type: 'object';
+
+          $defs?: { [key: string]: { [key: string]: unknown } };
+
+          definitions?: { [key: string]: { [key: string]: unknown } };
+
+          properties?: { [key: string]: { [key: string]: unknown } };
+
+          required?: Array<string>;
+        }
+      }
+    }
+
     export interface Endpoint {
       direction?: 'INCOMING' | 'OUTGOING' | 'INCOMING_AND_OUTGOING';
 
@@ -9258,6 +10509,8 @@ export namespace ConfigDiffParams {
       deviceToolSource?: 'AGENT' | 'DEVICE' | null;
 
       endCallGoodbyeMessage?: string | null;
+
+      endCallGoodbyeMode?: 'MODEL_DECIDES' | 'SPEAK_TEXT' | 'SAY_NOTHING' | null;
 
       endDetectionPhrases?: Array<string>;
 
@@ -9448,9 +10701,9 @@ export namespace ConfigDiffParams {
       }
 
       export interface TurnTaking {
-        aircaps?: { [key: string]: unknown };
+        aircaps?: TurnTaking.Aircaps;
 
-        deepgramFlux?: { [key: string]: unknown };
+        deepgramFlux?: TurnTaking.DeepgramFlux;
 
         elevenRealtime?: TurnTaking.ElevenRealtime;
 
@@ -9462,7 +10715,7 @@ export namespace ConfigDiffParams {
 
         openaiLive?: TurnTaking.OpenaiLive;
 
-        openaiRealtime?: TurnTaking.OpenaiRealtime;
+        openaiRealtime?: TurnTaking.UnionMember0 | TurnTaking.UnionMember1;
 
         phonic?: TurnTaking.Phonic;
 
@@ -9474,20 +10727,46 @@ export namespace ConfigDiffParams {
 
         smallestPulse?: { [key: string]: unknown };
 
-        soniox?: { [key: string]: unknown };
+        soniox?: TurnTaking.Soniox;
 
-        speechmaticsAgent?: { [key: string]: unknown };
+        speechmaticsAgent?: TurnTaking.SpeechmaticsAgent;
 
         ultravox?: TurnTaking.Ultravox;
       }
 
       export namespace TurnTaking {
+        export interface Aircaps {
+          endCertainty?: number;
+
+          maxSilenceSecs?: number;
+
+          speechEagerness?: 'high' | 'medium' | 'low';
+
+          speechLevel?: number;
+
+          stopSecs?: number;
+        }
+
+        export interface DeepgramFlux {
+          endCertainty?: number;
+
+          maxSilenceSecs?: number;
+        }
+
         export interface ElevenRealtime {
           detector?: 'roark' | 'model';
         }
 
         export interface GeminiLive {
           detector?: 'roark' | 'model';
+
+          preSpeechSecs?: number;
+
+          speechEagerness?: 'high' | 'low';
+
+          speechPickup?: 'easily' | 'clear';
+
+          stopSecs?: number;
         }
 
         export interface GrokVoice {
@@ -9496,6 +10775,8 @@ export namespace ConfigDiffParams {
 
         export interface NovaSonic {
           detector?: 'roark' | 'model';
+
+          speechEagerness?: 'high' | 'medium' | 'low';
         }
 
         export interface OpenaiLive {
@@ -9504,16 +10785,58 @@ export namespace ConfigDiffParams {
           speechEagerness?: 'high' | 'medium' | 'low';
         }
 
-        export interface OpenaiRealtime {
+        export interface UnionMember0 {
           detector?: 'roark' | 'model';
+
+          noiseFilter?: 'none' | 'near' | 'far';
+
+          noiseFilterStrength?: number;
+
+          preSpeechSecs?: number;
+
+          speechLevel?: number;
+
+          stopSecs?: number;
+
+          type?: 'pauses';
+        }
+
+        export interface UnionMember1 {
+          type: 'meaning';
+
+          detector?: 'roark' | 'model';
+
+          noiseFilter?: 'none' | 'near' | 'far';
+
+          noiseFilterStrength?: number;
+
+          speechEagerness?: 'high' | 'medium' | 'low';
         }
 
         export interface Phonic {
           detector?: 'roark' | 'model';
+
+          interruptMinWords?: number;
+
+          speechEagerness?: 'high' | 'medium' | 'relaxed' | 'measured' | 'low' | 'lowest';
         }
 
         export interface RimePrism {
           detector?: 'roark' | 'model';
+
+          interruptMinWords?: number;
+
+          interruptPhrases?: Array<string>;
+
+          maxSilenceSecs?: number;
+
+          neverInterruptPhrases?: Array<string>;
+
+          replyOpener?: 'none' | 'auto';
+
+          speechEagerness?: 'auto' | 'high' | 'medium' | 'low';
+
+          stopSecs?: number;
         }
 
         export interface Roark {
@@ -9528,8 +10851,28 @@ export namespace ConfigDiffParams {
           detector?: 'roark' | 'model';
         }
 
+        export interface Soniox {
+          endReadiness?: number;
+
+          endSooner?: 'none' | 'little' | 'more' | 'most';
+
+          maxSilenceSecs?: number;
+        }
+
+        export interface SpeechmaticsAgent {
+          stopSecs?: number;
+        }
+
         export interface Ultravox {
           detector?: 'roark' | 'model';
+
+          interruptMinSpeechSecs?: number;
+
+          speechLevel?: number;
+
+          startSecs?: number;
+
+          stopSecs?: number;
         }
       }
     }
@@ -9751,6 +11094,8 @@ export namespace ConfigDiffParams {
 
     folder?: string;
 
+    mockAnswers?: Array<ImprovFlowConfig.MockAnswer>;
+
     title?: string;
   }
 
@@ -9790,6 +11135,8 @@ export namespace ConfigDiffParams {
 
       includeFlowExpectations?: boolean;
 
+      mockAnswers?: Array<EdgeCase.MockAnswer>;
+
       openingLine?: string;
 
       persona?: string;
@@ -9797,6 +11144,54 @@ export namespace ConfigDiffParams {
       prompt?: string;
 
       title?: string;
+    }
+
+    export namespace EdgeCase {
+      /**
+       * One mock answer of a tool in one flow or edge case, naming its `toolName`.
+       * `argumentMatch` lists the arguments it is for, by name, and without it the
+       * answer is for every call. `outcome` is what the tool does: `ANSWERS` (the
+       * default) gives `response`, `FAILS` says that it failed, with `message`,
+       * `NO_ANSWER` says nothing until its time is up, and `NOT_CONNECTED` cannot be
+       * reached. `responses` are given one after the other, then `response`. `response`
+       * and `responses` go only with `ANSWERS`, and `message` only with `FAILS`.
+       */
+      export interface MockAnswer {
+        toolName: string;
+
+        argumentMatch?: { [key: string]: string | number | boolean | null };
+
+        message?: string;
+
+        outcome?: 'ANSWERS' | 'FAILS' | 'NO_ANSWER' | 'NOT_CONNECTED';
+
+        response?: unknown;
+
+        responses?: Array<unknown>;
+      }
+    }
+
+    /**
+     * One mock answer of a tool in one flow or edge case, naming its `toolName`.
+     * `argumentMatch` lists the arguments it is for, by name, and without it the
+     * answer is for every call. `outcome` is what the tool does: `ANSWERS` (the
+     * default) gives `response`, `FAILS` says that it failed, with `message`,
+     * `NO_ANSWER` says nothing until its time is up, and `NOT_CONNECTED` cannot be
+     * reached. `responses` are given one after the other, then `response`. `response`
+     * and `responses` go only with `ANSWERS`, and `message` only with `FAILS`.
+     */
+    export interface MockAnswer {
+      toolName: string;
+
+      argumentMatch?: { [key: string]: string | number | boolean | null };
+
+      message?: string;
+
+      outcome?: 'ANSWERS' | 'FAILS' | 'NO_ANSWER' | 'NOT_CONNECTED';
+
+      response?: unknown;
+
+      responses?: Array<unknown>;
     }
   }
 
@@ -9823,6 +11218,8 @@ export namespace ConfigDiffParams {
 
     folder?: string;
 
+    mockAnswers?: Array<ScriptedFlowConfig.MockAnswer>;
+
     offScript?: ScriptedFlowConfig.OffScript;
 
     persona?: string;
@@ -9831,6 +11228,29 @@ export namespace ConfigDiffParams {
   }
 
   export namespace ScriptedFlowConfig {
+    /**
+     * One mock answer of a tool in one flow or edge case, naming its `toolName`.
+     * `argumentMatch` lists the arguments it is for, by name, and without it the
+     * answer is for every call. `outcome` is what the tool does: `ANSWERS` (the
+     * default) gives `response`, `FAILS` says that it failed, with `message`,
+     * `NO_ANSWER` says nothing until its time is up, and `NOT_CONNECTED` cannot be
+     * reached. `responses` are given one after the other, then `response`. `response`
+     * and `responses` go only with `ANSWERS`, and `message` only with `FAILS`.
+     */
+    export interface MockAnswer {
+      toolName: string;
+
+      argumentMatch?: { [key: string]: string | number | boolean | null };
+
+      message?: string;
+
+      outcome?: 'ANSWERS' | 'FAILS' | 'NO_ANSWER' | 'NOT_CONNECTED';
+
+      response?: unknown;
+
+      responses?: Array<unknown>;
+    }
+
     export interface OffScript {
       maxAttempts?: number;
 
@@ -10748,9 +12168,18 @@ export namespace ConfigDiffParams {
       | ToolConfig.UnionMember2
       | ToolConfig.ToolDeviceHandler;
 
+    /**
+     * What the tool does in tests: `REAL` really calls it, `MOCK` never does and gives
+     * its mock answers, or "Done." without one that fits. `null` takes the choice
+     * back. A new tool that changes data starts as `MOCK` when this is left out.
+     */
+    inTests?: 'REAL' | 'MOCK' | null;
+
     invocationCriteria?: string | null;
 
     messages?: ToolConfig.Messages;
+
+    mockAnswers?: Array<ToolConfig.MockAnswer>;
 
     parameters?: { [key: string]: 'string' | 'number' | 'boolean' };
 
@@ -10852,6 +12281,27 @@ export namespace ConfigDiffParams {
       failure?: string;
 
       slow?: string;
+    }
+
+    /**
+     * One mock answer of a tool. `argumentMatch` lists the arguments it is for, by
+     * name, and without it the answer is for every call. `outcome` is what the tool
+     * does: `ANSWERS` (the default) gives `response`, `FAILS` says that it failed,
+     * with `message`, `NO_ANSWER` says nothing until its time is up, and
+     * `NOT_CONNECTED` cannot be reached. `responses` are given one after the other,
+     * then `response`. `response` and `responses` go only with `ANSWERS`, and
+     * `message` only with `FAILS`.
+     */
+    export interface MockAnswer {
+      argumentMatch?: { [key: string]: string | number | boolean | null };
+
+      message?: string;
+
+      outcome?: 'ANSWERS' | 'FAILS' | 'NO_ANSWER' | 'NOT_CONNECTED';
+
+      response?: unknown;
+
+      responses?: Array<unknown>;
     }
   }
 
@@ -11321,6 +12771,13 @@ export namespace ConfigDiffParams {
 
       description?: string | null;
 
+      /**
+       * What the device the agent runs on brings to a call: its tools, and what it says
+       * about where it is. Tests use it when the agent's `deviceToolSource` is `DEVICE`,
+       * and always mock its tools.
+       */
+      deviceTools?: AgentConfig.DeviceTools | null;
+
       displayName?: string;
 
       endpoints?: Array<AgentConfig.Endpoint>;
@@ -11388,6 +12845,90 @@ export namespace ConfigDiffParams {
         >;
       }
 
+      /**
+       * What the device the agent runs on brings to a call: its tools, and what it says
+       * about where it is. Tests use it when the agent's `deviceToolSource` is `DEVICE`,
+       * and always mock its tools.
+       */
+      export interface DeviceTools {
+        /**
+         * The tools of the device, at most 64, and 64 KB as JSON without their answers.
+         */
+        tools: Array<DeviceTools.Tool>;
+
+        /**
+         * A name for the device, shown where a test used it.
+         */
+        name?: string;
+
+        /**
+         * What a device would tell the agent about where it is, at most 8192 bytes.
+         */
+        place?: string;
+
+        /**
+         * The IANA timezone of the place. The agent is told the current time there when a
+         * test starts.
+         */
+        timezone?: string;
+      }
+
+      export namespace DeviceTools {
+        /**
+         * One tool the device brings, as the device sends it, and with `answers` what it
+         * answers in tests. No test reaches a real device. Left out, `answers` stay as
+         * they are.
+         */
+        export interface Tool {
+          description: string;
+
+          name: string;
+
+          answers?: Array<Tool.Answer>;
+
+          changesData?: boolean;
+
+          parameters?: Tool.Parameters;
+
+          timeoutMs?: number;
+        }
+
+        export namespace Tool {
+          /**
+           * One mock answer of a tool. `argumentMatch` lists the arguments it is for, by
+           * name, and without it the answer is for every call. `outcome` is what the tool
+           * does: `ANSWERS` (the default) gives `response`, `FAILS` says that it failed,
+           * with `message`, `NO_ANSWER` says nothing until its time is up, and
+           * `NOT_CONNECTED` cannot be reached. `responses` are given one after the other,
+           * then `response`. `response` and `responses` go only with `ANSWERS`, and
+           * `message` only with `FAILS`.
+           */
+          export interface Answer {
+            argumentMatch?: { [key: string]: string | number | boolean | null };
+
+            message?: string;
+
+            outcome?: 'ANSWERS' | 'FAILS' | 'NO_ANSWER' | 'NOT_CONNECTED';
+
+            response?: unknown;
+
+            responses?: Array<unknown>;
+          }
+
+          export interface Parameters {
+            type: 'object';
+
+            $defs?: { [key: string]: { [key: string]: unknown } };
+
+            definitions?: { [key: string]: { [key: string]: unknown } };
+
+            properties?: { [key: string]: { [key: string]: unknown } };
+
+            required?: Array<string>;
+          }
+        }
+      }
+
       export interface Endpoint {
         direction?: 'INCOMING' | 'OUTGOING' | 'INCOMING_AND_OUTGOING';
 
@@ -11452,6 +12993,8 @@ export namespace ConfigDiffParams {
         deviceToolSource?: 'AGENT' | 'DEVICE' | null;
 
         endCallGoodbyeMessage?: string | null;
+
+        endCallGoodbyeMode?: 'MODEL_DECIDES' | 'SPEAK_TEXT' | 'SAY_NOTHING' | null;
 
         endDetectionPhrases?: Array<string>;
 
@@ -11642,9 +13185,9 @@ export namespace ConfigDiffParams {
         }
 
         export interface TurnTaking {
-          aircaps?: { [key: string]: unknown };
+          aircaps?: TurnTaking.Aircaps;
 
-          deepgramFlux?: { [key: string]: unknown };
+          deepgramFlux?: TurnTaking.DeepgramFlux;
 
           elevenRealtime?: TurnTaking.ElevenRealtime;
 
@@ -11656,7 +13199,7 @@ export namespace ConfigDiffParams {
 
           openaiLive?: TurnTaking.OpenaiLive;
 
-          openaiRealtime?: TurnTaking.OpenaiRealtime;
+          openaiRealtime?: TurnTaking.UnionMember0 | TurnTaking.UnionMember1;
 
           phonic?: TurnTaking.Phonic;
 
@@ -11668,20 +13211,46 @@ export namespace ConfigDiffParams {
 
           smallestPulse?: { [key: string]: unknown };
 
-          soniox?: { [key: string]: unknown };
+          soniox?: TurnTaking.Soniox;
 
-          speechmaticsAgent?: { [key: string]: unknown };
+          speechmaticsAgent?: TurnTaking.SpeechmaticsAgent;
 
           ultravox?: TurnTaking.Ultravox;
         }
 
         export namespace TurnTaking {
+          export interface Aircaps {
+            endCertainty?: number;
+
+            maxSilenceSecs?: number;
+
+            speechEagerness?: 'high' | 'medium' | 'low';
+
+            speechLevel?: number;
+
+            stopSecs?: number;
+          }
+
+          export interface DeepgramFlux {
+            endCertainty?: number;
+
+            maxSilenceSecs?: number;
+          }
+
           export interface ElevenRealtime {
             detector?: 'roark' | 'model';
           }
 
           export interface GeminiLive {
             detector?: 'roark' | 'model';
+
+            preSpeechSecs?: number;
+
+            speechEagerness?: 'high' | 'low';
+
+            speechPickup?: 'easily' | 'clear';
+
+            stopSecs?: number;
           }
 
           export interface GrokVoice {
@@ -11690,6 +13259,8 @@ export namespace ConfigDiffParams {
 
           export interface NovaSonic {
             detector?: 'roark' | 'model';
+
+            speechEagerness?: 'high' | 'medium' | 'low';
           }
 
           export interface OpenaiLive {
@@ -11698,16 +13269,58 @@ export namespace ConfigDiffParams {
             speechEagerness?: 'high' | 'medium' | 'low';
           }
 
-          export interface OpenaiRealtime {
+          export interface UnionMember0 {
             detector?: 'roark' | 'model';
+
+            noiseFilter?: 'none' | 'near' | 'far';
+
+            noiseFilterStrength?: number;
+
+            preSpeechSecs?: number;
+
+            speechLevel?: number;
+
+            stopSecs?: number;
+
+            type?: 'pauses';
+          }
+
+          export interface UnionMember1 {
+            type: 'meaning';
+
+            detector?: 'roark' | 'model';
+
+            noiseFilter?: 'none' | 'near' | 'far';
+
+            noiseFilterStrength?: number;
+
+            speechEagerness?: 'high' | 'medium' | 'low';
           }
 
           export interface Phonic {
             detector?: 'roark' | 'model';
+
+            interruptMinWords?: number;
+
+            speechEagerness?: 'high' | 'medium' | 'relaxed' | 'measured' | 'low' | 'lowest';
           }
 
           export interface RimePrism {
             detector?: 'roark' | 'model';
+
+            interruptMinWords?: number;
+
+            interruptPhrases?: Array<string>;
+
+            maxSilenceSecs?: number;
+
+            neverInterruptPhrases?: Array<string>;
+
+            replyOpener?: 'none' | 'auto';
+
+            speechEagerness?: 'auto' | 'high' | 'medium' | 'low';
+
+            stopSecs?: number;
           }
 
           export interface Roark {
@@ -11722,8 +13335,28 @@ export namespace ConfigDiffParams {
             detector?: 'roark' | 'model';
           }
 
+          export interface Soniox {
+            endReadiness?: number;
+
+            endSooner?: 'none' | 'little' | 'more' | 'most';
+
+            maxSilenceSecs?: number;
+          }
+
+          export interface SpeechmaticsAgent {
+            stopSecs?: number;
+          }
+
           export interface Ultravox {
             detector?: 'roark' | 'model';
+
+            interruptMinSpeechSecs?: number;
+
+            speechLevel?: number;
+
+            startSecs?: number;
+
+            stopSecs?: number;
           }
         }
       }
@@ -11945,6 +13578,8 @@ export namespace ConfigDiffParams {
 
       folder?: string;
 
+      mockAnswers?: Array<ImprovFlowConfig.MockAnswer>;
+
       title?: string;
     }
 
@@ -11984,6 +13619,8 @@ export namespace ConfigDiffParams {
 
         includeFlowExpectations?: boolean;
 
+        mockAnswers?: Array<EdgeCase.MockAnswer>;
+
         openingLine?: string;
 
         persona?: string;
@@ -11991,6 +13628,54 @@ export namespace ConfigDiffParams {
         prompt?: string;
 
         title?: string;
+      }
+
+      export namespace EdgeCase {
+        /**
+         * One mock answer of a tool in one flow or edge case, naming its `toolName`.
+         * `argumentMatch` lists the arguments it is for, by name, and without it the
+         * answer is for every call. `outcome` is what the tool does: `ANSWERS` (the
+         * default) gives `response`, `FAILS` says that it failed, with `message`,
+         * `NO_ANSWER` says nothing until its time is up, and `NOT_CONNECTED` cannot be
+         * reached. `responses` are given one after the other, then `response`. `response`
+         * and `responses` go only with `ANSWERS`, and `message` only with `FAILS`.
+         */
+        export interface MockAnswer {
+          toolName: string;
+
+          argumentMatch?: { [key: string]: string | number | boolean | null };
+
+          message?: string;
+
+          outcome?: 'ANSWERS' | 'FAILS' | 'NO_ANSWER' | 'NOT_CONNECTED';
+
+          response?: unknown;
+
+          responses?: Array<unknown>;
+        }
+      }
+
+      /**
+       * One mock answer of a tool in one flow or edge case, naming its `toolName`.
+       * `argumentMatch` lists the arguments it is for, by name, and without it the
+       * answer is for every call. `outcome` is what the tool does: `ANSWERS` (the
+       * default) gives `response`, `FAILS` says that it failed, with `message`,
+       * `NO_ANSWER` says nothing until its time is up, and `NOT_CONNECTED` cannot be
+       * reached. `responses` are given one after the other, then `response`. `response`
+       * and `responses` go only with `ANSWERS`, and `message` only with `FAILS`.
+       */
+      export interface MockAnswer {
+        toolName: string;
+
+        argumentMatch?: { [key: string]: string | number | boolean | null };
+
+        message?: string;
+
+        outcome?: 'ANSWERS' | 'FAILS' | 'NO_ANSWER' | 'NOT_CONNECTED';
+
+        response?: unknown;
+
+        responses?: Array<unknown>;
       }
     }
 
@@ -12017,6 +13702,8 @@ export namespace ConfigDiffParams {
 
       folder?: string;
 
+      mockAnswers?: Array<ScriptedFlowConfig.MockAnswer>;
+
       offScript?: ScriptedFlowConfig.OffScript;
 
       persona?: string;
@@ -12025,6 +13712,29 @@ export namespace ConfigDiffParams {
     }
 
     export namespace ScriptedFlowConfig {
+      /**
+       * One mock answer of a tool in one flow or edge case, naming its `toolName`.
+       * `argumentMatch` lists the arguments it is for, by name, and without it the
+       * answer is for every call. `outcome` is what the tool does: `ANSWERS` (the
+       * default) gives `response`, `FAILS` says that it failed, with `message`,
+       * `NO_ANSWER` says nothing until its time is up, and `NOT_CONNECTED` cannot be
+       * reached. `responses` are given one after the other, then `response`. `response`
+       * and `responses` go only with `ANSWERS`, and `message` only with `FAILS`.
+       */
+      export interface MockAnswer {
+        toolName: string;
+
+        argumentMatch?: { [key: string]: string | number | boolean | null };
+
+        message?: string;
+
+        outcome?: 'ANSWERS' | 'FAILS' | 'NO_ANSWER' | 'NOT_CONNECTED';
+
+        response?: unknown;
+
+        responses?: Array<unknown>;
+      }
+
       export interface OffScript {
         maxAttempts?: number;
 
@@ -12942,9 +14652,18 @@ export namespace ConfigDiffParams {
         | ToolConfig.UnionMember2
         | ToolConfig.ToolDeviceHandler;
 
+      /**
+       * What the tool does in tests: `REAL` really calls it, `MOCK` never does and gives
+       * its mock answers, or "Done." without one that fits. `null` takes the choice
+       * back. A new tool that changes data starts as `MOCK` when this is left out.
+       */
+      inTests?: 'REAL' | 'MOCK' | null;
+
       invocationCriteria?: string | null;
 
       messages?: ToolConfig.Messages;
+
+      mockAnswers?: Array<ToolConfig.MockAnswer>;
 
       parameters?: { [key: string]: 'string' | 'number' | 'boolean' };
 
@@ -13052,6 +14771,27 @@ export namespace ConfigDiffParams {
         failure?: string;
 
         slow?: string;
+      }
+
+      /**
+       * One mock answer of a tool. `argumentMatch` lists the arguments it is for, by
+       * name, and without it the answer is for every call. `outcome` is what the tool
+       * does: `ANSWERS` (the default) gives `response`, `FAILS` says that it failed,
+       * with `message`, `NO_ANSWER` says nothing until its time is up, and
+       * `NOT_CONNECTED` cannot be reached. `responses` are given one after the other,
+       * then `response`. `response` and `responses` go only with `ANSWERS`, and
+       * `message` only with `FAILS`.
+       */
+      export interface MockAnswer {
+        argumentMatch?: { [key: string]: string | number | boolean | null };
+
+        message?: string;
+
+        outcome?: 'ANSWERS' | 'FAILS' | 'NO_ANSWER' | 'NOT_CONNECTED';
+
+        response?: unknown;
+
+        responses?: Array<unknown>;
       }
     }
 
