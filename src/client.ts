@@ -67,6 +67,13 @@ import {
   AgentConversationCreateResponse,
 } from './resources/agent-conversation';
 import {
+  AgentDeviceToolList,
+  AgentDeviceToolListDeleteResponse,
+  AgentDeviceToolListGetResponse,
+  AgentDeviceToolListUpdateParams,
+  AgentDeviceToolListUpdateResponse,
+} from './resources/agent-device-tool-list';
+import {
   AgentDraft,
   AgentDraftCreateParams,
   AgentDraftCreateResponse,
@@ -310,6 +317,7 @@ import {
   LiveReportCreateParams,
   LiveReportCreateResponse,
   LiveReportDeleteResponse,
+  LiveReportDocumentDetail,
   LiveReportGetByIDResponse,
   LiveReportGetDocumentParams,
   LiveReportGetDocumentResponse,
@@ -1393,6 +1401,7 @@ export class Roark {
   phoneNumber: API.PhoneNumber = new API.PhoneNumber(this);
   phoneNumberEndUser: API.PhoneNumberEndUser = new API.PhoneNumberEndUser(this);
   agentPrompt: API.AgentPrompt = new API.AgentPrompt(this);
+  agentDeviceToolList: API.AgentDeviceToolList = new API.AgentDeviceToolList(this);
   agentTimeline: API.AgentTimeline = new API.AgentTimeline(this);
   agentAutoimproveSuite: API.AgentAutoimproveSuite = new API.AgentAutoimproveSuite(this);
   agentVersion: API.AgentVersion = new API.AgentVersion(this);
@@ -1450,6 +1459,7 @@ Roark.AgentEndpoint = AgentEndpoint;
 Roark.PhoneNumber = PhoneNumber;
 Roark.PhoneNumberEndUser = PhoneNumberEndUser;
 Roark.AgentPrompt = AgentPrompt;
+Roark.AgentDeviceToolList = AgentDeviceToolList;
 Roark.AgentTimeline = AgentTimeline;
 Roark.AgentAutoimproveSuite = AgentAutoimproveSuite;
 Roark.AgentVersion = AgentVersion;
@@ -1538,6 +1548,7 @@ export declare namespace Roark {
 
   export {
     LiveReport as LiveReport,
+    type LiveReportDocumentDetail as LiveReportDocumentDetail,
     type LiveReportCreateResponse as LiveReportCreateResponse,
     type LiveReportUpdateResponse as LiveReportUpdateResponse,
     type LiveReportListResponse as LiveReportListResponse,
@@ -1950,6 +1961,14 @@ export declare namespace Roark {
     type AgentPromptListVersionsResponse as AgentPromptListVersionsResponse,
     type AgentPromptUpdateParams as AgentPromptUpdateParams,
     type AgentPromptListVersionsParams as AgentPromptListVersionsParams,
+  };
+
+  export {
+    AgentDeviceToolList as AgentDeviceToolList,
+    type AgentDeviceToolListUpdateResponse as AgentDeviceToolListUpdateResponse,
+    type AgentDeviceToolListDeleteResponse as AgentDeviceToolListDeleteResponse,
+    type AgentDeviceToolListGetResponse as AgentDeviceToolListGetResponse,
+    type AgentDeviceToolListUpdateParams as AgentDeviceToolListUpdateParams,
   };
 
   export {

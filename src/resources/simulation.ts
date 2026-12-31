@@ -252,9 +252,12 @@ export namespace SimulationAnswerResourceGenerationResponse {
     createdAt: string;
 
     /**
-     * The quick test: a smaller run plan built from the agent’s own material before
-     * Roark calls the agent. You can start it while the generation is still running.
-     * Null when the generation does not call the agent.
+     * The quick test: a smaller run plan for a first run. It calls the happy path of
+     * up to 6 of the full suite’s flows, plus one call of each attack type. When the
+     * generation calls the agent, this plan is ready before the first call, so you can
+     * start it while the generation is still running. Otherwise it is made together
+     * with the full suite. Null until then, when no run plan could be made, and once
+     * the plan was deleted.
      */
     draftRunPlanId: string | null;
 
@@ -341,6 +344,12 @@ export namespace SimulationAnswerResourceGenerationResponse {
       conversationsUsed: number;
 
       enabled: boolean;
+
+      /**
+       * Whether an agent built on Roark answers those calls, so each is charged the
+       * build rate for its minutes too. False until the generation has read the agent.
+       */
+      isAgentBuiltOnRoark: boolean;
 
       maxConversationMinutes: number;
 
@@ -536,9 +545,12 @@ export namespace SimulationCancelResourceGenerationResponse {
     createdAt: string;
 
     /**
-     * The quick test: a smaller run plan built from the agent’s own material before
-     * Roark calls the agent. You can start it while the generation is still running.
-     * Null when the generation does not call the agent.
+     * The quick test: a smaller run plan for a first run. It calls the happy path of
+     * up to 6 of the full suite’s flows, plus one call of each attack type. When the
+     * generation calls the agent, this plan is ready before the first call, so you can
+     * start it while the generation is still running. Otherwise it is made together
+     * with the full suite. Null until then, when no run plan could be made, and once
+     * the plan was deleted.
      */
     draftRunPlanId: string | null;
 
@@ -625,6 +637,12 @@ export namespace SimulationCancelResourceGenerationResponse {
       conversationsUsed: number;
 
       enabled: boolean;
+
+      /**
+       * Whether an agent built on Roark answers those calls, so each is charged the
+       * build rate for its minutes too. False until the generation has read the agent.
+       */
+      isAgentBuiltOnRoark: boolean;
 
       maxConversationMinutes: number;
 
@@ -820,9 +838,12 @@ export namespace SimulationGenerateResourcesResponse {
     createdAt: string;
 
     /**
-     * The quick test: a smaller run plan built from the agent’s own material before
-     * Roark calls the agent. You can start it while the generation is still running.
-     * Null when the generation does not call the agent.
+     * The quick test: a smaller run plan for a first run. It calls the happy path of
+     * up to 6 of the full suite’s flows, plus one call of each attack type. When the
+     * generation calls the agent, this plan is ready before the first call, so you can
+     * start it while the generation is still running. Otherwise it is made together
+     * with the full suite. Null until then, when no run plan could be made, and once
+     * the plan was deleted.
      */
     draftRunPlanId: string | null;
 
@@ -909,6 +930,12 @@ export namespace SimulationGenerateResourcesResponse {
       conversationsUsed: number;
 
       enabled: boolean;
+
+      /**
+       * Whether an agent built on Roark answers those calls, so each is charged the
+       * build rate for its minutes too. False until the generation has read the agent.
+       */
+      isAgentBuiltOnRoark: boolean;
 
       maxConversationMinutes: number;
 
@@ -1104,9 +1131,12 @@ export namespace SimulationGetResourceGenerationResponse {
     createdAt: string;
 
     /**
-     * The quick test: a smaller run plan built from the agent’s own material before
-     * Roark calls the agent. You can start it while the generation is still running.
-     * Null when the generation does not call the agent.
+     * The quick test: a smaller run plan for a first run. It calls the happy path of
+     * up to 6 of the full suite’s flows, plus one call of each attack type. When the
+     * generation calls the agent, this plan is ready before the first call, so you can
+     * start it while the generation is still running. Otherwise it is made together
+     * with the full suite. Null until then, when no run plan could be made, and once
+     * the plan was deleted.
      */
     draftRunPlanId: string | null;
 
@@ -1193,6 +1223,12 @@ export namespace SimulationGetResourceGenerationResponse {
       conversationsUsed: number;
 
       enabled: boolean;
+
+      /**
+       * Whether an agent built on Roark answers those calls, so each is charged the
+       * build rate for its minutes too. False until the generation has read the agent.
+       */
+      isAgentBuiltOnRoark: boolean;
 
       maxConversationMinutes: number;
 
@@ -1388,9 +1424,12 @@ export namespace SimulationGuideResourceGenerationResponse {
     createdAt: string;
 
     /**
-     * The quick test: a smaller run plan built from the agent’s own material before
-     * Roark calls the agent. You can start it while the generation is still running.
-     * Null when the generation does not call the agent.
+     * The quick test: a smaller run plan for a first run. It calls the happy path of
+     * up to 6 of the full suite’s flows, plus one call of each attack type. When the
+     * generation calls the agent, this plan is ready before the first call, so you can
+     * start it while the generation is still running. Otherwise it is made together
+     * with the full suite. Null until then, when no run plan could be made, and once
+     * the plan was deleted.
      */
     draftRunPlanId: string | null;
 
@@ -1477,6 +1516,12 @@ export namespace SimulationGuideResourceGenerationResponse {
       conversationsUsed: number;
 
       enabled: boolean;
+
+      /**
+       * Whether an agent built on Roark answers those calls, so each is charged the
+       * build rate for its minutes too. False until the generation has read the agent.
+       */
+      isAgentBuiltOnRoark: boolean;
 
       maxConversationMinutes: number;
 
@@ -1668,9 +1713,12 @@ export namespace SimulationListResourceGenerationsResponse {
     createdAt: string;
 
     /**
-     * The quick test: a smaller run plan built from the agent’s own material before
-     * Roark calls the agent. You can start it while the generation is still running.
-     * Null when the generation does not call the agent.
+     * The quick test: a smaller run plan for a first run. It calls the happy path of
+     * up to 6 of the full suite’s flows, plus one call of each attack type. When the
+     * generation calls the agent, this plan is ready before the first call, so you can
+     * start it while the generation is still running. Otherwise it is made together
+     * with the full suite. Null until then, when no run plan could be made, and once
+     * the plan was deleted.
      */
     draftRunPlanId: string | null;
 
@@ -1757,6 +1805,12 @@ export namespace SimulationListResourceGenerationsResponse {
       conversationsUsed: number;
 
       enabled: boolean;
+
+      /**
+       * Whether an agent built on Roark answers those calls, so each is charged the
+       * build rate for its minutes too. False until the generation has read the agent.
+       */
+      isAgentBuiltOnRoark: boolean;
 
       maxConversationMinutes: number;
 
@@ -2800,6 +2854,18 @@ export declare namespace SimulationRunParams {
         minPassRate?: number | null;
 
         /**
+         * Which conversations this metric runs on: `CUSTOM` for those of your own flows,
+         * `SYSTEM` for those of Roark's flows, such as the attack tests. You are charged
+         * for a metric only on the conversations it runs on.
+         *
+         * `null` runs it on every conversation. When you leave it out, a metric already on
+         * the plan keeps what it has, a new check runs where its metric does, and any
+         * other new metric runs on every conversation. A metric that a check reads runs
+         * wherever the check does.
+         */
+        runsOnFlows?: 'SYSTEM' | 'CUSTOM' | null;
+
+        /**
          * Per-metric settings on a plan. A field the metric does not take is rejected with
          * a 400.
          */
@@ -3339,6 +3405,18 @@ export declare namespace SimulationRunParams {
        * word count. Omit or `null` for the 80% default.
        */
       minPassRate?: number | null;
+
+      /**
+       * Which conversations this metric runs on: `CUSTOM` for those of your own flows,
+       * `SYSTEM` for those of Roark's flows, such as the attack tests. You are charged
+       * for a metric only on the conversations it runs on.
+       *
+       * `null` runs it on every conversation. When you leave it out, a metric already on
+       * the plan keeps what it has, a new check runs where its metric does, and any
+       * other new metric runs on every conversation. A metric that a check reads runs
+       * wherever the check does.
+       */
+      runsOnFlows?: 'SYSTEM' | 'CUSTOM' | null;
 
       /**
        * Per-metric settings on a plan. A field the metric does not take is rejected with

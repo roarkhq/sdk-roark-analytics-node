@@ -8,7 +8,7 @@ import { path } from '../internal/utils/path';
 export class AgentEndpoint extends APIResource {
   /**
    * Creates a new agent endpoint for the authenticated project. Fails with 403 when
-   * the agent is managed in config as code: change its phone numbers in config.
+   * the agent is managed by config as code: change its phone numbers in config.
    *
    * @example
    * ```ts
@@ -28,7 +28,7 @@ export class AgentEndpoint extends APIResource {
    * carries a new id: use that id from then on. Saved simulation run plans move to
    * the new endpoint, and past conversations stay on the old one. Fails with 400
    * when the agent already has that number for the same direction, and with 403 when
-   * the agent is managed in config as code (any change) or the endpoint is synced
+   * the agent is managed by config as code (any change) or the endpoint is synced
    * from a provider integration (a new number).
    *
    * @example
@@ -64,7 +64,7 @@ export class AgentEndpoint extends APIResource {
    * Soft-deletes an agent endpoint by its ID. Past conversations keep it, and new
    * ones are no longer matched to it. Fails with 409 while saved simulation run
    * plans use the endpoint; the error names them. Remove the endpoint from those
-   * plans first. Fails with 403 when the agent is managed in config as code.
+   * plans first. Fails with 403 when the agent is managed by config as code.
    *
    * @example
    * ```ts

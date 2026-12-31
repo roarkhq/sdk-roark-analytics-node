@@ -22,10 +22,14 @@ describe('resource simulationToolFixture', () => {
   test('create: required and optional params', async () => {
     const response = await client.simulationToolFixture.create({
       toolName: 'lookup_availability',
+      agentId: '182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e',
       argumentMatch: { card_last4: '4417' },
+      customerFlowId: '182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e',
       customerFlowVariantId: '182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e',
       description: 'Forces the no-availability branch',
       enabled: true,
+      message: 'The calendar is down for maintenance.',
+      outcome: 'ANSWERS',
       response: { slots: [] },
       responses: [{ slots: [] }, { slots: ['2026-12-18T10:00:00Z'] }],
     });
@@ -50,6 +54,8 @@ describe('resource simulationToolFixture', () => {
         {
           description: 'description',
           enabled: true,
+          message: 'message',
+          outcome: 'ANSWERS',
           response: 'response',
           responses: ['responses'],
         },

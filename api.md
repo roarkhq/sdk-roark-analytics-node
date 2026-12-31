@@ -128,6 +128,7 @@ Methods:
 
 Types:
 
+- <code><a href="./src/resources/live-report.ts">LiveReportDocumentDetail</a></code>
 - <code><a href="./src/resources/live-report.ts">LiveReportCreateResponse</a></code>
 - <code><a href="./src/resources/live-report.ts">LiveReportUpdateResponse</a></code>
 - <code><a href="./src/resources/live-report.ts">LiveReportListResponse</a></code>
@@ -739,6 +740,20 @@ Methods:
 - <code title="put /v1/agent/{agentId}/prompts">client.agentPrompt.<a href="./src/resources/agent-prompt.ts">update</a>(agentID, { ...params }) -> AgentPromptUpdateResponse</code>
 - <code title="get /v1/agent/{agentId}/prompts">client.agentPrompt.<a href="./src/resources/agent-prompt.ts">list</a>(agentID) -> AgentPromptListResponse</code>
 - <code title="get /v1/agent/{agentId}/prompts/{promptId}/versions">client.agentPrompt.<a href="./src/resources/agent-prompt.ts">listVersions</a>(promptID, { ...params }) -> AgentPromptListVersionsResponse</code>
+
+# AgentDeviceToolList
+
+Types:
+
+- <code><a href="./src/resources/agent-device-tool-list.ts">AgentDeviceToolListUpdateResponse</a></code>
+- <code><a href="./src/resources/agent-device-tool-list.ts">AgentDeviceToolListDeleteResponse</a></code>
+- <code><a href="./src/resources/agent-device-tool-list.ts">AgentDeviceToolListGetResponse</a></code>
+
+Methods:
+
+- <code title="put /v1/agent/{agentId}/device-tool-list">client.agentDeviceToolList.<a href="./src/resources/agent-device-tool-list.ts">update</a>(agentID, { ...params }) -> AgentDeviceToolListUpdateResponse</code>
+- <code title="delete /v1/agent/{agentId}/device-tool-list">client.agentDeviceToolList.<a href="./src/resources/agent-device-tool-list.ts">delete</a>(agentID) -> AgentDeviceToolListDeleteResponse</code>
+- <code title="get /v1/agent/{agentId}/device-tool-list">client.agentDeviceToolList.<a href="./src/resources/agent-device-tool-list.ts">get</a>(agentID) -> AgentDeviceToolListGetResponse</code>
 
 # AgentTimeline
 

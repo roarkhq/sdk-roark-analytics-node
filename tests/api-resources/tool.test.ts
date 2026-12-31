@@ -46,6 +46,7 @@ describe('resource tool', () => {
         timeoutMs: 1000,
       },
       expectedResult: 'expectedResult',
+      inTests: 'REAL',
       inputs: [{ name: 'date', type: 'string', description: 'description', required: true }],
       invocationCriteria: 'invocationCriteria',
       mcp: {
@@ -114,6 +115,7 @@ describe('resource tool', () => {
         timeoutMs: 1000,
       },
       expectedResult: 'expectedResult',
+      inTests: 'REAL',
       inputs: [{ name: 'date', type: 'string', description: 'description', required: true }],
       invocationCriteria: 'invocationCriteria',
       mcp: {

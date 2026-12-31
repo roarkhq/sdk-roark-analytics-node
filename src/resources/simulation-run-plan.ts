@@ -618,6 +618,13 @@ export namespace SimulationRunPlanCreateResponse {
         minPassRate: number | null;
 
         /**
+         * Which conversations this metric runs on: `CUSTOM` for those of your own flows,
+         * `SYSTEM` for those of Roark's flows, such as the attack tests. `null` means
+         * every conversation.
+         */
+        runsOnFlows: 'SYSTEM' | 'CUSTOM' | null;
+
+        /**
          * Per-metric settings on a plan. A field the metric does not take is rejected with
          * a 400.
          */
@@ -1220,6 +1227,13 @@ export namespace SimulationRunPlanUpdateResponse {
       minPassRate: number | null;
 
       /**
+       * Which conversations this metric runs on: `CUSTOM` for those of your own flows,
+       * `SYSTEM` for those of Roark's flows, such as the attack tests. `null` means
+       * every conversation.
+       */
+      runsOnFlows: 'SYSTEM' | 'CUSTOM' | null;
+
+      /**
        * Per-metric settings on a plan. A field the metric does not take is rejected with
        * a 400.
        */
@@ -1784,6 +1798,13 @@ export namespace SimulationRunPlanListResponse {
        * `null` means the 80% default.
        */
       minPassRate: number | null;
+
+      /**
+       * Which conversations this metric runs on: `CUSTOM` for those of your own flows,
+       * `SYSTEM` for those of Roark's flows, such as the attack tests. `null` means
+       * every conversation.
+       */
+      runsOnFlows: 'SYSTEM' | 'CUSTOM' | null;
 
       /**
        * Per-metric settings on a plan. A field the metric does not take is rejected with
@@ -2378,6 +2399,13 @@ export namespace SimulationRunPlanGetByIDResponse {
        * `null` means the 80% default.
        */
       minPassRate: number | null;
+
+      /**
+       * Which conversations this metric runs on: `CUSTOM` for those of your own flows,
+       * `SYSTEM` for those of Roark's flows, such as the attack tests. `null` means
+       * every conversation.
+       */
+      runsOnFlows: 'SYSTEM' | 'CUSTOM' | null;
 
       /**
        * Per-metric settings on a plan. A field the metric does not take is rejected with
@@ -3054,6 +3082,18 @@ export declare namespace SimulationRunPlanCreateParams {
       minPassRate?: number | null;
 
       /**
+       * Which conversations this metric runs on: `CUSTOM` for those of your own flows,
+       * `SYSTEM` for those of Roark's flows, such as the attack tests. You are charged
+       * for a metric only on the conversations it runs on.
+       *
+       * `null` runs it on every conversation. When you leave it out, a metric already on
+       * the plan keeps what it has, a new check runs where its metric does, and any
+       * other new metric runs on every conversation. A metric that a check reads runs
+       * wherever the check does.
+       */
+      runsOnFlows?: 'SYSTEM' | 'CUSTOM' | null;
+
+      /**
        * Per-metric settings on a plan. A field the metric does not take is rejected with
        * a 400.
        */
@@ -3441,6 +3481,18 @@ export declare namespace SimulationRunPlanCreateParams {
        * word count. Omit or `null` for the 80% default.
        */
       minPassRate?: number | null;
+
+      /**
+       * Which conversations this metric runs on: `CUSTOM` for those of your own flows,
+       * `SYSTEM` for those of Roark's flows, such as the attack tests. You are charged
+       * for a metric only on the conversations it runs on.
+       *
+       * `null` runs it on every conversation. When you leave it out, a metric already on
+       * the plan keeps what it has, a new check runs where its metric does, and any
+       * other new metric runs on every conversation. A metric that a check reads runs
+       * wherever the check does.
+       */
+      runsOnFlows?: 'SYSTEM' | 'CUSTOM' | null;
 
       /**
        * Per-metric settings on a plan. A field the metric does not take is rejected with
@@ -4340,6 +4392,18 @@ export namespace SimulationRunPlanUpdateParams {
      * word count. Omit or `null` for the 80% default.
      */
     minPassRate?: number | null;
+
+    /**
+     * Which conversations this metric runs on: `CUSTOM` for those of your own flows,
+     * `SYSTEM` for those of Roark's flows, such as the attack tests. You are charged
+     * for a metric only on the conversations it runs on.
+     *
+     * `null` runs it on every conversation. When you leave it out, a metric already on
+     * the plan keeps what it has, a new check runs where its metric does, and any
+     * other new metric runs on every conversation. A metric that a check reads runs
+     * wherever the check does.
+     */
+    runsOnFlows?: 'SYSTEM' | 'CUSTOM' | null;
 
     /**
      * Per-metric settings on a plan. A field the metric does not take is rejected with
