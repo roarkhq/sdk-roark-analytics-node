@@ -5011,6 +5011,12 @@ export namespace Bundle {
     repository?: string;
 
     repositoryHost?: string;
+
+    /**
+     * The config folder, from the top of the repository. Empty when it is the top
+     * itself
+     */
+    root?: string;
   }
 
   export namespace Source {
@@ -10209,6 +10215,12 @@ export namespace ConfigApplyParams {
     repository?: string;
 
     repositoryHost?: string;
+
+    /**
+     * The config folder, from the top of the repository. Empty when it is the top
+     * itself
+     */
+    root?: string;
   }
 
   export namespace Source {
@@ -15214,6 +15226,12 @@ export namespace ConfigDiffParams {
     repository?: string;
 
     repositoryHost?: string;
+
+    /**
+     * The config folder, from the top of the repository. Empty when it is the top
+     * itself
+     */
+    root?: string;
   }
 
   export namespace Source {

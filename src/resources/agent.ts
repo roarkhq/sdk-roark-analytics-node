@@ -534,6 +534,17 @@ export namespace AgentCreateResponse {
       origin: 'GITHUB_ACTIONS' | 'GIT' | null;
 
       /**
+       * Whether Roark opens a GitHub pull request with each new fix of the agent: ON, or
+       * what stands in the way (NOT_OPEN, NO_SOURCE, NO_BRANCH, NOT_GITHUB,
+       * CONFIG_FORMAT_NOT_SUPPORTED, NOT_CONNECTED, NO_ACCESS, SUSPENDED, ARCHIVED,
+       * PUBLIC_REPOSITORY). NOT_OPEN: pull requests are not switched on for the
+       * organization. NO_SOURCE and NO_BRANCH: no apply said where it ran.
+       * PUBLIC_REPOSITORY: public, and not allowed for this repository. May get new
+       * values. Null when the organization cannot connect GitHub.
+       */
+      pullRequests: string | null;
+
+      /**
        * The repository the config was applied from. Null when no apply named it
        */
       repository: string | null;
@@ -542,6 +553,12 @@ export namespace AgentCreateResponse {
        * The host of the repository. Null when no apply named it
        */
       repositoryHost: string | null;
+
+      /**
+       * The config folder, from the top of the repository, and empty when it is the top
+       * itself. Null when no apply named it
+       */
+      root: string | null;
 
       /**
        * When an apply last said where it ran, in ISO 8601 format. Earlier than
@@ -2017,6 +2034,17 @@ export namespace AgentUpdateResponse {
       origin: 'GITHUB_ACTIONS' | 'GIT' | null;
 
       /**
+       * Whether Roark opens a GitHub pull request with each new fix of the agent: ON, or
+       * what stands in the way (NOT_OPEN, NO_SOURCE, NO_BRANCH, NOT_GITHUB,
+       * CONFIG_FORMAT_NOT_SUPPORTED, NOT_CONNECTED, NO_ACCESS, SUSPENDED, ARCHIVED,
+       * PUBLIC_REPOSITORY). NOT_OPEN: pull requests are not switched on for the
+       * organization. NO_SOURCE and NO_BRANCH: no apply said where it ran.
+       * PUBLIC_REPOSITORY: public, and not allowed for this repository. May get new
+       * values. Null when the organization cannot connect GitHub.
+       */
+      pullRequests: string | null;
+
+      /**
        * The repository the config was applied from. Null when no apply named it
        */
       repository: string | null;
@@ -2025,6 +2053,12 @@ export namespace AgentUpdateResponse {
        * The host of the repository. Null when no apply named it
        */
       repositoryHost: string | null;
+
+      /**
+       * The config folder, from the top of the repository, and empty when it is the top
+       * itself. Null when no apply named it
+       */
+      root: string | null;
 
       /**
        * When an apply last said where it ran, in ISO 8601 format. Earlier than
@@ -3441,6 +3475,17 @@ export namespace AgentListResponse {
       origin: 'GITHUB_ACTIONS' | 'GIT' | null;
 
       /**
+       * Whether Roark opens a GitHub pull request with each new fix of the agent: ON, or
+       * what stands in the way (NOT_OPEN, NO_SOURCE, NO_BRANCH, NOT_GITHUB,
+       * CONFIG_FORMAT_NOT_SUPPORTED, NOT_CONNECTED, NO_ACCESS, SUSPENDED, ARCHIVED,
+       * PUBLIC_REPOSITORY). NOT_OPEN: pull requests are not switched on for the
+       * organization. NO_SOURCE and NO_BRANCH: no apply said where it ran.
+       * PUBLIC_REPOSITORY: public, and not allowed for this repository. May get new
+       * values. Null when the organization cannot connect GitHub.
+       */
+      pullRequests: string | null;
+
+      /**
        * The repository the config was applied from. Null when no apply named it
        */
       repository: string | null;
@@ -3449,6 +3494,12 @@ export namespace AgentListResponse {
        * The host of the repository. Null when no apply named it
        */
       repositoryHost: string | null;
+
+      /**
+       * The config folder, from the top of the repository, and empty when it is the top
+       * itself. Null when no apply named it
+       */
+      root: string | null;
 
       /**
        * When an apply last said where it ran, in ISO 8601 format. Earlier than
@@ -4898,6 +4949,17 @@ export namespace AgentGetByIDResponse {
       origin: 'GITHUB_ACTIONS' | 'GIT' | null;
 
       /**
+       * Whether Roark opens a GitHub pull request with each new fix of the agent: ON, or
+       * what stands in the way (NOT_OPEN, NO_SOURCE, NO_BRANCH, NOT_GITHUB,
+       * CONFIG_FORMAT_NOT_SUPPORTED, NOT_CONNECTED, NO_ACCESS, SUSPENDED, ARCHIVED,
+       * PUBLIC_REPOSITORY). NOT_OPEN: pull requests are not switched on for the
+       * organization. NO_SOURCE and NO_BRANCH: no apply said where it ran.
+       * PUBLIC_REPOSITORY: public, and not allowed for this repository. May get new
+       * values. Null when the organization cannot connect GitHub.
+       */
+      pullRequests: string | null;
+
+      /**
        * The repository the config was applied from. Null when no apply named it
        */
       repository: string | null;
@@ -4906,6 +4968,12 @@ export namespace AgentGetByIDResponse {
        * The host of the repository. Null when no apply named it
        */
       repositoryHost: string | null;
+
+      /**
+       * The config folder, from the top of the repository, and empty when it is the top
+       * itself. Null when no apply named it
+       */
+      root: string | null;
 
       /**
        * When an apply last said where it ran, in ISO 8601 format. Earlier than
