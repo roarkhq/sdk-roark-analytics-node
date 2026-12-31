@@ -5013,8 +5013,9 @@ export namespace Bundle {
     repositoryHost?: string;
 
     /**
-     * The config folder, from the top of the repository. Empty when it is the top
-     * itself
+     * The folder the paths in the config are read from, from the top of the
+     * repository: the config folder, or for a TypeScript config the folder the apply
+     * ran in. Empty when it is the top itself
      */
     root?: string;
   }
@@ -10217,8 +10218,9 @@ export namespace ConfigApplyParams {
     repositoryHost?: string;
 
     /**
-     * The config folder, from the top of the repository. Empty when it is the top
-     * itself
+     * The folder the paths in the config are read from, from the top of the
+     * repository: the config folder, or for a TypeScript config the folder the apply
+     * ran in. Empty when it is the top itself
      */
     root?: string;
   }
@@ -15228,8 +15230,9 @@ export namespace ConfigDiffParams {
     repositoryHost?: string;
 
     /**
-     * The config folder, from the top of the repository. Empty when it is the top
-     * itself
+     * The folder the paths in the config are read from, from the top of the
+     * repository: the config folder, or for a TypeScript config the folder the apply
+     * ran in. Empty when it is the top itself
      */
     root?: string;
   }
