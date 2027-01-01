@@ -1984,6 +1984,11 @@ export namespace AgentUpdateResponse {
       draft: Update.Draft | null;
 
       /**
+       * What changing the model did to the other settings. Null when no model changed.
+       */
+      modelSwitch: Update.ModelSwitch | null;
+
+      /**
        * PUBLISHED: a new version is live. SAVED_AS_DRAFT: the settings are on the draft
        * and nothing went live. UPDATED: only fields without versions changed, such as
        * the name. UNCHANGED: the agent already had every value sent.
@@ -2020,6 +2025,79 @@ export namespace AgentUpdateResponse {
          * name a setting this update did not send.
          */
         review: Array<string>;
+      }
+
+      /**
+       * What changing the model did to the other settings. Null when no model changed.
+       */
+      export interface ModelSwitch {
+        /**
+         * The new model, or all of them, joined with " + "
+         */
+        model: string;
+
+        settings: Array<ModelSwitch.Setting>;
+      }
+
+      export namespace ModelSwitch {
+        export interface Setting {
+          /**
+           * The value in use now. Null when there is none.
+           */
+          after: string | null;
+
+          /**
+           * The value before. Null when there was none.
+           */
+          before: string | null;
+
+          /**
+           * STAYS: works the same. NOW_DONE_BY: something else does it now. NOT_ON: the new
+           * model does not have it as it was.
+           */
+          group: 'STAYS' | 'NOW_DONE_BY' | 'NOT_ON';
+
+          /**
+           * What to send to keep the setting. Empty when there is nothing to send.
+           */
+          keep: Array<Setting.Keep>;
+
+          /**
+           * The new model this is about. Null when it is about none.
+           */
+          model: string | null;
+
+          /**
+           * KEPT: the same value. MOVED_TO_LIMIT: the nearest value the new model takes.
+           * DONE_BY_OTHER: done another way now, see `after`. APPLIES_AGAIN: a value saved
+           * earlier is in use again. NOT_USED: saved, with no effect. DROPPED: removed.
+           */
+          outcome: 'KEPT' | 'MOVED_TO_LIMIT' | 'DONE_BY_OTHER' | 'APPLIES_AGAIN' | 'NOT_USED' | 'DROPPED';
+
+          /**
+           * The value saved for the new model before, when this one replaced it.
+           */
+          replaces: string | null;
+
+          /**
+           * The name of the setting
+           */
+          setting: string;
+        }
+
+        export namespace Setting {
+          export interface Keep {
+            /**
+             * Where it goes in an update
+             */
+            path: string;
+
+            /**
+             * Null when the new model has a scale of its own: choose the value.
+             */
+            value: string | number | boolean | Array<string> | null;
+          }
+        }
       }
     }
 
@@ -7503,8 +7581,8 @@ export interface AgentUpdateParams {
 
   /**
    * For an agent Roark runs only. The text model the main agent thinks with, and the
-   * one chats run on. On the same provider its tuning stays. Null is taken only
-   * where it is what you read.
+   * one chats run on. Another model keeps the tuning it supports: see
+   * `update.modelSwitch`. Null is taken only where it is what you read.
    */
   llm?: AgentUpdateParams.Llm | null;
 
@@ -7575,8 +7653,9 @@ export interface AgentUpdateParams {
   settings?: AgentUpdateParams.Settings | null;
 
   /**
-   * For an agent Roark runs only. The transcriber the main agent hears with. On the
-   * same provider its tuning stays. Null is taken only where it is what you read.
+   * For an agent Roark runs only. The transcriber the main agent hears with. Another
+   * model keeps the tuning it supports: see `update.modelSwitch`. Null is taken only
+   * where it is what you read.
    */
   stt?: AgentUpdateParams.Stt | null;
 
@@ -7594,8 +7673,9 @@ export interface AgentUpdateParams {
   tools?: Array<string | AgentUpdateParams.AgentToolPin> | null;
 
   /**
-   * For an agent Roark runs only. The voice the main agent speaks with. On the same
-   * provider its tuning stays. Null is taken only where it is what you read.
+   * For an agent Roark runs only. The voice the main agent speaks with. Another
+   * model keeps the tuning it supports: see `update.modelSwitch`. Null is taken only
+   * where it is what you read.
    */
   tts?: AgentUpdateParams.Tts | null;
 
@@ -7715,8 +7795,8 @@ export namespace AgentUpdateParams {
 
   /**
    * For an agent Roark runs only. The text model the main agent thinks with, and the
-   * one chats run on. On the same provider its tuning stays. Null is taken only
-   * where it is what you read.
+   * one chats run on. Another model keeps the tuning it supports: see
+   * `update.modelSwitch`. Null is taken only where it is what you read.
    */
   export interface Llm {
     /**
@@ -8432,8 +8512,9 @@ export namespace AgentUpdateParams {
   }
 
   /**
-   * For an agent Roark runs only. The transcriber the main agent hears with. On the
-   * same provider its tuning stays. Null is taken only where it is what you read.
+   * For an agent Roark runs only. The transcriber the main agent hears with. Another
+   * model keeps the tuning it supports: see `update.modelSwitch`. Null is taken only
+   * where it is what you read.
    */
   export interface Stt {
     /**
@@ -8456,8 +8537,9 @@ export namespace AgentUpdateParams {
   }
 
   /**
-   * For an agent Roark runs only. The voice the main agent speaks with. On the same
-   * provider its tuning stays. Null is taken only where it is what you read.
+   * For an agent Roark runs only. The voice the main agent speaks with. Another
+   * model keeps the tuning it supports: see `update.modelSwitch`. Null is taken only
+   * where it is what you read.
    */
   export interface Tts {
     /**
