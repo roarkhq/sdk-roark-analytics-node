@@ -5026,6 +5026,15 @@ export namespace Bundle {
      * ran in. Empty when it is the top itself
      */
     root?: string;
+
+    /**
+     * What an apply that changes nothing does with the repository and branch Roark
+     * already has for an agent. `SAVE`, also when left out: this apply takes their
+     * place. `SAVE_BRANCH`: its branch does, in the same repository only. `KEEP`: both
+     * stay. What stayed is in `keptSources`. An apply that changes something always
+     * takes their place
+     */
+    whenUnchanged?: 'SAVE' | 'SAVE_BRANCH' | 'KEEP';
   }
 
   export namespace Source {
@@ -5146,6 +5155,12 @@ export namespace ConfigApplyResponse {
     changes: Array<Data.Change>;
 
     summary: Data.Summary;
+
+    /**
+     * Set when the apply changed nothing and ran from another repository or branch
+     * than the one Roark has for its agents: the ones Roark keeps
+     */
+    keptSources?: Array<Data.KeptSource>;
   }
 
   export namespace Data {
@@ -5197,6 +5212,15 @@ export namespace ConfigApplyResponse {
       noop: number;
 
       update: number;
+    }
+
+    export interface KeptSource {
+      /**
+       * Null when no apply named it
+       */
+      branch: string | null;
+
+      repository: string;
     }
   }
 }
@@ -10239,6 +10263,15 @@ export namespace ConfigApplyParams {
      * ran in. Empty when it is the top itself
      */
     root?: string;
+
+    /**
+     * What an apply that changes nothing does with the repository and branch Roark
+     * already has for an agent. `SAVE`, also when left out: this apply takes their
+     * place. `SAVE_BRANCH`: its branch does, in the same repository only. `KEEP`: both
+     * stay. What stayed is in `keptSources`. An apply that changes something always
+     * takes their place
+     */
+    whenUnchanged?: 'SAVE' | 'SAVE_BRANCH' | 'KEEP';
   }
 
   export namespace Source {
@@ -15259,6 +15292,15 @@ export namespace ConfigDiffParams {
      * ran in. Empty when it is the top itself
      */
     root?: string;
+
+    /**
+     * What an apply that changes nothing does with the repository and branch Roark
+     * already has for an agent. `SAVE`, also when left out: this apply takes their
+     * place. `SAVE_BRANCH`: its branch does, in the same repository only. `KEEP`: both
+     * stay. What stayed is in `keptSources`. An apply that changes something always
+     * takes their place
+     */
+    whenUnchanged?: 'SAVE' | 'SAVE_BRANCH' | 'KEEP';
   }
 
   export namespace Source {
