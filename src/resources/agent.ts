@@ -944,16 +944,11 @@ export namespace AgentCreateResponse {
       vadStopSecs: number | null;
 
       /**
-       * Whether the agent hears only the person nearest the microphone, the same on
-       * phone, web and device calls. `ON`: most of the voices and noise behind the
-       * caller are taken out before the agent hears them, and each answer comes a little
-       * later (0.08 s with `NEARFIELD`). It does not help against a voice louder than
-       * the caller's, nor before the caller's first words, and it can lose a second
-       * person further from the phone or a caller who is far away from it. The recording
-       * keeps the original sound. `OFF`: the agent hears the call as it is. Null:
-       * Roark's default, `OFF` today. Refused on a model that isolates the voice itself
-       * (Ultravox) and beside a model's own noise filter
-       * (`turnTaking.openaiRealtime.noiseFilter`). Does nothing in a chat.
+       * Reduces background voices and noise on calls. `ON` adds a short delay to each
+       * answer (0.08 s with `NEARFIELD`). Someone who speaks while the caller is silent
+       * may still be heard. Null: Roark's default, `OFF` today. Refused on a model that
+       * isolates the voice itself (Ultravox) and beside a model's own noise filter
+       * (`turnTaking.openaiRealtime.noiseFilter`).
        */
       voiceIsolationMode: 'OFF' | 'ON' | null;
 
@@ -2466,16 +2461,11 @@ export namespace AgentUpdateResponse {
       vadStopSecs: number | null;
 
       /**
-       * Whether the agent hears only the person nearest the microphone, the same on
-       * phone, web and device calls. `ON`: most of the voices and noise behind the
-       * caller are taken out before the agent hears them, and each answer comes a little
-       * later (0.08 s with `NEARFIELD`). It does not help against a voice louder than
-       * the caller's, nor before the caller's first words, and it can lose a second
-       * person further from the phone or a caller who is far away from it. The recording
-       * keeps the original sound. `OFF`: the agent hears the call as it is. Null:
-       * Roark's default, `OFF` today. Refused on a model that isolates the voice itself
-       * (Ultravox) and beside a model's own noise filter
-       * (`turnTaking.openaiRealtime.noiseFilter`). Does nothing in a chat.
+       * Reduces background voices and noise on calls. `ON` adds a short delay to each
+       * answer (0.08 s with `NEARFIELD`). Someone who speaks while the caller is silent
+       * may still be heard. Null: Roark's default, `OFF` today. Refused on a model that
+       * isolates the voice itself (Ultravox) and beside a model's own noise filter
+       * (`turnTaking.openaiRealtime.noiseFilter`).
        */
       voiceIsolationMode: 'OFF' | 'ON' | null;
 
@@ -3929,16 +3919,11 @@ export namespace AgentListResponse {
       vadStopSecs: number | null;
 
       /**
-       * Whether the agent hears only the person nearest the microphone, the same on
-       * phone, web and device calls. `ON`: most of the voices and noise behind the
-       * caller are taken out before the agent hears them, and each answer comes a little
-       * later (0.08 s with `NEARFIELD`). It does not help against a voice louder than
-       * the caller's, nor before the caller's first words, and it can lose a second
-       * person further from the phone or a caller who is far away from it. The recording
-       * keeps the original sound. `OFF`: the agent hears the call as it is. Null:
-       * Roark's default, `OFF` today. Refused on a model that isolates the voice itself
-       * (Ultravox) and beside a model's own noise filter
-       * (`turnTaking.openaiRealtime.noiseFilter`). Does nothing in a chat.
+       * Reduces background voices and noise on calls. `ON` adds a short delay to each
+       * answer (0.08 s with `NEARFIELD`). Someone who speaks while the caller is silent
+       * may still be heard. Null: Roark's default, `OFF` today. Refused on a model that
+       * isolates the voice itself (Ultravox) and beside a model's own noise filter
+       * (`turnTaking.openaiRealtime.noiseFilter`).
        */
       voiceIsolationMode: 'OFF' | 'ON' | null;
 
@@ -5425,16 +5410,11 @@ export namespace AgentGetByIDResponse {
       vadStopSecs: number | null;
 
       /**
-       * Whether the agent hears only the person nearest the microphone, the same on
-       * phone, web and device calls. `ON`: most of the voices and noise behind the
-       * caller are taken out before the agent hears them, and each answer comes a little
-       * later (0.08 s with `NEARFIELD`). It does not help against a voice louder than
-       * the caller's, nor before the caller's first words, and it can lose a second
-       * person further from the phone or a caller who is far away from it. The recording
-       * keeps the original sound. `OFF`: the agent hears the call as it is. Null:
-       * Roark's default, `OFF` today. Refused on a model that isolates the voice itself
-       * (Ultravox) and beside a model's own noise filter
-       * (`turnTaking.openaiRealtime.noiseFilter`). Does nothing in a chat.
+       * Reduces background voices and noise on calls. `ON` adds a short delay to each
+       * answer (0.08 s with `NEARFIELD`). Someone who speaks while the caller is silent
+       * may still be heard. Null: Roark's default, `OFF` today. Refused on a model that
+       * isolates the voice itself (Ultravox) and beside a model's own noise filter
+       * (`turnTaking.openaiRealtime.noiseFilter`).
        */
       voiceIsolationMode: 'OFF' | 'ON' | null;
 
