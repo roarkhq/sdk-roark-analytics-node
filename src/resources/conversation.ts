@@ -173,7 +173,7 @@ export namespace ConversationGetByIDResponse {
         /**
          * `ON`: the agent listened to the isolated voice for the whole call.
          * `STEPPED_ASIDE`: it started so, then heard the rest of the call as it came in.
-         * `OFF`: it heard the call as it came in throughout.
+         * `OFF`: not used. A model's own noise filter is not reported here.
          */
         status: 'OFF' | 'ON' | 'STEPPED_ASIDE';
 
