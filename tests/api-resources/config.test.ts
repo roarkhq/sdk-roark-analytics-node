@@ -204,6 +204,7 @@ describe('resource config', () => {
         repository: 'acme/voice-agents',
         repositoryHost: 'github.com',
         root: 'roark',
+        whenUnchanged: 'SAVE_BRANCH',
       },
     });
   });
@@ -404,6 +405,7 @@ describe('resource config', () => {
         repository: 'acme/voice-agents',
         repositoryHost: 'github.com',
         root: 'roark',
+        whenUnchanged: 'SAVE_BRANCH',
       },
     });
   });
