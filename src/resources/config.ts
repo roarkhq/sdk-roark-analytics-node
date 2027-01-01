@@ -343,6 +343,10 @@ export namespace Bundle {
 
       vadStopSecs?: number | null;
 
+      voiceIsolationMode?: 'OFF' | 'ON' | null;
+
+      voiceIsolationProvider?: 'NEARFIELD' | null;
+
       whileToolRunsAfterSeconds?: number | null;
 
       whileToolRunsMessage?: string | null;
@@ -2826,6 +2830,10 @@ export namespace Bundle {
         vadStartSecs?: number | null;
 
         vadStopSecs?: number | null;
+
+        voiceIsolationMode?: 'OFF' | 'ON' | null;
+
+        voiceIsolationProvider?: 'NEARFIELD' | null;
 
         whileToolRunsAfterSeconds?: number | null;
 
@@ -5548,6 +5556,10 @@ export namespace ConfigApplyParams {
 
       vadStopSecs?: number | null;
 
+      voiceIsolationMode?: 'OFF' | 'ON' | null;
+
+      voiceIsolationProvider?: 'NEARFIELD' | null;
+
       whileToolRunsAfterSeconds?: number | null;
 
       whileToolRunsMessage?: string | null;
@@ -8031,6 +8043,10 @@ export namespace ConfigApplyParams {
         vadStartSecs?: number | null;
 
         vadStopSecs?: number | null;
+
+        voiceIsolationMode?: 'OFF' | 'ON' | null;
+
+        voiceIsolationProvider?: 'NEARFIELD' | null;
 
         whileToolRunsAfterSeconds?: number | null;
 
@@ -10560,6 +10576,10 @@ export namespace ConfigDiffParams {
 
       vadStopSecs?: number | null;
 
+      voiceIsolationMode?: 'OFF' | 'ON' | null;
+
+      voiceIsolationProvider?: 'NEARFIELD' | null;
+
       whileToolRunsAfterSeconds?: number | null;
 
       whileToolRunsMessage?: string | null;
@@ -13043,6 +13063,10 @@ export namespace ConfigDiffParams {
         vadStartSecs?: number | null;
 
         vadStopSecs?: number | null;
+
+        voiceIsolationMode?: 'OFF' | 'ON' | null;
+
+        voiceIsolationProvider?: 'NEARFIELD' | null;
 
         whileToolRunsAfterSeconds?: number | null;
 

@@ -284,45 +284,45 @@ export namespace AgentVersionListResponse {
      * done. "low" is Patient: Gives callers more time to finish, such as an order
      * number read in groups. Left out, it is "medium". `openaiRealtime.noiseFilter`:
      * GPT Realtime: Noise filter. Cleans the caller's audio before the model hears it.
+     * Can leave out a caller who is more than about 1 meter from the microphone.
      * "none" is Off: The model hears the caller as they are. "near" is Close
-     * microphone: For a headset, or a phone held to the ear. "far" is Far microphone:
-     * For a laptop, a speakerphone or a meeting room. Left out, it is "none".
-     * `openaiRealtime.noiseFilterStrength`: GPT Realtime: Noise filter strength. From
-     * 0 to 1. Higher takes out more noise. It does nothing while the filter is off. 0
-     * to 1. Left out, it is 1. `geminiLive.speechEagerness`: Gemini Live: Response
-     * timing. How soon the agent starts to reply when the caller pauses. "high" is
-     * Quick: Replies sooner during a pause. Suits short answers, such as yes or no.
-     * "low" is Patient: Gives callers more time to finish, such as an order number
-     * read in groups. Left out, it is "high". `geminiLive.stopSecs`: Gemini Live:
-     * Pause before replying. The quiet that must pass before the agent may reply. 0.1
-     * to 3 seconds. Left out, it is 0.8. `geminiLive.speechPickup`: Gemini Live:
-     * Picking up speech. What counts as the caller starting to speak. "easily" is
-     * Easily: Hears quiet speech, and more background sound. "clear" is Clear speech
-     * only: Ignores more background sound, and may miss quiet speech. Left out, it is
-     * "easily". `geminiLive.preSpeechSecs`: Gemini Live: Sound kept before speech
-     * starts. Keeps the caller's first syllable from being clipped. 0 to 1 second.
-     * Left out, it is the model's own default. `novaSonic.speechEagerness`: Nova
-     * Sonic: Response timing. How soon the agent starts to reply when the caller
-     * pauses. "high" is Quick: Replies sooner during a pause. Suits short answers,
-     * such as yes or no. "medium" is Balanced: Replies when the caller sounds done.
-     * "low" is Patient: Gives callers more time to finish, such as an order number
-     * read in groups. Left out, it is the model's own default. `ultravox.stopSecs`:
-     * Ultravox: Pause before replying. The quiet that must pass before the agent may
-     * reply. 0.096 to 3.2 seconds. Left out, it is 0.384. `ultravox.startSecs`:
-     * Ultravox: Speech to start a turn. How long someone talks before it counts, so a
-     * cough or a noise does not. 0 to 0.96 seconds. Left out, it is 0.
-     * `ultravox.interruptMinSpeechSecs`: Ultravox: Speech needed to interrupt. How
-     * long the caller must talk over the agent. 0 to 1.92 seconds. Left out, it is
-     * 0.09. `ultravox.speechLevel`: Ultravox: Sound level that counts as speech. From
-     * 0 to 1. Raise it where there is background noise. 0.1 to 1. Left out, it is 0.2.
-     * `rimePrism.speechEagerness`: Rime Prism: Response timing. How soon the agent
-     * starts to reply when the caller pauses. "auto" is Auto: Balanced, and waits
-     * longer with a caller who keeps going after a pause. "high" is Quick: Replies
-     * sooner during a pause. Suits short answers, such as yes or no. "medium" is
-     * Balanced: Replies when the caller sounds done. "low" is Patient: Gives callers
+     * microphone: Made by OpenAI for a headset, or a phone held to the ear. "far" is
+     * Far microphone: Made by OpenAI for a laptop or a meeting room. Left out, it is
+     * "none". `openaiRealtime.noiseFilterStrength`: GPT Realtime: Noise filter
+     * strength. From 0 to 1. Higher takes out more noise. 0 to 1. Left out, it is 1.
+     * `geminiLive.speechEagerness`: Gemini Live: Response timing. How soon the agent
+     * starts to reply when the caller pauses. "high" is Quick: Replies sooner during a
+     * pause. Suits short answers, such as yes or no. "low" is Patient: Gives callers
      * more time to finish, such as an order number read in groups. Left out, it is
-     * "auto". `rimePrism.stopSecs`: Rime Prism: Pause before replying. The quiet that
-     * must pass before the agent may reply. 0 to 5 seconds. Left out, it is the
+     * "high". `geminiLive.stopSecs`: Gemini Live: Pause before replying. The quiet
+     * that must pass before the agent may reply. 0.1 to 3 seconds. Left out, it is
+     * 0.8. `geminiLive.speechPickup`: Gemini Live: Picking up speech. What counts as
+     * the caller starting to speak. "easily" is Easily: Hears quiet speech, and more
+     * background sound. "clear" is Clear speech only: Ignores more background sound,
+     * and may miss quiet speech. Left out, it is "easily". `geminiLive.preSpeechSecs`:
+     * Gemini Live: Sound kept before speech starts. Keeps the caller's first syllable
+     * from being clipped. 0 to 1 second. Left out, it is the model's own default.
+     * `novaSonic.speechEagerness`: Nova Sonic: Response timing. How soon the agent
+     * starts to reply when the caller pauses. "high" is Quick: Replies sooner during a
+     * pause. Suits short answers, such as yes or no. "medium" is Balanced: Replies
+     * when the caller sounds done. "low" is Patient: Gives callers more time to
+     * finish, such as an order number read in groups. Left out, it is the model's own
+     * default. `ultravox.stopSecs`: Ultravox: Pause before replying. The quiet that
+     * must pass before the agent may reply. 0.096 to 3.2 seconds. Left out, it is
+     * 0.384. `ultravox.startSecs`: Ultravox: Speech to start a turn. How long someone
+     * talks before it counts, so a cough or a noise does not. 0 to 0.96 seconds. Left
+     * out, it is 0. `ultravox.interruptMinSpeechSecs`: Ultravox: Speech needed to
+     * interrupt. How long the caller must talk over the agent. 0 to 1.92 seconds. Left
+     * out, it is 0.09. `ultravox.speechLevel`: Ultravox: Sound level that counts as
+     * speech. From 0 to 1. Raise it where there is background noise. 0.1 to 1. Left
+     * out, it is 0.2. `rimePrism.speechEagerness`: Rime Prism: Response timing. How
+     * soon the agent starts to reply when the caller pauses. "auto" is Auto: Balanced,
+     * and waits longer with a caller who keeps going after a pause. "high" is Quick:
+     * Replies sooner during a pause. Suits short answers, such as yes or no. "medium"
+     * is Balanced: Replies when the caller sounds done. "low" is Patient: Gives
+     * callers more time to finish, such as an order number read in groups. Left out,
+     * it is "auto". `rimePrism.stopSecs`: Rime Prism: Pause before replying. The quiet
+     * that must pass before the agent may reply. 0 to 5 seconds. Left out, it is the
      * model's own default. `rimePrism.maxSilenceSecs`: Rime Prism: Longest pause. How
      * long the agent waits when the caller sounds unfinished. 1 to 10 seconds. Left
      * out, it is 5. `rimePrism.interruptMinWords`: Rime Prism: Words needed to
@@ -429,6 +429,27 @@ export namespace AgentVersionListResponse {
      * v1, v2, ... assigned on publish; null on a draft.
      */
     versionNumber: number | null;
+
+    /**
+     * Whether the agent hears only the person nearest the microphone, the same on
+     * phone, web and device calls. `ON`: most of the voices and noise behind the
+     * caller are taken out before the agent hears them, and each answer comes a little
+     * later (0.08 s with `NEARFIELD`). It does not help against a voice louder than
+     * the caller's, nor before the caller's first words, and it can lose a second
+     * person further from the phone or a caller who is far away from it. The recording
+     * keeps the original sound. `OFF`: the agent hears the call as it is. Null:
+     * Roark's default, `OFF` today. Refused on a model that isolates the voice itself
+     * (Ultravox) and beside a model's own noise filter
+     * (`turnTaking.openaiRealtime.noiseFilter`). Does nothing in a chat.
+     */
+    voiceIsolationMode: 'OFF' | 'ON' | null;
+
+    /**
+     * What isolates the voice, used while `voiceIsolationMode` is `ON`. Null: nobody
+     * chose, so Roark does, today `NEARFIELD`. `GET /v1/agent/options` lists them. The
+     * call says which one ran.
+     */
+    voiceIsolationProvider: 'NEARFIELD' | null;
 
     /**
      * How many seconds a tool runs before whileToolRunsMessage is said, 1 to 30.
@@ -817,45 +838,45 @@ export namespace AgentVersionListResponse {
      * done. "low" is Patient: Gives callers more time to finish, such as an order
      * number read in groups. Left out, it is "medium". `openaiRealtime.noiseFilter`:
      * GPT Realtime: Noise filter. Cleans the caller's audio before the model hears it.
+     * Can leave out a caller who is more than about 1 meter from the microphone.
      * "none" is Off: The model hears the caller as they are. "near" is Close
-     * microphone: For a headset, or a phone held to the ear. "far" is Far microphone:
-     * For a laptop, a speakerphone or a meeting room. Left out, it is "none".
-     * `openaiRealtime.noiseFilterStrength`: GPT Realtime: Noise filter strength. From
-     * 0 to 1. Higher takes out more noise. It does nothing while the filter is off. 0
-     * to 1. Left out, it is 1. `geminiLive.speechEagerness`: Gemini Live: Response
-     * timing. How soon the agent starts to reply when the caller pauses. "high" is
-     * Quick: Replies sooner during a pause. Suits short answers, such as yes or no.
-     * "low" is Patient: Gives callers more time to finish, such as an order number
-     * read in groups. Left out, it is "high". `geminiLive.stopSecs`: Gemini Live:
-     * Pause before replying. The quiet that must pass before the agent may reply. 0.1
-     * to 3 seconds. Left out, it is 0.8. `geminiLive.speechPickup`: Gemini Live:
-     * Picking up speech. What counts as the caller starting to speak. "easily" is
-     * Easily: Hears quiet speech, and more background sound. "clear" is Clear speech
-     * only: Ignores more background sound, and may miss quiet speech. Left out, it is
-     * "easily". `geminiLive.preSpeechSecs`: Gemini Live: Sound kept before speech
-     * starts. Keeps the caller's first syllable from being clipped. 0 to 1 second.
-     * Left out, it is the model's own default. `novaSonic.speechEagerness`: Nova
-     * Sonic: Response timing. How soon the agent starts to reply when the caller
-     * pauses. "high" is Quick: Replies sooner during a pause. Suits short answers,
-     * such as yes or no. "medium" is Balanced: Replies when the caller sounds done.
-     * "low" is Patient: Gives callers more time to finish, such as an order number
-     * read in groups. Left out, it is the model's own default. `ultravox.stopSecs`:
-     * Ultravox: Pause before replying. The quiet that must pass before the agent may
-     * reply. 0.096 to 3.2 seconds. Left out, it is 0.384. `ultravox.startSecs`:
-     * Ultravox: Speech to start a turn. How long someone talks before it counts, so a
-     * cough or a noise does not. 0 to 0.96 seconds. Left out, it is 0.
-     * `ultravox.interruptMinSpeechSecs`: Ultravox: Speech needed to interrupt. How
-     * long the caller must talk over the agent. 0 to 1.92 seconds. Left out, it is
-     * 0.09. `ultravox.speechLevel`: Ultravox: Sound level that counts as speech. From
-     * 0 to 1. Raise it where there is background noise. 0.1 to 1. Left out, it is 0.2.
-     * `rimePrism.speechEagerness`: Rime Prism: Response timing. How soon the agent
-     * starts to reply when the caller pauses. "auto" is Auto: Balanced, and waits
-     * longer with a caller who keeps going after a pause. "high" is Quick: Replies
-     * sooner during a pause. Suits short answers, such as yes or no. "medium" is
-     * Balanced: Replies when the caller sounds done. "low" is Patient: Gives callers
+     * microphone: Made by OpenAI for a headset, or a phone held to the ear. "far" is
+     * Far microphone: Made by OpenAI for a laptop or a meeting room. Left out, it is
+     * "none". `openaiRealtime.noiseFilterStrength`: GPT Realtime: Noise filter
+     * strength. From 0 to 1. Higher takes out more noise. 0 to 1. Left out, it is 1.
+     * `geminiLive.speechEagerness`: Gemini Live: Response timing. How soon the agent
+     * starts to reply when the caller pauses. "high" is Quick: Replies sooner during a
+     * pause. Suits short answers, such as yes or no. "low" is Patient: Gives callers
      * more time to finish, such as an order number read in groups. Left out, it is
-     * "auto". `rimePrism.stopSecs`: Rime Prism: Pause before replying. The quiet that
-     * must pass before the agent may reply. 0 to 5 seconds. Left out, it is the
+     * "high". `geminiLive.stopSecs`: Gemini Live: Pause before replying. The quiet
+     * that must pass before the agent may reply. 0.1 to 3 seconds. Left out, it is
+     * 0.8. `geminiLive.speechPickup`: Gemini Live: Picking up speech. What counts as
+     * the caller starting to speak. "easily" is Easily: Hears quiet speech, and more
+     * background sound. "clear" is Clear speech only: Ignores more background sound,
+     * and may miss quiet speech. Left out, it is "easily". `geminiLive.preSpeechSecs`:
+     * Gemini Live: Sound kept before speech starts. Keeps the caller's first syllable
+     * from being clipped. 0 to 1 second. Left out, it is the model's own default.
+     * `novaSonic.speechEagerness`: Nova Sonic: Response timing. How soon the agent
+     * starts to reply when the caller pauses. "high" is Quick: Replies sooner during a
+     * pause. Suits short answers, such as yes or no. "medium" is Balanced: Replies
+     * when the caller sounds done. "low" is Patient: Gives callers more time to
+     * finish, such as an order number read in groups. Left out, it is the model's own
+     * default. `ultravox.stopSecs`: Ultravox: Pause before replying. The quiet that
+     * must pass before the agent may reply. 0.096 to 3.2 seconds. Left out, it is
+     * 0.384. `ultravox.startSecs`: Ultravox: Speech to start a turn. How long someone
+     * talks before it counts, so a cough or a noise does not. 0 to 0.96 seconds. Left
+     * out, it is 0. `ultravox.interruptMinSpeechSecs`: Ultravox: Speech needed to
+     * interrupt. How long the caller must talk over the agent. 0 to 1.92 seconds. Left
+     * out, it is 0.09. `ultravox.speechLevel`: Ultravox: Sound level that counts as
+     * speech. From 0 to 1. Raise it where there is background noise. 0.1 to 1. Left
+     * out, it is 0.2. `rimePrism.speechEagerness`: Rime Prism: Response timing. How
+     * soon the agent starts to reply when the caller pauses. "auto" is Auto: Balanced,
+     * and waits longer with a caller who keeps going after a pause. "high" is Quick:
+     * Replies sooner during a pause. Suits short answers, such as yes or no. "medium"
+     * is Balanced: Replies when the caller sounds done. "low" is Patient: Gives
+     * callers more time to finish, such as an order number read in groups. Left out,
+     * it is "auto". `rimePrism.stopSecs`: Rime Prism: Pause before replying. The quiet
+     * that must pass before the agent may reply. 0 to 5 seconds. Left out, it is the
      * model's own default. `rimePrism.maxSilenceSecs`: Rime Prism: Longest pause. How
      * long the agent waits when the caller sounds unfinished. 1 to 10 seconds. Left
      * out, it is 5. `rimePrism.interruptMinWords`: Rime Prism: Words needed to
@@ -1327,45 +1348,45 @@ export namespace AgentVersionGetByIDResponse {
      * done. "low" is Patient: Gives callers more time to finish, such as an order
      * number read in groups. Left out, it is "medium". `openaiRealtime.noiseFilter`:
      * GPT Realtime: Noise filter. Cleans the caller's audio before the model hears it.
+     * Can leave out a caller who is more than about 1 meter from the microphone.
      * "none" is Off: The model hears the caller as they are. "near" is Close
-     * microphone: For a headset, or a phone held to the ear. "far" is Far microphone:
-     * For a laptop, a speakerphone or a meeting room. Left out, it is "none".
-     * `openaiRealtime.noiseFilterStrength`: GPT Realtime: Noise filter strength. From
-     * 0 to 1. Higher takes out more noise. It does nothing while the filter is off. 0
-     * to 1. Left out, it is 1. `geminiLive.speechEagerness`: Gemini Live: Response
-     * timing. How soon the agent starts to reply when the caller pauses. "high" is
-     * Quick: Replies sooner during a pause. Suits short answers, such as yes or no.
-     * "low" is Patient: Gives callers more time to finish, such as an order number
-     * read in groups. Left out, it is "high". `geminiLive.stopSecs`: Gemini Live:
-     * Pause before replying. The quiet that must pass before the agent may reply. 0.1
-     * to 3 seconds. Left out, it is 0.8. `geminiLive.speechPickup`: Gemini Live:
-     * Picking up speech. What counts as the caller starting to speak. "easily" is
-     * Easily: Hears quiet speech, and more background sound. "clear" is Clear speech
-     * only: Ignores more background sound, and may miss quiet speech. Left out, it is
-     * "easily". `geminiLive.preSpeechSecs`: Gemini Live: Sound kept before speech
-     * starts. Keeps the caller's first syllable from being clipped. 0 to 1 second.
-     * Left out, it is the model's own default. `novaSonic.speechEagerness`: Nova
-     * Sonic: Response timing. How soon the agent starts to reply when the caller
-     * pauses. "high" is Quick: Replies sooner during a pause. Suits short answers,
-     * such as yes or no. "medium" is Balanced: Replies when the caller sounds done.
-     * "low" is Patient: Gives callers more time to finish, such as an order number
-     * read in groups. Left out, it is the model's own default. `ultravox.stopSecs`:
-     * Ultravox: Pause before replying. The quiet that must pass before the agent may
-     * reply. 0.096 to 3.2 seconds. Left out, it is 0.384. `ultravox.startSecs`:
-     * Ultravox: Speech to start a turn. How long someone talks before it counts, so a
-     * cough or a noise does not. 0 to 0.96 seconds. Left out, it is 0.
-     * `ultravox.interruptMinSpeechSecs`: Ultravox: Speech needed to interrupt. How
-     * long the caller must talk over the agent. 0 to 1.92 seconds. Left out, it is
-     * 0.09. `ultravox.speechLevel`: Ultravox: Sound level that counts as speech. From
-     * 0 to 1. Raise it where there is background noise. 0.1 to 1. Left out, it is 0.2.
-     * `rimePrism.speechEagerness`: Rime Prism: Response timing. How soon the agent
-     * starts to reply when the caller pauses. "auto" is Auto: Balanced, and waits
-     * longer with a caller who keeps going after a pause. "high" is Quick: Replies
-     * sooner during a pause. Suits short answers, such as yes or no. "medium" is
-     * Balanced: Replies when the caller sounds done. "low" is Patient: Gives callers
+     * microphone: Made by OpenAI for a headset, or a phone held to the ear. "far" is
+     * Far microphone: Made by OpenAI for a laptop or a meeting room. Left out, it is
+     * "none". `openaiRealtime.noiseFilterStrength`: GPT Realtime: Noise filter
+     * strength. From 0 to 1. Higher takes out more noise. 0 to 1. Left out, it is 1.
+     * `geminiLive.speechEagerness`: Gemini Live: Response timing. How soon the agent
+     * starts to reply when the caller pauses. "high" is Quick: Replies sooner during a
+     * pause. Suits short answers, such as yes or no. "low" is Patient: Gives callers
      * more time to finish, such as an order number read in groups. Left out, it is
-     * "auto". `rimePrism.stopSecs`: Rime Prism: Pause before replying. The quiet that
-     * must pass before the agent may reply. 0 to 5 seconds. Left out, it is the
+     * "high". `geminiLive.stopSecs`: Gemini Live: Pause before replying. The quiet
+     * that must pass before the agent may reply. 0.1 to 3 seconds. Left out, it is
+     * 0.8. `geminiLive.speechPickup`: Gemini Live: Picking up speech. What counts as
+     * the caller starting to speak. "easily" is Easily: Hears quiet speech, and more
+     * background sound. "clear" is Clear speech only: Ignores more background sound,
+     * and may miss quiet speech. Left out, it is "easily". `geminiLive.preSpeechSecs`:
+     * Gemini Live: Sound kept before speech starts. Keeps the caller's first syllable
+     * from being clipped. 0 to 1 second. Left out, it is the model's own default.
+     * `novaSonic.speechEagerness`: Nova Sonic: Response timing. How soon the agent
+     * starts to reply when the caller pauses. "high" is Quick: Replies sooner during a
+     * pause. Suits short answers, such as yes or no. "medium" is Balanced: Replies
+     * when the caller sounds done. "low" is Patient: Gives callers more time to
+     * finish, such as an order number read in groups. Left out, it is the model's own
+     * default. `ultravox.stopSecs`: Ultravox: Pause before replying. The quiet that
+     * must pass before the agent may reply. 0.096 to 3.2 seconds. Left out, it is
+     * 0.384. `ultravox.startSecs`: Ultravox: Speech to start a turn. How long someone
+     * talks before it counts, so a cough or a noise does not. 0 to 0.96 seconds. Left
+     * out, it is 0. `ultravox.interruptMinSpeechSecs`: Ultravox: Speech needed to
+     * interrupt. How long the caller must talk over the agent. 0 to 1.92 seconds. Left
+     * out, it is 0.09. `ultravox.speechLevel`: Ultravox: Sound level that counts as
+     * speech. From 0 to 1. Raise it where there is background noise. 0.1 to 1. Left
+     * out, it is 0.2. `rimePrism.speechEagerness`: Rime Prism: Response timing. How
+     * soon the agent starts to reply when the caller pauses. "auto" is Auto: Balanced,
+     * and waits longer with a caller who keeps going after a pause. "high" is Quick:
+     * Replies sooner during a pause. Suits short answers, such as yes or no. "medium"
+     * is Balanced: Replies when the caller sounds done. "low" is Patient: Gives
+     * callers more time to finish, such as an order number read in groups. Left out,
+     * it is "auto". `rimePrism.stopSecs`: Rime Prism: Pause before replying. The quiet
+     * that must pass before the agent may reply. 0 to 5 seconds. Left out, it is the
      * model's own default. `rimePrism.maxSilenceSecs`: Rime Prism: Longest pause. How
      * long the agent waits when the caller sounds unfinished. 1 to 10 seconds. Left
      * out, it is 5. `rimePrism.interruptMinWords`: Rime Prism: Words needed to
@@ -1472,6 +1493,27 @@ export namespace AgentVersionGetByIDResponse {
      * v1, v2, ... assigned on publish; null on a draft.
      */
     versionNumber: number | null;
+
+    /**
+     * Whether the agent hears only the person nearest the microphone, the same on
+     * phone, web and device calls. `ON`: most of the voices and noise behind the
+     * caller are taken out before the agent hears them, and each answer comes a little
+     * later (0.08 s with `NEARFIELD`). It does not help against a voice louder than
+     * the caller's, nor before the caller's first words, and it can lose a second
+     * person further from the phone or a caller who is far away from it. The recording
+     * keeps the original sound. `OFF`: the agent hears the call as it is. Null:
+     * Roark's default, `OFF` today. Refused on a model that isolates the voice itself
+     * (Ultravox) and beside a model's own noise filter
+     * (`turnTaking.openaiRealtime.noiseFilter`). Does nothing in a chat.
+     */
+    voiceIsolationMode: 'OFF' | 'ON' | null;
+
+    /**
+     * What isolates the voice, used while `voiceIsolationMode` is `ON`. Null: nobody
+     * chose, so Roark does, today `NEARFIELD`. `GET /v1/agent/options` lists them. The
+     * call says which one ran.
+     */
+    voiceIsolationProvider: 'NEARFIELD' | null;
 
     /**
      * How many seconds a tool runs before whileToolRunsMessage is said, 1 to 30.
@@ -1860,45 +1902,45 @@ export namespace AgentVersionGetByIDResponse {
      * done. "low" is Patient: Gives callers more time to finish, such as an order
      * number read in groups. Left out, it is "medium". `openaiRealtime.noiseFilter`:
      * GPT Realtime: Noise filter. Cleans the caller's audio before the model hears it.
+     * Can leave out a caller who is more than about 1 meter from the microphone.
      * "none" is Off: The model hears the caller as they are. "near" is Close
-     * microphone: For a headset, or a phone held to the ear. "far" is Far microphone:
-     * For a laptop, a speakerphone or a meeting room. Left out, it is "none".
-     * `openaiRealtime.noiseFilterStrength`: GPT Realtime: Noise filter strength. From
-     * 0 to 1. Higher takes out more noise. It does nothing while the filter is off. 0
-     * to 1. Left out, it is 1. `geminiLive.speechEagerness`: Gemini Live: Response
-     * timing. How soon the agent starts to reply when the caller pauses. "high" is
-     * Quick: Replies sooner during a pause. Suits short answers, such as yes or no.
-     * "low" is Patient: Gives callers more time to finish, such as an order number
-     * read in groups. Left out, it is "high". `geminiLive.stopSecs`: Gemini Live:
-     * Pause before replying. The quiet that must pass before the agent may reply. 0.1
-     * to 3 seconds. Left out, it is 0.8. `geminiLive.speechPickup`: Gemini Live:
-     * Picking up speech. What counts as the caller starting to speak. "easily" is
-     * Easily: Hears quiet speech, and more background sound. "clear" is Clear speech
-     * only: Ignores more background sound, and may miss quiet speech. Left out, it is
-     * "easily". `geminiLive.preSpeechSecs`: Gemini Live: Sound kept before speech
-     * starts. Keeps the caller's first syllable from being clipped. 0 to 1 second.
-     * Left out, it is the model's own default. `novaSonic.speechEagerness`: Nova
-     * Sonic: Response timing. How soon the agent starts to reply when the caller
-     * pauses. "high" is Quick: Replies sooner during a pause. Suits short answers,
-     * such as yes or no. "medium" is Balanced: Replies when the caller sounds done.
-     * "low" is Patient: Gives callers more time to finish, such as an order number
-     * read in groups. Left out, it is the model's own default. `ultravox.stopSecs`:
-     * Ultravox: Pause before replying. The quiet that must pass before the agent may
-     * reply. 0.096 to 3.2 seconds. Left out, it is 0.384. `ultravox.startSecs`:
-     * Ultravox: Speech to start a turn. How long someone talks before it counts, so a
-     * cough or a noise does not. 0 to 0.96 seconds. Left out, it is 0.
-     * `ultravox.interruptMinSpeechSecs`: Ultravox: Speech needed to interrupt. How
-     * long the caller must talk over the agent. 0 to 1.92 seconds. Left out, it is
-     * 0.09. `ultravox.speechLevel`: Ultravox: Sound level that counts as speech. From
-     * 0 to 1. Raise it where there is background noise. 0.1 to 1. Left out, it is 0.2.
-     * `rimePrism.speechEagerness`: Rime Prism: Response timing. How soon the agent
-     * starts to reply when the caller pauses. "auto" is Auto: Balanced, and waits
-     * longer with a caller who keeps going after a pause. "high" is Quick: Replies
-     * sooner during a pause. Suits short answers, such as yes or no. "medium" is
-     * Balanced: Replies when the caller sounds done. "low" is Patient: Gives callers
+     * microphone: Made by OpenAI for a headset, or a phone held to the ear. "far" is
+     * Far microphone: Made by OpenAI for a laptop or a meeting room. Left out, it is
+     * "none". `openaiRealtime.noiseFilterStrength`: GPT Realtime: Noise filter
+     * strength. From 0 to 1. Higher takes out more noise. 0 to 1. Left out, it is 1.
+     * `geminiLive.speechEagerness`: Gemini Live: Response timing. How soon the agent
+     * starts to reply when the caller pauses. "high" is Quick: Replies sooner during a
+     * pause. Suits short answers, such as yes or no. "low" is Patient: Gives callers
      * more time to finish, such as an order number read in groups. Left out, it is
-     * "auto". `rimePrism.stopSecs`: Rime Prism: Pause before replying. The quiet that
-     * must pass before the agent may reply. 0 to 5 seconds. Left out, it is the
+     * "high". `geminiLive.stopSecs`: Gemini Live: Pause before replying. The quiet
+     * that must pass before the agent may reply. 0.1 to 3 seconds. Left out, it is
+     * 0.8. `geminiLive.speechPickup`: Gemini Live: Picking up speech. What counts as
+     * the caller starting to speak. "easily" is Easily: Hears quiet speech, and more
+     * background sound. "clear" is Clear speech only: Ignores more background sound,
+     * and may miss quiet speech. Left out, it is "easily". `geminiLive.preSpeechSecs`:
+     * Gemini Live: Sound kept before speech starts. Keeps the caller's first syllable
+     * from being clipped. 0 to 1 second. Left out, it is the model's own default.
+     * `novaSonic.speechEagerness`: Nova Sonic: Response timing. How soon the agent
+     * starts to reply when the caller pauses. "high" is Quick: Replies sooner during a
+     * pause. Suits short answers, such as yes or no. "medium" is Balanced: Replies
+     * when the caller sounds done. "low" is Patient: Gives callers more time to
+     * finish, such as an order number read in groups. Left out, it is the model's own
+     * default. `ultravox.stopSecs`: Ultravox: Pause before replying. The quiet that
+     * must pass before the agent may reply. 0.096 to 3.2 seconds. Left out, it is
+     * 0.384. `ultravox.startSecs`: Ultravox: Speech to start a turn. How long someone
+     * talks before it counts, so a cough or a noise does not. 0 to 0.96 seconds. Left
+     * out, it is 0. `ultravox.interruptMinSpeechSecs`: Ultravox: Speech needed to
+     * interrupt. How long the caller must talk over the agent. 0 to 1.92 seconds. Left
+     * out, it is 0.09. `ultravox.speechLevel`: Ultravox: Sound level that counts as
+     * speech. From 0 to 1. Raise it where there is background noise. 0.1 to 1. Left
+     * out, it is 0.2. `rimePrism.speechEagerness`: Rime Prism: Response timing. How
+     * soon the agent starts to reply when the caller pauses. "auto" is Auto: Balanced,
+     * and waits longer with a caller who keeps going after a pause. "high" is Quick:
+     * Replies sooner during a pause. Suits short answers, such as yes or no. "medium"
+     * is Balanced: Replies when the caller sounds done. "low" is Patient: Gives
+     * callers more time to finish, such as an order number read in groups. Left out,
+     * it is "auto". `rimePrism.stopSecs`: Rime Prism: Pause before replying. The quiet
+     * that must pass before the agent may reply. 0 to 5 seconds. Left out, it is the
      * model's own default. `rimePrism.maxSilenceSecs`: Rime Prism: Longest pause. How
      * long the agent waits when the caller sounds unfinished. 1 to 10 seconds. Left
      * out, it is 5. `rimePrism.interruptMinWords`: Rime Prism: Words needed to
@@ -2353,45 +2395,45 @@ export namespace AgentVersionRollbackResponse {
      * done. "low" is Patient: Gives callers more time to finish, such as an order
      * number read in groups. Left out, it is "medium". `openaiRealtime.noiseFilter`:
      * GPT Realtime: Noise filter. Cleans the caller's audio before the model hears it.
+     * Can leave out a caller who is more than about 1 meter from the microphone.
      * "none" is Off: The model hears the caller as they are. "near" is Close
-     * microphone: For a headset, or a phone held to the ear. "far" is Far microphone:
-     * For a laptop, a speakerphone or a meeting room. Left out, it is "none".
-     * `openaiRealtime.noiseFilterStrength`: GPT Realtime: Noise filter strength. From
-     * 0 to 1. Higher takes out more noise. It does nothing while the filter is off. 0
-     * to 1. Left out, it is 1. `geminiLive.speechEagerness`: Gemini Live: Response
-     * timing. How soon the agent starts to reply when the caller pauses. "high" is
-     * Quick: Replies sooner during a pause. Suits short answers, such as yes or no.
-     * "low" is Patient: Gives callers more time to finish, such as an order number
-     * read in groups. Left out, it is "high". `geminiLive.stopSecs`: Gemini Live:
-     * Pause before replying. The quiet that must pass before the agent may reply. 0.1
-     * to 3 seconds. Left out, it is 0.8. `geminiLive.speechPickup`: Gemini Live:
-     * Picking up speech. What counts as the caller starting to speak. "easily" is
-     * Easily: Hears quiet speech, and more background sound. "clear" is Clear speech
-     * only: Ignores more background sound, and may miss quiet speech. Left out, it is
-     * "easily". `geminiLive.preSpeechSecs`: Gemini Live: Sound kept before speech
-     * starts. Keeps the caller's first syllable from being clipped. 0 to 1 second.
-     * Left out, it is the model's own default. `novaSonic.speechEagerness`: Nova
-     * Sonic: Response timing. How soon the agent starts to reply when the caller
-     * pauses. "high" is Quick: Replies sooner during a pause. Suits short answers,
-     * such as yes or no. "medium" is Balanced: Replies when the caller sounds done.
-     * "low" is Patient: Gives callers more time to finish, such as an order number
-     * read in groups. Left out, it is the model's own default. `ultravox.stopSecs`:
-     * Ultravox: Pause before replying. The quiet that must pass before the agent may
-     * reply. 0.096 to 3.2 seconds. Left out, it is 0.384. `ultravox.startSecs`:
-     * Ultravox: Speech to start a turn. How long someone talks before it counts, so a
-     * cough or a noise does not. 0 to 0.96 seconds. Left out, it is 0.
-     * `ultravox.interruptMinSpeechSecs`: Ultravox: Speech needed to interrupt. How
-     * long the caller must talk over the agent. 0 to 1.92 seconds. Left out, it is
-     * 0.09. `ultravox.speechLevel`: Ultravox: Sound level that counts as speech. From
-     * 0 to 1. Raise it where there is background noise. 0.1 to 1. Left out, it is 0.2.
-     * `rimePrism.speechEagerness`: Rime Prism: Response timing. How soon the agent
-     * starts to reply when the caller pauses. "auto" is Auto: Balanced, and waits
-     * longer with a caller who keeps going after a pause. "high" is Quick: Replies
-     * sooner during a pause. Suits short answers, such as yes or no. "medium" is
-     * Balanced: Replies when the caller sounds done. "low" is Patient: Gives callers
+     * microphone: Made by OpenAI for a headset, or a phone held to the ear. "far" is
+     * Far microphone: Made by OpenAI for a laptop or a meeting room. Left out, it is
+     * "none". `openaiRealtime.noiseFilterStrength`: GPT Realtime: Noise filter
+     * strength. From 0 to 1. Higher takes out more noise. 0 to 1. Left out, it is 1.
+     * `geminiLive.speechEagerness`: Gemini Live: Response timing. How soon the agent
+     * starts to reply when the caller pauses. "high" is Quick: Replies sooner during a
+     * pause. Suits short answers, such as yes or no. "low" is Patient: Gives callers
      * more time to finish, such as an order number read in groups. Left out, it is
-     * "auto". `rimePrism.stopSecs`: Rime Prism: Pause before replying. The quiet that
-     * must pass before the agent may reply. 0 to 5 seconds. Left out, it is the
+     * "high". `geminiLive.stopSecs`: Gemini Live: Pause before replying. The quiet
+     * that must pass before the agent may reply. 0.1 to 3 seconds. Left out, it is
+     * 0.8. `geminiLive.speechPickup`: Gemini Live: Picking up speech. What counts as
+     * the caller starting to speak. "easily" is Easily: Hears quiet speech, and more
+     * background sound. "clear" is Clear speech only: Ignores more background sound,
+     * and may miss quiet speech. Left out, it is "easily". `geminiLive.preSpeechSecs`:
+     * Gemini Live: Sound kept before speech starts. Keeps the caller's first syllable
+     * from being clipped. 0 to 1 second. Left out, it is the model's own default.
+     * `novaSonic.speechEagerness`: Nova Sonic: Response timing. How soon the agent
+     * starts to reply when the caller pauses. "high" is Quick: Replies sooner during a
+     * pause. Suits short answers, such as yes or no. "medium" is Balanced: Replies
+     * when the caller sounds done. "low" is Patient: Gives callers more time to
+     * finish, such as an order number read in groups. Left out, it is the model's own
+     * default. `ultravox.stopSecs`: Ultravox: Pause before replying. The quiet that
+     * must pass before the agent may reply. 0.096 to 3.2 seconds. Left out, it is
+     * 0.384. `ultravox.startSecs`: Ultravox: Speech to start a turn. How long someone
+     * talks before it counts, so a cough or a noise does not. 0 to 0.96 seconds. Left
+     * out, it is 0. `ultravox.interruptMinSpeechSecs`: Ultravox: Speech needed to
+     * interrupt. How long the caller must talk over the agent. 0 to 1.92 seconds. Left
+     * out, it is 0.09. `ultravox.speechLevel`: Ultravox: Sound level that counts as
+     * speech. From 0 to 1. Raise it where there is background noise. 0.1 to 1. Left
+     * out, it is 0.2. `rimePrism.speechEagerness`: Rime Prism: Response timing. How
+     * soon the agent starts to reply when the caller pauses. "auto" is Auto: Balanced,
+     * and waits longer with a caller who keeps going after a pause. "high" is Quick:
+     * Replies sooner during a pause. Suits short answers, such as yes or no. "medium"
+     * is Balanced: Replies when the caller sounds done. "low" is Patient: Gives
+     * callers more time to finish, such as an order number read in groups. Left out,
+     * it is "auto". `rimePrism.stopSecs`: Rime Prism: Pause before replying. The quiet
+     * that must pass before the agent may reply. 0 to 5 seconds. Left out, it is the
      * model's own default. `rimePrism.maxSilenceSecs`: Rime Prism: Longest pause. How
      * long the agent waits when the caller sounds unfinished. 1 to 10 seconds. Left
      * out, it is 5. `rimePrism.interruptMinWords`: Rime Prism: Words needed to
@@ -2498,6 +2540,27 @@ export namespace AgentVersionRollbackResponse {
      * v1, v2, ... assigned on publish; null on a draft.
      */
     versionNumber: number | null;
+
+    /**
+     * Whether the agent hears only the person nearest the microphone, the same on
+     * phone, web and device calls. `ON`: most of the voices and noise behind the
+     * caller are taken out before the agent hears them, and each answer comes a little
+     * later (0.08 s with `NEARFIELD`). It does not help against a voice louder than
+     * the caller's, nor before the caller's first words, and it can lose a second
+     * person further from the phone or a caller who is far away from it. The recording
+     * keeps the original sound. `OFF`: the agent hears the call as it is. Null:
+     * Roark's default, `OFF` today. Refused on a model that isolates the voice itself
+     * (Ultravox) and beside a model's own noise filter
+     * (`turnTaking.openaiRealtime.noiseFilter`). Does nothing in a chat.
+     */
+    voiceIsolationMode: 'OFF' | 'ON' | null;
+
+    /**
+     * What isolates the voice, used while `voiceIsolationMode` is `ON`. Null: nobody
+     * chose, so Roark does, today `NEARFIELD`. `GET /v1/agent/options` lists them. The
+     * call says which one ran.
+     */
+    voiceIsolationProvider: 'NEARFIELD' | null;
 
     /**
      * How many seconds a tool runs before whileToolRunsMessage is said, 1 to 30.
@@ -2886,45 +2949,45 @@ export namespace AgentVersionRollbackResponse {
      * done. "low" is Patient: Gives callers more time to finish, such as an order
      * number read in groups. Left out, it is "medium". `openaiRealtime.noiseFilter`:
      * GPT Realtime: Noise filter. Cleans the caller's audio before the model hears it.
+     * Can leave out a caller who is more than about 1 meter from the microphone.
      * "none" is Off: The model hears the caller as they are. "near" is Close
-     * microphone: For a headset, or a phone held to the ear. "far" is Far microphone:
-     * For a laptop, a speakerphone or a meeting room. Left out, it is "none".
-     * `openaiRealtime.noiseFilterStrength`: GPT Realtime: Noise filter strength. From
-     * 0 to 1. Higher takes out more noise. It does nothing while the filter is off. 0
-     * to 1. Left out, it is 1. `geminiLive.speechEagerness`: Gemini Live: Response
-     * timing. How soon the agent starts to reply when the caller pauses. "high" is
-     * Quick: Replies sooner during a pause. Suits short answers, such as yes or no.
-     * "low" is Patient: Gives callers more time to finish, such as an order number
-     * read in groups. Left out, it is "high". `geminiLive.stopSecs`: Gemini Live:
-     * Pause before replying. The quiet that must pass before the agent may reply. 0.1
-     * to 3 seconds. Left out, it is 0.8. `geminiLive.speechPickup`: Gemini Live:
-     * Picking up speech. What counts as the caller starting to speak. "easily" is
-     * Easily: Hears quiet speech, and more background sound. "clear" is Clear speech
-     * only: Ignores more background sound, and may miss quiet speech. Left out, it is
-     * "easily". `geminiLive.preSpeechSecs`: Gemini Live: Sound kept before speech
-     * starts. Keeps the caller's first syllable from being clipped. 0 to 1 second.
-     * Left out, it is the model's own default. `novaSonic.speechEagerness`: Nova
-     * Sonic: Response timing. How soon the agent starts to reply when the caller
-     * pauses. "high" is Quick: Replies sooner during a pause. Suits short answers,
-     * such as yes or no. "medium" is Balanced: Replies when the caller sounds done.
-     * "low" is Patient: Gives callers more time to finish, such as an order number
-     * read in groups. Left out, it is the model's own default. `ultravox.stopSecs`:
-     * Ultravox: Pause before replying. The quiet that must pass before the agent may
-     * reply. 0.096 to 3.2 seconds. Left out, it is 0.384. `ultravox.startSecs`:
-     * Ultravox: Speech to start a turn. How long someone talks before it counts, so a
-     * cough or a noise does not. 0 to 0.96 seconds. Left out, it is 0.
-     * `ultravox.interruptMinSpeechSecs`: Ultravox: Speech needed to interrupt. How
-     * long the caller must talk over the agent. 0 to 1.92 seconds. Left out, it is
-     * 0.09. `ultravox.speechLevel`: Ultravox: Sound level that counts as speech. From
-     * 0 to 1. Raise it where there is background noise. 0.1 to 1. Left out, it is 0.2.
-     * `rimePrism.speechEagerness`: Rime Prism: Response timing. How soon the agent
-     * starts to reply when the caller pauses. "auto" is Auto: Balanced, and waits
-     * longer with a caller who keeps going after a pause. "high" is Quick: Replies
-     * sooner during a pause. Suits short answers, such as yes or no. "medium" is
-     * Balanced: Replies when the caller sounds done. "low" is Patient: Gives callers
+     * microphone: Made by OpenAI for a headset, or a phone held to the ear. "far" is
+     * Far microphone: Made by OpenAI for a laptop or a meeting room. Left out, it is
+     * "none". `openaiRealtime.noiseFilterStrength`: GPT Realtime: Noise filter
+     * strength. From 0 to 1. Higher takes out more noise. 0 to 1. Left out, it is 1.
+     * `geminiLive.speechEagerness`: Gemini Live: Response timing. How soon the agent
+     * starts to reply when the caller pauses. "high" is Quick: Replies sooner during a
+     * pause. Suits short answers, such as yes or no. "low" is Patient: Gives callers
      * more time to finish, such as an order number read in groups. Left out, it is
-     * "auto". `rimePrism.stopSecs`: Rime Prism: Pause before replying. The quiet that
-     * must pass before the agent may reply. 0 to 5 seconds. Left out, it is the
+     * "high". `geminiLive.stopSecs`: Gemini Live: Pause before replying. The quiet
+     * that must pass before the agent may reply. 0.1 to 3 seconds. Left out, it is
+     * 0.8. `geminiLive.speechPickup`: Gemini Live: Picking up speech. What counts as
+     * the caller starting to speak. "easily" is Easily: Hears quiet speech, and more
+     * background sound. "clear" is Clear speech only: Ignores more background sound,
+     * and may miss quiet speech. Left out, it is "easily". `geminiLive.preSpeechSecs`:
+     * Gemini Live: Sound kept before speech starts. Keeps the caller's first syllable
+     * from being clipped. 0 to 1 second. Left out, it is the model's own default.
+     * `novaSonic.speechEagerness`: Nova Sonic: Response timing. How soon the agent
+     * starts to reply when the caller pauses. "high" is Quick: Replies sooner during a
+     * pause. Suits short answers, such as yes or no. "medium" is Balanced: Replies
+     * when the caller sounds done. "low" is Patient: Gives callers more time to
+     * finish, such as an order number read in groups. Left out, it is the model's own
+     * default. `ultravox.stopSecs`: Ultravox: Pause before replying. The quiet that
+     * must pass before the agent may reply. 0.096 to 3.2 seconds. Left out, it is
+     * 0.384. `ultravox.startSecs`: Ultravox: Speech to start a turn. How long someone
+     * talks before it counts, so a cough or a noise does not. 0 to 0.96 seconds. Left
+     * out, it is 0. `ultravox.interruptMinSpeechSecs`: Ultravox: Speech needed to
+     * interrupt. How long the caller must talk over the agent. 0 to 1.92 seconds. Left
+     * out, it is 0.09. `ultravox.speechLevel`: Ultravox: Sound level that counts as
+     * speech. From 0 to 1. Raise it where there is background noise. 0.1 to 1. Left
+     * out, it is 0.2. `rimePrism.speechEagerness`: Rime Prism: Response timing. How
+     * soon the agent starts to reply when the caller pauses. "auto" is Auto: Balanced,
+     * and waits longer with a caller who keeps going after a pause. "high" is Quick:
+     * Replies sooner during a pause. Suits short answers, such as yes or no. "medium"
+     * is Balanced: Replies when the caller sounds done. "low" is Patient: Gives
+     * callers more time to finish, such as an order number read in groups. Left out,
+     * it is "auto". `rimePrism.stopSecs`: Rime Prism: Pause before replying. The quiet
+     * that must pass before the agent may reply. 0 to 5 seconds. Left out, it is the
      * model's own default. `rimePrism.maxSilenceSecs`: Rime Prism: Longest pause. How
      * long the agent waits when the caller sounds unfinished. 1 to 10 seconds. Left
      * out, it is 5. `rimePrism.interruptMinWords`: Rime Prism: Words needed to
