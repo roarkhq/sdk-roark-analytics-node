@@ -309,6 +309,13 @@ export namespace CallCreateResponse {
        * Null when neither is known.
        */
       modelsSource?: 'REPORTED' | 'VERSION' | null;
+
+      /**
+       * For an agent hosted on Roark, what voice isolation did on the call. The
+       * recording keeps the call as it came in either way. Null on a chat, while the
+       * call is in progress, and on a call nothing was reported for.
+       */
+      voiceIsolation?: Agent.VoiceIsolation | null;
     }
 
     export namespace Agent {
@@ -347,6 +354,44 @@ export namespace CallCreateResponse {
          * The voice of a `TTS` or `SPEECH_TO_SPEECH` model
          */
         voiceId?: string;
+      }
+
+      /**
+       * For an agent hosted on Roark, what voice isolation did on the call. The
+       * recording keeps the call as it came in either way. Null on a chat, while the
+       * call is in progress, and on a call nothing was reported for.
+       */
+      export interface VoiceIsolation {
+        /**
+         * The provider that isolated the voice. Null when none did.
+         */
+        provider: string | null;
+
+        /**
+         * How much speech in the call as it came in had nothing left of it once isolated,
+         * in milliseconds. It counts background voices, and the caller if they were lost.
+         * Null when it was not measured, which is not the same as 0.
+         */
+        removedSpeechMs: number | null;
+
+        /**
+         * `ON`: the agent listened to the isolated voice for the whole call.
+         * `STEPPED_ASIDE`: it started so, then heard the rest of the call as it came in.
+         * `OFF`: it heard the call as it came in throughout.
+         */
+        status: 'OFF' | 'ON' | 'STEPPED_ASIDE';
+
+        /**
+         * With `STEPPED_ASIDE`, where in the recording the agent started to hear the call
+         * as it came in, in milliseconds. Null otherwise.
+         */
+        steppedAsideAtMs: number | null;
+
+        /**
+         * With `STEPPED_ASIDE`, why: `ERROR` when isolating failed, `TOO_SLOW` when it
+         * fell behind the call. Others may be added. Null otherwise.
+         */
+        steppedAsideReason: string | null;
       }
     }
 
@@ -540,6 +585,13 @@ export namespace CallListResponse {
        * Null when neither is known.
        */
       modelsSource?: 'REPORTED' | 'VERSION' | null;
+
+      /**
+       * For an agent hosted on Roark, what voice isolation did on the call. The
+       * recording keeps the call as it came in either way. Null on a chat, while the
+       * call is in progress, and on a call nothing was reported for.
+       */
+      voiceIsolation?: Agent.VoiceIsolation | null;
     }
 
     export namespace Agent {
@@ -578,6 +630,44 @@ export namespace CallListResponse {
          * The voice of a `TTS` or `SPEECH_TO_SPEECH` model
          */
         voiceId?: string;
+      }
+
+      /**
+       * For an agent hosted on Roark, what voice isolation did on the call. The
+       * recording keeps the call as it came in either way. Null on a chat, while the
+       * call is in progress, and on a call nothing was reported for.
+       */
+      export interface VoiceIsolation {
+        /**
+         * The provider that isolated the voice. Null when none did.
+         */
+        provider: string | null;
+
+        /**
+         * How much speech in the call as it came in had nothing left of it once isolated,
+         * in milliseconds. It counts background voices, and the caller if they were lost.
+         * Null when it was not measured, which is not the same as 0.
+         */
+        removedSpeechMs: number | null;
+
+        /**
+         * `ON`: the agent listened to the isolated voice for the whole call.
+         * `STEPPED_ASIDE`: it started so, then heard the rest of the call as it came in.
+         * `OFF`: it heard the call as it came in throughout.
+         */
+        status: 'OFF' | 'ON' | 'STEPPED_ASIDE';
+
+        /**
+         * With `STEPPED_ASIDE`, where in the recording the agent started to hear the call
+         * as it came in, in milliseconds. Null otherwise.
+         */
+        steppedAsideAtMs: number | null;
+
+        /**
+         * With `STEPPED_ASIDE`, why: `ERROR` when isolating failed, `TOO_SLOW` when it
+         * fell behind the call. Others may be added. Null otherwise.
+         */
+        steppedAsideReason: string | null;
       }
     }
 
@@ -940,6 +1030,13 @@ export namespace CallGetByIDResponse {
        * Null when neither is known.
        */
       modelsSource?: 'REPORTED' | 'VERSION' | null;
+
+      /**
+       * For an agent hosted on Roark, what voice isolation did on the call. The
+       * recording keeps the call as it came in either way. Null on a chat, while the
+       * call is in progress, and on a call nothing was reported for.
+       */
+      voiceIsolation?: Agent.VoiceIsolation | null;
     }
 
     export namespace Agent {
@@ -978,6 +1075,44 @@ export namespace CallGetByIDResponse {
          * The voice of a `TTS` or `SPEECH_TO_SPEECH` model
          */
         voiceId?: string;
+      }
+
+      /**
+       * For an agent hosted on Roark, what voice isolation did on the call. The
+       * recording keeps the call as it came in either way. Null on a chat, while the
+       * call is in progress, and on a call nothing was reported for.
+       */
+      export interface VoiceIsolation {
+        /**
+         * The provider that isolated the voice. Null when none did.
+         */
+        provider: string | null;
+
+        /**
+         * How much speech in the call as it came in had nothing left of it once isolated,
+         * in milliseconds. It counts background voices, and the caller if they were lost.
+         * Null when it was not measured, which is not the same as 0.
+         */
+        removedSpeechMs: number | null;
+
+        /**
+         * `ON`: the agent listened to the isolated voice for the whole call.
+         * `STEPPED_ASIDE`: it started so, then heard the rest of the call as it came in.
+         * `OFF`: it heard the call as it came in throughout.
+         */
+        status: 'OFF' | 'ON' | 'STEPPED_ASIDE';
+
+        /**
+         * With `STEPPED_ASIDE`, where in the recording the agent started to hear the call
+         * as it came in, in milliseconds. Null otherwise.
+         */
+        steppedAsideAtMs: number | null;
+
+        /**
+         * With `STEPPED_ASIDE`, why: `ERROR` when isolating failed, `TOO_SLOW` when it
+         * fell behind the call. Others may be added. Null otherwise.
+         */
+        steppedAsideReason: string | null;
       }
     }
 
