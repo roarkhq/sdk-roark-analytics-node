@@ -1798,6 +1798,8 @@ export namespace ModelMigrationCreateResponse {
         judge?: Run.Judge;
 
         methodNotes?: Array<Run.MethodNote>;
+
+        simulatedConversations?: Run.SimulatedConversations;
       }
 
       export namespace Run {
@@ -1827,6 +1829,16 @@ export namespace ModelMigrationCreateResponse {
           detail: string;
 
           title: string;
+        }
+
+        export interface SimulatedConversations {
+          gradedCount: number;
+
+          notPlayedReason: 'SPEND_LIMIT' | 'OTHER' | null;
+
+          plannedCount: number;
+
+          playedCount: number;
         }
       }
 
@@ -4495,6 +4507,8 @@ export namespace ModelMigrationAnswerQuestionResponse {
         judge?: Run.Judge;
 
         methodNotes?: Array<Run.MethodNote>;
+
+        simulatedConversations?: Run.SimulatedConversations;
       }
 
       export namespace Run {
@@ -4524,6 +4538,16 @@ export namespace ModelMigrationAnswerQuestionResponse {
           detail: string;
 
           title: string;
+        }
+
+        export interface SimulatedConversations {
+          gradedCount: number;
+
+          notPlayedReason: 'SPEND_LIMIT' | 'OTHER' | null;
+
+          plannedCount: number;
+
+          playedCount: number;
         }
       }
 
@@ -7034,6 +7058,8 @@ export namespace ModelMigrationCancelResponse {
         judge?: Run.Judge;
 
         methodNotes?: Array<Run.MethodNote>;
+
+        simulatedConversations?: Run.SimulatedConversations;
       }
 
       export namespace Run {
@@ -7063,6 +7089,16 @@ export namespace ModelMigrationCancelResponse {
           detail: string;
 
           title: string;
+        }
+
+        export interface SimulatedConversations {
+          gradedCount: number;
+
+          notPlayedReason: 'SPEND_LIMIT' | 'OTHER' | null;
+
+          plannedCount: number;
+
+          playedCount: number;
         }
       }
 
@@ -9573,6 +9609,8 @@ export namespace ModelMigrationClearAnswerResponse {
         judge?: Run.Judge;
 
         methodNotes?: Array<Run.MethodNote>;
+
+        simulatedConversations?: Run.SimulatedConversations;
       }
 
       export namespace Run {
@@ -9602,6 +9640,16 @@ export namespace ModelMigrationClearAnswerResponse {
           detail: string;
 
           title: string;
+        }
+
+        export interface SimulatedConversations {
+          gradedCount: number;
+
+          notPlayedReason: 'SPEND_LIMIT' | 'OTHER' | null;
+
+          plannedCount: number;
+
+          playedCount: number;
         }
       }
 
@@ -12112,6 +12160,8 @@ export namespace ModelMigrationContinueRunResponse {
         judge?: Run.Judge;
 
         methodNotes?: Array<Run.MethodNote>;
+
+        simulatedConversations?: Run.SimulatedConversations;
       }
 
       export namespace Run {
@@ -12141,6 +12191,16 @@ export namespace ModelMigrationContinueRunResponse {
           detail: string;
 
           title: string;
+        }
+
+        export interface SimulatedConversations {
+          gradedCount: number;
+
+          notPlayedReason: 'SPEND_LIMIT' | 'OTHER' | null;
+
+          plannedCount: number;
+
+          playedCount: number;
         }
       }
 
@@ -15419,6 +15479,8 @@ export namespace ModelMigrationFinishResponse {
         judge?: Run.Judge;
 
         methodNotes?: Array<Run.MethodNote>;
+
+        simulatedConversations?: Run.SimulatedConversations;
       }
 
       export namespace Run {
@@ -15448,6 +15510,16 @@ export namespace ModelMigrationFinishResponse {
           detail: string;
 
           title: string;
+        }
+
+        export interface SimulatedConversations {
+          gradedCount: number;
+
+          notPlayedReason: 'SPEND_LIMIT' | 'OTHER' | null;
+
+          plannedCount: number;
+
+          playedCount: number;
         }
       }
 
@@ -17958,6 +18030,8 @@ export namespace ModelMigrationGetByIDResponse {
         judge?: Run.Judge;
 
         methodNotes?: Array<Run.MethodNote>;
+
+        simulatedConversations?: Run.SimulatedConversations;
       }
 
       export namespace Run {
@@ -17987,6 +18061,16 @@ export namespace ModelMigrationGetByIDResponse {
           detail: string;
 
           title: string;
+        }
+
+        export interface SimulatedConversations {
+          gradedCount: number;
+
+          notPlayedReason: 'SPEND_LIMIT' | 'OTHER' | null;
+
+          plannedCount: number;
+
+          playedCount: number;
         }
       }
 
@@ -20585,6 +20669,8 @@ export namespace ModelMigrationUpdateSpendCapResponse {
         judge?: Run.Judge;
 
         methodNotes?: Array<Run.MethodNote>;
+
+        simulatedConversations?: Run.SimulatedConversations;
       }
 
       export namespace Run {
@@ -20614,6 +20700,16 @@ export namespace ModelMigrationUpdateSpendCapResponse {
           detail: string;
 
           title: string;
+        }
+
+        export interface SimulatedConversations {
+          gradedCount: number;
+
+          notPlayedReason: 'SPEND_LIMIT' | 'OTHER' | null;
+
+          plannedCount: number;
+
+          playedCount: number;
         }
       }
 
