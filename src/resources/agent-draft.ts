@@ -673,7 +673,7 @@ export namespace AgentDraftCreateResponse {
             | 'SMALLEST';
 
           /**
-           * 0 to 2.
+           * Between 0 and 2; many models take at most 1, and some take none.
            */
           temperature: number | null;
         }
@@ -810,7 +810,7 @@ export namespace AgentDraftCreateResponse {
             | 'SMALLEST';
 
           /**
-           * 0 to 2.
+           * Between 0 and 2; many models take at most 1, and some take none.
            */
           temperature: number | null;
 
@@ -1715,7 +1715,7 @@ export namespace AgentDraftUpdateResponse {
             | 'SMALLEST';
 
           /**
-           * 0 to 2.
+           * Between 0 and 2; many models take at most 1, and some take none.
            */
           temperature: number | null;
         }
@@ -1852,7 +1852,7 @@ export namespace AgentDraftUpdateResponse {
             | 'SMALLEST';
 
           /**
-           * 0 to 2.
+           * Between 0 and 2; many models take at most 1, and some take none.
            */
           temperature: number | null;
 
@@ -2757,7 +2757,7 @@ export namespace AgentDraftDeleteResponse {
             | 'SMALLEST';
 
           /**
-           * 0 to 2.
+           * Between 0 and 2; many models take at most 1, and some take none.
            */
           temperature: number | null;
         }
@@ -2894,7 +2894,7 @@ export namespace AgentDraftDeleteResponse {
             | 'SMALLEST';
 
           /**
-           * 0 to 2.
+           * Between 0 and 2; many models take at most 1, and some take none.
            */
           temperature: number | null;
 
@@ -3799,7 +3799,7 @@ export namespace AgentDraftGetResponse {
             | 'SMALLEST';
 
           /**
-           * 0 to 2.
+           * Between 0 and 2; many models take at most 1, and some take none.
            */
           temperature: number | null;
         }
@@ -3936,7 +3936,7 @@ export namespace AgentDraftGetResponse {
             | 'SMALLEST';
 
           /**
-           * 0 to 2.
+           * Between 0 and 2; many models take at most 1, and some take none.
            */
           temperature: number | null;
 
@@ -4841,7 +4841,7 @@ export namespace AgentDraftPublishResponse {
             | 'SMALLEST';
 
           /**
-           * 0 to 2.
+           * Between 0 and 2; many models take at most 1, and some take none.
            */
           temperature: number | null;
         }
@@ -4978,7 +4978,7 @@ export namespace AgentDraftPublishResponse {
             | 'SMALLEST';
 
           /**
-           * 0 to 2.
+           * Between 0 and 2; many models take at most 1, and some take none.
            */
           temperature: number | null;
 

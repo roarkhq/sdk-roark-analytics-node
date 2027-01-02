@@ -639,7 +639,7 @@ export namespace AgentVersionListResponse {
             | 'SMALLEST';
 
           /**
-           * 0 to 2.
+           * Between 0 and 2; many models take at most 1, and some take none.
            */
           temperature: number | null;
         }
@@ -776,7 +776,7 @@ export namespace AgentVersionListResponse {
             | 'SMALLEST';
 
           /**
-           * 0 to 2.
+           * Between 0 and 2; many models take at most 1, and some take none.
            */
           temperature: number | null;
 
@@ -1698,7 +1698,7 @@ export namespace AgentVersionGetByIDResponse {
             | 'SMALLEST';
 
           /**
-           * 0 to 2.
+           * Between 0 and 2; many models take at most 1, and some take none.
            */
           temperature: number | null;
         }
@@ -1835,7 +1835,7 @@ export namespace AgentVersionGetByIDResponse {
             | 'SMALLEST';
 
           /**
-           * 0 to 2.
+           * Between 0 and 2; many models take at most 1, and some take none.
            */
           temperature: number | null;
 
@@ -2740,7 +2740,7 @@ export namespace AgentVersionRollbackResponse {
             | 'SMALLEST';
 
           /**
-           * 0 to 2.
+           * Between 0 and 2; many models take at most 1, and some take none.
            */
           temperature: number | null;
         }
@@ -2877,7 +2877,7 @@ export namespace AgentVersionRollbackResponse {
             | 'SMALLEST';
 
           /**
-           * 0 to 2.
+           * Between 0 and 2; many models take at most 1, and some take none.
            */
           temperature: number | null;
 

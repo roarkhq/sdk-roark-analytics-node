@@ -1111,7 +1111,7 @@ export namespace AgentCreateResponse {
               | 'SMALLEST';
 
             /**
-             * 0 to 2.
+             * Between 0 and 2; many models take at most 1, and some take none.
              */
             temperature: number | null;
           }
@@ -1248,7 +1248,7 @@ export namespace AgentCreateResponse {
               | 'SMALLEST';
 
             /**
-             * 0 to 2.
+             * Between 0 and 2; many models take at most 1, and some take none.
              */
             temperature: number | null;
 
@@ -2706,7 +2706,7 @@ export namespace AgentUpdateResponse {
               | 'SMALLEST';
 
             /**
-             * 0 to 2.
+             * Between 0 and 2; many models take at most 1, and some take none.
              */
             temperature: number | null;
           }
@@ -2843,7 +2843,7 @@ export namespace AgentUpdateResponse {
               | 'SMALLEST';
 
             /**
-             * 0 to 2.
+             * Between 0 and 2; many models take at most 1, and some take none.
              */
             temperature: number | null;
 
@@ -4164,7 +4164,7 @@ export namespace AgentListResponse {
               | 'SMALLEST';
 
             /**
-             * 0 to 2.
+             * Between 0 and 2; many models take at most 1, and some take none.
              */
             temperature: number | null;
           }
@@ -4301,7 +4301,7 @@ export namespace AgentListResponse {
               | 'SMALLEST';
 
             /**
-             * 0 to 2.
+             * Between 0 and 2; many models take at most 1, and some take none.
              */
             temperature: number | null;
 
@@ -5655,7 +5655,7 @@ export namespace AgentGetByIDResponse {
               | 'SMALLEST';
 
             /**
-             * 0 to 2.
+             * Between 0 and 2; many models take at most 1, and some take none.
              */
             temperature: number | null;
           }
@@ -5792,7 +5792,7 @@ export namespace AgentGetByIDResponse {
               | 'SMALLEST';
 
             /**
-             * 0 to 2.
+             * Between 0 and 2; many models take at most 1, and some take none.
              */
             temperature: number | null;
 
