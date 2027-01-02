@@ -2052,10 +2052,10 @@ export namespace AgentUpdateResponse {
           before: string | null;
 
           /**
-           * STAYS: works the same. NOW_DONE_BY: something else does it now. NOT_ON: the new
-           * model does not have it as it was.
+           * STAYS: works the same. CHANGES: the new model has the setting, and runs with
+           * something else, see `after`. NOT_ON: the new model does not have the setting.
            */
-          group: 'STAYS' | 'NOW_DONE_BY' | 'NOT_ON';
+          group: 'STAYS' | 'CHANGES' | 'NOT_ON';
 
           /**
            * What to send to keep the setting. Empty when there is nothing to send.
